@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../dist/', import.meta.url))
 const { GITHUB_SHA: commit, GITHUB_REPOSITORY: repository } = process.env
-assert.equal(repository, 'serebano/remixxx-ui-web')
+assert.equal(repository, 'serebano/remixxx-ui')
 assert(/^[a-f0-9]{40}$/.test(commit) && !/^0+$/.test(commit))
 const read = key => readFileSync(join(root, key))
 const sha = body => createHash('sha256').update(body).digest('hex')
@@ -53,7 +53,7 @@ for(const key of ['index.html','examples.html']) {
   assert(image?.startsWith('https://ui.remi.xxx/'))
   assert(Object.hasOwn(publicFiles,new URL(image).pathname.slice(1)))
 }
-for (const base of ['https://ui.remi.xxx/','https://serebano.github.io/remixxx-ui-web/']) {
+for (const base of ['https://ui.remi.xxx/','https://serebano.github.io/remixxx-ui/']) {
   const seen = new Set()
   function resolve(from, ref) {
     const url = new URL(ref,base+from)

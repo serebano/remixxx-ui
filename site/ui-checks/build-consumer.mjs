@@ -58,8 +58,28 @@ const preserveExamples = {
     })
   },
 }
+// The standalone site ships one local package. Older releases live in the
+// original archive. The 2.6.0 notes never had a corresponding archive file.
+const historicalDownloads = {
+  name: 'historical-downloads',
+  setup(plugin) {
+    plugin.onLoad({ filter: /\/views\.js$/ }, ({ path }) => {
+      assert.equal(path, resolve(root, 'views.js'))
+      const source = readFileSync(path, 'utf8')
+      const start = "const link = download()\n        link.href = './remixxx-ui-' + version + '.tgz'\n        link.querySelector('small').textContent = version"
+      assert.equal(source.split(start).length, 2, 'Review the changelog download links before building')
+      const replacement = `const link = version === '2.6.0' ? note('Archive unavailable') : download()
+        if (version !== '2.6.0') {
+          const prefix = version === config.version ? './' : 'https://get.remi.xxx/ui/'
+          link.href = prefix + 'remixxx-ui-' + version + '.tgz'
+          link.querySelector('small').textContent = version
+        }`
+      return { contents: source.replace(start, replacement) }
+    })
+  },
+}
 const result = await build({
-  plugins: [versionOnly, preserveExamples],
+  plugins: [versionOnly, preserveExamples, historicalDownloads],
   absWorkingDir: root, entryPoints, outdir, write: false, metafile: true,
   bundle: true, splitting: true, format: 'esm', platform: 'browser',
   target: 'es2022', minify: true, charset: 'utf8', legalComments: 'inline',

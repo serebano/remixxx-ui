@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   check:
-    if: github.repository == 'serebano/remixxx-ui-web' && github.repository_id == '1515719491' && github.event.repository.private == false
+    if: github.repository == 'serebano/remixxx-ui' && github.repository_id == '1515719491' && github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -52,7 +52,7 @@ jobs:
 
   deploy:
     needs: check
-    if: github.repository == 'serebano/remixxx-ui-web' && github.repository_id == '1515719491' && github.event.repository.private == false && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.forced == false
+    if: github.repository == 'serebano/remixxx-ui' && github.repository_id == '1515719491' && github.event.repository.private == false && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.forced == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -83,7 +83,7 @@ jobs:
           import { createHash } from 'node:crypto'
           import assert from 'node:assert/strict'
           const base = process.env.PAGE_URL.replace(/\/?$/, '/')
-          assert(['https://serebano.github.io/remixxx-ui-web/', 'https://ui.remi.xxx/'].includes(base))
+          assert(['https://serebano.github.io/remixxx-ui/', 'https://ui.remi.xxx/'].includes(base))
           async function get(path, type) {
             const response = await fetch(base + path + '?rev=' + process.env.GITHUB_SHA,
               { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(30000) })

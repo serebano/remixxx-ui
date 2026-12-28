@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { overview } from './overview.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const source = join(root, 'site/ui')
@@ -55,6 +56,7 @@ try {
   assert(readFileSync(join(stage, 'index.html'), 'utf8').includes(archive))
   const sum = digest(join(stage, archive))
   writeFileSync(join(stage, 'SHA256SUMS'), sum + '  ' + archive + '\n', { flag: 'wx' })
+  overview(stage, pkg.version)
   const hashes = inventory(stage)
   const data = JSON.stringify(hashes)
   writeFileSync(manifest, data, { flag: 'wx' })
