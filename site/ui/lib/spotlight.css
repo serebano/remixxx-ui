@@ -1,0 +1,185 @@
+/* 768 × 504 at 1728 × 1024. Keep the window 29px above the viewport centre. */
+.rx2 .r-spotlight {
+  --spot-offset: clamp(0px, 100dvh - 528px, 58px);
+  --spot-max-height: calc(100dvh - var(--spot-offset) - 24px);
+  --spot-max-width: calc(100dvw - 24px);
+  --spot-active: light-dark(#0000000f, #ffffff14);
+  --spot-stroke: light-dark(var(--ui-stroke), color-mix(in srgb, var(--ui-ink) 8.5%, transparent));
+  /* A host's --spot-muted takes the place of every quiet colour here; the library sets only --spot-soft. */
+  --spot-soft: light-dark(var(--ui-subtle), color-mix(in srgb, var(--ui-ink) 50%, transparent));
+  position: fixed;
+  inset: 0 0 var(--spot-offset);
+  margin: auto;
+  padding: 0;
+  width: 768px;
+  max-width: var(--spot-max-width);
+  min-width: min(320px, var(--spot-max-width));
+  height: 504px;
+  max-height: var(--spot-max-height);
+  min-height: min(192px, var(--spot-max-height));
+  overflow: hidden;
+  resize: both;
+  border: 1px solid var(--spot-stroke);
+  border-radius: var(--ui-card);
+  box-shadow: 0 12px 24px #0002, 0 2px 6px #0001;
+  background: var(--rx-bg);
+  color: var(--ui-ink);
+  font: var(--ui-text);
+}
+.rx2 .r-spotlight[open] { display: grid; grid-template-rows: 50px minmax(0, 1fr) 41px; grid-template-columns: minmax(0, 1fr) auto; }
+.rx2 .r-spotlight[data-fixed] { resize: none }
+.rx2 .r-spotlight > .r-spot-query { grid-area: 1 / 1 / 2 / -1 }
+.rx2 .r-spotlight > .r-spot-list { grid-area: 2 / 1 / 3 / -1 }
+.rx2 .r-spotlight::backdrop { background: #00000022; }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .rx2 .r-spotlight {
+    background: var(--ui-solid-page, color-mix(in srgb, var(--rx-bg) 66%, transparent));
+    -webkit-backdrop-filter: var(--ui-solid-none, blur(20px));
+    backdrop-filter: var(--ui-solid-none, blur(20px));
+  }
+}
+/* The field stands 4 px under the edge and is 47 px high. The line under it is drawn 1 px above its lower edge,
+   where the list begins. */
+.rx2 .r-spotlight .r-spot-query {
+  margin: 4px 0 -1px;
+  padding: 0 16px 8px;
+  width: 100%;
+  height: 47px;
+  min-width: 0;
+  background: linear-gradient(var(--spot-stroke), var(--spot-stroke)) 0 calc(100% - 1px) / 100% 1px no-repeat;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  color: inherit;
+  font: 430 16px/22px var(--ui-font);
+}
+.rx2 .r-spot-query::placeholder { color: var(--spot-muted, var(--spot-soft)); opacity: 1; }
+.rx2 .r-spot-list {
+  padding: 0 4px;
+  margin-block-end: 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+/* 30.65 px captions and 35 px rows land every row where the reference has it. */
+.rx2 .r-spot-caption {
+  display: flex;
+  align-items: center;
+  height: 30.65px;
+  padding: 5px 11px 0;
+  color: var(--spot-muted, var(--spot-soft));
+  font: var(--ui-small);
+}
+.rx2 .r-spot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 35px;
+  padding-inline: 10px;
+  border-radius: var(--ui-radius);
+  color: color-mix(in srgb, var(--ui-ink) 74.5%, transparent);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none; -webkit-user-select: none;
+}
+.rx2 .r-spot-row svg { flex: none; width: var(--ui-icon); height: var(--ui-icon) }
+/* Keep the secondary captions and outline marks optically centered between
+   whole-pixel text baselines on high-density displays. */
+@media (min-resolution: 2dppx) {
+  .rx2 .r-spot-row svg { translate: 0 -.5px; }
+}
+.rx2 .r-spot-unread {
+  flex: 0 0 8px;
+  height: 8px;
+  margin-inline: calc((var(--ui-icon) - 8px) / 2);
+  background: light-dark(var(--rx-action), #3369c0);
+  border-radius: 50%;
+}
+.rx2 .r-spot-title, .rx2 .r-spot-hint { overflow: hidden; text-overflow: ellipsis; }
+.rx2 .r-spot-link { color: var(--spot-muted, light-dark(var(--spot-soft), color-mix(in srgb, var(--ui-ink) 38%, transparent))) }
+/* The hint of a row is as captured in dark, under 4.5 to 1; with more contrast asked for it is in full ink (below). */
+.rx2 .r-spot-hint { max-width: 50%; color: var(--spot-muted, light-dark(var(--spot-soft), color-mix(in srgb, var(--ui-ink) 38%, transparent))); font: var(--ui-small); }
+/* A path gives way before the name it belongs to. */
+.rx2 .r-spot-path { flex: 0 1000 auto; max-width: none }
+/* The project of a chat stands at the end of the row. Every other hint follows the title. */
+.rx2 .r-spot-end { margin-inline-start: auto; }
+.rx2 .r-spot-row kbd {
+  flex: none;
+  margin-inline-start: auto;
+  margin-block-start: 1px;
+  padding: 1px 6px 0;
+  border-radius: 9px;
+  background: light-dark(var(--ui-faint), var(--ui-hairline));
+  color: light-dark(var(--ui-subtle), color-mix(in srgb, var(--ui-ink) 57.5%, transparent));
+  font: var(--ui-detail);
+  line-height: 15px;
+}
+.rx2 .r-spot-row[aria-selected="true"] kbd { color: color-mix(in srgb, var(--ui-ink) 78%, transparent) }
+.rx2 .r-spot-row > .r-spot-after { width: 14px; height: 14px; margin-inline: auto 1px }
+.rx2 .r-spot-empty { padding: 36px 12px; text-align: center; color: var(--ui-subtle); }
+.rx2 .r-spot-start { display: grid; place-items: center; box-sizing: border-box; height: 100%; padding: 12px 12px 14px; font: 430 16px/22px var(--ui-font); color: var(--spot-muted, var(--spot-soft)) }
+.rx2 .r-spot-filters {
+  display: flex;
+  align-items: flex-start;
+  gap: 1px;
+  margin-inline: 4px;
+  padding-top: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 1px solid var(--spot-stroke);
+}
+/* A tab is 33 px high and its fill 32: the fill is a layer over the upper 32 px, so the text stays in their middle. */
+.rx2 .r-spot-filters button {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  padding: 0 12px;
+  height: 33px;
+  border-radius: var(--ui-radius);
+  border: 0;
+  border-bottom: 1px solid #0000;
+  background: none;
+  color: var(--spot-muted, var(--spot-soft));
+  font: 500 var(--rx-body)/20px var(--ui-font);
+  cursor: pointer;
+}
+.rx2 .r-spot-filters button::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--ui-radius) }
+.rx2 .r-spot-filters button:hover::before { background: var(--ui-faint); }
+.rx2 .r-spot-filters button[aria-selected="true"], .rx2 .r-spot-row[aria-selected="true"] { color: var(--ui-ink); }
+.rx2 .r-spot-filters button[aria-selected="true"]::before, .rx2 .r-spot-row[aria-selected="true"] { background: var(--spot-active); }
+/* Focus stays in the field, which shows it with its caret. The row a key moved to carries the ring. */
+.rx2 .r-spotlight[data-keys] .r-spot-row[aria-selected="true"] { outline: 2px solid var(--rx-link); outline-offset: -2px }
+/* Controls of the open tab, at the end of the bar. */
+.rx2 .r-spot-tools { display: flex; align-items: center; gap: 8px; margin-inline-end: 4px; padding-inline-end: 8px; border-top: 1px solid var(--spot-stroke) }
+.rx2 .r-spot-tools:empty { display: none }
+.rx2 .r-spotlight .r-spot-tools > * { flex: none; height: 28px; min-height: 28px }
+.rx2 .r-spot-tools .r-button { gap: 4px; padding-inline: 9px 10px; color: var(--spot-muted, var(--spot-soft)); font-weight: 430; letter-spacing: 0 }
+.rx2 .r-spot-tools .r-button > svg:last-child:not(:first-child) { margin-inline-start: 1px }
+.rx2 .r-spot-tools > .r-field { width: 112px; padding-inline: 8px; border-radius: 8px; background: none }
+.rx2 .r-spot-tools > .r-field::placeholder { color: var(--spot-muted, var(--spot-soft)); opacity: 1 }
+.rx2 .r-spot-filters:has(+ .r-spot-tools:not(:empty)) { margin-inline-end: 0 }
+/* The ring turns while the host is still looking for results. */
+.rx2 .r-spotlight[data-busy]::after {
+  content: ""; grid-area: 1 / 1 / 2 / -1; place-self: center end; box-sizing: border-box; width: 12px; height: 12px; margin-inline-end: 19px;
+  border: 1.5px solid var(--spot-muted, var(--spot-soft)); border-top-color: transparent; border-radius: 50%; pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rx2 .r-spotlight[data-busy]::after { animation: r-spot-turn 1s linear infinite }
+}
+@keyframes r-spot-turn { to { rotate: 1turn } }
+@media (forced-colors: active) {
+  .rx2 .r-spot-unread { border: 2px solid Highlight; }
+  /* A clear border would get a colour here, and the line drawn as a background goes. */
+  .rx2 .r-spot-filters button { border-color: Canvas }
+  .rx2 .r-spotlight .r-spot-query { border-block-end: 1px solid CanvasText }
+  .rx2 .r-spot-filters button[aria-selected="true"], .rx2 .r-spot-row[aria-selected="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+@media (prefers-contrast: more) {
+  .rx2 .r-spotlight { background: var(--rx-bg); --spot-muted: var(--ui-ink); }
+  .rx2 .r-spot-row[aria-selected="true"] { outline: 2px solid var(--rx-link); outline-offset: -2px }
+  .rx2 .r-spotlight .r-spot-query:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -4px }
+  .rx2 .r-spot-link, .rx2 .r-spot-hint, .rx2 .r-spot-row, .rx2 .r-spot-row kbd { color: var(--ui-ink); }
+}

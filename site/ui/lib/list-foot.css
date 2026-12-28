@@ -1,0 +1,4 @@
+/* The foot of a list: the count first, then the buttons. It wraps where there is no room. */
+.ui-list-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ui-unit) var(--ui-gap); min-inline-size: 0; color: var(--ui-subtle); font: var(--ui-small) }
+.ui-list-foot-text { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+.rx2 .ui-list-foot > .r-button[hidden] { display: none }

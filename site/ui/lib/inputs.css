@@ -1,0 +1,177 @@
+/* Standalone input previews inherit the shared Remixxx review palette. */
+.ri-control {
+  --ri-stroke: color-mix(in srgb, var(--rx-text) 8%, var(--rx-border));
+  --ri-hover: color-mix(in srgb, var(--rx-text) 6%, transparent);
+  --ri-tint: color-mix(in srgb, var(--rx-link) 10%, var(--rx-bg));
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 8px;
+  margin: 0 auto;
+  border: 0;
+  padding: 0;
+  width: min(100%, 344px);
+  min-width: 0;
+  font: 400 13px/18px var(--rx-font);
+  color: var(--rx-text);
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.ri-control, .ri-control * { box-sizing: border-box }
+.ri-control [hidden], .ri-control .ri-files:empty, .ri-control .ri-swatches:empty { display: none }
+.ri-control svg { flex: none; vertical-align: middle }
+.ri-control input, .ri-control button { min-width: 0; margin: 0; color: inherit; font: inherit }
+.ri-control .ri-button {
+  display: inline-flex; justify-content: center; align-items: center; flex: none;
+  padding: 0; border: 0; border-radius: 7px;
+  background: transparent; cursor: pointer; color: inherit;
+}
+.ri-control .ri-button:hover:enabled { background-color: var(--ri-hover) }
+.ri-control .ri-button:active:enabled { opacity: .7 }
+.ri-control .ri-button:disabled { opacity: .35; cursor: default }
+.ri-control input:focus-visible, .ri-control button:focus-visible, .ri-field:has(.ri-input:focus-visible) {
+  outline: 2px solid var(--rx-link); outline-offset: 2px;
+}
+.ri-control .ri-button.ri-icon { width: 28px; height: 28px; color: var(--rx-muted) }
+.ri-control .ri-label { padding: 0; color: var(--rx-text); font: 500 13px/18px var(--rx-font) }
+.ri-control legend.ri-label { margin: 0 0 8px }
+.ri-control legend:not(.ri-spoken):has(> .ri-heading) { inline-size: 100% }
+.ri-control .ri-heading { margin: 0; padding: 0; color: inherit; font: inherit; letter-spacing: inherit }
+.ri-control .ri-note { color: var(--rx-muted); font: 400 12px/17px var(--rx-font) }
+.ri-control .ri-ellipsis { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis }
+.ri-control .ri-field, .ri-control .ri-trigger {
+  display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 10px;
+  background: var(--rx-bg); border: 1px solid var(--ri-stroke); border-radius: 10px; min-height: 36px;
+}
+.ri-control .ri-field > svg, .ri-control .ri-trigger > svg { color: var(--rx-muted) }
+.ri-control .ri-input {
+  flex: 1; width: 0; color: var(--rx-text); background: transparent; padding: 0 2px;
+  height: 26px; outline: none; border: 0; border-radius: 0; box-shadow: none;
+}
+.ri-control .ri-input:focus-visible { outline: none }
+.ri-control .ri-input::placeholder { color: var(--rx-muted); opacity: 1 }
+.ri-options, .ri-calendar {
+  padding: 5px; background: var(--rx-bg); border: 1px solid var(--rx-border);
+  border-radius: 14px; box-shadow: 0 2px 5px #00000007, 0 8px 24px #0000000a;
+}
+.ri-options { max-height: 190px; overflow-y: auto; overscroll-behavior: contain }
+.ri-option {
+  display: flex; align-items: center; justify-content: space-between; padding: 6px 8px;
+  min-height: 31px; cursor: pointer; border-radius: 8px; overflow-wrap: anywhere;
+}
+.ri-option.ri-active, .ri-option:hover { background: var(--rx-panel) }
+.ri-control[data-width=fill] { width: 100%; margin-inline: 0 }
+/* A legend that only names the group: it is read, not shown, and takes no room. It stays inside the group, or it would make
+   the page behind a scrolling pane longer. */
+.ri-control:has(> .ri-spoken) { position: relative }
+.ri-control > .ri-spoken { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.ri-choices { display: grid; gap: 2px; margin-inline: -6px }
+.ri-choice:has(> .ri-radio:disabled) { cursor: default; color: var(--ui-tertiary) }
+.ri-choice:has(> .ri-radio:disabled):hover { background: none }
+/* A row with a button at its end: the button keeps the end, on the next line where the row is narrow. */
+.ri-choice-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px }
+.ri-control .ri-choice-line > .ri-choice { flex: 1 1 200px; min-inline-size: 0 }
+.ri-choice-line > :not(.ri-choice) { margin-inline: auto 6px }
+.ri-choice-content { padding: 2px 6px 8px 30px }
+.ri-control .ri-choice { display: flex; align-items: flex-start; gap: 9px; padding: 6px; border-radius: 8px; cursor: pointer; color: var(--rx-text) }
+.ri-choice:hover { background: var(--ri-hover) }
+/* Grouped: one box of 16 with rows of 42.6 and a line from the label to 16 before the end. The radio is the whole row, so a press
+   anywhere and the focus ring reach the edge. The chosen row has a check instead of a circle, 16 in, and the label at 45. */
+.ri-choices[data-grouped] { gap: 0; margin-inline: 0; overflow: hidden; border: 1px solid var(--rx-border); border-radius: 16px; background: var(--ui-group-fill, var(--rx-bg)) }
+.ri-control .ri-choices[data-grouped] > .ri-choice-line > .ri-choice, .ri-control .ri-choices[data-grouped] > .ri-choice { position: relative; align-items: center; box-sizing: border-box; min-block-size: 42.57px; padding-block: 4px; padding-inline: 44px 16px; border-radius: 0; font: 500 13px/1.42857 var(--rx-font) }
+.ri-choices[data-grouped] > * + .ri-choice::before, .ri-choices[data-grouped] > * + .ri-choice-line::before { content: ""; position: absolute; inset-block-start: -1px; inset-inline: 44px 16px; border-block-start: 1px solid var(--rx-border) }
+.ri-choices[data-grouped] > :has(.ri-radio:focus-visible) + .ri-choice::before,
+.ri-choices[data-grouped] > :has(.ri-radio:focus-visible) + .ri-choice-line::before { opacity: 0 }
+.ri-choices[data-grouped] > .ri-choice-line { position: relative }
+.ri-choices[data-grouped] > .ri-choice-line > :not(.ri-choice) { margin-block: 4px; margin-inline-end: 16px }
+.ri-choices[data-grouped] > .ri-choice-content { padding-inline: 44px 16px }
+.ri-control .ri-choices[data-grouped] .ri-radio { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; border-radius: 0 }
+.ri-choices[data-grouped] > .ri-choice:first-child .ri-radio, .ri-choices[data-grouped] > .ri-choice-line:first-child .ri-radio { border-start-start-radius: 15px; border-start-end-radius: 15px }
+.ri-choices[data-grouped] > .ri-choice-line:last-child .ri-radio, .ri-choices[data-grouped] > .ri-choice:last-child .ri-radio { border-end-start-radius: 15px; border-end-end-radius: 15px }
+.ri-control .ri-choices[data-grouped] .ri-radio:focus-visible { outline-offset: -2px }
+.ri-control:has(> .ri-choices[data-grouped]) > legend { font: 500 13px/1.42857 var(--rx-font); color: var(--ui-secondary) }
+.ri-choices[data-grouped] .ri-radio:checked::before { content: ""; position: absolute; inset-block-start: calc(50% - 6px); inset-inline-start: 21.5px; inline-size: 4.5px; block-size: 8.5px; border: solid var(--rx-text); border-width: 0 1.25px 1.25px 0; transform: rotate(42deg) }
+.ri-control .ri-radio { width: 15px; height: 15px; accent-color: var(--rx-action); margin-top: 2px; cursor: inherit; flex: none }
+.ri-radio-text { display: grid; gap: 2px }
+.ri-control .ri-tokens { padding: 5px; flex-wrap: wrap; gap: 4px; cursor: text }
+.ri-tokens .ri-input { padding-inline: 5px; flex-basis: 98px }
+.ri-chip {
+  max-width: 100%; display: inline-flex; align-items: center; gap: 3px; padding: 2px 3px 2px 9px;
+  background: var(--rx-panel); border-radius: 7px; font-size: 12px;
+}
+.ri-control .ri-chip .ri-remove { width: 20px; height: 20px; color: var(--rx-muted); border-radius: 5px }
+.ri-chip .ri-remove svg { width: 13px; height: 13px }
+.ri-digits { display: flex; gap: clamp(4px,2%,8px); max-width: 100% }
+.ri-control .ri-digit {
+  flex: 1; width: 0; max-width: 44px; padding: 0; height: 44px; border-radius: 10px;
+  font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; text-align: center;
+  background: var(--rx-bg); border: 1px solid var(--ri-stroke); caret-color: var(--rx-link);
+}
+.ri-palette, .ri-swatches { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
+.ri-palette { justify-content: space-between }
+.ri-palette .ri-field { flex: 0 1 128px; padding-left: 7px }
+.ri-palette .ri-field:has([aria-invalid=true]) { border-color: var(--rx-danger, var(--rx-link)) }
+.ri-control .ri-color {
+  flex: none; appearance: none; width: 22px; height: 22px; border: 0;
+  border-radius: 50%; overflow: hidden; cursor: pointer; padding: 0; background: transparent;
+}
+.ri-color::-webkit-color-swatch-wrapper { padding: 0 }
+.ri-color::-webkit-color-swatch { border: 1px solid #0001; border-radius: 50% }
+.ri-color::-moz-color-swatch { border: 1px solid #0001; border-radius: 50% }
+.ri-control .ri-hex { letter-spacing: .4px; font-variant-numeric: tabular-nums }
+.ri-control .ri-swatch {
+  width: 22px; height: 22px; border-radius: 50%; font-size: 0;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.ri-swatch[aria-pressed=true] { outline: 1.5px solid var(--rx-text); outline-offset: 2px }
+.ri-swatch:hover { transform: scale(1.08) }
+/* Compact swatches: one line of marks of 20 with 8 between, the chosen one in a ring of 2 at 2. It wraps only where there is no room. */
+.ri-control:where([data-compact]) { width: max-content; max-width: 100% }
+.ri-control:where([data-compact]) > .ri-swatches { gap: 8px; padding: 4px; margin: -4px }
+.ri-control:where([data-compact]) .ri-swatch, .ri-control:where([data-compact]) .ri-wheel {
+  flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px light-dark(#0000001a, #ffffff40);
+}
+.ri-control:where([data-compact]) .ri-wheel { appearance: none; -webkit-appearance: none; padding: 0; border: 0; box-shadow: none; cursor: pointer; background: conic-gradient(#37d173, #5fd2f2, #0b84fe, #655ce6, #c655e0, #fe5248, #feab06, #c9d41c, #37d173) }
+.ri-wheel::-webkit-color-swatch-wrapper { padding: 0; opacity: 0 }
+.ri-wheel::-moz-color-swatch { opacity: 0; border: 0 }
+.ri-control:where([data-compact]) .ri-swatch[aria-pressed=true], .ri-control:where([data-compact]) .ri-wheel[data-on] { outline: 2px solid var(--rx-action); outline-offset: 2px }
+/* The focus ring differs from the ring of the chosen one, and both show on one mark. */
+.ri-control:where([data-compact]) .ri-swatch:focus-visible, .ri-control:where([data-compact]) .ri-wheel:focus-visible { outline: 2px solid var(--ui-ink, var(--rx-text)); outline-offset: 2px }
+/* An outline is one per element: a focused mark that is chosen draws two lines of it, where the chosen ring was and outside. */
+.ri-control:where([data-compact]) .ri-swatch[aria-pressed=true]:focus-visible, .ri-control:where([data-compact]) .ri-wheel[data-on]:focus-visible { outline: 6px double var(--ui-ink, var(--rx-text)) }
+@media (prefers-contrast: more) { .ri-control:where([data-compact]) .ri-swatch { box-shadow: inset 0 0 0 1px var(--rx-text) } }
+@media (forced-colors: active) {
+  .ri-control:where([data-compact]) .ri-swatch, .ri-control:where([data-compact]) .ri-wheel { forced-color-adjust: none; box-shadow: inset 0 0 0 1px CanvasText }
+  .ri-control:where([data-compact]) .ri-swatch[aria-pressed=true], .ri-control:where([data-compact]) .ri-wheel[data-on] { outline-color: Highlight }
+  .ri-control:where([data-compact]) .ri-swatch[aria-pressed=true]:focus-visible, .ri-control:where([data-compact]) .ri-wheel[data-on]:focus-visible { outline-color: Highlight }
+}
+@media (pointer: coarse) { .ri-control:where([data-compact]) > .ri-swatches { gap: 12px } .ri-control:where([data-compact]) .ri-swatch, .ri-control:where([data-compact]) .ri-wheel { width: 28px; height: 28px } }
+.ri-control.ri-calendar { width: min(100%,294px); padding: 10px; gap: 4px }
+.ri-calendar-head { display: flex; gap: 4px; align-items: center }
+.ri-calendar-head .ri-label { flex: 1; padding-left: 6px }
+.ri-month { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); justify-items: center; row-gap: 2px }
+.ri-week { color: var(--rx-muted); font-size: 11px; line-height: 24px }
+.ri-control .ri-day { width: min(100%,32px); aspect-ratio: 1; border-radius: 50%; font-variant-numeric: tabular-nums }
+.ri-control .ri-outside { color: var(--rx-muted) }
+.ri-control .ri-day[aria-current=date] { box-shadow: inset 0 0 0 1px var(--rx-link); color: var(--rx-link) }
+.ri-control .ri-day[aria-pressed=true], .ri-control .ri-day[aria-pressed=true]:hover:enabled {
+  background: var(--rx-action); color: white; box-shadow: none;
+}
+.ri-control .ri-trigger { padding-inline: 12px; justify-content: space-between }
+.ri-control:has(> .ri-popup) { width: min(100%,294px) }
+.ri-control:has(> .ri-field .ri-time) { width: min(100%,244px) }
+.ri-control .ri-time { font-variant-numeric: tabular-nums }
+.ri-drop {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 20px 12px; border: 1px dashed var(--ri-stroke);
+  border-radius: 12px; background: var(--rx-side);
+}
+.ri-drop > svg { color: var(--rx-muted) }
+.ri-drop.ri-drag { border-color: var(--rx-link); background: var(--ri-tint) }
+.ri-control .ri-choose {
+  min-height: 28px; padding: 4px 12px; border-radius: 99px;
+  background: var(--rx-bg); box-shadow: inset 0 0 0 1px var(--ri-stroke); font-weight: 500;
+}
+.ri-file { display: flex; gap: 8px; align-items: center; padding-block: 2px }
+.ri-file + .ri-file { border-top: 1px solid var(--rx-border) }
+.ri-file > svg { color: var(--rx-muted) }
+.ri-file .ri-ellipsis { flex: 1 }

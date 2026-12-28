@@ -1,0 +1,377 @@
+/* The host controls placement, including the vertically centered home layout. */
+.rx2 .r-prompt {
+  --rp-accent: var(--ui-warm);
+  --rp-hover: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+  --rp-soft: color-mix(in srgb, var(--ui-ink) 55%, transparent);
+  /* The headings and the detail of a marked row: dark as captured, under 4.5 there. */
+  --rp-quiet: light-dark(var(--rp-soft), color-mix(in srgb, var(--ui-ink) 50%, transparent));
+  --rp-control: var(--ui-control);
+  container: prompt / inline-size;
+  width: 100%;
+  max-width: calc(var(--ui-thread) - 32px);
+  min-width: 0;
+  margin: 0 auto;
+  position: relative;
+  padding: 12px var(--ui-composer-side) 8px;
+  border-radius: calc(var(--ui-surface-radius) - 2px); /* 22 measured on the composer, 24 on a banner above it */
+  background: var(--ui-raised);
+  color: var(--ui-ink);
+  font: 430 13px/18px var(--ui-font);
+  /* Two half-pixel lines as measured in dark: #424242, then #383838 inside it, on #363636. The outer one lies over the
+     inner, so it is a little weaker than --ui-edge to give the same colour. */
+  box-shadow: inset 0 0 0 .5px light-dark(var(--ui-edge), #ffffff0c), inset 0 0 0 1px light-dark(#0000, #ffffff03), var(--ui-compose-shadow);
+}
+.rx2 .r-prompt[data-compact] { --rp-control: 24px; padding-block: 8px 6px }
+button:where(.rx2 .r-prompt button) { display: flex; }
+.rx2 .r-prompt button {
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: var(--rp-control);
+  height: var(--rp-control);
+  border: 0;
+  border-radius: 99px;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+.rx2 .r-prompt button:is(:hover, [aria-expanded=true]):enabled { background: var(--rp-hover) }
+.rx2 .r-prompt .rp-draft {
+  display: block;
+  width: calc(100% - 8px);
+  field-sizing: content;
+  min-height: 40px;
+  max-height: min(214px, 30dvh);
+  margin: 2px 4px 8px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: 430 var(--rx-body)/20px var(--ui-font);
+  overflow-wrap: anywhere;
+  resize: none;
+}
+.rx2 .r-prompt[data-compact] .rp-draft { min-height: 20px; margin-bottom: 6px }
+/* One row. The toolbar gives its buttons to the form, so all stand on one line where the two-row form has them too. */
+.rx2 .r-prompt[data-row] { display: flex; align-items: center; min-height: 44px; padding: 0 8px; border-radius: 22px }
+.rx2 .r-prompt[data-row] > .rp-toolbar { display: contents }
+.rx2 .r-prompt[data-row] .rp-draft { flex: 1 1 0; order: 1; field-sizing: fixed; width: auto; height: 36px; min-width: 0; min-height: 0; margin: 0 4px 0 5px; padding: 8px 0 }
+.rx2 .r-prompt[data-row] .rp-toolbar > .rp-picker, .rx2 .r-prompt[data-row] .rp-toolbar > :is(.rp-picker ~ *) { order: 2; flex: none }
+/* Without a model button (model: false) what follows the permissions keeps its place at the end. */
+.rx2 .r-prompt[data-row] .rp-toolbar > :is(.rp-access ~ *) { order: 2; flex: none }
+.rx2 .rp-toolbar > .rp-access + :not(.rp-picker) { margin-inline-start: auto }
+.rx2 .r-prompt[data-row] .rp-toolbar > .rp-access + :not(.rp-picker) { margin-inline-start: 0 }
+.rx2 .r-prompt[data-row] .rp-toolbar > .rp-picker { flex: 0 1 auto; margin-inline-start: 0 }
+.rx2 .r-prompt[data-row] .rp-draft::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rx2 .rp-draft::placeholder { color: var(--ui-placeholder); opacity: 1 }
+.rx2 .rp-toolbar { display: flex; align-items: center }
+.rx2 .rp-toolbar .rp-access, .rx2 .rp-toolbar .rp-picker { padding: 0 8.9px 0 9px; white-space: nowrap }
+.rx2 .rp-toolbar .rp-access, .rx2 .rp-toolbar .rp-level { font-weight: 400 }
+.rx2 .rp-toolbar .rp-access[data-full=true] { color: var(--rp-accent) }
+.rx2 .rp-toolbar .rp-access svg { display: none }
+.rx2 .rp-toolbar .rp-access[hidden], .rx2 .rp-toolbar .rp-add[hidden] { display: none }
+.rx2 .rp-toolbar .rp-picker { margin: 0 8px 0 auto; min-width: 0; padding: 0 9px 0 9.25px; gap: 4.35px }
+/* A control of the host, such as the project. It gives way before the model does, and a long name is cut. */
+button:where(.rx2 .r-prompt .rp-toolbar > .r-button:not(.r-only)) { display: block }
+.rx2 .r-prompt .rp-toolbar > .r-button:not(.r-only) { flex: 0 9999 auto; min-width: 64px; padding: 0 9px; overflow: hidden; line-height: 28px; letter-spacing: 0; text-align: start; text-overflow: ellipsis; white-space: nowrap }
+.rx2 .r-prompt[data-compact] .rp-toolbar > .r-button:not(.r-only) { line-height: var(--rp-control); min-height: 0 }
+/* In one row it leaves room for the draft. */
+.rx2 .r-prompt[data-row] .rp-toolbar > .r-button:not(.r-only) { max-width: 30% }
+.rx2 .rp-toolbar > .r-button:not(.r-only) > svg { display: inline-block; margin-inline-end: 5px; vertical-align: -3.5px }
+/* The model cannot be changed now. */
+.rx2 .rp-toolbar .rp-picker[data-locked] { box-sizing: border-box; padding: 0 8px; gap: 4px; border: 1px dashed color-mix(in srgb, var(--ui-ink) 16%, transparent); color: var(--ui-secondary) }
+.rx2 .rp-picker[data-locked] > svg { flex: none; opacity: .77 }
+.rx2 .rp-picker span { overflow: hidden; text-overflow: ellipsis }
+.rx2 .rp-level { color: light-dark(#7540db, #924ff7) }
+.rx2 .rp-toolbar .rp-send {
+  /* 28 px like its neighbours and 8 px after them. The compact form keeps its 32 px target. */
+  margin-left: 8px;
+  min-width: 28px;
+  height: 28px;
+  color: #fff;
+  background: var(--ui-send);
+}
+.rx2 .r-prompt[data-compact] .rp-send { margin-left: 4px; min-width: 32px; height: 32px }
+.rx2 .rp-toolbar .rp-send:disabled { cursor: default; opacity: .5 }
+.rx2 .r-prompt button.rp-send:hover:enabled { background: var(--ui-send); filter: brightness(1.12) }
+/* The utility bar rests on the composer's upper edge and is narrower than it. */
+.rx2 .r-prompt:has(> .rp-rail) { margin-top: 40px }
+.rx2 .rp-rail {
+  position: absolute; inset: auto 13px 100%; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px;
+  border-radius: var(--ui-card) var(--ui-card) 0 0; background: var(--ui-rail); overflow: hidden;
+}
+.rx2 .rp-rail > .r-button { padding: 0 9px; gap: 6px; border-radius: 8px; font: inherit; letter-spacing: 0 }
+
+.rx2 .r-prompt:not([data-top]) .rp-level { color: var(--ui-quiet) }
+.rx2 .rp-wave { display: flex; gap: 2px; align-items: center; color: white }
+.rx2 .rp-wave i { width: 1.5px; height: 5px; border-radius: 2px; background: currentColor }
+.rx2 .rp-wave i:nth-child(2) { height: 12px }
+.rx2 .rp-wave i:nth-child(3) { height: 8px }
+.rx2 .rp-wave i:last-child { height: 3px }
+
+/* The 122 px thumbnails add exactly 130 px to the draft's resting height. */
+.rx2 .rp-previews { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none }
+.rx2 .rp-previews:not(:empty) { padding: 0 4px 8px }
+.rx2 .rp-preview {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 122px;
+  height: 122px;
+  border-radius: 12px;
+  background: var(--ui-faint);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--ui-stroke);
+  font: var(--ui-detail);
+}
+.rx2 .rp-preview span { max-width: 90%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.rx2 .rp-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.rx2 .rp-preview button, .rx2 .rp-preview button:hover:enabled {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  --rp-over: var(--ui-solid) #171717;
+  background: var(--rp-over, #171717b3);
+  color: #fff;
+  min-width: 22px;
+  height: 22px;
+}
+@media (hover: hover) {
+  .rx2 .rp-preview { --rp-remove: 0 }
+  .rx2 .rp-preview:hover, .rx2 .rp-preview:focus-within { --rp-remove: 1 }
+  .rx2 .rp-preview button { opacity: var(--rp-remove) }
+}
+
+/* Native popovers sit above clipped split panes without a global portal. */
+.rx2 .r-prompt .rp-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border: none;
+  border-radius: var(--ui-card);
+  background: light-dark(var(--ui-solid-white, #fffffff2), #2f2e2e);
+  color: var(--ui-ink);
+  backdrop-filter: var(--ui-solid-none, blur(22px));
+  -webkit-backdrop-filter: var(--ui-solid-none, blur(22px));
+  box-shadow: inset 0 0 0 .5px light-dark(#0000001a,#ffffff2e), 0 3px 7.5px #0000000a, 0 0 20px #0000000d;
+  --rp-hover: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+}
+.rx2 .rp-heading {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: var(--rp-secondary, var(--rp-quiet));
+  padding: 5px 8px 4px;
+  min-height: 28px;
+}
+.rx2 .rp-popup .rp-item {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: max(28.5px, var(--rp-control));
+  height: auto;
+  width: 100%;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  line-height: 17px;
+}
+.rx2 .rp-item small { display: block; line-height: 16px; color: var(--rp-secondary, var(--rp-soft)) }
+.rx2 .rp-item[aria-selected=true], .rx2 .rp-item:focus-visible:where(:not([data-pointer] *)), .rx2 .rp-popup[data-kind=add]:not(:has(.rp-item:hover)) .rp-item:focus {
+  outline: none;
+  background: var(--rp-hover);
+}
+.rx2 .rp-item[aria-pressed=true] svg, .rx2 .rp-item kbd { margin-left: auto }
+.rx2 .rp-item kbd {
+  font: var(--ui-detail);
+  padding-inline: 6px;
+  border-radius: 9px;
+  background: var(--ui-stroke);
+}
+.rx2 .rp-name { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rx2 .rp-hint { flex: 0 1 auto; min-width: 0; margin-left: 2px; color: var(--rp-secondary, var(--rp-soft)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rx2 .r-prompt .rp-popup[data-kind=add] {
+  padding: 7px;
+  background: var(--rp-panel);
+  --rp-panel: light-dark(#fff, #2d2d2d);
+  box-shadow: inset 0 0 0 1px light-dark(#00000010, #ffffff15), 0 3px 9px light-dark(#0000000c, #0000);
+}
+.rx2 .r-prompt .rp-popup[data-kind=add]:popover-open { display: flex; flex-direction: column; overflow: hidden }
+/* The rows fade at an edge that hides more of them. Engines without scroll timelines cut them there. */
+@property --rp-from { syntax: '<length>'; inherits: false; initial-value: 0px }
+@property --rp-to { syntax: '<length>'; inherits: false; initial-value: 0px }
+@keyframes rp-from { to { --rp-from: 16px } }
+@keyframes rp-to { from { --rp-to: 16px } }
+.rx2 .rp-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(#0000, #000 var(--rp-from), #000 calc(100% - var(--rp-to)), #0000);
+}
+@supports (animation-timeline: scroll()) {
+  .rx2 .rp-list {
+    animation: rp-from linear both, rp-to linear both;
+    /* The scroll position drives this, not time, so a rule that stops motion must not end it. */
+    animation-duration: auto !important;
+    animation-timeline: scroll(self);
+    animation-range: 0 1px, calc(100% - 1px) 100%;
+  }
+  .rx2 .rp-list:has(.rp-heading) { animation-name: none, rp-to }
+}
+/* A heading stays while its rows pass below it. */
+.rx2 .rp-list .rp-heading { position: sticky; top: 0; padding-block: 4px; min-height: 26.5px; background: var(--rp-panel) }
+.rx2 .rp-note { padding: 4px 8px; min-height: 28.5px; line-height: 20px; color: var(--rp-secondary, var(--rp-soft)) }
+/* In the list of the + button the note is captured as quiet as a row's detail: #969696, one capture, read in three places. */
+.rx2 .rp-popup[data-kind=add] .rp-note { color: var(--rp-secondary, var(--rp-quiet)) }
+.rx2 .rp-list .rp-item:not([aria-selected=true], :focus, :not([role=option]):hover) { color: color-mix(in srgb, var(--ui-ink) 75%, transparent) }
+.rx2 .rp-list .rp-item:not([aria-selected=true], :focus, :not([role=option]):hover) .rp-hint,
+.rx2 .rp-list .rp-item:not([aria-selected=true], :focus, :not([role=option]):hover) .rp-detail { color: var(--rp-secondary, light-dark(var(--rp-soft), color-mix(in srgb, var(--ui-ink) 37%, transparent))) }
+/* While the text keeps the focus only the mark is filled. A mouse that moves sets it. */
+.rx2 .rp-popup[role=listbox] .rp-item:not([aria-selected=true]):hover { background: none }
+/* Rows as high as those of a menu. */
+.rx2 .rp-list .rp-item { min-height: max(var(--ui-menu-item), var(--rp-control)); padding-bottom: 4.5px }
+/* Commands and skills keep 8 between their parts. What @ adds to a message looks as in the list of the + button. */
+.rx2 .rp-popup[role=listbox]:not([data-attach]) .rp-item { gap: 8px }
+.rx2 .rp-popup[role=listbox]:not([data-attach]) .rp-hint { margin-left: 0 }
+.rx2 .rp-detail { flex: none; margin-left: auto; color: var(--rp-secondary, var(--rp-quiet)) }
+.rx2 .rp-list .rp-item > .rp-name ~ svg { margin: 0 3px 0 auto; opacity: .6 }
+.rx2 .rp-list .rp-detail ~ svg { margin-left: 0 }
+.rx2 .r-prompt .rp-popup[data-kind=approval] { padding: 6px }
+.rx2 .rp-list > :is(.rp-item, .rp-note) + .rp-heading { padding-top: 8px; min-height: 30.5px }
+.rx2 .rp-popup[data-kind=approval] .rp-heading { min-height: 27px; padding: 4.5px 8px 4px }
+.rx2 .rp-popup[data-kind=approval] .rp-item { min-height: 42.5px; padding-inline: 8px; gap: 4px }
+.rx2 .rp-popup[data-kind=approval] .rp-item small { font-size: var(--rx-small); line-height: 16px }
+.rx2 .r-prompt .rp-popup[data-kind=models] {
+  background: linear-gradient(light-dark(var(--ui-solid-white, #fffffff2),#2b2a2a) 37%, light-dark(var(--ui-solid-white, #fffffff2),#2f2e2e) 49%);
+}
+.rx2 .rp-popup[data-kind=models] .rp-heading { padding: 4px 9px }
+.rx2 .rp-popup[data-kind=models] .rp-item { padding-inline: 9px }
+.rx2 .rp-popup[data-kind=models] .rp-item small { margin-top: 2px }
+.rx2 .rp-popup[data-kind=models] .rp-item:has(small) { padding-bottom: 4.5px }
+.rx2 .rp-item[data-tone=warning], .rx2 .rp-item[data-tone=warning] small { color: var(--rp-accent) }
+.rx2 .rp-popup .rp-heading > button { height: auto; min-height: 0; padding: 0; border-radius: 4px; font: inherit; color: inherit; text-decoration: underline }
+.rx2 .r-prompt .rp-popup[data-kind=dictation] { padding-inline: 14px }
+
+/* Effort chooser. Keep the real range input and its keyboard semantics. */
+.rx2 .r-prompt .rp-popup[data-kind=effort] { padding: 10px 12px; text-align: center; color: var(--rp-secondary, var(--rp-soft)) }
+.rx2 .rp-level-head { position: relative; font: 510 var(--rx-body)/20px var(--ui-font) }
+.rx2 .r-prompt .rp-level-head .rp-level { color: light-dark(#1f6fe5, #99ceff) }
+.rx2 .r-prompt[data-top] .rp-level-head .rp-level { color: light-dark(#7540db, #bf97ff) }
+.rx2 .rp-level-head > button { position: absolute; top: calc(50% - 14px); right: -6px }
+.rx2 .rp-level-head > [aria-label=Fast] { right: auto; left: -9px }
+.rx2 .rp-level-head > [aria-pressed=true] { color: var(--ui-blue) }
+.rx2 .rp-popup[data-kind=effort] > button {
+  margin: -2px auto 0;
+  padding-inline: 6px;
+  height: 20px;
+  gap: 3px;
+  font: var(--ui-detail);
+  color: var(--ui-subtle);
+}
+.rx2 .rp-caption { margin-top: 4px; line-height: 18px }
+.rx2 .rp-caption:empty { display: none }
+.rx2 .rp-range {
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 10px 0 0;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  border-radius: 99px;
+  /* A dot per step, the part up to the thumb, the rest. The highest step has its own surface. */
+  --rp-track:
+    radial-gradient(circle at 14px 50%, light-dark(#0003, #fff4) 1.75px, transparent 2.25px) 0 0 / calc((100% - 28px) / var(--rp-steps)) 100%,
+    linear-gradient(#0385ff 0 0) 0 0 / calc(14px + (100% - 28px) * var(--rp-at)) 100% no-repeat,
+    linear-gradient(light-dark(#0000001a, #434242) 0 0);
+  --rp-stars:
+    radial-gradient(circle at 27% 38%, #fff9 .75px, transparent 1px) 0 0 / 40px 22px,
+    radial-gradient(circle at 64% 72%, #ffffff75 1px, transparent 1.6px) 0 0 / 57px 20px,
+    radial-gradient(circle at 72% 52%, #ffffff63 .75px, transparent 1px) 0 0 / 25px 24px,
+    linear-gradient(115deg, #194bc8, #7266ff 26%, #b08aff 45%, #9d53f8 65%, #8778ff);
+}
+.rx2 .r-prompt[data-top] .rp-range { --rp-track: var(--rp-stars) }
+.rx2 .rp-range:focus-visible {
+  outline-offset: -2px;
+  outline: 2px solid light-dark(#173f7d,#c2d8ff);
+}
+/* Opened with the pointer: no ring before the first key. The menu itself has none, its edge is enough. */
+@media not (forced-colors: active) { .rx2 .rp-popup[data-pointer] :focus-visible { outline: none } }
+.rx2 .rp-popup:focus { outline: none }
+/* The usage is used up: a text and two buttons over the slider, which is locked. The line of this panel stands outside it, as on a menu. */
+.rx2 .r-prompt .rp-popup[data-kind=effort]:has(> .rp-limit) { background: light-dark(var(--ui-solid-white, #fffffff2), #2b2a2a); box-shadow: var(--ui-menu-shadow) }
+.rx2 .rp-limit > div > .r-button[data-tone=outline] { color: var(--ui-ink) }
+.rx2 .rp-limit { display: grid; gap: 11px; margin-bottom: 10px; padding: 6px 4px 16px; border-bottom: 1px solid var(--ui-hairline); color: var(--ui-quiet); font: 430 13px/19px var(--ui-font) }
+.rx2 .rp-limit > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px }
+.rx2 .rp-limit > div > .r-button { min-height: 36px; padding-inline: 8px }
+.rx2 .r-prompt .rp-popup[data-kind=effort]:has(> .rp-limit) > .rp-level-head .rp-level { color: var(--ui-secondary) }
+.rx2 .rp-range-lock { position: relative }
+.rx2 .rp-range-lock > svg { position: absolute; top: 5px; inset-inline-start: calc(5px + (100% - 28px) * var(--rp-at)); color: #111; pointer-events: none }
+.rx2 .r-prompt .rp-range-lock > .rp-range {
+  cursor: default;
+  --rp-track:
+    radial-gradient(circle at 14px 50%, color-mix(in srgb, var(--ui-ink) 18%, transparent) 1.75px, transparent 2.25px) 0 0 / calc((100% - 28px) / var(--rp-steps)) 100%,
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--ui-ink) 10.8%, transparent) 0 1px, color-mix(in srgb, var(--ui-ink) 6.1%, transparent) 1px 4px);
+}
+.rx2 .rp-range-lock > .rp-range::-webkit-slider-thumb { background: #aaa }
+.rx2 .rp-range-lock > .rp-range::-moz-range-thumb { background: #aaa }
+.rx2 .rp-range::-webkit-slider-runnable-track { background: var(--rp-track); height: 24px; border-radius: 99px }
+.rx2 .rp-range::-moz-range-track { background: var(--rp-track); height: 24px; border-radius: 99px }
+.rx2 .rp-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -2px;
+  background: white;
+  border-radius: 50%;
+}
+.rx2 .rp-range::-moz-range-thumb { width: 28px; height: 28px; border: none; background: white; border-radius: 50% }
+
+/* Forced colours take surfaces and shadows away: the panel, its buttons and the slider get edges, and the thumb a colour of the system. */
+@media (forced-colors: active) {
+  .rx2 .r-prompt .rp-popup { outline: 1px solid CanvasText }
+  .rx2 .r-prompt .rp-limit .r-button { border: 1px solid ButtonText }
+  .rx2 .rp-range { border: 1px solid ButtonText }
+  .rx2 .rp-range::-webkit-slider-thumb { background: ButtonText }
+  .rx2 .rp-range::-moz-range-thumb { background: ButtonText }
+  .rx2 .rp-range-lock > .rp-range { border-color: GrayText }
+  .rx2 .rp-range-lock > .rp-range::-webkit-slider-thumb { background: GrayText }
+  .rx2 .rp-range-lock > .rp-range::-moz-range-thumb { background: GrayText }
+  .rx2 .rp-range-lock > svg { color: Canvas }
+}
+
+@container prompt (max-width: 410px) {
+  .rx2 .rp-toolbar .rp-access span { display: none }
+  .rx2 .rp-toolbar .rp-access svg { display: block }
+  .rx2 .rp-toolbar .rp-access { padding: 0 }
+  .rx2 .rp-toolbar .rp-picker { margin-right: 2px; padding-inline: 4px }
+  .rx2 .rp-toolbar .rp-send { margin-left: 2px }
+}
+@container prompt (max-width: 315px) {
+  .rx2 .rp-toolbar .rp-picker span:first-child { display: none }
+}
+@media (pointer: coarse) {
+  .rx2 .r-prompt[data-compact] { --rp-control: 44px }
+  .rx2 .r-prompt .rp-draft { font-size: 16px }
+  .rx2 .rp-preview button { min-width: 32px; height: 32px }
+}
+/* More contrast asked for: the quiet text and the effort's name of the composer at their stronger values. */
+@media (prefers-contrast: more) {
+  .rx2 .r-prompt { --rp-quiet: var(--rp-soft) }
+  /* The 37% detail of a list's other rows takes the secondary ink. */
+  .rx2 .rp-list .rp-item:not([aria-selected=true], :focus, :not([role=option]):hover) .rp-hint,
+  .rx2 .rp-list .rp-item:not([aria-selected=true], :focus, :not([role=option]):hover) .rp-detail { color: var(--rp-secondary, var(--ui-secondary)) }
+  .rx2 .rp-level:where(:not(.rp-level-head *, .r-prompt:not([data-top]) *)) { color: light-dark(#7540db, #bf97ff) }
+}

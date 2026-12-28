@@ -1,0 +1,103 @@
+/* Terminal. It fills the height its container gives. The rows are text in a grid of cells, and --ui-term-cell is the
+   measured width of one. The first 16 colours: --ui-term-N for text on the ground, --ui-term-fill-N behind text. */
+.ui-terminal {
+  --ui-term-font: 400 12px/17px var(--ui-code);
+  --ui-term-pad: 16px;
+  --ui-term-ground: var(--rx-bg);
+  --ui-term-ink: var(--ui-ink);
+  --ui-term-dim: 66%;
+  --ui-term-0: light-dark(#1a1a1a, #8a8a8a);
+  --ui-term-1: light-dark(#b42f29, #ff807b);
+  --ui-term-2: light-dark(#126e46, #5fd38f);
+  --ui-term-3: light-dark(#875000, #e8b45a);
+  --ui-term-4: light-dark(#1f5fc0, #75b4ff);
+  --ui-term-5: light-dark(#8a3aa8, #d79bf2);
+  --ui-term-6: light-dark(#0b6b78, #5cc8d6);
+  --ui-term-7: light-dark(#5f5f5f, #d0d0d0);
+  --ui-term-8: light-dark(#6f6f6f, #929292);
+  --ui-term-9: light-dark(#c93430, #ff9d98);
+  --ui-term-10: light-dark(#0f7a4a, #85e6ad);
+  --ui-term-11: light-dark(#8f5a00, #ffcf7d);
+  --ui-term-12: light-dark(#2a6fd6, #a0ccff);
+  --ui-term-13: light-dark(#9a45ba, #e6bdf8);
+  --ui-term-14: light-dark(#0b7684, #8bdfe9);
+  --ui-term-15: light-dark(#3d3d3d, #fff);
+  --ui-term-fill-0: #000;
+  --ui-term-fill-1: #c93a34;
+  --ui-term-fill-2: #22804d;
+  --ui-term-fill-3: #966410;
+  --ui-term-fill-4: #2f6fd0;
+  --ui-term-fill-5: #a04dbd;
+  --ui-term-fill-6: #187d8b;
+  --ui-term-fill-7: #d0d0d0;
+  --ui-term-fill-8: #757575;
+  --ui-term-fill-9: #ff9d98;
+  --ui-term-fill-10: #85e6ad;
+  --ui-term-fill-11: #ffcf7d;
+  --ui-term-fill-12: #a0ccff;
+  --ui-term-fill-13: #e6bdf8;
+  --ui-term-fill-14: #8bdfe9;
+  --ui-term-fill-15: #fff;
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  justify-self: stretch;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  block-size: 100%;
+  min-block-size: 0;
+  padding-block-start: 8px;
+  overflow: hidden;
+  background: var(--ui-term-ground);
+  color: var(--ui-term-ink);
+  direction: ltr;
+  cursor: text;
+}
+.ui-term-view {
+  position: relative;
+  box-sizing: border-box;
+  padding-inline: var(--ui-term-pad);
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  contain: strict;
+  outline: none;
+  font: var(--ui-term-font);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-synthesis: none;
+  animation: ui-term-placed 1ms;
+}
+@keyframes ui-term-placed { from { --ui-term-placed: 0 } }
+.ui-term-size { overflow: clip; overflow-clip-margin: 0px; user-select: none; -webkit-user-select: none }
+.ui-term-probe { position: absolute; inset-block-start: 0; display: block; inline-size: max-content; visibility: hidden }
+.ui-term-rows { position: absolute; inset-inline: var(--ui-term-pad); block-size: 0 }
+/* Rows lie on each other and are moved to their line. They are not taken out of the flow: WebKit would then see no
+   end of a line between them, and a double click would choose the last word of one with the first word of the next.
+   Letters stay in the order of the cells, so text of the output cannot turn its line around. */
+.ui-term-row { position: relative; block-size: 1lh; margin-block-end: -1lh; overflow: clip; contain: layout style; white-space: pre; unicode-bidi: isolate-override; user-select: text; -webkit-user-select: text }
+.ui-term-char, .ui-term-fill, .ui-term-box { display: inline-block; block-size: 1lh; vertical-align: top }
+.ui-term-char { inline-size: var(--ui-term-cell) }
+/* The letter is 14 high and the line 17: lines and blocks are stretched, so they meet the ones above and below. */
+.ui-term-box { transform: scaleY(1.215) }
+.ui-term-caret { position: absolute; inset-block-start: 0; inset-inline-start: var(--ui-term-pad); block-size: 1lh; user-select: none; -webkit-user-select: none; pointer-events: none }
+.ui-term-cursor { position: absolute; inset: 0 auto auto 0; box-sizing: border-box; block-size: 1lh; overflow: clip; white-space: pre; box-shadow: inset 0 0 0 1px var(--ui-term-ink); color: transparent }
+.ui-term-cursor[data-shape=none] { display: none }
+.ui-terminal[data-focus] .ui-term-cursor[data-shape=block] { background: var(--ui-term-ink); color: var(--ui-term-ground) }
+.ui-terminal[data-focus] .ui-term-cursor[data-shape=line] { box-shadow: inset 0 -2px var(--ui-term-ink) }
+.ui-terminal[data-focus] .ui-term-cursor[data-shape=bar] { box-shadow: inset 2px 0 var(--ui-term-ink) }
+.ui-terminal[data-focus] .ui-term-cursor[data-blink=true] { animation: ui-term-blink 1.06s steps(1) infinite }
+@keyframes ui-term-blink { 50% { opacity: 0 } }
+/* The field that takes the keys lies under the cursor. It shows only what an input method is putting together. */
+.ui-term-input { position: absolute; inset: 0 auto auto 0; box-sizing: border-box; inline-size: var(--ui-term-cell, 1ch); block-size: 1lh; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; resize: none; overflow: hidden; opacity: 0; background: var(--ui-term-ground); color: var(--ui-term-ink); caret-color: transparent; font: inherit; white-space: pre }
+.ui-terminal .ui-term-caret > .ui-term-input:focus-visible { outline: none; box-shadow: none }
+.ui-term-caret[data-composing] > .ui-term-input { inline-size: 24ch; opacity: 1 }
+.ui-term-said { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); user-select: none; -webkit-user-select: none }
+/* The way out for the keyboard. Its place is kept, so the rows do not change with the focus. --ui-term-hint: none where the host shows the text itself. */
+.ui-term-hint { display: var(--ui-term-hint, block); margin: 0; padding: 4px var(--ui-term-pad) 8px; opacity: 0; color: var(--ui-subtle); font: var(--ui-detail); cursor: default; user-select: none; -webkit-user-select: none }
+.ui-terminal[data-focus]:not([data-ended]) > .ui-term-hint { opacity: 1 }
+/* Without a cursor the focus needs a ring. */
+.ui-terminal[data-ended]:has(.ui-term-input:focus-visible) { box-shadow: inset 0 0 0 2px var(--ui-ring, var(--ui-accent)) }
+@media (prefers-reduced-motion: reduce) { .ui-terminal[data-focus] .ui-term-cursor[data-blink=true] { animation: none } }
+@media (prefers-contrast: more) { .ui-terminal { --ui-term-dim: 85%; --ui-term-8: light-dark(#4f4f4f, #b8b8b8); --ui-term-0: light-dark(#000, #b0b0b0) } }

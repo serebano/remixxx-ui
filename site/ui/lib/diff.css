@@ -1,0 +1,90 @@
+/* Diff. The rows stand in a virtual list (virtual-list.css), and diff-lines.css draws a line. */
+.ui-review {
+  --ui-review-head: 39px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  overflow: clip;
+  background: var(--rx-bg);
+}
+.ui-review > .ui-virtual-list { flex: 1; min-block-size: 0; container-type: size }
+.ui-review .ui-virtual-row { overflow-wrap: normal }
+.ui-review .ui-virtual-row > .ui-diff-line[data-kind=gap] { margin-block: 0 }
+/* The numbers stand in the middle of their column. */
+.ui-review .ui-diff-number { padding-inline-end: 3.5px; text-align: center }
+/* The header keeps the width of the view while long lines scroll sideways. */
+.ui-review-head {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  inline-size: 100cqi;
+  block-size: calc(var(--ui-review-head) - 1px);
+  margin-block-end: 1px;
+  padding-inline: 16px 8px;
+  border-block-end: 1px solid var(--ui-hairline);
+  background: var(--rx-bg);
+  /* One more pixel under the line, so nothing shows through it while the header is pinned. */
+  box-shadow: 0 1px var(--rx-bg);
+  font: 430 14px/21px var(--ui-font);
+}
+.ui-review-glyph { display: grid; place-items: center; flex: none; inline-size: 16px; block-size: 16px; color: var(--ui-secondary) }
+.ui-review-name { display: flex; flex: 0 1 auto; gap: 6px; min-inline-size: 0; margin-inline: 8px auto; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ui-ink); font: inherit; text-align: start; cursor: default }
+.ui-review-name:focus-visible, .ui-review .ui-review-action:not(z):focus-visible,
+.ui-review .ui-review-views > button:focus-visible, .ui-review .ui-review-error > button:focus-visible, .ui-review .ui-review-folded > button:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 1px }
+.ui-review .ui-review-hidden:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: -2px }
+.ui-review-label, .ui-review-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-review-label { flex: 0 1 auto }
+.ui-review-path { flex: 0 1000 auto; color: var(--ui-tertiary) }
+.ui-review-counts { display: flex; flex: none; gap: 4px; margin-inline: 8px; font-feature-settings: "tnum", "ss01"; letter-spacing: -.025em }
+.ui-review-counts > [data-kind=added] { color: var(--ui-add) }
+.ui-review-counts > [data-kind=removed] { color: var(--ui-remove) }
+.ui-review-action { display: grid; place-items: center; flex: none; inline-size: 20px; block-size: 20px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ui-tertiary); cursor: default }
+.ui-review-action + .ui-review-action { margin-inline-start: 4px }
+.ui-review-action[aria-disabled=true] { opacity: .4 }
+.ui-review-pins { position: absolute; z-index: 1; inset-block-start: 0; inset-inline: 0; block-size: 0; container-type: inline-size }
+.ui-review-views + .ui-review-pins { inset-block-start: 40px }
+.ui-review-pin { position: absolute; inset-block-start: 0; inset-inline: 0 }
+.ui-review-views { display: flex; flex: none; justify-content: flex-end; gap: 2px; box-sizing: border-box; block-size: 40px; padding: 6px 8px; border-block-end: 1px solid var(--ui-hairline) }
+.ui-review-views > button { padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--ui-secondary); font: 430 13px/20px var(--ui-font); cursor: default }
+.ui-review-views > button[aria-pressed=true] { background: var(--ui-segment); color: var(--ui-ink) }
+/* Side by side: each side wraps its lines, so both stay in view. */
+.ui-review-pair { display: flex; font: 400 12px/var(--ui-diff-row) var(--ui-code) }
+.ui-review-side { display: flex; flex: 1 1 50%; min-inline-size: 0 }
+.ui-review-side + .ui-review-side { border-inline-start: 1px solid var(--ui-hairline) }
+.ui-review-side[data-empty] { background: var(--ui-faint) }
+.ui-review-side > .ui-diff-line { flex: 1 }
+.ui-review-pair > .ui-diff-line[data-kind=gap] { flex: 1 }
+/* The whole path: its start is cut, and the name of the file last. */
+.ui-review-full { display: flex; flex: 0 1 auto; min-inline-size: 0 }
+.ui-review-folder { flex: 0 1000 auto; min-inline-size: 0; overflow: hidden; direction: rtl; text-overflow: ellipsis; white-space: nowrap; color: var(--ui-secondary) }
+.ui-review-full > .ui-review-label { flex: none; max-inline-size: 100% }
+.ui-review-path[data-word] { flex: none }
+/* From change to change. */
+.ui-review-steps { display: flex; flex: none; align-items: center; margin-inline-end: 4px }
+.ui-review-at { margin-inline: 4px 6px; color: var(--ui-secondary); font: 430 13px/20px var(--ui-font); font-variant-numeric: tabular-nums; white-space: nowrap }
+.ui-review-pin [data-ring] { outline: 2px solid var(--ui-accent); outline-offset: 1px }
+@container (max-width: 419px) { .ui-review-at { display: none } }
+/* Unchanged lines that are not shown. */
+.ui-review-hidden { position: sticky; inset-inline-start: 0; display: flex; align-items: center; gap: 8px; box-sizing: border-box; inline-size: 100cqi; block-size: 28px; padding: 0 18px; border: 0; background: linear-gradient(var(--ui-faint), var(--ui-faint)) var(--rx-bg); color: var(--ui-secondary); font: 430 13px/20px var(--ui-font); font-variant-numeric: tabular-nums; text-align: start; cursor: default }
+.ui-review-hidden > * { flex: none }
+/* A folded file says why. The line under the header moves under the reason. */
+.ui-review-head[data-folded] { border-block-end-color: transparent }
+.ui-review-folded { position: sticky; inset-inline-start: 0; display: flex; align-items: center; gap: 8px; box-sizing: border-box; inline-size: 100cqi; min-block-size: 36px; padding: 0 8px 8px 16px; border-block-end: 1px solid var(--ui-hairline); color: var(--ui-secondary); font: 430 13px/20px var(--ui-font); white-space: normal }
+.ui-review-folded > svg { flex: none; align-self: flex-start; margin-block-start: 6px }
+.ui-review-folded > span { flex: 1; min-inline-size: 0; padding-block: 4px; overflow-wrap: anywhere }
+.ui-review-folded > button { flex: none; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--ui-ink); font: inherit; cursor: default }
+.ui-review-image { display: grid; place-items: center; box-sizing: border-box; inline-size: 100cqi; padding: 16px }
+.ui-review-image > img { max-inline-size: 100%; max-block-size: 480px }
+.ui-review-error { position: sticky; inset-inline-start: 0; display: flex; align-items: center; gap: 8px; box-sizing: border-box; inline-size: 100cqi; padding: 8px 16px 8px 40px; color: var(--ui-secondary); font: 430 13px/20px var(--ui-font); white-space: normal }
+.ui-review-error > button { flex: none; padding: 2px 8px; border: 0; border-radius: 6px; background: none; color: var(--rx-link); font: inherit; cursor: default }
+@media (hover: hover) {
+  .ui-review-action:not([aria-disabled=true]):hover, .ui-review-error > button:hover, .ui-review-folded > button:hover { background: var(--ui-faint); color: var(--ui-ink) }
+  .ui-review-hidden:hover { color: var(--ui-ink) }
+  .ui-review-views > button:hover { color: var(--ui-ink) }
+}

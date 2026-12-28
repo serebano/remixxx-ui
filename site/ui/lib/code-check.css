@@ -1,0 +1,10 @@
+@import "./spinner.css";
+/* Code check: a small label, then the characters in the large fixed-width type, then the answers. It takes the
+   width there is; a width of the host wins. */
+:where(.ui-code-check) { inline-size: 100% }
+.ui-code-check { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; box-sizing: border-box; min-inline-size: 0; color: var(--ui-ink) }
+.ui-code-check-label { color: var(--ui-secondary); font: var(--ui-detail) }
+/* One word for a selection: a press takes all of it, and nothing else of the part comes along. */
+.ui-code-check-code { justify-self: start; max-inline-size: 100%; font: 590 40px/48px var(--ui-code); letter-spacing: .12em; overflow-wrap: anywhere; cursor: text; user-select: all; -webkit-user-select: all }
+.ui-code-check > .ui-spoken { user-select: none; -webkit-user-select: none }
+.ui-code-check-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap); margin-block-start: var(--ui-gap) }

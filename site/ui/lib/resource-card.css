@@ -1,0 +1,70 @@
+/* Resource card: a mark or a small picture, a title with a line under it, and buttons at the end. */
+.ui-resource {
+  --ui-resource-line: var(--ui-card-line);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 480px;
+  min-block-size: 66px;
+  padding: 11px 12px;
+  border: 1px solid var(--ui-resource-line);
+  border-radius: 10px;
+  background: var(--ui-card-head);
+  color: var(--ui-ink);
+  font: 430 14px/20px var(--ui-font);
+}
+.ui-resource[data-wide] { max-inline-size: none }
+/* A file: the icon alone, on a raised card. */
+.ui-resource[data-media=glyph] { min-block-size: 66.5px; gap: 12px; padding-inline: 16px 12px; border-color: color-mix(in srgb, var(--ui-ink) 20%, var(--rx-bg)); border-radius: 16px; background: light-dark(var(--ui-card-head), color-mix(in srgb, var(--ui-ink) 12.6%, var(--rx-bg))) }
+/* A site or an app: a half-pixel line, and the icon on a tile. */
+.ui-resource[data-media=tile] { padding-inline: 11.5px; min-block-size: 64.5px; border-width: .5px; border-color: color-mix(in srgb, var(--ui-ink) 19.5%, var(--rx-bg)) }
+.ui-resource-open { position: absolute; z-index: -1; inset: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: default }
+.ui-resource-open:not(:disabled):hover { background: color-mix(in srgb, var(--ui-ink) 3%, transparent) }
+.ui-resource-open:not(:disabled):active { background: color-mix(in srgb, var(--ui-ink) 5%, transparent) }
+.ui-resource-open:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: -2px }
+.ui-resource:has(> .ui-resource-open:disabled) > :not(.ui-resource-actions) { opacity: .5 }
+/* A press on the text or the mark goes to the button under them. */
+.ui-resource > .ui-resource-media, .ui-resource > .ui-resource-text { pointer-events: none }
+.ui-resource-media { flex: none; display: grid; place-items: center }
+[data-media=picture] > .ui-resource-media { box-sizing: border-box; inline-size: 60px; block-size: 40px; overflow: hidden; border: 1px solid var(--ui-resource-line); border-radius: 8px; background: var(--rx-bg) }
+.ui-resource-media > img, .ui-resource-media > video, .ui-resource-media > canvas { display: block; inline-size: 100%; block-size: 100%; object-fit: cover }
+[data-media=glyph] > .ui-resource-media { inline-size: 24px; block-size: 24px }
+[data-media=tile] > .ui-resource-media { inline-size: 40px; block-size: 40px; border-radius: 10px; background: light-dark(var(--rx-bg), color-mix(in srgb, #000 14%, var(--rx-bg))) }
+.ui-resource-text { flex: 1; display: grid; min-inline-size: 0 }
+.ui-resource-title, .ui-resource-note > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-resource-title { font-weight: 510 }
+.ui-resource-note { display: flex; align-items: center; gap: 4px; min-inline-size: 0; color: var(--ui-secondary); font: 430 13px/20px var(--ui-font) }
+.ui-resource-note > svg { flex: none }
+[data-media=picture] > .ui-resource-text { margin-block-end: 3px }
+[data-media=tile] > .ui-resource-text { margin-block-start: 1px }
+[data-media=picture] > .ui-resource-text > .ui-resource-note { line-height: 17px }
+.ui-resource-actions { flex: none; display: flex; align-items: center; gap: 8px }
+.rx2 .ui-resource-actions .r-button:not(.r-only) { min-height: 28px; padding: 0 9px; gap: 4px; border-radius: 10px; font: 430 13px/20px var(--ui-font) }
+.rx2 .ui-resource-actions > .r-button.r-only:where(:not([data-tone=capsule])) { --ui-control: 36px; border-radius: 50% }
+/* A button with its menu button: one box with a line around it. */
+.rx2 .ui-resource-actions > .rk-joined { --rk-h: 32px; --rk-press: calc((28px - var(--ui-card-press)) / 2) 0; min-height: 28px; border-radius: 10px; background: color-mix(in srgb, var(--ui-ink) 7.8%, var(--rx-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-ink) 15%, var(--rx-bg)) }
+.rx2 .ui-resource-actions > .rk-joined:not(.rk-path) { gap: 0; padding: 0 }
+.rx2 .ui-resource-actions > .rk-joined .r-button { --ui-menu-rim: 0px; min-width: 31px; min-height: 28px; padding: 0 3.5px 0 9.5px; border-radius: inherit }
+.rx2 .ui-resource-actions > .rk-joined > .r-button:last-child:not(.r-only) { padding-inline-end: 9px }
+.rx2 .ui-resource-actions > .rk-joined :is(.r-button, .r-menu-root > .r-button).r-only { inline-size: 25px; padding: 0 }
+/* A card keeps its small buttons on touch too. They take a press over the height of other controls. */
+.ui-resource-actions { --ui-card-press: max(28px, var(--ui-control)) }
+.rx2 .ui-resource-actions .r-button:not([popover] *) { position: relative }
+.rx2 .ui-resource-actions .r-button:not([popover] *)::after { content: ""; position: absolute; inset: calc((28px - var(--ui-card-press)) / 2) 0 }
+.rx2 .ui-resource-actions > .r-button.r-only::after { inset: min(0px, (36px - var(--ui-card-press)) / 2) }
+.rx2 .ui-resource-actions > .r-button.r-only[data-tone=capsule]::after { inset: 0 } /* 44 by itself on touch */
+/* The one button of a file comes with the pointer or the focus. */
+@media (hover: hover) {
+  [data-media=glyph] > .ui-resource-actions { opacity: 0; transition: opacity var(--ui-motion-fast) var(--ui-ease) }
+  .ui-resource[data-media=glyph]:hover > .ui-resource-actions, .ui-resource[data-media=glyph]:focus-within > .ui-resource-actions { opacity: 1 }
+}
+/* Cards that follow something in a message stand a little closer than text. */
+.ui-message-body > * + .ui-thread-content:has(> .ui-resource:not([data-wide])) { margin-block-start: 12px }
+/* In a narrow place the buttons go under the text. */
+.ui-resource[data-wide] { flex-wrap: wrap }
+.ui-resource[data-wide] > .ui-resource-text { flex-basis: 120px }
+@media (forced-colors: active) { .ui-resource-open:hover { background: none; outline: 1px solid Highlight; outline-offset: -1px } }

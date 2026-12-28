@@ -1,0 +1,33 @@
+@import "./slider.css";
+/* Range slider: two range inputs on each other. The first one draws the line, bright between the thumbs. Only the thumbs take the pointer. */
+:where(.ui-range-slider > .ui-slider-input) { position: relative; background: none; pointer-events: none }
+:where(.ui-range-slider > .ui-slider-input:first-child) {
+  --ui-range-a: calc(var(--ui-slider-thumb) / 2 + var(--ui-range-from) * (100% - var(--ui-slider-thumb))); --ui-range-b: calc(var(--ui-slider-thumb) / 2 + var(--ui-range-to) * (100% - var(--ui-slider-thumb)));
+  background: linear-gradient(var(--ui-slider-to), var(--ui-slider-off) var(--ui-range-a), var(--ui-slider-on) var(--ui-range-a) var(--ui-range-b), var(--ui-slider-off) var(--ui-range-b)) center / calc(100% - 2 * var(--ui-slider-bleed)) 2px no-repeat;
+}
+:where(.ui-range-slider > .ui-slider-input[data-top]) { z-index: 1 }
+:where(.ui-range-slider > .ui-slider-input)::-webkit-slider-thumb { pointer-events: auto; cursor: pointer }
+:where(.ui-range-slider > .ui-slider-input)::-moz-range-thumb { pointer-events: auto; cursor: pointer }
+:where(.ui-range-slider > .ui-slider-input:disabled)::-webkit-slider-thumb { cursor: default }
+:where(.ui-range-slider > .ui-slider-input:disabled)::-moz-range-thumb { cursor: default }
+/* Both thumbs on one value between the ends. With a pointer that is fine the thumb on top is cut to its own side, the start for the
+   first and the end for the second, and the other one is taken beside it. */
+:where(.ui-range-slider) { --ui-range-way: 1 }
+:where(.ui-range-slider:dir(rtl)) { --ui-range-way: -1 }
+@media not (pointer: coarse) {
+  :where(.ui-range-slider[data-tied] > .ui-slider-input[data-top]:first-child:dir(ltr))::-webkit-slider-thumb,
+  :where(.ui-range-slider[data-tied] > .ui-slider-input[data-top]:nth-child(2):dir(rtl))::-webkit-slider-thumb { clip-path: inset(-4px 50% -4px -4px) }
+  :where(.ui-range-slider[data-tied] > .ui-slider-input[data-top]:first-child:dir(rtl))::-webkit-slider-thumb,
+  :where(.ui-range-slider[data-tied] > .ui-slider-input[data-top]:nth-child(2):dir(ltr))::-webkit-slider-thumb { clip-path: inset(-4px -4px -4px 50%) }
+  :where(.ui-range-slider[data-tied] > .ui-slider-input[data-top]:first-child:dir(ltr))::-moz-range-thumb,
+  :where(.ui-range-slider[data-tied] > .ui-slider-input[data-top]:nth-child(2):dir(rtl))::-moz-range-thumb { clip-path: inset(-4px 50% -4px -4px) }
+  :where(.ui-range-slider[data-tied] > .ui-slider-input[data-top]:first-child:dir(rtl))::-moz-range-thumb,
+  :where(.ui-range-slider[data-tied] > .ui-slider-input[data-top]:nth-child(2):dir(ltr))::-moz-range-thumb { clip-path: inset(-4px -4px -4px 50%) }
+}
+/* A finger: the two thumbs of 44 stand side by side, meeting in the middle of the disc, and each draws its half where the disc was. */
+@media (pointer: coarse) {
+  :where(.ui-range-slider[data-tied] > .ui-slider-input) { --ui-range-side: calc(var(--ui-range-way) * (var(--ui-slider-hit) / 2 - .5px)); --ui-slider-at: calc(50% + var(--ui-range-side)) }
+  :where(.ui-range-slider[data-tied] > .ui-slider-input:nth-child(2)) { --ui-range-side: calc(var(--ui-range-way) * (.5px - var(--ui-slider-hit) / 2)) }
+  :where(.ui-range-slider[data-tied] > .ui-slider-input)::-webkit-slider-thumb { transform: translateX(calc(-1 * var(--ui-range-side))) }
+  :where(.ui-range-slider[data-tied] > .ui-slider-input)::-moz-range-thumb { transform: translateX(calc(-1 * var(--ui-range-side))) }
+}

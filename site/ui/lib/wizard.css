@@ -1,0 +1,168 @@
+/* Wizard. Steps on the side, the page of the current step, the progress of its work, then the buttons.
+   It fills the height its container gives and grows with its content when the container has none.
+   The buttons are .r-button from ui.css. Sizes are the measured settings parts: heading, rows, 6 px bar. */
+.ui-wizard {
+  --ui-wizard-gap: calc(var(--ui-unit) * 2);
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
+  box-sizing: border-box;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  container: ui-wizard / inline-size;
+  background: var(--rx-bg);
+  color: var(--ui-ink);
+  font: var(--ui-text);
+}
+.ui-wizard-steps {
+  grid-area: 1 / 1 / 3 / 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-row-gap);
+  box-sizing: border-box;
+  inline-size: var(--ui-sidebar);
+  margin: 0;
+  padding: var(--ui-panel) var(--ui-wizard-gap);
+  overflow: hidden auto;
+  list-style: none;
+  background: var(--rx-side);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ui-wizard-step {
+  display: flex;
+  position: relative; /* Holds the spoken text, which would otherwise make the page around a scrolling list longer. */
+  align-items: center;
+  gap: var(--ui-wizard-gap);
+  min-block-size: var(--ui-row);
+  padding-inline: var(--ui-wizard-gap);
+  border-radius: var(--ui-radius);
+  color: var(--ui-subtle);
+  font: var(--ui-small);
+}
+.ui-wizard-step[aria-current] { background: var(--rx-selected); color: var(--ui-ink) }
+.ui-wizard-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-wizard-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: calc(var(--ui-icon) + var(--ui-unit));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--ui-strong-stroke);
+  font: var(--ui-detail);
+  font-variant-numeric: tabular-nums;
+}
+.ui-wizard-step[aria-current] > .ui-wizard-mark { background: var(--ui-ink); box-shadow: none; color: var(--rx-bg) }
+/* Done is a check and skipped a dash, drawn with borders: no icon path is repeated here. */
+.ui-wizard-step[data-status] > .ui-wizard-mark::before { content: ""; box-sizing: border-box; border: 0 solid; border-block-end-width: 1.5px }
+.ui-wizard-step[data-status=done] > .ui-wizard-mark::before {
+  inline-size: 30%;
+  block-size: 50%;
+  border-right-width: 1.5px;
+  border-color: var(--rx-ok);
+  transform: translateY(-12%) rotate(45deg);
+}
+.ui-wizard-step[data-status=skipped] > .ui-wizard-mark::before { inline-size: 40% }
+.ui-wizard-spoken { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+
+.ui-wizard-page {
+  grid-area: 1 / 2 / 3 / 3;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+  padding: calc(var(--ui-panel) * 2) max(var(--ui-panel), (100% - var(--ui-thread)) / 2) 0;
+}
+.ui-wizard-heading { margin: 0; font: var(--ui-title); font-weight: 400; outline: none }
+.ui-wizard-hint { margin: calc(var(--ui-unit) * 1.5) 0 0; color: var(--ui-subtle) }
+/* Wider than its column by one unit on each side, so the focus ring of a field is not cut. */
+.ui-wizard-body { min-block-size: 0; margin-inline: calc(var(--ui-unit) * -1); padding: var(--ui-panel) var(--ui-unit); overflow: hidden auto }
+.ui-wizard-content[hidden] { display: none }
+
+/* The place of the bar and its hint is kept in every state, so nothing moves when work starts or ends. */
+.ui-wizard-status {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: var(--ui-wizard-gap);
+  min-block-size: calc(var(--ui-unit) * 7.5);
+  padding-block-end: calc(var(--ui-unit) * 3);
+}
+.ui-wizard-bar {
+  block-size: calc(var(--ui-unit) * 1.5);
+  border-radius: var(--ui-pill, 99px);
+  background: var(--ui-stroke);
+  overflow: clip;
+}
+.ui-wizard-bar[hidden], .ui-wizard-task[hidden] { display: block; visibility: hidden }
+.ui-wizard[data-status=error] .ui-wizard-bar, .ui-wizard[data-status=error] .ui-wizard-task { display: none }
+/* Only transform moves, so a value that arrives twenty times a second costs no layout. */
+.ui-wizard-bar > span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--rx-action);
+  transform: translateX(calc((var(--ui-wizard-value) - 100%) * var(--ui-wizard-way, 1)));
+  transition: transform var(--ui-motion-fast, .12s) linear;
+}
+.ui-wizard-bar:dir(rtl) { --ui-wizard-way: -1 }
+.ui-wizard-bar[hidden] > span { transition: none }
+.ui-wizard-bar[data-unknown] > span { inline-size: 40%; transition: none; animation: ui-wizard-run calc(var(--ui-motion, .2s) * 6) linear infinite }
+@keyframes ui-wizard-run {
+  from { transform: translateX(calc(-100% * var(--ui-wizard-way, 1))) }
+  to { transform: translateX(calc(250% * var(--ui-wizard-way, 1))) }
+}
+.ui-wizard-task {
+  min-block-size: 1lh;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ui-subtle);
+  font: var(--ui-detail);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-wizard-error { margin: 0; color: var(--rx-danger); font: var(--ui-small) }
+
+/* What does not fit on one line goes to the next, with the main button always last and at the end. */
+.ui-wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-wizard-gap);
+  padding-block: calc(var(--ui-unit) * 3);
+  border-block-start: 1px solid var(--ui-stroke);
+}
+.ui-wizard-invalid { flex: 1 1 calc(var(--ui-unit) * 40); min-inline-size: 0; margin: 0; color: var(--ui-subtle); font: var(--ui-detail); text-align: end }
+.ui-wizard-invalid:empty { flex-basis: 0 }
+.ui-wizard .ui-wizard-actions > .r-button { flex: none; max-inline-size: 100%; white-space: normal }
+.ui-wizard .ui-wizard-actions > [data-action=back] { margin-inline-end: auto }
+.ui-wizard .ui-wizard-actions > .r-button[hidden] { display: none }
+/* A locked button keeps focus, so it is aria-disabled and not disabled. It looks like a disabled one. */
+.ui-wizard .ui-wizard-actions > .r-button[aria-disabled=true],
+.ui-wizard .ui-wizard-actions > .r-button[aria-disabled=true]:is(:hover, :active) { opacity: .4; box-shadow: none; cursor: default }
+
+/* Narrow, as in a sheet: the steps become one line above the page. */
+@container (inline-size < 640px) {
+  .ui-wizard-steps { grid-area: 1 / 1 / 2 / 3; flex-flow: row wrap; inline-size: auto; padding-block: var(--ui-wizard-gap); overflow: visible }
+  .ui-wizard-step { box-sizing: border-box; max-inline-size: 100% }
+  .ui-wizard-page { grid-area: 2 / 1 / 3 / 3; padding-block-start: var(--ui-panel) }
+}
+/* Inside the page of an app the steps are a list in that page: a second sidebar, with the background of the page and a line towards
+   the step, under the steps when the wizard is narrow. Where the wizard is the window, its steps are the first sidebar and keep the
+   grey: in a window body with no sidebar before it, in a dialog or a popover, and with data-place=window. data-place=page says
+   the opposite. The line asks the wizard for its width: a host that lays out the parts itself (display: contents, or
+   container-type: normal) has places of its own for them, and gets no line across its panel. */
+:where(.r-window-body, .ui-page) :where(.ui-wizard:not([data-place=window], :is(dialog, [popover]) *, .r-window-body:not(.r-sidebar ~ *) *)) > .ui-wizard-steps,
+:where(.ui-wizard[data-place=page]) > .ui-wizard-steps {
+  background: var(--rx-bg);
+  @container ui-wizard (inline-size >= 640px) { border-inline-end: 1px solid var(--ui-stroke) }
+  @container ui-wizard (inline-size < 640px) { border-block-end: 1px solid var(--ui-stroke) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-wizard-bar > span { transition: none }
+  .ui-wizard-bar[data-unknown] > span { inline-size: 100%; animation: none; transform: none; opacity: .4 }
+}

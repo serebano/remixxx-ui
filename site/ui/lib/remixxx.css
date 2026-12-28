@@ -1,0 +1,93 @@
+/* Remixxx macOS · shared review system 1.0 */
+:root{
+ color-scheme:light dark;
+ --rx-bg:light-dark(#fff,#181818);--rx-side:light-dark(#f5f5f5,#202020);
+ --rx-panel:light-dark(#f3f3f3,#242424);--rx-field:light-dark(#f7f7f7,#1f1f1f);
+ --rx-selected:light-dark(#e6e6e6,#313131);--rx-hover:light-dark(#ededed,#2b2b2b);
+ --rx-border:light-dark(#e7e7e7,#353535);--rx-text:light-dark(#1a1a1a,#fff);
+ --rx-muted:light-dark(#686868,#aeaeae);--rx-action:light-dark(#225fbe,#2c67c5);
+ --rx-link:light-dark(#1766c8,#75b4ff);--rx-ok:light-dark(#126e46,#48d882);
+ --rx-warn:light-dark(#934c08,#ffbf60);--rx-danger:light-dark(#b42f29,#ff807b);
+ --rx-tint:color-mix(in srgb,var(--rx-link) 12%,var(--rx-bg));
+ --rx-font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+ --rx-body:14px;--rx-label:13px;--rx-small:12px;--rx-title:22px;
+ --rx-control:28px;--rx-corner:7px;--rx-radius:12px;
+ --rx-gap:8px;--rx-pad:16px;--rx-page:clamp(12px,2vw,24px);
+}
+html[data-rx=overview]{color-scheme:light}
+html[data-rx=overview][style*="--canvas: #181818"],html[data-rx=safety][data-theme=dark]{color-scheme:dark}
+html[data-rx=safety][data-theme=light]{color-scheme:light}
+html[data-rx] body{background:var(--rx-bg);color:var(--rx-text);font:var(--rx-body)/1.45 var(--rx-font);font-variant-numeric:tabular-nums}
+html[data-rx=overview] body{background:var(--sidebar);color:var(--primary)}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx){
+ color-scheme:inherit;--bg:var(--rx-bg);--base:var(--rx-bg);--fg:var(--rx-text);--side:var(--rx-side);
+ --panel:var(--rx-panel);--box:var(--rx-panel);--line:var(--rx-border);--edge:var(--rx-border);--soft:var(--rx-selected);
+ --dim:var(--rx-muted);--sub:var(--rx-muted);--sel:var(--rx-tint);--blue:var(--rx-link);--sky:var(--rx-link);
+ --ok:var(--rx-ok);--green:var(--rx-ok);--amber:var(--rx-warn);--code:var(--rx-field);--radius:var(--rx-radius);--gap:var(--rx-pad);
+ font:var(--rx-body)/1.45 var(--rx-font);color:var(--rx-text)
+}
+#rxreview .rx{--ink:var(--rx-text)}
+html[data-rx=chat] body{--edge:var(--rx-border);--paper:var(--rx-bg);--soft:var(--rx-side);--dim:var(--rx-muted);--sel:var(--rx-selected);--blue:var(--rx-link);--green:var(--rx-ok);--warn:var(--rx-warn)}
+html[data-rx=prompts] body{--l:var(--rx-border);--a:var(--rx-link)}
+html[data-rx] :is(#rxstore,#rxAgent,#rxreview .rx,#chooser,.mock,[data-rx-ui]) :is(button,select,input,textarea,.btn){
+ font-family:var(--rx-font);font-size:var(--rx-label);line-height:18px;box-sizing:border-box;max-width:100%
+}
+html[data-rx] :is(#rxstore,#rxAgent,#rxreview .rx,#chooser,.mock,[data-rx-ui]) :is(button,select,input[type=text],.btn):not(.tile,.card,.row,.stat,.branch,.leaf,.item,.link,.fold,.project,.tool,.toggle,.flat,.thumb,.tag,.panel,.ico,.nav-link,.btn-ghost){
+ min-height:var(--rx-control);border-radius:var(--rx-corner);padding:4px 10px;font-weight:500;vertical-align:middle
+}
+html[data-rx] :is(#rxstore,#rxAgent,#rxreview .rx,#chooser,.mock,[data-rx-ui]) :is(button.primary,button.cta,button.hot,.rx-primary){
+ background:var(--rx-action)!important;color:#fff!important;border-color:transparent;box-shadow:none
+}
+html[data-rx] :is(button,select,input,textarea,a):focus-visible{outline:2px solid var(--rx-link);outline-offset:2px}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx,[data-rx-ui]) :is(.panel,.tile,.card,.box,.pane,figure,.composer,.compose){border-radius:var(--rx-radius);border-color:var(--rx-border)}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx,[data-rx-ui]) :is(.flex,.rxline,.fields,.group){gap:var(--rx-gap)}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx,[data-rx-ui]) :is(.grid,.split,.cols){gap:var(--rx-pad)}
+html[data-rx] :is(#rxAgent .stage,#rxstore .stage,#rxreview .rx main,[data-rx-ui] article){padding:var(--rx-page)}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx,[data-rx-ui]) :is(h1,.page-title),html[data-rx] #rxreview .rx h2{font:600 var(--rx-title)/1.25 var(--rx-font);letter-spacing:-.5px}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx,[data-rx-ui]) :is(h3,.section-title){font:600 15px/1.35 var(--rx-font)}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx,[data-rx-ui]) small{font:400 var(--rx-small)/1.4 var(--rx-font);color:var(--rx-muted)}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx,[data-rx-ui]) :is(.good,.ok){color:var(--rx-ok)}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx,[data-rx-ui]) .warn{color:var(--rx-warn)}
+html[data-rx] :is(#rxAgent,#rxstore,#rxreview .rx,[data-rx-ui]) .bubble{background:light-dark(#2155a0,#193e75);color:#fff;border-radius:16px 16px 4px 16px;padding:12px 16px}
+html[data-rx] #rxreview .rx :is(.bar,.flex){gap:8px}
+html[data-rx] #rxreview .rx .bar{min-height:48px;padding:8px 16px}
+html[data-rx] #rxreview .rx .pair{grid-template-columns:minmax(88px,35%) minmax(0,1fr);align-items:baseline}
+html[data-rx] #rxreview .rx .pair select{width:100%}
+html[data-rx] #rxreview .rx .chip{font-size:12px}
+html:is([data-rx=apps],[data-rx=prompts],[data-rx=compare],[data-rx=templates],[data-rx=home]) :is(nav,aside,#chooser){background:var(--rx-side);color:var(--rx-text)}
+html:is([data-rx=apps],[data-rx=prompts],[data-rx=compare],[data-rx=home]) :is(header,td,th,main,figure,article,aside){border-color:var(--rx-border);color:var(--rx-text)}
+html:is([data-rx=apps],[data-rx=prompts],[data-rx=compare],[data-rx=home]) :is(p,label,small,footer),html[data-rx] #chooser p{color:var(--rx-muted)}
+html:is([data-rx=apps],[data-rx=prompts],[data-rx=compare],[data-rx=home]) a{color:var(--rx-link)}
+html:is([data-rx=apps],[data-rx=prompts],[data-rx=compare],[data-rx=home]) :is(button,select,input,textarea),html[data-rx] #chooser button{background:var(--rx-panel);color:var(--rx-text);border:1px solid var(--rx-border)}
+html:is([data-rx=apps],[data-rx=prompts],[data-rx=compare],[data-rx=home]) :is(.on,.active,button:hover),html[data-rx] #chooser button[aria-pressed=true]{background:var(--rx-selected);color:var(--rx-text)}
+html[data-rx=apps] main{background:var(--rx-bg)}
+html[data-rx=apps] aside div{background:var(--rx-selected);color:var(--rx-text)}
+html[data-rx=apps] em,html[data-rx=prompts] em{background:var(--rx-tint);color:var(--rx-link)}
+html[data-rx=prompts] nav button{background:transparent;border-color:transparent;color:var(--rx-text)}
+html[data-rx=prompts] nav button.on{background:var(--rx-selected)}
+html[data-rx=prompts] :is(.panel,.card,.card.on),html[data-rx=apps] figure{background:var(--rx-panel);color:var(--rx-text)}
+html[data-rx=prompts] :is(.body,.panel){padding:var(--rx-pad)}
+html[data-rx=prompts] :is(input,textarea,select,pre){background:var(--rx-field);color:var(--rx-text)}
+html[data-rx=prompts] header{height:auto;min-height:48px;padding:8px 0}
+html[data-rx=prompts] :is(.step,.art){background:var(--rx-tint);color:var(--rx-link)}
+html[data-rx=compare] :is(section,figure,dialog){background:var(--rx-panel);color:var(--rx-text);border-color:var(--rx-border)}
+@media(max-width:600px){html[data-rx] :is(#rxreview .rx .grid,#rxreview .rx .split){grid-template-columns:1fr}html[data-rx] #rxreview .rx .pair{grid-template-columns:1fr;gap:4px}}
+@media(pointer:coarse){:root{--rx-control:44px}}
+html[data-rx] :is(#rxstore,#rxAgent) .seg{background:var(--rx-side);border:1px solid var(--rx-border);padding:3px;gap:2px;border-radius:9px}
+html[data-rx] :is(#rxstore,#rxAgent) .seg button[aria-pressed=true]{background:var(--rx-selected);color:var(--rx-text);box-shadow:none;font-weight:600}
+html[data-rx] :is(#rxstore,#rxAgent,#rxreview .rx) button:not([class]),html[data-rx] :is(#rxstore,#rxAgent,#rxreview .rx) select{border:1px solid var(--rx-border);background:var(--rx-panel);color:var(--rx-text)}
+html[data-rx] :is(#rxstore,#rxAgent,#rxreview .rx) .seg button:not([class]){background:transparent;border-color:transparent}
+html[data-rx] :is(#rxstore,#rxAgent) .seg button[aria-pressed=true]:not([class]){background:var(--rx-selected)}
+html[data-rx=chat] .fields{gap:12px}
+html[data-rx=chat] .item .stats{font-variant-numeric:tabular-nums}
+html[data-rx=home] body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+html[data-rx=home] .toolbar{display:flex;min-height:48px;align-items:center;padding:8px 16px;gap:12px;flex-wrap:wrap;background:var(--rx-side);border-bottom:1px solid var(--rx-border)}
+html[data-rx=home] .toolbar select{min-width:0;max-width:100%;flex:0 1 300px}
+html[data-rx=home] .toolbar a{font-size:13px;text-decoration:none}
+html[data-rx=home] .toolbar a:hover{text-decoration:underline}
+html[data-rx=home] .toolbar strong{margin-right:auto;font-size:14px}
+html[data-rx=home] iframe{border:0;height:100%;width:100%;background:var(--rx-bg);display:block}
+html[data-rx=home] button{cursor:pointer}
+html[data-rx=home] button:hover{background:var(--rx-selected)}
+html[data-rx=home] .mark{display:inline-block;height:12px;width:12px;background:#ff6159;border-radius:50%;box-shadow:20px 0 #ffbd44,40px 0 #29c840;margin-right:44px}
+@media(max-width:760px){html[data-rx=home] .toolbar{gap:8px;padding:8px}html[data-rx=home] .toolbar select{order:4;flex:1 1 100%}html[data-rx=home] .mark{display:none}}

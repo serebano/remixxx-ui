@@ -1,0 +1,38 @@
+@import "./progress.css";
+@import "./log-block.css";
+/* Status block: the mark, then one column with the headline, up to three lines, a free place, progress, buttons and the log. */
+.ui-status { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 calc(var(--ui-gap) + var(--ui-unit)); align-items: start; min-inline-size: 0; color: var(--ui-ink); font: var(--ui-text) }
+/* One colour per tone, and only on the mark. It stands on the line of the headline. ui.css colours any [data-tone],
+   so the block says its ink again. */
+.rx2 .ui-status[data-tone] { color: var(--ui-ink) }
+.ui-status-mark { display: grid; place-items: center; block-size: 1lh; color: var(--ui-subtle); font: var(--ui-section) }
+.ui-status[data-tone=error] > .ui-status-mark { color: var(--rx-danger) }
+.ui-status[data-tone=warning] > .ui-status-mark { color: var(--rx-warn) }
+.ui-status:is([data-tone=question], [data-tone=running]) > .ui-status-mark { color: var(--rx-link) }
+.ui-status[data-tone=done] > .ui-status-mark { color: var(--rx-ok) }
+.ui-status-text, .ui-status-body, .ui-status-say { display: grid; gap: var(--ui-gap); min-inline-size: 0 }
+.ui-status-text { justify-items: start }
+.ui-status-body { justify-self: stretch }
+.ui-status-title { margin: 0; border-radius: var(--ui-unit); font: var(--ui-section); overflow-wrap: anywhere }
+.ui-status-title:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px }
+.ui-status-line { margin: 0; max-inline-size: 64ch; color: var(--ui-subtle); overflow-wrap: anywhere }
+/* What a host puts between the text and the buttons is as wide as the text. */
+.ui-status-slot, .ui-status-body > .ui-progress { min-inline-size: 0; margin-block-start: var(--ui-unit) }
+.ui-status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap); margin-block-start: var(--ui-unit) }
+/* Compact: one row inside a list or above a message field. The buttons go under the text, in line with it, when there is no room. */
+.ui-status[data-compact] { gap: 0 var(--ui-gap); font: var(--ui-small) }
+.ui-status[data-compact] > .ui-status-mark { block-size: var(--ui-control); font: inherit }
+.ui-status[data-compact] > .ui-status-text { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--ui-gap); min-block-size: var(--ui-control) }
+/* The first line stands on the middle of the mark, also over more lines, a progress or buttons that went under. */
+.ui-status[data-compact] .ui-status-body { flex: 1 1 calc(var(--ui-sidebar)); gap: var(--ui-unit); padding-block: calc((var(--ui-control) - 1lh) / 2) }
+.ui-status[data-compact] .ui-status-say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--ui-gap) }
+.ui-status[data-compact] .ui-status-title { color: var(--ui-ink); font: var(--ui-label) }
+.ui-status[data-compact] .ui-status-line { max-inline-size: none }
+.ui-status[data-compact] .ui-status-actions { flex: none; margin-block-start: 0 }
+/* Strip: one line at an edge of a pane, with a rule between them. Its sentence is plain text, and the mark is small. */
+.ui-status[data-strip] { padding: 0 var(--ui-pad); border-block-end: 1px solid var(--ui-hairline) }
+.ui-status[data-strip=below] { border-block-start: 1px solid var(--ui-hairline); border-block-end: 0 }
+.ui-status[data-strip] .ui-status-title { font: inherit }
+.ui-status[data-strip] .ui-status-body { flex-basis: 200px }
+/* Under the sentence in a narrow pane the buttons do not touch the rule; on one line the strip keeps its height. */
+.ui-status[data-strip] .ui-status-actions { padding-block: 2px }

@@ -1,0 +1,27 @@
+/* Card grid: a picture on a quiet box of 7 by 5, the name under it and a word on its kind. As many columns as fit. */
+.ui-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ui-card-min, 240px)), var(--ui-card-max, 1fr))); gap: 40px 24px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; color: var(--ui-ink); font: 400 14px/20px var(--ui-font); text-align: center }
+.ui-card { position: relative; display: flex; flex-direction: column; min-inline-size: 0 }
+.ui-card-main { display: block; inline-size: 100%; margin: 0; padding: 0 0 8px; border: 0; border-radius: 20px; background: none; color: inherit; font: inherit; text-align: inherit; cursor: default }
+.ui-card-main:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 2px }
+.ui-card-main:disabled { opacity: .4 }
+.ui-card-picture { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 7 / 5; overflow: hidden; border-radius: 20px; background: light-dark(color-mix(in srgb, var(--ui-ink) 4%, transparent), rgb(0 0 0 / .17)) }
+.ui-card-picture > img, .ui-card-picture > video { display: block; max-inline-size: 100%; max-block-size: 100%; object-fit: contain }
+.ui-card-main:not(:disabled):hover > .ui-card-picture { background: light-dark(color-mix(in srgb, var(--ui-ink) 7%, transparent), rgb(0 0 0 / .27)) }
+.ui-card-main[aria-current] > .ui-card-picture { box-shadow: inset 0 0 0 2px var(--ui-blue) }
+.ui-card-label { display: block; margin-block-start: 12px; padding-inline: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-card-note { padding-inline: 8px; color: var(--ui-secondary); font: 400 12px/16px var(--ui-font) }
+/* The menu of a card shows while the pointer or the focus is on the card, and always where nothing can hover. */
+.ui-card-actions { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; display: flex; gap: 4px; opacity: 0; transition: opacity var(--ui-motion-fast) var(--ui-ease) }
+.ui-card:hover > .ui-card-actions, .ui-card:focus-within > .ui-card-actions, .ui-card-actions:has([aria-expanded=true]) { opacity: 1 }
+@media (hover: none) { .ui-card-actions { opacity: 1 } }
+/* Framed: the card is one button with a border, and its content stands in the middle. */
+.ui-cards[data-look=frame] { gap: 16px }
+.ui-cards[data-look=frame] .ui-card-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; min-block-size: 226px; padding: 17px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--ui-hairline); font: 500 13px/19px var(--ui-font) }
+.ui-cards[data-look=frame] .ui-card-main:not(:disabled):hover { background: color-mix(in srgb, var(--ui-ink) 3%, transparent) }
+.ui-cards[data-look=frame] .ui-card-main[aria-current] { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-ink) 16%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ui-ink) 16%, transparent) }
+.ui-cards[data-look=frame] .ui-card-picture { aspect-ratio: auto; overflow: visible; border-radius: 0; background: none }
+.ui-cards[data-look=frame] .ui-card-main[aria-current] > .ui-card-picture { box-shadow: none }
+.ui-cards[data-look=frame] .ui-card-main:not(:disabled):hover > .ui-card-picture { background: none }
+.ui-cards[data-look=frame] .ui-card-label { max-inline-size: 100%; padding-inline: 0 }
+.ui-cards[data-look=frame] .ui-card-note { margin-block-start: 4px; padding-inline: 0; font: var(--ui-small) }
+@media (forced-colors: active) { .ui-card-picture { border: 1px solid CanvasText } .ui-card-main[aria-current] > .ui-card-picture { border-color: Highlight } }

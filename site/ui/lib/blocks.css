@@ -1,0 +1,124 @@
+/* Preview blocks inherit the Remixxx palette and use the library controls. */
+.rk-row, .rk-stack, .rk-scroll {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  color: var(--rx-text);
+  font: 430 13px/18px var(--rx-font);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.rk-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.rk-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: min(100%, 420px);
+  margin: auto;
+}
+.rk-row > :where(.r-button), .rk-row > :where(.r-segments), .rk-row > :where(.r-select), .rk-stack > .r-segments { max-width: 100%; }
+.rk-row > .r-segments, .rk-stack > .r-segments { flex-wrap: wrap; }
+.rk-stack .r-segments .r-button, .rk-row .r-segments .r-button { flex-basis: auto; }
+.rk-grow .r-field { flex: 1; min-width: 0; }
+.rk-grow .r-button { flex: none; }
+.rk-title { font-weight: 590; }
+.rk-muted, .rk-output {
+  color: var(--rx-muted);
+  font: 430 12px/17px var(--rx-font);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.rk-output:empty { display: none; }
+.rk-output:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px; border-radius: 4px; }
+.rk-swatch {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rx-text) 14%, transparent);
+}
+.rk-swatch ~ .rk-muted { margin-inline-start: auto; }
+.rk-group { gap: 4px; }
+/* Icon buttons 2 px apart with 2 px around them, as at the start of a title bar: the first button stands where a
+   lone one would. A tight group inside one is a pair without a gap. */
+.rk-group[data-tight] { flex: none; flex-wrap: nowrap; gap: 2px; padding-inline: 2px; margin-inline-start: -2px; }
+.rk-group[data-tight] > .rk-group[data-tight] { gap: 0; padding: 0; margin: 0; }
+.rk-group:has(> .rk-output) { width: fit-content; padding: 2px; border-radius: 11px; background: var(--rx-panel); }
+.rk-group > .rk-output { color: var(--rx-text); min-width: 3ch; font-size: 13px; text-align: center; }
+.rk-row .r-button.rk-chip {
+  border-radius: 99px;
+  font-weight: 430;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--rx-border);
+}
+.rk-row .r-button.rk-chip[aria-pressed=true] {
+  color: var(--rx-link);
+  background: color-mix(in srgb, var(--rx-link) 10%, var(--rx-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rx-link) 30%, transparent);
+}
+.rk-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--rx-muted);
+  font: 510 12px/16px var(--rx-font);
+}
+.rk-divider::before, .rk-divider::after { content: ''; height: 1px; flex: 1; background: var(--rx-border); }
+.rk-divider:empty::after { display: none; }
+.rk-link {
+  color: var(--rx-link);
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  gap: 4px;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+}
+.rk-link:hover { text-decoration: underline; }
+.rk-spin { color: var(--rx-muted); flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .rk-spin { animation: rk-rotate .9s linear infinite; }
+}
+@keyframes rk-rotate { to { transform: rotate(1turn); } }
+
+.rk-scroll { overflow: auto; border: 1px solid var(--rx-border); border-radius: 12px; }
+.rk-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rk-grid th, .rk-grid td { min-width: 88px; padding: 0; max-width: 0; }
+.rk-grid th { font: 510 12px/17px var(--rx-font); padding: 8px 10px; text-align: start; background: var(--rx-panel); }
+.rk-grid td { border-top: 1px solid var(--rx-border); }
+.rk-grid :is(td, th) + td, .rk-grid :is(td, th) + th { border-inline-start: 1px solid var(--rx-border); }
+.rk-grid td .r-field {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  padding-inline: 10px;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.rk-grid td .r-field:hover { background: var(--rx-side); }
+.rk-grid td .r-field:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px; }
+.rk-task { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.rk-task .r-check { margin-top: 1px; flex: none; }
+.rk-task .r-check:checked + span { color: var(--rx-muted); text-decoration: line-through; }
+.rk-stack:has(> .rk-inbox) { gap: 2px; }
+.rk-stack .r-button.rk-inbox {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, max-content);
+  gap: 8px;
+  text-align: start;
+  white-space: normal;
+  padding: 8px;
+}
+.rk-inbox .rk-muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk-stack .rk-inbox[aria-pressed=true] { background: var(--rx-side); }
+.rk-inbox[aria-pressed=true] svg { color: var(--rx-link); }
+.rk-stack .rk-inbox[aria-pressed=false] { color: var(--rx-muted); font-weight: 430; }
+.rk-map { height: 150px; overflow: hidden; border-radius: 14px; background: var(--rx-panel); }
+.rk-map svg { width: 100%; height: 100%; display: block; }
+@media (pointer: coarse) {
+  .rk-task { align-items: center; min-height: 36px; }
+  .rk-stack:has(> .rk-task) { gap: 4px; }
+  .rk-link { min-height: 40px; }
+}
+.rk-inbox .rk-muted { color: light-dark(#626262,var(--ui-subtle)); }

@@ -1,0 +1,217 @@
+/* Page: the title with its tools, a bar for tabs, the content. One column with the same inset at both sides.
+   Dark values are measured from the reference, the light ones follow the ink. */
+.ui-page { --ui-page-inset: clamp(16px, 100cqi - 640px, 48px); container: ui-page / inline-size; justify-self: stretch; display: flex; flex: 1; flex-direction: column; min-inline-size: 0; min-block-size: 0; overflow: hidden auto; color: var(--ui-ink); font: 430 14px/20px var(--ui-font) }
+.ui-page-head { position: sticky; z-index: 2; inset-block-start: 0; flex: none; padding: 5px var(--ui-page-inset) 6px; background: var(--rx-bg) }
+.ui-page-top { display: flex; align-items: center; gap: 12px; min-block-size: 36px }
+.ui-page-text { flex: 1; min-inline-size: 0; margin-inline-end: 4px }
+.ui-page-hint { margin: 0; overflow: hidden; color: var(--ui-tertiary); font: 430 13px/20px var(--ui-font); text-overflow: ellipsis; white-space: nowrap }
+.ui-page-mark { display: grid; flex: none; place-items: center; inline-size: 28px; block-size: 28px }
+.ui-page-title { margin: 0; padding-block: 3.5px 4.5px; overflow: hidden; font: 510 24px/28px var(--ui-font); letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap }
+.ui-page-tools, .ui-page-actions, .ui-page-bar-end { display: flex; flex: none; align-items: center; gap: 12px }
+/* A round button of 36 stands in the row of 32 without moving it. */
+.rx2 .ui-page-actions > .r-only[data-size=large] { margin: -2px 0 -2px -4px }
+.rx2 .ui-page-actions > .r-only[data-size=large]:not(:where([data-tone=solid], [data-tone=primary])) { color: var(--ui-tertiary) }
+.rx2 .ui-page-top .r-only[data-size=medium]:not(:where([data-tone=solid], [data-tone=primary])) { color: var(--ui-tertiary) }
+/* The main button of a page: a pill of 32 with its sign close to the word, 96 wide for Create and 79 for Add. One that opens a menu is measured
+   half a pixel narrower, and what stands before it keeps its place. */
+.rx2 .ui-page-top .r-button[data-tone=solid][data-size=medium]:not(.r-only) { gap: 4.7px; padding: 0 17px 1px; font-weight: 500 }
+.rx2 .ui-page-top .r-button[data-tone=solid][data-size=medium]:not(.r-only, [aria-pressed=true]) { color: light-dark(#fff, #2d2d2d) }
+.rx2 .ui-page-top .r-button[data-tone=solid][data-size=medium][aria-haspopup]:not(.r-only) { gap: 4px; margin-inline-start: .5px }
+.rx2 .ui-page-tools > .r-search { flex: none; inline-size: 240px }
+.ui-page-bar { display: flex; align-items: center; gap: 16px; min-block-size: 36px; margin-block: 9px 15px }
+/* headRoom: the title lower, the tabs further under it. */
+.ui-page[data-head-room]:not([data-size=small]) > .ui-page-head { padding-block-start: 28px }
+.ui-page[data-head-room] .ui-page-bar { margin-block-start: 13px }
+.ui-page-bar-main { flex: 1; min-inline-size: 0 }
+.ui-page-bar-end { gap: 2px }
+.rx2 .ui-page-bar-end .r-only { border-radius: 50%; color: var(--ui-tertiary) }
+.rx2 .ui-page-bar-end .r-only[aria-pressed=true] { background: color-mix(in srgb, var(--ui-ink) 8%, transparent); color: var(--ui-ink) }
+.ui-page-bar-end > hr { inline-size: 1px; block-size: 16px; margin: 0 6px; border: 0; background: color-mix(in srgb, var(--ui-ink) 8%, transparent) }
+/* A part of the page with a small heading that can be sent away. */
+.ui-page-section { display: flex; flex-direction: column; gap: 12px; min-inline-size: 0; padding-block: 16px }
+.ui-page-section:has(> .ui-cards) { padding-block-end: 32px }
+/* A section of buttons, as the references of a list of images: pills of 36 with 3 between sign and word, 11.5 under the heading
+   and 20 over what follows. */
+.ui-page-section:has(> .r-cluster) { gap: 11.5px; padding-block-end: 20px }
+.rx2 .ui-page-section > .r-cluster > .r-button[data-size=large] { gap: 3px; min-height: 36px }
+.ui-page-section-head { display: flex; align-items: center; gap: 4px }
+.ui-page-section[data-quiet] > .ui-page-section-head { color: var(--ui-tertiary) }
+.ui-page-section-title { margin: 0; font: 600 13px/19px var(--ui-font) }
+.ui-page-section[data-quiet] .ui-page-section-title { font-weight: 500; line-height: 20px }
+.ui-page-section-dismiss { display: grid; place-items: center; inline-size: 16px; block-size: 16px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; cursor: default }
+.ui-page-section-dismiss:hover { color: var(--ui-ink) }
+.ui-page-section-dismiss:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 2px }
+.ui-page-body { display: flex; flex: 1 0 auto; flex-direction: column; min-inline-size: 0; padding-inline: var(--ui-page-inset) }
+/* The tabs of a page are free pills of 36, 17 at their sides and 4 apart, solved from the boxes of nine captured tabs. */
+.rx2 .ui-page-bar .rd-page-tabs .r-segments { gap: 4px }
+.rx2 .ui-page-bar .rd-page-tabs .r-segments .r-button { flex: none; min-block-size: 36px; padding: 0 17px 1px; border-radius: 18px; font: 500 13px/20px var(--ui-font); letter-spacing: normal }
+.rx2 .ui-page-bar .rd-page-tabs .r-segments [aria-pressed=true], .rx2 .ui-page-bar .rd-page-tabs .r-segments [aria-selected=true] { background: color-mix(in srgb, var(--ui-ink) 8%, transparent) }
+.rx2 .ui-page-bar .rd-page-tabs .r-segments [data-separated] { margin-inline-start: 17px }
+.rx2 .ui-page-bar .rd-page-tabs .r-segments [data-separated]::before { inset-inline-start: -9px; background: color-mix(in srgb, var(--ui-ink) 8%, transparent) }
+/* A narrow page: the title keeps its main button, the other tools stand under it and the search field takes the room. */
+@container ui-page (max-width: 800px) {
+  .ui-page-top { flex-wrap: wrap; row-gap: 19px }
+  .ui-page-tools { order: 3; flex: 1 0 100%; gap: 16px; min-inline-size: 0 }
+  .rx2 .ui-page-tools > .r-search { min-inline-size: 0; flex: 1; inline-size: auto }
+  .ui-page-head { padding-block-end: 15px }
+}
+
+/* Item list: rows with a rule between them. The first column takes the room, the others have their width. */
+.ui-items { --ui-item-edge: color-mix(in srgb, var(--ui-ink) 8.2%, transparent); --ui-item-pad: 12px; --ui-item-gap: 16px; container: ui-items / inline-size; position: relative; justify-self: stretch; display: flex; flex-direction: column; min-inline-size: 0; color: var(--ui-ink); font: 430 14px/20px var(--ui-font) }
+.ui-items-list, .ui-item-kids { margin: 0; padding: 0; list-style: none }
+.ui-item { position: relative }
+.ui-item-row { position: relative; display: flex; align-items: center; gap: var(--ui-item-gap); box-sizing: border-box; min-block-size: var(--ui-item-row, 64px); margin-inline: calc(0px - var(--ui-item-pad)); padding-inline: var(--ui-item-pad); border-radius: 12px }
+/* No selector here asks for the row before another one: a row that leaves would have the browser look at every row after it again. */
+.ui-items-list > .ui-item:not(:only-child)::before { content: ""; position: absolute; inset: 0 0 auto; block-size: 1px; background: var(--ui-item-rule, light-dark(color-mix(in srgb, var(--ui-ink) 6%, transparent), #222)); pointer-events: none }
+.ui-items-list > .ui-item:first-child::before { display: var(--ui-item-first-rule, block) }
+/* Files that begin a page or follow a heading have no rule over their first row. Under a section of cards the rule parts the two. */
+.ui-items:where(:not([data-kind]), [data-kind=files]) { --ui-item-first-rule: none }
+.ui-page-section:has(> .ui-cards) + .ui-items { --ui-item-first-rule: block }
+/* Square pictures, as in a list of images: 35 with a corner of 5. */
+.ui-items[data-pictures=square] .ui-item-lead > img, .ui-items[data-pictures=square] .ui-item-lead > video { inline-size: 35px; block-size: 35px; border-radius: 5px }
+/* Files in a dialog: rows of 50 inside the list, 2 apart, and a rule in that gap from the inset of the row. */
+.ui-items[data-kind=files][data-size=small] { --ui-item-row: 50px; --ui-item-pad: 8px; --ui-item-lead-gap: 8px; --ui-item-indent: 0px; --ui-item-first-rule: none; --ui-item-rule: color-mix(in srgb, var(--ui-ink) 4.2%, transparent) }
+.ui-items[data-kind=files][data-size=small] .ui-item-row { margin-inline: 0 }
+.ui-items[data-kind=files][data-size=small] > .ui-items-list > .ui-item:not(:first-child) { padding-block-start: 2px }
+.ui-items[data-kind=files][data-size=small] > .ui-items-list > .ui-item:not(:first-child)::before { inset-inline: 12px }
+.ui-items[data-kind=files][data-size=small] .ui-item-text { padding-block-end: 0 }
+.ui-items[data-kind=files][data-size=small] .ui-item-title { font: 430 14px/24px var(--ui-font) }
+.ui-items[data-kind=files][data-size=small] .ui-item-meta { margin-block-start: 0 }
+.ui-item-main { display: flex; flex: 1; align-items: center; gap: var(--ui-item-lead-gap, 16.5px); min-inline-size: 0; padding-inline-start: var(--ui-item-indent, 21.5px) }
+.ui-item-lead { display: grid; flex: none; place-items: center; inline-size: var(--ui-item-lead, 32px) }
+/* A picture of the thing is a small sheet, a mark stands on a tile. */
+.ui-item-lead > img, .ui-item-lead > video { display: block; box-sizing: border-box; inline-size: 28px; block-size: 33px; border: 1px solid var(--ui-item-edge); border-radius: 4px; object-fit: cover }
+.ui-items[data-kind=files] .ui-item-lead > svg { box-sizing: border-box; inline-size: 32px; block-size: 32px; padding: 5px; border: 1px solid var(--ui-item-edge); border-radius: 8px }
+.ui-item-text { flex: 1; min-inline-size: 0; padding-block-end: 1px }
+.ui-item-name { display: flex; align-items: center; gap: 12px; min-inline-size: 0 }
+.ui-item-title { min-inline-size: 0; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 4px; background: none; color: inherit; font: 400 14px/20px var(--ui-font); text-align: start; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; cursor: default }
+.ui-item-title:not(z):focus-visible, .ui-item-toggle:not(z):focus-visible, .ui-item-whole:not(z):focus-visible,
+.ui-items-col > button:focus-visible, .ui-item-more > button:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent, var(--rx-link))); outline-offset: 2px }
+.ui-item-meta { display: flex; gap: 0; margin-block-start: 1px; overflow: hidden; color: var(--ui-tertiary); font: 430 12px/16px var(--ui-font); white-space: nowrap }
+.ui-item-meta > span + span::before { content: "·"; display: inline-block; inline-size: 11.5px; text-align: center }
+.ui-item-cell { display: flex; flex: none; align-items: center; gap: 8px; box-sizing: border-box; inline-size: var(--ui-item-col, 240px); overflow: hidden; color: var(--ui-secondary); font: 430 13px/20px var(--ui-font); text-overflow: ellipsis; white-space: nowrap }
+.ui-item-cell:nth-child(1 of .ui-item-cell) { inline-size: var(--ui-item-col-1, var(--ui-item-col, 240px)) }
+.ui-item-cell:nth-child(2 of .ui-item-cell) { inline-size: var(--ui-item-col-2, var(--ui-item-col, 240px)) }
+.ui-item-cell:nth-child(3 of .ui-item-cell) { inline-size: var(--ui-item-col-3, var(--ui-item-col, 240px)) }
+.ui-item-status { display: grid; flex: none; place-items: center; color: var(--ui-tertiary) }
+.ui-item-actions { position: relative; z-index: 1; display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 4px; inline-size: var(--ui-item-actions, 96px) }
+.ui-item-quiet { display: flex; gap: 4px; opacity: 0 }
+.ui-item-row:hover .ui-item-quiet, .ui-item-row:focus-within .ui-item-quiet, .ui-item-quiet:has([aria-pressed=true], [aria-expanded=true]) { opacity: 1 }
+/* The box that selects a row shows with the pointer, the focus, or once it is set. A row of files has free room for it before
+   its picture, the other kinds make room. On a wide page it stands in the margin, before the column. */
+.ui-item-check { position: absolute; inset-block: 0; inset-inline-start: 0; display: grid; place-items: center start; box-sizing: border-box; inline-size: calc(var(--ui-item-pad) + 21.5px); padding-inline-start: var(--ui-item-pad); opacity: 0 }
+.ui-items[data-pick]:not([data-kind=files]) { padding-inline-start: 24px }
+.ui-items[data-pick]:not([data-kind=files]) .ui-item-check { inset-inline-start: -24px; inline-size: 24px; padding: 0 }
+@container ui-page (min-width: 688px) {
+  .ui-page:not([data-size=small]) .ui-items[data-pick] { padding-inline-start: 0 }
+  .ui-page:not([data-size=small]) .ui-items[data-pick] .ui-item-check { inset-inline-start: -24px; inline-size: 24px; padding: 0 }
+}
+/* A row's open menu, with the pointer elsewhere, keeps only its own button: the other controls of the row stay away. */
+@media (hover: hover) { .ui-item-row:not(:hover) .ui-item-quiet:has([aria-expanded=true]):not(:has([aria-pressed=true])) > :not([aria-expanded=true], :has([aria-expanded=true]), [popover]) { opacity: 0 } }
+@media (hover: none) { .ui-item-quiet, .ui-item-check { opacity: 1 } }
+.ui-item-check > input { inline-size: 14px; block-size: 14px; margin: 0; accent-color: var(--ui-accent, var(--rx-link)) }
+.ui-item-row:hover > .ui-item-check, .ui-item-row:focus-within > .ui-item-check, .ui-item-check:has(:checked) { opacity: 1 }
+.ui-item-toggle { display: grid; flex: none; place-items: center; inline-size: 16px; block-size: 16px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ui-secondary); cursor: default }
+.ui-item-whole { position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: default }
+.ui-item-whole:hover, .ui-item-whole[aria-current] { background: var(--ui-item-on, light-dark(color-mix(in srgb, var(--ui-ink) 5%, transparent), #242424)) }
+:where(.ui-item-row[data-whole]) > :not(.ui-item-whole) { position: relative; pointer-events: none }
+.ui-item-row:where([data-whole]) > .ui-item-check { position: absolute; pointer-events: auto }
+/* The row says that it is one button. "After that button" as a selector is worked out for every element of a page, over all those before it. */
+.ui-item-row:where([data-whole]) > .ui-item-actions, :where(.ui-item-row[data-whole]) a, :where(.ui-item-row[data-whole]) button, :where(.ui-item-row[data-whole]) input, :where(.ui-item-row[data-whole]) select, :where(.ui-item-row[data-whole]) label { pointer-events: auto }
+/* The heading of the columns. */
+.ui-items-head { display: flex; align-items: center; gap: var(--ui-item-gap); color: var(--ui-secondary); font: 430 13px/18px var(--ui-font) }
+.ui-items-col { flex: 1; min-inline-size: 0 }
+.ui-items-col[data-column] { flex: none; inline-size: var(--ui-item-col, 240px) }
+.ui-items-col[data-column]:nth-of-type(2) { inline-size: var(--ui-item-col-1, var(--ui-item-col, 240px)) }
+.ui-items-col[data-column]:nth-of-type(3) { inline-size: var(--ui-item-col-2, var(--ui-item-col, 240px)) }
+.ui-items-col[data-column]:nth-of-type(4) { inline-size: var(--ui-item-col-3, var(--ui-item-col, 240px)) }
+.ui-items-col-actions { flex: none; inline-size: var(--ui-item-actions, 96px) }
+.ui-items-col > button { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: default }
+.ui-items-col > button:hover { color: var(--ui-ink) }
+/* Rows that are on their way. A band of light crosses every mark: it is 1.8 times as wide as the mark and moves by transform only, so nothing is laid out or painted again. */
+.ui-item-wait .ui-item-lead, .ui-item-wait .ui-item-text > i, .ui-item-wait .ui-item-cell > i { position: relative; isolation: isolate; display: block; overflow: hidden; background: var(--ui-item-wait, color-mix(in srgb, var(--ui-ink) 6%, transparent)) }
+.ui-item-wait .ui-item-lead::after, .ui-item-wait .ui-item-text > i::after, .ui-item-wait .ui-item-cell > i::after { content: ""; position: absolute; inset-block: 0; left: 0; inline-size: 180%; background: linear-gradient(90deg, transparent, var(--ui-item-wait-shine, color-mix(in srgb, var(--ui-ink) 1.9%, transparent)) 50%, transparent); transform: translateX(-100%); animation: ui-item-wait 1.8s linear infinite }
+.ui-item-wait .ui-item-lead:dir(rtl)::after, .ui-item-wait .ui-item-text > i:dir(rtl)::after, .ui-item-wait .ui-item-cell > i:dir(rtl)::after { animation-direction: reverse }
+.ui-item-wait .ui-item-lead { block-size: 32px; border-radius: 8px }
+.ui-item-wait .ui-item-text { display: grid; gap: 8px; padding-block-end: 0 }
+.ui-item-wait .ui-item-text > i { inline-size: min(391px, 100%); block-size: 12px; border-radius: 6px }
+.ui-item-wait .ui-item-text > i + i { inline-size: min(160px, 50%) }
+.ui-item-wait .ui-item-cell > i { inline-size: 20px; block-size: 20px; border-radius: 50% }
+.ui-item-wait .ui-item-cell > i + i { inline-size: 64px; block-size: 12px; border-radius: 6px }
+@media (prefers-reduced-motion: reduce) { .ui-item-wait .ui-item-lead::after, .ui-item-wait .ui-item-text > i::after, .ui-item-wait .ui-item-cell > i::after { content: none } }
+@media (forced-colors: active) { .ui-item-wait .ui-item-lead, .ui-item-wait .ui-item-text > i, .ui-item-wait .ui-item-cell > i { background: GrayText; forced-color-adjust: none } .ui-item-wait .ui-item-lead::after, .ui-item-wait .ui-item-text > i::after, .ui-item-wait .ui-item-cell > i::after { content: none } }
+/* Nothing here: in the middle of the page. */
+.rx2 .ui-page-body > .rd-empty { flex: 1; align-content: center; gap: 0; padding-block: 0 12px; color: var(--ui-tertiary) }
+.rx2 .ui-page-body > .rd-empty > svg { inline-size: 32px; block-size: 32px }
+.rx2 .ui-page-body > .rd-empty > .rd-title { margin-block: 20px 0; color: inherit; font: 510 18px/24px var(--ui-font) }
+/* What follows the title stands 16 under it; without it the title ends the group, which stays in the middle. */
+.rx2 .ui-page-body > .rd-empty > .rd-title ~ :not(small:empty) { margin-block-start: 16px }
+.rx2 .ui-page-body > .rd-empty > small:empty { display: none }
+/* On a page the word on the kind of a card stands closer to its name. */
+.ui-page-section .ui-card-main { padding-block-end: 4px }
+.ui-page-section .ui-card-label { font: 500 13px/20px var(--ui-font) }
+.ui-page-section .ui-card-main, .ui-page-section .ui-card-picture { border-radius: 20px }
+.ui-item-cell > .r-avatar { font-size: 10.5px }
+/* A table: columns of one width under their names, each row one button. The rule stands between the rows. */
+.ui-items[data-kind=table] { --ui-item-gap: 12px; --ui-item-lead: 32px; --ui-item-lead-gap: 16px; --ui-item-indent: 0px }
+.ui-items[data-kind=table] > .ui-items-head { box-sizing: border-box; min-block-size: 44px; padding: 0 var(--ui-item-pad) 1px }
+.ui-items[data-kind=table] > .ui-items-head > .ui-items-col:first-child { padding-inline-start: 2px }
+.ui-items[data-kind=table] .ui-item-row { min-block-size: 51px; margin-inline: 0; padding-block-end: 1px }
+.ui-items[data-kind=table] > .ui-items-list > .ui-item { padding-block: 4px; border-block-end: 1px solid var(--ui-item-rule, light-dark(color-mix(in srgb, var(--ui-ink) 6%, transparent), #222)) }
+.ui-items[data-kind=table] > .ui-items-list > .ui-item::before { content: none }
+.ui-items[data-kind=table] .ui-item-main:not(.z), .ui-items[data-kind=table] .ui-items-col:first-child { flex: 2 1 var(--ui-item-gap) }
+.ui-items[data-kind=table] .ui-item-cell:not(.z), .ui-items[data-kind=table] .ui-items-col[data-column] { flex: 1 1 0; inline-size: auto }
+.ui-items[data-kind=table] .ui-item-title { font: 430 13px/19.5px var(--ui-font) }
+.ui-items[data-kind=table] .ui-item-text { padding-block-end: 0 }
+.ui-items[data-kind=table] .ui-item-lead { font-size: 16px; line-height: 20px }
+/* Without room for columns each row is two lines: the name, then the cells in a row with a point between them. */
+@container ui-items (max-width: 672px) {
+  /* The names of the columns are read out. With the focus on one that sorts they show, over the first row. */
+  .ui-items[data-kind=table] > .ui-items-head { position: absolute; z-index: 2; inset-inline: 0; min-block-size: 62.5px; background: var(--rx-bg) }
+  .ui-items[data-kind=table] > .ui-items-head:not(:focus-within) { inline-size: 1px; block-size: 1px; min-block-size: 0; padding: 0; overflow: hidden; clip-path: inset(50%) }
+  .ui-items[data-kind=table] > .ui-items-list > .ui-item { padding-block: 4px 3.5px }
+  .ui-items[data-kind=table] > .ui-items-list > .ui-item:first-child { padding-block-start: 4px }
+  .ui-items[data-kind=table] .ui-item-row { flex-wrap: wrap; align-content: center; gap: 4px 0; min-block-size: 55px; padding-block: 7px 8.5px }
+  .ui-items[data-kind=table] .ui-item-row > .ui-item-main { flex: 1 0 100% }
+  .ui-items[data-kind=table] .ui-item-row > .ui-item-cell { flex: 0 1 auto; font: 430 12px/15px var(--ui-font) }
+  .ui-items[data-kind=table] .ui-item-cell + .ui-item-cell::before { content: "·"; inline-size: 3.5px; margin-inline-start: 8px; text-align: center }
+}
+/* A page in a side pane: a smaller title with a line under its head. */
+.ui-page[data-size=small] > .ui-page-head { padding: 12px 24px 12px 28.5px; border-block-end: 1px solid var(--ui-hairline) }
+.ui-page[data-size=small] .ui-page-title { inline-size: fit-content; max-inline-size: 100%; padding: 0; font: 500 16px/28px var(--ui-font) }
+.ui-page[data-size=small] .ui-page-actions { gap: 6px }
+.ui-page[data-size=small] > .ui-page-body { padding: 24px 28.5px; color: var(--ui-secondary); font: 430 13px/20px var(--ui-font) }
+/* An outline: things that open to show what they hold. A button stands before the name and three after the last column. */
+.ui-items[data-kind=outline] { --ui-item-indent: 0px; --ui-item-lead: 28px; --ui-item-lead-gap: 12px; --ui-item-col: 64px; --ui-item-actions: 128px }
+.ui-items[data-kind=outline] > .ui-items-head { padding-block: 11px 10px; border-block-end: 1px solid var(--ui-item-rule, light-dark(color-mix(in srgb, var(--ui-ink) 6%, transparent), #222)); color: var(--ui-tertiary); font: 430 12px/18px var(--ui-font) }
+.ui-items[data-kind=outline] .ui-item-row { min-block-size: 70px; margin-inline: 0; padding-inline: 0 }
+.ui-items[data-kind=outline] > .ui-items-list > .ui-item { border-block-end: 1px solid var(--ui-hairline) }
+.ui-items[data-kind=outline] > .ui-items-list > .ui-item::before { content: none }
+.ui-items[data-kind=outline] > .ui-items-list > .ui-item[data-open] { padding-block-end: 12px }
+.ui-items[data-kind=outline] .ui-item-text { padding-block-end: 0 }
+.ui-items[data-kind=outline] .ui-item-title, .ui-items[data-kind=outline] .ui-item-cell { font: 430 14px/20px var(--ui-font) }
+.ui-items[data-kind=outline] .ui-item-actions .r-only { color: var(--ui-secondary) }
+.ui-items .ui-item-kids .ui-item-row { min-block-size: 36px }
+.ui-item-kids button.ui-item-title { flex: 1; block-size: 36px }
+.ui-item-kids .ui-item-main:not(:has(> .ui-item-lead)) { padding-inline-start: calc(var(--ui-item-lead) + var(--ui-item-lead-gap)) }
+.ui-item-kids .ui-item-title { padding-inline-start: 2px }
+.ui-item-kids .ui-item-lead, .ui-item-kids .ui-item-status { color: var(--ui-tertiary) }
+.ui-item-status { margin-inline-end: 4px }
+.ui-item-more > button { display: block; block-size: 24px; margin: 4px 0 4px calc(var(--ui-item-lead) + var(--ui-item-lead-gap) - 8px); padding: 0 8px; border: 0; border-radius: 4px; background: none; color: var(--ui-tertiary); font: 430 14px/20px var(--ui-font); cursor: default }
+.ui-item-more > button:hover { color: var(--ui-ink) }
+/* A narrow list of files or an outline keeps the name: the other columns go, and the buttons take only the room they need. */
+@container ui-items (max-width: 560px) {
+  :is(.ui-items[data-kind=files], .ui-items[data-kind=outline]) .ui-item-cell:not(.z),
+  :is(.ui-items[data-kind=files], .ui-items[data-kind=outline]) .ui-items-col[data-column],
+  :is(.ui-items[data-kind=files], .ui-items[data-kind=outline]) .ui-items-col-actions:not(.z) { display: none }
+  :is(.ui-items[data-kind=files], .ui-items[data-kind=outline]) .ui-item-actions { inline-size: auto }
+}
+
+/* A feed (kind 'feed'): what happened, in a narrow pane. Rows of 84 over the whole width with 20 at their sides, a picture of 44,
+   the name strong on one line and two lines about it. The name of its column stands over the rows, as a day does. */
+.ui-items[data-kind=feed] { --ui-item-pad: 20px; --ui-item-row: 84px; --ui-item-lead: 44px; --ui-item-indent: 0px; --ui-item-lead-gap: 12px; --ui-item-rule: transparent; padding: 19.5px 20px 8px }
+.ui-items[data-kind=feed] > .ui-items-head { block-size: 20px; min-block-size: 0; margin-block: 8px 6px; padding: 0; border: 0; color: var(--ui-tertiary); font: 430 14px/20px var(--ui-font) }
+.ui-items[data-kind=feed] .ui-item-row { border-radius: 0 }
+.ui-items[data-kind=feed] .ui-item-lead > img { inline-size: 44px; block-size: 44px; border: 0; border-radius: 10px }
+.ui-items[data-kind=feed] .ui-item-title { font-weight: 600 }
+.ui-items[data-kind=feed] .ui-item-meta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-block-start: 2px; color: var(--ui-secondary); font: 430 13px/20px var(--ui-font); white-space: normal }

@@ -1,0 +1,87 @@
+/* Date range. The button, then a modal pop-up: presets, one or two months, a summary with Cancel and Apply.
+   date-range.js writes the place of the pop-up. Needs ui.css for the tokens and for the buttons. */
+.ui-date { --ui-date-cell: 32px; --ui-date-band: color-mix(in srgb, var(--ui-ink) 9%, transparent); display: inline-flex; min-inline-size: 0; max-inline-size: 100% }
+.rx2 .ui-date-button { max-inline-size: 100%; font-variant-numeric: tabular-nums }
+.ui-date-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis }
+.ui-date-button > svg { flex: none; margin-inline: 1px; color: var(--ui-subtle); transform: scale(1.125) } /* the arrow of a select, 18 x 10 device pixels as captured, in the room of 16 it had */
+.ui-date-pop {
+  position: fixed; inset: auto; margin: 0; padding: 0; box-sizing: border-box;
+  max-inline-size: calc(100vw - 16px); max-block-size: calc(100vh - 16px); max-block-size: calc(100dvh - 16px); overflow: auto; overscroll-behavior: contain;
+  border: 0; border-radius: var(--ui-menu-radius); background: var(--ui-dialog-surface); color: var(--ui-ink); box-shadow: var(--ui-menu-shadow);
+  font: var(--ui-small); letter-spacing: normal; text-align: start; font-variant-numeric: tabular-nums;
+}
+.ui-date-pop::backdrop { background: transparent }
+.ui-date-pop[open] {
+  transition: opacity var(--ui-motion-fast) linear, transform var(--ui-motion-fast) var(--ui-ease);
+  @starting-style { opacity: .6; transform: scale(.98) }
+}
+.ui-date-panel { display: flex; flex-direction: column; gap: var(--ui-gap); padding: 11px }
+/* Many presets scroll in their own box, so that the calendar and Apply stay in view. The padding leaves room for the focus ring. */
+.ui-date-presets {
+  display: flex; flex-wrap: wrap; gap: 2px; box-sizing: border-box; margin: -3px; padding: 3px; overflow: hidden auto; overscroll-behavior: contain;
+  max-inline-size: calc(7 * var(--ui-date-cell) + 6px); max-block-size: calc(5.5 * (var(--ui-control) + 2px));
+}
+.rx2 .ui-date-preset { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; text-align: start }
+.rx2 .ui-date-preset[aria-pressed=true] { background: var(--ui-date-band) }
+.rx2 .ui-date-preset[aria-disabled=true], .rx2 .ui-date-apply[aria-disabled=true] { opacity: .4; cursor: default }
+.ui-date-main { display: flex; flex-direction: column; gap: var(--ui-unit); min-inline-size: 0 }
+.ui-date-months { display: flex; gap: 16px }
+.ui-date-head { display: grid; grid-template-columns: var(--ui-control) minmax(0, 1fr) var(--ui-control); align-items: center; min-block-size: var(--ui-control) }
+.ui-date-title { text-align: center; font: var(--ui-label) }
+.ui-date-title::first-letter { text-transform: uppercase }
+.ui-date-arrow:dir(rtl) > svg { transform: scaleX(-1) }
+.rx2 .ui-date-arrow[aria-disabled=true] { opacity: .3; cursor: default }
+.ui-date-grid { border-collapse: collapse; border-spacing: 0; table-layout: fixed; inline-size: calc(7 * var(--ui-date-cell)) }
+.ui-date-grid th { block-size: 24px; padding: 0; color: var(--ui-subtle); font: var(--ui-detail); text-align: center }
+/* The band of the marked days lies on the cells, so it has no gaps. It starts and ends in the middle of its end days. */
+.ui-date-grid td { position: relative; z-index: 0; inline-size: var(--ui-date-cell); block-size: calc(var(--ui-date-cell) + 2px); padding: 0; text-align: center }
+.ui-date-grid td[data-in]::before { content: ""; position: absolute; z-index: -1; inset-block: 1px; inset-inline: 0; background: var(--ui-date-band) }
+.ui-date-grid td[data-low]::before { inset-inline-start: 50% }
+.ui-date-grid td[data-high]::before { inset-inline-end: 50% }
+.rx2 .ui-date-day {
+  display: inline-block; inline-size: var(--ui-date-cell); block-size: var(--ui-date-cell); margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; font: inherit; font-variant-numeric: tabular-nums; line-height: var(--ui-date-cell); vertical-align: middle;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.rx2 .ui-date-day:not([aria-disabled]):hover { box-shadow: inset 0 0 0 1px var(--ui-subtle) }
+.rx2 .ui-date-day[aria-current=date] { color: var(--rx-link); font-weight: 700; text-decoration: underline; text-underline-offset: 3px }
+.rx2 .ui-date-day[aria-disabled=true] { color: var(--ui-disabled); cursor: default }
+.ui-date-grid td:is([data-low], [data-high]) > .ui-date-day:not(.z) { background: var(--rx-action); color: #fff }
+.rx2 .ui-date-day:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 1px }
+/* It always takes two lines of one month or one line of two, so that no day moves under the pointer. The whole text is in the title of the day. */
+.ui-date-why { block-size: 32px; overflow: hidden; max-inline-size: calc(7 * var(--ui-date-cell)); color: var(--ui-subtle); font: var(--ui-detail) }
+.ui-date-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap); padding-block-start: var(--ui-gap); border-block-start: 1px solid var(--ui-hairline);
+  /* In a low window the pop-up scrolls, and Apply stays in view. */
+  position: sticky; z-index: 1; inset-block-end: 0; margin-block-end: -11px; padding-block-end: 11px; background: var(--ui-dialog-surface);
+}
+.ui-date-actions { display: flex; gap: var(--ui-gap); margin-inline-start: auto }
+/* It takes the room that is left, or a line of its own: it never widens the pop-up. */
+.ui-date-summary { flex: 1 1 150px; inline-size: 0; min-inline-size: 0; font: var(--ui-detail) }
+/* 520 is also in date-range.js. Two months side by side, and the reason has their width. */
+@media (min-width: 520px) {
+  .ui-date-presets { max-inline-size: calc(14 * var(--ui-date-cell) + 22px) }
+  .ui-date-why { block-size: 16px; max-inline-size: calc(14 * var(--ui-date-cell) + 16px) }
+}
+/* Where there is room, the presets are a column before the months. */
+@media (min-width: 720px) {
+  .ui-date-panel { flex-direction: row; align-items: stretch }
+  .ui-date-presets { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; inline-size: max-content; max-inline-size: 186px; max-block-size: calc(9 * (var(--ui-date-cell) + 2px) + 6px); }
+  .ui-date-main { padding-inline-start: var(--ui-gap); border-inline-start: 1px solid var(--ui-hairline) }
+  .rx2 .ui-date-preset { justify-content: flex-start; flex: none }
+  .ui-date-main:only-child { padding: 0; border: 0 }
+}
+/* Larger days for a finger where the window has the room. */
+@media (pointer: coarse) and (max-width: 519.98px), (pointer: coarse) and (min-width: 840px) { .ui-date { --ui-date-cell: 40px } }
+@media (prefers-contrast: more) {
+  .ui-date-pop { border: 1px solid var(--ui-ink) }
+  .ui-date-grid td[data-in]::before { border-block: 1px solid var(--ui-ink) }
+  .rx2 .ui-date-preset[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--ui-ink) }
+}
+@media (forced-colors: active) {
+  .ui-date-pop { border: 1px solid CanvasText }
+  .ui-date-grid td[data-in]::before { border-block: 2px solid Highlight }
+  .ui-date-grid td:is([data-low], [data-high]) > .ui-date-day:not(.z) { forced-color-adjust: none; background: Highlight; color: HighlightText }
+  .rx2 .ui-date-preset[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -2px }
+}
+@media (prefers-reduced-motion: reduce) { .ui-date-pop[open] { transition: none } }

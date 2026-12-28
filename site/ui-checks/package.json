@@ -1,0 +1,15 @@
+{
+  "name": "ui-checks",
+  "private": true,
+  "description": "Tools of the checks. Nothing here is served or packed.",
+  "devDependencies": {
+    "@babel/parser": "7.29.17",
+    "@types/react": "19.3.3",
+    "esbuild": "0.28.2",
+    "jsdom": "26.1.0",
+    "prismjs": "1.30.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3"
+  }
+}

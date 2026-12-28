@@ -1,0 +1,29 @@
+"use client";
+// React form of the status block, progress, log block, step list, action bar, spinner, fact list, list foot and code check.
+// Each is the definition its DOM entry uses, rendered by React itself.
+import * as React from "react";
+import { react } from "./core.js";
+import { definition as actionBar } from "./action-bar.js";
+import { definition as codeCheck } from "./code-check.js";
+import { definition as factList } from "./fact-list.js";
+import { definition as listFoot } from "./list-foot.js";
+import { view as logView, make as makeLog } from "./log-block.js";
+import { definition as progress } from "./progress.js";
+import { definition as spinner } from "./spinner.js";
+import { view as statusView, make as makeStatus, defaults as statusDefaults } from "./status-block.js";
+import { definition as stepList } from "./step-list.js";
+
+// The virtual list as a component, made once and only when a long log is opened. The definitions below are
+// written out, not spread, so a bundler can drop the ones an app does not use.
+let List;
+const loadList = () => import("./virtual-list.js").then(module => List ||= react(module.definition, React));
+
+export const LogBlock = /* @__PURE__ */ react({ view: logView, make: self => makeLog(self, loadList) }, React);
+export const StatusBlock = /* @__PURE__ */ react({ view: statusView, make: self => makeStatus(self, LogBlock), defaults: statusDefaults }, React);
+export const Progress = /* @__PURE__ */ react(progress, React);
+export const StepList = /* @__PURE__ */ react(stepList, React);
+export const ActionBar = /* @__PURE__ */ react(actionBar, React);
+export const Spinner = /* @__PURE__ */ react(spinner, React);
+export const FactList = /* @__PURE__ */ react(factList, React);
+export const ListFoot = /* @__PURE__ */ react(listFoot, React);
+export const CodeCheck = /* @__PURE__ */ react(codeCheck, React);

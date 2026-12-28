@@ -1,0 +1,259 @@
+/* Remixxx UI 2.76.1 • build 154. Load the reviewed base before component roles. */
+@import "./base.css" layer(remixxx-base);
+
+.rx2 {
+  --ui-unit: 4px;
+  --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ui-code: Menlo, ui-monospace, "SFMono-Regular", "SF Mono", Consolas, monospace;
+  --ui-text: 430 var(--rx-body)/1.5 var(--ui-font);
+  --ui-small: 430 var(--rx-label)/1.42857 var(--ui-font);
+  --ui-detail: 430 var(--rx-small)/16px var(--ui-font);
+  --ui-label: 510 var(--rx-label)/18px var(--ui-font);
+  --ui-section: 590 18px/24px var(--ui-font);
+  --ui-row-text: 430 14px/20px var(--ui-font);
+  --ui-control-text: 400 13px/18px var(--ui-font);
+  --ui-heading: 400 28px/36px var(--ui-font);
+  --ui-brand: 750 18px/24px var(--ui-font);
+  --ui-title: 510 var(--rx-title)/28px var(--ui-font);
+  --ui-mono: 400 12px/1.8 var(--ui-code);
+  --ui-ink: light-dark(#1a1c1f, var(--rx-text));
+  --ui-subtle: var(--rx-muted);
+  /* Measured on the reference: ink over its surface at fixed strengths. */
+  --ui-side-ink: color-mix(in srgb, var(--ui-ink) 80%, transparent);
+  --ui-secondary: color-mix(in srgb, var(--ui-ink) 65%, transparent);
+  --ui-mark: color-mix(in srgb, var(--ui-ink) 62%, transparent);
+  --ui-tertiary: color-mix(in srgb, var(--ui-ink) 50%, transparent);
+  /* Quiet text: tertiary as measured on dark. On white that is 3.3:1, so light text takes secondary. */
+  --ui-quiet: light-dark(var(--ui-secondary), var(--ui-tertiary));
+  --ui-placeholder: color-mix(in srgb, var(--ui-ink) 25%, transparent);
+  --ui-disabled: color-mix(in srgb, var(--ui-ink) 20%, transparent);
+  --ui-hairline: color-mix(in srgb, var(--ui-ink) 8.2%, transparent);
+  --ui-side: light-dark(#fbfbfb, #1e1e1e);
+  --ui-raised: light-dark(#fff, #363636);
+  /* Dialogs. */
+  --ui-backdrop: #00000022;
+  /* A task that must be answered: #1e1e1e reads #0f0f0f behind it. A viewer: #1e1e1e reads #030303. */
+  --ui-backdrop-task: #00000080;
+  --ui-backdrop-viewer: var(--ui-solid-black, #000000e5);
+  /* Heading: 20/28 at 590. In the forms 16 at 590 with a tracking of -0.02em. */
+  --ui-dialog-title: 600 20px/28px var(--ui-font);
+  --ui-dialog-danger: light-dark(#b42f29, #fa423e);
+  --ui-dialog-title-form: 590 16px/26px var(--ui-font);
+  --ui-dialog-surface: light-dark(#fff, #2b2a2a);
+  /* The same surface as it is painted: 90% over the dimmed page, which is blurred by 24. #2b2a2a is what it reads on a plain page. */
+  --ui-dialog-glass: var(--ui-solid-dialog, light-dark(#fff, #2e2c2ce6));
+  --ui-dialog-glass-filter: var(--ui-solid-none, blur(24px));
+  --ui-dialog-surface-form: light-dark(#fff, #2d2d2d);
+  --ui-dialog-surface-gallery: light-dark(#fff, #282828);
+  /* Corners: an ordinary dialog, the forms, the galleries. */
+  --ui-dialog-radius: 20px;
+  --ui-dialog-radius-form: 24px;
+  --ui-dialog-radius-gallery: 16px;
+  /* The ring is ink at 8.2%, half a point outside: #282828 on the page dim, #202020 on the task dim. The shadow is one level of grey for 4 points under the bottom edge (5 and 1 at the sides for a gallery). */
+  --ui-dialog-shadow: 0 0 0 .5px var(--ui-hairline), 0 4.5px 1px #0000000d;
+  --ui-dialog-shadow-gallery: 0 4.5px 1px 1px #0000000d;
+  --ui-dialog-sm: 400px;
+  --ui-dialog-md: 520px;
+  --ui-dialog-lg: 680px;
+  --ui-dialog-xl: 960px;
+  /* A grouped list or a framed table on a dialog: #232323 with the border colour between its rows. */
+  --ui-group-fill: light-dark(#fff, #232323);
+  /* A field on the glass of a dialog is solid, a box of long text lets the glass through. */
+  --ui-dialog-field: light-dark(#fff, #2d2d2d);
+  --ui-dialog-text-fill: light-dark(#fff, #00000035);
+  /* A dialog placed at the top starts where one of this height would be centred, and grows down to it: 132 in a window of 1024. */
+  --ui-dialog-tall: 760px;
+  --ui-drawer-sm: 320px;
+  --ui-drawer-md: 400px;
+  --ui-drawer-lg: 600px;
+  --ui-rail: light-dark(#f4f4f4, #282828);
+  /* Menus. */
+  --ui-menu-surface: var(--ui-solid-menu, light-dark(#ffffffe6, #2d2d2de6));
+  --ui-menu-solid: light-dark(#fff, #2d2d2d); /* a menu with a ground of its own */
+  --ui-menu-blur: 8px;
+  --ui-menu-ring: light-dark(color-mix(in srgb, var(--ui-ink) 15%, transparent), color-mix(in srgb, var(--ui-ink) 15.6%, transparent)); /* light: not measured */
+  --ui-menu-shadow: 0 0 0 .5px var(--ui-menu-ring), 0 4px 8px #0000001f;
+  --ui-menu-solid-shadow: 0 0 0 .5px light-dark(var(--ui-menu-ring), var(--ui-hairline)), 0 4px 8px #0000001f; /* light: not measured */
+  --ui-menu-radius: 16px;
+  /* The line and shadow of a card that floats, in dark: those of a dialog. Light has nothing here: not measured. */
+  --ui-card-float: 0 0 0 .5px light-dark(#0000, var(--ui-hairline)), 0 4.5px 1px light-dark(#0000, #0000000d);
+  --ui-menu-pad: 6px;
+  --ui-menu-gap: 5px;
+  --ui-menu-edge: 7px; /* from the edge of the window, or of the area a menu stays in */
+  --ui-menu-item: 28.5714px; /* a line of 13 / .7 and 5 above and below */
+  --ui-menu-item-radius: 12px;
+  --ui-menu-item-pad: 8px;
+  --ui-menu-item-gap: 6px;
+  --ui-menu-on: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+  --ui-menu-icon: var(--ui-ink);
+  --ui-menu-danger: light-dark(#b42f29, #ff8583);
+  --ui-menu-danger-on: color-mix(in srgb, var(--ui-remove) 8%, transparent);
+  /* Conversation thread. Dark values and sizes are measured from the reference. The light values are not measured: no light capture exists.
+     Greys are ink at a fixed strength over the page, so they follow the scheme. */
+  --ui-thread-column: 736px;
+  --ui-thread-text: 430 14px/1.625 var(--ui-font);
+  --ui-thread-row: 430 14px/21px var(--ui-font);
+  --ui-thread-code-line: 19.5px;
+  --ui-thread-code: 400 13px/var(--ui-thread-code-line) var(--ui-code);
+  --ui-bubble: light-dark(#e8f3fe, #183e76);
+  --ui-bubble-ink: light-dark(#132647, #f6fafe);
+  /* A conversation between people: the bubble of the other party, and the text of both. */
+  --ui-bubble-other: light-dark(#f1f1f1, #2a2a2a);
+  --ui-thread-talk: 430 14px/20px var(--ui-font);
+  /* A pressed button in the bar of a pane or beside tabs: in the dark a little quieter than --rx-selected, and it follows it. */
+  --ui-bar-pressed: light-dark(var(--rx-selected), color-mix(in srgb, var(--rx-selected) 72%, var(--rx-bg)));
+  --ui-origin: color-mix(in srgb, var(--ui-ink) 70%, transparent);
+  --ui-chip: color-mix(in srgb, var(--ui-ink) 10.4%, transparent);
+  --ui-code-keyword: light-dark(#a8326f, #f8a6c8);
+  --ui-code-name: light-dark(#6a42c1, #b897f4);
+  --ui-code-value: light-dark(#a35200, #f2a174);
+  --ui-code-string: light-dark(#1f7a3a, #83d197);
+  /* The words of a file: in the code view, the editor and a diff. */
+  --ui-syntax-plain: light-dark(var(--ui-ink), #fcfcfc);
+  --ui-syntax-keyword: light-dark(#932277, #ff90ca);
+  --ui-syntax-name: light-dark(#6335af, #c7a7ff);
+  --ui-syntax-tag: light-dark(#006b63, #6edbca);
+  --ui-syntax-variable: light-dark(#085ab5, #90c7ff);
+  --ui-syntax-value: light-dark(#805205, #f4cd74);
+  --ui-syntax-string: light-dark(#a3311d, #ffad89);
+  --ui-syntax-quiet: light-dark(#575b63, #b2b7c1);
+  --ui-shell: color-mix(in srgb, var(--ui-ink) 7.8%, transparent);
+  --ui-shell-edge: light-dark(color-mix(in srgb, var(--ui-ink) 22.5%, transparent), color-mix(in srgb, var(--ui-ink) 16%, transparent)); /* light: not measured */
+  --ui-shell-ink: color-mix(in srgb, var(--ui-ink) 72.7%, transparent);
+  --ui-shell-dim: color-mix(in srgb, var(--ui-ink) 53.7%, transparent);
+  /* The text of a command: in the dark solid, so the ground of the command does not lighten it. */
+  --ui-command-ink: light-dark(var(--ui-shell-ink), color-mix(in srgb, var(--ui-ink) 72.7%, var(--rx-bg)));
+  --ui-card-edge: color-mix(in srgb, var(--ui-ink) 8.2%, var(--rx-bg));
+  --ui-card-head: color-mix(in srgb, var(--ui-ink) 4.8%, var(--rx-bg));
+  --ui-card-line: color-mix(in srgb, var(--ui-ink) 12.6%, var(--rx-bg));
+  --ui-card-name: color-mix(in srgb, var(--ui-ink) 58%, transparent);
+  --ui-count: color-mix(in srgb, var(--ui-ink) 60.2%, transparent);
+  --ui-table-head-line: color-mix(in srgb, var(--ui-ink) 15.6%, transparent);
+  --ui-table-line: color-mix(in srgb, var(--ui-ink) 4.3%, transparent);
+  --ui-thumb-edge: color-mix(in srgb, var(--ui-ink) 14.3%, transparent);
+  --ui-diff-row: 21.6px;
+  --ui-diff-number: color-mix(in srgb, var(--ui-ink) 59.3%, var(--rx-bg));
+  --ui-diff-gap: color-mix(in srgb, var(--ui-ink) 10%, var(--rx-bg));
+  --ui-diff-removed: light-dark(#ffebe9, #3b1f1b);
+  --ui-diff-removed-side: light-dark(#ffd7d5, #28130e);
+  --ui-diff-added: light-dark(#e6ffec, #1f3124);
+  --ui-diff-added-side: light-dark(#ccffd8, #132017);
+  --ui-row-on: light-dark(color-mix(in srgb, var(--ui-ink) 5.6%, transparent), color-mix(in srgb, var(--ui-ink) 8%, transparent));
+  --ui-blue: light-dark(#2c68c7, #3983f7);
+  --ui-ring: light-dark(var(--rx-link), #3983f7); /* the focus ring; light: not measured */
+  --ui-link: light-dark(#1766c8, #66b5ff);
+  --ui-send: #2c67c5;
+  --ui-warm: light-dark(#87401d, #e25406);
+  --ui-faint: color-mix(in srgb, var(--ui-ink) 5%, transparent);
+  --ui-open: light-dark(var(--ui-faint), color-mix(in srgb, var(--ui-ink) 8%, transparent)); /* a button while its menu is open */
+  --ui-segment: light-dark(color-mix(in srgb, var(--ui-ink) 8%, transparent), color-mix(in srgb, var(--ui-ink) 5.2%, transparent)); /* light: not measured */
+  --ui-stroke: color-mix(in srgb, var(--ui-ink) 10%, transparent);
+  --ui-strong-stroke: light-dark(color-mix(in srgb, var(--ui-ink) 17%, transparent), color-mix(in srgb, var(--ui-ink) 15.4%, transparent)); /* light: not measured */
+  --ui-top: light-dark(var(--rx-bg),var(--rx-panel));
+  --ui-accent: #339cff;
+  --ui-add: light-dark(#00a240,#40c977);
+  --ui-remove: light-dark(#ba2623,#fa423e);
+  /* The marks of file types (file-mark.js). Light: at least 3:1 on the page and on a chosen row, and the lines on their sheet.
+     Dark as measured: the sheet alone has 2.35:1, its fold and lines have more. */
+  --ui-file-sheet: light-dark(#86868d,#545455);
+  --ui-file-fold: light-dark(#38383d,#adadb1);
+  --ui-file-tile: light-dark(#dff1e2,#273d2a);
+  --ui-file-shell: light-dark(#1f8a3a,#5dcc70);
+  --ui-file-data: light-dark(#c2610c,#ffa35a);
+  --ui-file-code: light-dark(#1766c8,#69b1ff);
+  --ui-gap: var(--rx-gap);
+  --ui-pad: var(--rx-pad);
+  --ui-panel: 20px;
+  --ui-sidebar: 260px;
+  --ui-toolbar: 46px;
+  --ui-pane-header: 40px;
+  --ui-titlebar: 44px;
+  --ui-window-controls: 80px;
+  --ui-row: 30px;
+  --ui-row-gap: 1px;
+  --ui-settings-row: 64px;
+  --ui-icon: 16px;
+  /* The line of every icon, in the units of its 24-unit box: 1 px at 16. */
+  --ui-icon-stroke: 1.5;
+  --ui-control: 28px;
+  --ui-field: 32px;
+  --ui-radius: 10px;
+  --ui-card: 16px;
+  --ui-message: 22px;
+  --ui-thread: 768px;
+  --ui-composer-side: 8px;
+  --ui-composer-text: 12px;
+  --ui-pill: 99px;
+  --ui-surface-radius: 24px;
+  --ui-motion-fast: .12s;
+  --ui-motion: .2s;
+  --ui-ease: cubic-bezier(.2, 0, 0, 1);
+  --ui-floating: 0 0 0 .5px var(--ui-strong-stroke), 0 3px 7.5px #0000000a, 0 0 20px #0000000d;
+  --ui-edge: light-dark(color-mix(in srgb, var(--ui-ink) 7.4%, transparent), color-mix(in srgb, var(--ui-ink) 6%, transparent));
+  --ui-compose-shadow: 0 0 0 1px light-dark(#0000000a,#0000), 0 2px 8px light-dark(#0000000a,#0000), 0 4px 80px 8px light-dark(#00000006,#0000);
+  font: var(--ui-text);
+  color: var(--ui-ink);
+  background-color: var(--rx-bg);
+  -webkit-font-smoothing: antialiased;
+  /* Chrome would thicken every weight between 500 and 600 that the system font does not name. */
+  font-synthesis-weight: none;
+}
+/* Less transparency. --ui-solid is the one switch: not set, each value below is invalid and var(--ui-solid-…, x) gives x. Set to nothing,
+   as the system setting or data-transparency does here, the value is what stands before that x: a solid ground, no blur, no fade.
+   So a see-through surface is written once, as var(--ui-solid-page, <what it is>), and needs no rule of its own for the setting. */
+@media (prefers-reduced-transparency: reduce) { .rx2 { --ui-solid: ; } }
+[data-transparency=reduced] { --ui-solid: ; }
+.rx2 {
+  --ui-solid-none: var(--ui-solid) none;
+  --ui-solid-page: var(--ui-solid) var(--rx-bg);
+  --ui-solid-raised: var(--ui-solid) var(--ui-raised);
+  --ui-solid-menu: var(--ui-solid) var(--ui-menu-solid);
+  --ui-solid-dialog: var(--ui-solid) var(--ui-dialog-surface);
+  --ui-solid-white: var(--ui-solid) #fff;
+  --ui-solid-black: var(--ui-solid) #000;
+  /* The room of a bar over a conversation without the 28 of its fade, and the line that stands for a fade at a scrolled edge. */
+  --ui-solid-bar: var(--ui-solid) linear-gradient(var(--rx-bg) 0 0) 0 0 / 100% calc(100% - 28px) no-repeat;
+  --ui-solid-line: var(--ui-solid) linear-gradient(var(--ui-stroke) 0 0) 0 0 / 100% 1px no-repeat;
+  --ui-solid-content: var(--ui-solid) "";
+}
+/* More contrast asked for in the system settings: text that is soft by design becomes easy to read on every surface. */
+@media (prefers-contrast: more) {
+  .rx2 { --ui-strong-stroke: color-mix(in srgb, var(--ui-ink) 17%, transparent); --ui-shell-edge: color-mix(in srgb, var(--ui-ink) 22.5%, transparent); /* both stronger than measured */
+    --ui-tertiary: var(--ui-secondary); --ui-placeholder: var(--ui-secondary); --ui-command-ink: var(--ui-ink); --ui-shell-dim: var(--ui-secondary); --ui-warm: light-dark(#913b0f, #ff8245); --ui-remove: light-dark(#ba2623, #ff807b) }
+  .rx2, .rx2[data-theme] { --ui-ring: var(--rx-link) }
+}
+/* Resolve scheme-dependent roles locally when a CSS compiler lowers
+   light-dark() to variables on :root. Keep in sync with base.css and remixxx.css. */
+.rx2[data-theme="dark"], .rx2[data-theme="light"] {
+ --rx-bg:light-dark(#fff,#181818);--rx-side:light-dark(#f5f5f5,#202020);
+ --rx-panel:light-dark(#f3f3f3,#242424);--rx-field:light-dark(#f7f7f7,#1f1f1f);
+ --rx-selected:light-dark(#e6e6e6,#313131);--rx-hover:light-dark(#ededed,#2b2b2b);
+ --rx-border:light-dark(#e7e7e7,#353535);--rx-text:light-dark(#1a1a1a,#fff);
+ --rx-muted:light-dark(#686868,#aeaeae);--rx-action:light-dark(#225fbe,#2c67c5);
+ --rx-link:light-dark(#1766c8,#75b4ff);--rx-ok:light-dark(#126e46,#48d882);
+ --rx-warn:light-dark(#934c08,#ffbf60);--rx-danger:light-dark(#b42f29,#ff807b);
+ --rx-tint:color-mix(in srgb,var(--rx-link) 12%,var(--rx-bg));
+ --ui-ring:light-dark(var(--rx-link),#3983f7);
+}
+.rx2[data-theme="dark"] { color-scheme: dark }
+.rx2[data-theme="light"] { color-scheme: light }
+.rx2[data-density="compact"] {
+  --ui-row: 26px;
+  --ui-settings-row: 48px;
+  --ui-control: 24px;
+  --ui-field: 28px;
+  --ui-panel: 16px;
+  --ui-pad: 12px;
+}
+@media (pointer: coarse) {
+  .rx2, .rx2[data-density] {
+    --ui-control: 44px;
+    --ui-field: 44px;
+    --ui-row: 44px;
+    --ui-menu-item: 44px;
+    --ui-pane-header: 48px;
+    --ui-toolbar: 52px;
+  }
+}
+/* The band that crosses the marks of rows on their way (page.css): from before the mark to past its end. */
+@keyframes ui-item-wait { to { transform: translateX(55.556%) } }

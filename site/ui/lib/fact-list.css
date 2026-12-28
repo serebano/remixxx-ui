@@ -1,0 +1,31 @@
+@import "./action-bar.css";
+/* Fact list: label and value in two columns, a small button on the first baseline. One column where it is narrow. */
+.ui-facts { container-type: inline-size; min-inline-size: 0 }
+.ui-facts-list { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; gap: var(--ui-gap) var(--ui-pad); align-items: baseline; margin: 0; color: var(--ui-ink); font: var(--ui-small) }
+.ui-fact { display: contents }
+.ui-fact-label { color: var(--ui-subtle) }
+.ui-fact-value, .ui-fact-action { margin: 0; min-inline-size: 0 }
+.ui-fact-value { overflow-wrap: anywhere }
+.ui-fact-action { justify-self: end }
+.ui-fact-value:last-child { grid-column: 2 / -1 }
+/* The button does not make its row higher than a row of text. */
+.ui-fact-action > .r-button { margin-block: calc(var(--ui-unit) * -1) }
+/* In a section of a settings page: labels in a column of 160, rows of 56 with a rule between them, where there is room for them. */
+@container (min-width: 520px) {
+  .pf-section .ui-facts-list { grid-template-columns: 160px minmax(0, 1fr) auto; gap: 0; align-items: stretch; font: 430 13px/19px var(--ui-font) }
+  .pf-section .ui-fact > * { display: flex; align-items: center; min-block-size: 56px; box-sizing: border-box }
+  .pf-section .ui-fact-value { padding-inline-start: 40px }
+  .pf-section .ui-fact > * { border-block-end: 1px solid var(--pf-line) }
+  .pf-section .ui-fact:last-child > * { border-block-end: 0; padding-block-end: 1px }
+}
+@container (max-width: 519.98px) {
+  .ui-facts-list { grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--ui-gap) }
+  .ui-fact-label { grid-column: 1 / -1 }
+  .ui-fact-value { margin-block-end: var(--ui-gap) }
+  .ui-fact-value:last-child { grid-column: 1 / -1 }
+}
+/* Labels in a column of a set width: they stand beside their values in a narrow card too. */
+.ui-facts[data-columns] > .ui-facts-list { grid-template-columns: var(--ui-fact-label) minmax(0, 1fr) auto; gap: 12px; font: 430 13px/calc(10 / 7) var(--ui-font) }
+.ui-facts[data-columns] > .ui-facts-list > .ui-fact > .ui-fact-label { grid-column: 1 }
+.ui-facts[data-columns] > .ui-facts-list > .ui-fact > .ui-fact-value { margin: 0 }
+.ui-facts[data-columns] > .ui-facts-list > .ui-fact > .ui-fact-value:last-child { grid-column: 2 / -1 }

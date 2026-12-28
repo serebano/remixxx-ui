@@ -1,0 +1,16 @@
+{
+  "name": "@remixxx/ui",
+  "version": "2.76.1",
+  "build": 154,
+  "date": "2026-12-28",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.76.1.tgz",
+  "changelog": "https://ui.remi.xxx/#changelog",
+  "changes": [
+    {
+      "kind": "updated",
+      "page": "guide",
+      "component": "Library package",
+      "summary": "Install the standalone web package from a local archive and explore the public module index."
+    }
+  ]
+}

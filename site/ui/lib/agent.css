@@ -1,0 +1,95 @@
+.rx2 .ra-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(3 * var(--ui-unit));
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rx2 .ra-agent { width: 100%; font: var(--ui-text); color: var(--ui-ink) }
+.rx2 .ra-row { display: flex; gap: var(--ui-gap); flex-wrap: wrap; align-items: center }
+.rx2 .ra-stack > *, .rx2 .ra-row > * { max-width: 100%; min-width: 0 }
+.rx2 .ra-agent [hidden] { display: none !important }
+.rx2 .ra-spacer { flex: 1 }
+.rx2 .ra-agent .r-button:not(.r-only) { white-space: normal; overflow-wrap: anywhere }
+.rx2 .ra-agent .r-nav { height: auto; min-height: var(--ui-row); text-align: start }
+.rx2 .ra-agent .r-nav[aria-pressed=true] { background: var(--rx-selected) }
+.rx2 .ra-agent .r-details summary { padding-block: 8px; font: var(--ui-label) }
+.rx2 .ra-agent progress { width: 100%; accent-color: var(--rx-link) }
+.rx2 .ra-agent .r-select { max-width: 100%; min-width: 0 }
+.rx2 .ra-agent .r-select select { max-width: 100%; text-overflow: ellipsis }
+.rx2 .ra-wave { justify-content: center; gap: var(--ui-unit); padding: 12px 0 }
+.rx2 .ra-wave i { width: 4px; border-radius: 8px; background: var(--rx-link) }
+.rx2 .ra-file, .rx2 .ra-add, .rx2 .ra-del {
+  font: var(--ui-mono);
+  white-space: pre-wrap;
+  display: block;
+  border-radius: 8px;
+  background: var(--rx-field);
+  padding: 8px 12px;
+}
+.rx2 .ra-del { color: var(--rx-danger) }
+.rx2 .ra-add { color: var(--rx-ok) }
+.rx2 .ra-sample {
+  display: flex; flex-direction: column; gap: var(--ui-gap);
+  border-radius: var(--ui-radius); background: var(--rx-field); color: var(--rx-text); padding: 12px;
+}
+.rx2 .ra-sample b { font: var(--ui-section) }
+.rx2 .ra-sample span { font: var(--ui-label) }
+.rx2 .ra-sample code { font: var(--ui-mono) }
+.rx2 .ra-sample.ra-reference b { font-weight: 600 }
+.rx2 .ra-sample.ra-reference span { font-weight: 500 }
+.rx2 .ra-sample.ra-reference code { font-size: 13px }
+/* The page of a new tab. A quarter of the height stays free above it, and the tiles share a row until they get too narrow. */
+.rx2 .ra-agent[data-page] { position: relative; flex: 1; gap: 0; min-height: 0 }
+.rx2 .ra-launch-middle { flex: 1; display: flex; flex-direction: column; box-sizing: border-box; min-height: 0; padding-inline: max(20px, 50% - 320px); overflow: hidden auto }
+/* It never shrinks: the field must stay where it is while results come and go. */
+.rx2 .ra-launch-middle::before { content: ""; flex: none; height: 25% }
+.rx2 .ra-launch-middle > .r-search { flex: none; margin-block-end: 32px }
+/* The edge of the large field lies around its box, half a point on every side; the text stays where it is. */
+.rx2 .ra-agent:not([data-page=top]) > .ra-launch-middle > .r-search[data-size=large] { height: var(--ui-search-height, 49px); margin: -.5px -.5px 31.5px; padding-inline: 15px 18.5px }
+.rx2 .ra-launch-list { flex: none; padding-block-end: 20px }
+.rx2 .ra-tiles-head { display: flex; align-items: center; min-height: 28px; margin-block-end: 12px }
+.rx2 .ra-tiles-head > h2, .rx2 .ra-launch-section > h2 { flex: 1; margin: 0; color: var(--ui-secondary); font: 500 13px/19px var(--ui-font) }
+.rx2 .ra-launch-section > h2 { margin-block: 4.5px 12px }
+.rx2 .ra-launch-section { margin-block-end: 24px }
+.rx2 .ra-launch-section:last-child { margin-block-end: 0 }
+/* A tile is as wide whatever their number: the columns that stay empty keep their room. */
+.rx2 .ra-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px }
+.rx2 .ra-tile, .rx2 .ra-launch-row { box-sizing: border-box; min-width: 0; border: 0; color: var(--ui-ink); font: 430 13px/18px var(--ui-font); text-align: start; cursor: default }
+.rx2 .ra-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 12.5px; min-height: 88px; padding: 20px 24px; border-radius: 16px; background: color-mix(in srgb, var(--ui-ink) 5.2%, transparent) }
+.rx2 .ra-tiles:has(small) { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)) }
+.rx2 .ra-tile:has(small) { gap: 10px; padding: 16px }
+.rx2 .ra-tile:has(small) .ra-choice-name { font-weight: 510 }
+.rx2 .ra-launch-row { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; border-radius: 10px; background: none }
+.rx2 .ra-launch-row > svg { flex: none; color: var(--ui-secondary) }
+.rx2 .ra-choice { display: grid; gap: 2px; min-width: 0; max-width: 100% }
+.rx2 .ra-launch-row > .ra-choice { flex: 1; gap: 0 }
+.rx2 .ra-choice-name, .rx2 .ra-launch-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rx2 .ra-choice > small { color: var(--ui-secondary); font: 400 12px/16px var(--ui-font) }
+.rx2 .ra-tile[data-next], .rx2 .ra-launch-row[data-next] { background: color-mix(in srgb, var(--ui-ink) 9%, transparent) }
+@media (hover: hover) { .rx2 .ra-tile:hover:enabled, .rx2 .ra-launch-row:hover:enabled { background: color-mix(in srgb, var(--ui-ink) 9%, transparent) } }
+.rx2 .ra-tile:focus-visible, .rx2 .ra-launch-row:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+.rx2 .ra-tile:disabled { background: none; box-shadow: inset 0 0 0 1px var(--ui-hairline); color: var(--ui-secondary) }
+.rx2 .ra-launch-row:disabled { color: var(--ui-secondary) }
+.rx2 .ra-launch-foot { flex: none; padding: 8px 20px; color: var(--ui-secondary); font: 400 12px/18px var(--ui-font); text-align: center }
+/* place: 'top'. A denser page that starts at the upper edge, in the text sizes of the app. */
+.rx2 .ra-agent[data-page=top] > .ra-launch-middle { padding-inline: max(var(--ui-pad), 50% - 272px) }
+.rx2 .ra-agent[data-page=top] > .ra-launch-middle::before { height: 32px }
+.rx2 .ra-agent[data-page=top] > .ra-launch-middle > .r-search { height: var(--ui-search-height, 44px); max-height: none; margin-block-end: 24px }
+.rx2 .ra-agent[data-page=top] > .ra-launch-middle > .r-search > input::placeholder { color: var(--ui-subtle) }
+.rx2 .ra-agent[data-page=top] > .ra-launch-middle > .r-search > input::-webkit-search-cancel-button { display: block }
+.rx2 .ra-agent[data-page=top] .ra-launch-list { padding-block-end: var(--ui-pad) }
+.rx2 .ra-agent[data-page=top] .ra-tiles-head { min-height: 0; margin-block-end: 8px }
+.rx2 .ra-agent[data-page=top] h2 { color: var(--ui-subtle); font: var(--ui-small); font-weight: 510 }
+.rx2 .ra-agent[data-page=top] .ra-launch-section > h2 { margin-block: 0 8px }
+.rx2 .ra-agent[data-page=top] .ra-tile, .rx2 .ra-agent[data-page=top] .ra-launch-row { font: var(--ui-body) }
+.rx2 .ra-agent[data-page=top] .ra-tile > svg { width: 18px; height: 18px }
+.rx2 .ra-agent[data-page=top] .ra-tile > .ra-choice { gap: 4px }
+.rx2 .ra-agent[data-page=top] .ra-choice > small { color: var(--ui-subtle); font: var(--ui-detail) }
+.rx2 .ra-agent[data-page=top] .ra-tile:disabled { box-shadow: none; opacity: .6 }
+.rx2 .ra-agent[data-page=top] .ra-launch-row + .ra-launch-row { margin-block-start: 2px }
+.rx2 .ra-agent[data-page=top] .ra-launch-row:not(:has(small)) { min-height: 36px }
+.rx2 .ra-agent[data-page=top] .ra-launch-row[data-next] { background: var(--ui-faint) }
+.rx2 .ra-agent[data-page=top] > .ra-launch-foot { padding: var(--ui-gap) var(--ui-pad); font: var(--ui-detail) }
+.rx2 .ra-agent[data-page] > [role=status] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }

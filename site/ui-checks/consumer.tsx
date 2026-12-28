@@ -1,0 +1,30 @@
+// A host of the packed package. types.mjs compiles it next to an import of every entry.
+import { factList } from '@remixxx/ui/fact-list'
+import { iconButton, navList, navRow, navSection, sidebar } from '@remixxx/ui'
+import { directoryHead } from '@remixxx/ui/directory'
+import { anchorCard, pin } from '@remixxx/ui/preview'
+import { reviewDesk } from '@remixxx/ui/review'
+import { releases } from '@remixxx/ui/releases.js'
+import pkg from '@remixxx/ui/package.json'
+
+const list = factList({ id: 'about', className: 'host', facts: [{ id: 'v', label: 'Version', value: releases[0]?.version ?? pkg.version }] })
+list.update({ className: undefined })
+const mark = pin({ id: 'one', className: 'host', n: 1, look: 'sent', onPress() {} })
+mark.update({ className: 'other', n: 2 })
+anchorCard({ id: 'note', className: 'host', label: 'Note', anchor: { x: 0, y: 0, width: 1, height: 1 } }).update({ className: 'other' })
+directoryHead({ id: 'head', className: 'host', title: 'Garden notes' }).update({ className: 'other' })
+reviewDesk({ id: 'desk', className: 'host', items: [], onDecide() {} }).update({ className: 'other' })
+iconButton('Search', 'search', undefined, { label: 'Search the pages' })
+sidebar({ place: 'page', line: 'block-end' }, navRow('Posts'), null)
+sidebar(navRow('Posts'))
+navList({ rows: 'tall', place: 'page' }, navRow('Posts', 'file', false, undefined, { detail: 'A page', end: '14:31', more: 'end' }))
+navList(navRow('Posts'))
+navSection('Pages', { rows: 'tall' }, navRow('Posts'))
+// @ts-expect-error The small form belongs to a section.
+navList({ rows: 'small' })
+// @ts-expect-error Only a place that exists.
+sidebar({ place: 'body' })
+// @ts-expect-error A wrong type has to be refused: the declarations are not `any`.
+factList({ facts: 1 })
+// @ts-expect-error
+pin({ n: '1' })

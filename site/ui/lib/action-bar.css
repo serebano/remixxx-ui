@@ -1,0 +1,30 @@
+@import "./spinner.css";
+/* Action bar: start, a reason, end. It wraps when there is no room, and the end stays at the end. */
+.ui-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-gap);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding-block: var(--ui-pad);
+  border-block-start: 1px solid var(--ui-stroke);
+}
+/* Pinned: it stays at the lower edge of the page that scrolls under it. A host on another surface sets the colour. */
+.ui-actions[data-pinned] { position: sticky; inset-block-end: 0; z-index: 1; background: var(--ui-actions-surface, var(--rx-bg)) }
+.ui-actions-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ui-gap); min-inline-size: 0; margin-inline-start: auto }
+.ui-actions-reason { margin: 0; min-inline-size: 0; color: var(--ui-subtle); font: var(--ui-detail); overflow-wrap: anywhere }
+.ui-actions-reason:empty { display: none }
+/* A ghost button at the start has no edge: its text lines up with the page. */
+.ui-actions > .r-button[data-tone=ghost]:first-child { margin-inline-start: calc(var(--ui-gap) * -1) }
+.rx2 .ui-action[hidden] { display: none }
+/* Locked: it reads as a button that waits, keeps its focus ring and gives no answer to the pointer. This pair of
+   fill and ink has a contrast of 4.9 in light and 6.6 in dark. */
+.rx2 .r-button.ui-action[aria-disabled=true]:is(*, :hover, :active) {
+  background: var(--ui-stroke);
+  color: var(--ui-secondary);
+  box-shadow: none;
+  opacity: 1;
+  cursor: default;
+}

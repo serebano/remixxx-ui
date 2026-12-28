@@ -1,0 +1,41 @@
+/**
+ * React form of the status block, progress, log block, step list, action bar, spinner, fact list and code check:
+ * the same options, with ReactNode as content. The rules at the top of react-shell.d.ts hold here too.
+ * A component with a handle gives it on the element of `ref`. On the server a log renders closed, or
+ * open with its last 200 lines.
+ */
+import type { JSX, ReactNode, Ref } from 'react'
+import type { RootProps } from './react-shell.js'
+import type { ActionBarOptions } from './action-bar.js'
+import type { CodeCheckOptions } from './code-check.js'
+import type { FactListOptions } from './fact-list.js'
+import type { ListFootOptions } from './list-foot.js'
+import type { LogBlockHandle, LogBlockOptions } from './log-block.js'
+import type { ProgressOptions } from './progress.js'
+import type { SpinnerOptions } from './spinner.js'
+import type { StatusBlockHandle, StatusBlockOptions } from './status-block.js'
+import type { StepListOptions } from './step-list.js'
+
+type Props<Options, Element = HTMLElement> = Options & RootProps & { ref?: Ref<Element> }
+
+export type StatusBlockElement = HTMLElement & StatusBlockHandle
+export type LogBlockElement = HTMLElement & LogBlockHandle
+export type StatusBlockProps = Props<StatusBlockOptions<ReactNode>, StatusBlockElement>
+export type ProgressProps = Props<ProgressOptions>
+export type LogBlockProps = Props<LogBlockOptions, LogBlockElement>
+export type StepListProps = Props<StepListOptions<ReactNode>, HTMLOListElement>
+export type ActionBarProps = Props<ActionBarOptions>
+export type SpinnerProps = Props<SpinnerOptions>
+export type FactListProps = Props<FactListOptions<ReactNode>>
+export type ListFootProps = Props<ListFootOptions>
+export type CodeCheckProps = Props<CodeCheckOptions<ReactNode>>
+
+export declare function StatusBlock(props: StatusBlockProps): JSX.Element
+export declare function Progress(props: ProgressProps): JSX.Element
+export declare function LogBlock(props: LogBlockProps): JSX.Element
+export declare function StepList(props: StepListProps): JSX.Element
+export declare function ActionBar(props: ActionBarProps): JSX.Element
+export declare function Spinner(props: SpinnerProps): JSX.Element
+export declare function FactList(props: FactListProps): JSX.Element
+export declare function ListFoot(props: ListFootProps): JSX.Element
+export declare function CodeCheck(props: CodeCheckProps): JSX.Element

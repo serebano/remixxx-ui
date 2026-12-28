@@ -1,0 +1,10 @@
+/* Two-colour signs: the line has the colour of the text, the parts the colours of their meaning. One class of the host wins. */
+:where(.ui-duo-add) { stroke: var(--ui-add); stroke-width: 3.5; stroke-linecap: butt }
+:where(.ui-duo-remove) { stroke: var(--ui-remove); stroke-width: 3.5; stroke-linecap: butt }
+:where(.ui-duo-accent) { stroke: var(--ui-blue); stroke-width: 7.5 }
+/* Forced colours: the bars keep their place and lose their colour, the dot takes the colour of what is marked. */
+@media (forced-colors: active) {
+  :where(.ui-duo-add) { stroke: CanvasText }
+  :where(.ui-duo-remove) { stroke: CanvasText }
+  :where(.ui-duo-accent) { stroke: Highlight }
+}

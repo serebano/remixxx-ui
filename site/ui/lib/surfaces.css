@@ -1,0 +1,224 @@
+/* Load the shared Remixxx palette first. Rules stay local to the component. */
+.rs-root {
+  --rs-hover: color-mix(in srgb, var(--rx-text) 6%, transparent);
+  --rs-active: color-mix(in srgb, var(--rx-text) 10%, transparent);
+  --rs-float: light-dark(#fcfcfc, #2d2d2d);
+  color: var(--rx-text);
+  font: 430 13px/18px var(--rx-font);
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.rs-root, .rs-root :where(*) { box-sizing: border-box; }
+.rs-root :where(svg) { flex: none; vertical-align: middle; }
+.rs-root strong { font-weight: 590; }
+.rs-root :where([hidden]), .rs-root[hidden] { display: none !important; }
+.rs-root :where(button):focus-visible, .rs-root :where(summary):focus-visible, .rs-root :where([role=treeitem]):focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 1px; }
+.rs-root .rs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 4px 10px;
+  font: 510 13px/18px var(--rx-font);
+  color: inherit;
+  background: var(--rx-panel);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.rs-root .rs-icon { padding: 0; border-radius: 50%; }
+.rs-root .rs-btn:enabled:hover { box-shadow: inset 0 0 0 100vh var(--rs-hover); }
+.rs-root .rs-btn:enabled:active { opacity: .7; }
+.rs-root .rs-btn:disabled { opacity: .35; cursor: default; }
+.rs-root .rs-btn[aria-pressed=true] { color: var(--rx-link); background: color-mix(in srgb, var(--rx-link) 12%, transparent); }
+.rs-stack { display: grid; justify-items: center; gap: 10px; width: 100%; }
+.rs-status { color: var(--rx-muted); font-size: 12px; text-align: center; }
+.rs-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rs-context, .rs-drawer, .rs-popover, .rs-tooltip { width: fit-content; }
+.rs-accordion, .rs-carousel, .rs-tree, .rs-announcement { width: min(100%, 390px); }
+
+.rs-section + .rs-section { border-top: 1px solid var(--rx-border); }
+.rs-section > summary { padding: 11px 4px; font-weight: 510; list-style: none; cursor: pointer; border-radius: 6px; }
+.rs-section > summary::-webkit-details-marker { display: none; }
+.rs-section > summary:hover { color: var(--rx-link); }
+.rs-section > summary > svg:last-child { color: var(--rx-muted); }
+.rs-section[open] > summary > svg:last-child { transform: rotate(90deg); }
+.rs-body { color: var(--rx-muted); padding: 0 4px 12px; }
+/* Framed: a line of 41 for each heading, and rows of a table under it that take the full width. */
+.rs-accordion[data-framed] { --rs-line: color-mix(in srgb, var(--ui-ink) 5.7%, transparent); box-sizing: border-box; overflow: clip; border: 1px solid var(--rs-line); border-radius: 12px; color: var(--ui-ink); font: 430 14px/22.75px var(--ui-font); }
+.rs-accordion[data-framed] summary { min-block-size: 41px; box-sizing: border-box; padding: 0 12px 0 10px; border-radius: 0; background: light-dark(var(--ui-faint), #141414); font-weight: 430; }
+.rs-accordion[data-framed] summary > span { flex: 1; color: var(--ui-secondary); }
+.rs-accordion[data-framed] summary:focus-visible { outline-offset: -2px; }
+.rs-accordion[data-framed] .rs-body { padding: 0; color: inherit; font: inherit; }
+.rs-accordion[data-framed] code { padding: 1px 6px; border-radius: 6px; background: var(--ui-chip); font: 400 13px/17px var(--ui-code); }
+.rs-accordion[data-framed] table { inline-size: 100%; max-inline-size: none; border-collapse: collapse; font: inherit; text-align: start; }
+.rs-accordion[data-framed] th, .rs-accordion[data-framed] td { padding: 10px; border-block-start: 1px solid var(--rs-line); font-weight: inherit; text-align: start; vertical-align: top; overflow-wrap: break-word; }
+/* The head ends at the first row: no line between them. */
+.rs-accordion[data-framed] table > :first-child > tr:first-child > * { border-block-start-color: transparent; }
+.rs-accordion[data-framed] tr > :first-child { line-height: 21px; }
+.rs-stage { border: 1px solid var(--rx-border); border-radius: 16px; background: var(--rx-bg); }
+.rs-slide { padding: 16px; min-height: 103px; color: var(--rx-muted); }
+.rs-slide strong { display: block; color: var(--rx-text); margin-bottom: 6px; font-size: 14px; }
+.rs-slide-bar { padding-top: 8px; }
+.rs-dots { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.rs-root .rs-dot { flex: none; width: 20px; height: 26px; border: 0; display: grid; place-items: center; padding: 0; background: none; border-radius: 6px; cursor: pointer; }
+.rs-dot::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--rx-muted); opacity: .45; }
+.rs-dot[aria-pressed=true]::before { background: var(--rx-text); opacity: 1; }
+.rs-root .rs-dot:focus-visible { outline-offset: -2px; }
+
+.rs-float, .rs-sheet, .rs-toast {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-height: calc(100dvh - 16px);
+  max-width: calc(100vw - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  background: var(--rs-float);
+  color: var(--rx-text);
+  border: 1px solid var(--rx-border);
+  border-radius: 16px;
+  box-shadow: var(--rs-shadow, 0 8px 30px #0002, 0 1px 5px #0001);
+  font: 430 13px/18px var(--rx-font);
+}
+.rs-menu { width: 210px; }
+.rs-menu .rs-btn { display: flex; width: 100%; justify-content: flex-start; gap: var(--ui-menu-item-gap, 6px); padding: 4px var(--ui-menu-item-pad, 8px); background: transparent; font-weight: 430; }
+.rs-root .rs-menu .rs-btn:focus-visible { outline: none; background: var(--ui-menu-on, var(--rs-active)); }
+.rs-card { width: 264px; padding: 10px 14px 8px; }
+/* Closed by the engine because a dialog in it opened: it stays drawn while that dialog is open, and until it is shown again. */
+.rs-card:has(dialog:modal) { display: block; }
+.rs-card[data-held] { display: block; }
+.rs-card[data-plain] { width: 300px; padding: 12px 8px; border-radius: 16px; outline: 0; }
+/* A card around one part that has its own rows, as a file tree or a path: as wide as that part, with 4 px around it. */
+.rs-card[data-fit] { width: max-content; max-width: min(576px, calc(100vw - 16px)); padding: 3px; }
+/* In dark a card has the line and the shadow of a dialog, just outside it: the room of the border stays. Light: not measured. */
+.rs-card:where(:not([data-fill], [data-panel])) {
+  border-color: light-dark(var(--rx-border), transparent);
+  box-shadow: var(--ui-card-float, 0 0 #0000), var(--rs-shadow, 0 8px 30px light-dark(#0002, #0000), 0 1px 5px light-dark(#0001, #0000));
+}
+/* The line above is a shadow: forced colours take it away, and more contrast asks for a clearer one. The border of the card comes back. */
+@media (prefers-contrast: more) { .rs-card:where(:not([data-fill], [data-panel])) { border-color: var(--rx-border) } }
+@media (forced-colors: active) { .rs-card:where(:not([data-fill], [data-panel])) { border-color: CanvasText } }
+/* Sections of small rows bring their own room at the sides. The room of the border counts to it; the line itself
+   and the shadow are those of a menu, just outside the card. */
+.rs-card[data-plain]:has(> .r-nav-section[data-rows=small]) { padding: 9px 0; border-color: transparent; box-shadow: var(--ui-menu-shadow); }
+.rx2 .rs-card > .r-nav-section[data-rows=small] { --r-side: 19px; --r-end: 13px; --r-add: 24px; }
+.rx2 .rs-card > .r-nav-section[data-rows=small] > .r-nav-section-actions > .r-button { color: color-mix(in srgb, var(--ui-ink) 40%, transparent); }
+/* Facts about what is open, down to the end of the window: sections with a line between them, in dark a weaker one than elsewhere. The room of the
+   border counts to the card; its line and shadow are those of a menu, just outside. */
+.rs-card[data-fill] {
+  --rs-text: 430 13px/calc(10 / 7) var(--ui-font);
+  --rs-rule: light-dark(var(--ui-hairline), color-mix(in srgb, var(--ui-ink) 4.3%, transparent)); /* light: not measured */
+  width: 296px; bottom: 8px; height: auto; max-height: none; padding: 0; overflow-y: auto; border-color: transparent; box-shadow: var(--ui-menu-shadow);
+}
+@media (prefers-contrast: more) { .rs-card[data-fill] { --rs-rule: var(--ui-hairline) } }
+.rs-card[data-fill] > .rs-header { box-sizing: border-box; min-height: 43px; margin: 0; padding: 0 7px 0 15px; }
+/* One line for both forms: over every part of a filling popover but its first, and under the head of a panel. */
+.rx2 .rs-card:is([data-fill], [data-panel]) > :not(.rs-header) { border-block-start: 1px solid var(--rs-rule, var(--ui-hairline)); }
+.rx2 .rs-card[data-fill] > :not(.rs-header) { margin: 0 11px; padding: 20px 4px; }
+.rx2 .rs-card[data-fill] > .rs-header + * { padding-block-start: 16px; }
+.rx2 .rs-card[data-fill]:not([data-panel]) > .rs-header + * { border-block-start: 0; }
+/* The card tells what is open: its button needs no fill beside it. */
+.rx2 [data-component=Popover]:has(> .rs-card[data-fill]) > .r-button { --ui-open: transparent; }
+.rx2 .rs-card[data-fill] > .rs-header > .rs-btn { color: var(--ui-tertiary); }
+.rx2 .rs-card[data-fill] .ui-fact-label { color: var(--ui-secondary); }
+.rs-card[data-fill] > .r-stack > .r-stack-text { color: var(--ui-secondary); font: var(--rs-text); overflow-wrap: anywhere; }
+.rs-card[data-fill] > .r-stack > .r-stack-text:first-child { color: var(--ui-ink); font: 430 14px/21px var(--ui-font); }
+.rx2 .rs-card[data-fill] > .r-nav-section[data-rows=small] {
+  color: var(--ui-ink);
+  > h3 { height: auto; margin: 0 0 12px; padding: 0; }
+  > h3 > .r-nav-title { display: block; padding: 0; color: var(--ui-secondary); font: var(--rs-text); }
+  > .r-nav-list > .r-nav { width: calc(100% + 16px); min-height: calc(130px / 7 + 12px); margin-inline: -8px; padding-inline: 8px; gap: 8px; color: inherit; font: var(--rs-text); }
+  > .r-nav-list > .r-nav > svg { margin: 0; }
+  > .r-nav-list > .r-cluster { font: var(--rs-text); }
+}
+.rs-sheet {
+  inset: 0 0 0 auto;
+  width: min(376px, 94vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 16px 0 0 16px;
+  background: var(--rx-bg);
+  padding: 12px 18px;
+}
+.rs-sheet::backdrop { background: #0003; }
+.rs-header { min-height: 32px; margin: 0 -4px 8px 0; font-size: 14px; }
+/* A panel: head of 44, tools 4 apart and quiet, content that brings its own room. Its line is the one of a filling popover, above.
+   Its edge is a line of half a pixel outside the box, so the border inside keeps its room and is not seen. */
+.rs-card[data-panel] { padding: 0; border-color: transparent; border-radius: 12px; outline: 0; box-shadow: 0 0 0 .5px var(--ui-hairline), var(--rs-shadow, 0 8px 30px #0002, 0 1px 5px #0001); }
+/* Head and loading rows give the room of that border back, so everything stands as measured from the box: the middle of the head at 22. */
+.rs-card[data-panel] > .rs-header { box-sizing: border-box; min-height: 43px; margin: 0; padding: 0 15px 1px; }
+.rx2 .rs-card[data-panel] > .rd-skeleton[data-rows=picture] { padding: 18px 11px 11px; }
+.rs-card[data-panel] > .rs-header > strong { min-width: 0; overflow: hidden; font: 430 13px/calc(10 / 7) var(--ui-font); text-overflow: ellipsis; white-space: nowrap; }
+.rx2 .rs-tools > .r-button.r-only:not(:hover, [aria-pressed=true], [aria-expanded=true]), .rx2 .rs-tools > * > .r-button.r-only:not(:hover, [aria-pressed=true], [aria-expanded=true]) { color: var(--ui-tertiary); }
+.rs-tools { display: flex; flex: none; align-items: center; gap: 4px; }
+.rs-header .rs-icon, .rs-toast .rs-icon, .rs-announcement .rs-icon { background: transparent; color: var(--rx-muted); flex: none; }
+.rs-settings .rs-check { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 39px; border-top: 1px solid var(--rx-border); cursor: pointer; }
+.rs-check input { margin: 0; order: 1; accent-color: var(--rx-action); cursor: pointer; }
+.rs-tip { padding: 5px 9px; border-radius: 9px; font-size: 12px; max-width: min(244px, 100vw - 16px); }
+
+.rs-pagination, .rs-pages { display: flex; align-items: center; gap: 4px; width: fit-content; }
+.rs-pagination .rs-btn { min-width: 28px; padding: 0 5px; background: transparent; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rs-pagination:dir(rtl) .rs-icon > svg { transform: scaleX(-1); }
+.rs-pages .rs-btn[aria-current] { background: var(--rs-active); }
+/* Seven places. From three digits on, five of them can be wider than a place: the last five pages. What the others leave free goes between all
+   of them alike, so the dots stand as far from their neighbours as every number does. */
+.rs-pages { --rs-slot: 32px; justify-content: space-between; min-inline-size: calc(var(--rs-slots, 0) * var(--rs-slot) - 4px + 5 * max(0px, var(--rs-digits, 0) * .65em + 14px - var(--rs-slot))); }
+.rs-gap { flex: none; inline-size: calc(var(--rs-slot) - 4px); color: var(--rx-muted); text-align: center; }
+.rs-page-now { padding-inline: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Both forms are there: the numbers with room for seven of them, the words without it. data-digits: up to four, up to six. */
+.rs-pages + .rs-page-now { display: none; }
+@container (inline-size < 284px) { .rs-pages:has(+ .rs-page-now) { display: none; } .rs-pages + .rs-page-now { display: inline; } }
+@container (inline-size < 366px) { .rs-pages[data-digits]:has(+ .rs-page-now) { display: none; } .rs-pages[data-digits] + .rs-page-now { display: inline; } }
+@container (inline-size < 450px) { .rs-pages[data-digits="6"]:has(+ .rs-page-now) { display: none; } .rs-pages[data-digits="6"] + .rs-page-now { display: inline; } }
+@media (width < 300px) { .rs-pages:has(+ .rs-page-now) { display: none; } .rs-pages + .rs-page-now { display: inline; } }
+@media (width < 382px) { .rs-pages[data-digits]:has(+ .rs-page-now) { display: none; } .rs-pages[data-digits] + .rs-page-now { display: inline; } }
+@media (width < 466px) { .rs-pages[data-digits="6"]:has(+ .rs-page-now) { display: none; } .rs-pages[data-digits="6"] + .rs-page-now { display: inline; } }
+@media (forced-colors: active) { .rs-pages .rs-btn[aria-current] { background: Highlight; color: HighlightText; forced-color-adjust: none; } }
+.rs-tree-line { display: flex; align-items: center; gap: 6px; padding: 0 8px 0 min(45%, 6px + var(--rs-depth) * 16px); min-height: 30px; border-radius: 9px; cursor: pointer; }
+.rs-tree-line:hover { background: var(--rs-hover); }
+.rs-indent { width: 14px; flex: none; }
+.rs-tree-line svg { color: var(--rx-muted); }
+.rs-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rs-root .rs-treeitem:focus-visible { outline: none; }
+.rs-treeitem:focus-visible > .rs-tree-line { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px; }
+.rs-treeitem[aria-selected=true] > .rs-tree-line { background: var(--rs-active); }
+.rs-treeitem[aria-expanded=true] > .rs-tree-line > svg:first-child { transform: rotate(90deg); }
+
+.rs-toast:popover-open, .rs-announcement { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; }
+.rs-announcement { border: 1px solid var(--rx-border); border-radius: 14px; background: var(--rx-side); }
+.rs-announcement > svg, .rs-toast > svg { color: var(--rx-link); }
+.rs-note { flex: 1; min-width: 0; }
+.rs-root .rs-note .rs-btn, .rs-toast .rs-btn:not(.rs-icon) { color: var(--rx-link); padding: 0 4px; background: none; }
+.rs-toast { inset: auto 0 max(16px, env(safe-area-inset-bottom)) 0; margin-inline: auto; width: min(344px, 100vw - 24px); }
+.rs-toast[data-timed]:popover-open::after {
+  content: '';
+  position: absolute;
+  inset: auto 10px 0;
+  height: 2px;
+  transform-origin: left;
+  background: var(--rx-link);
+  animation: rs-expire var(--rs-duration, 0s) linear;
+  opacity: .45;
+}
+.rs-toast[data-timed]:hover::after, .rs-toast[data-timed]:focus-within::after { animation-play-state: paused; }
+@keyframes rs-expire { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .rs-toast[data-timed]:popover-open::after { opacity: 0; } }
+@media (pointer: coarse) {
+  .rs-root .rs-btn { min-height: 40px; min-width: 40px; }
+  .rs-pages .rs-btn { min-width: 30px; }
+  .rs-pages { --rs-slot: 34px; }
+  @container (inline-size < 324px) { .rs-pages:has(+ .rs-page-now) { display: none; } .rs-pages + .rs-page-now { display: inline; } }
+  @container (inline-size < 394px) { .rs-pages[data-digits]:has(+ .rs-page-now) { display: none; } .rs-pages[data-digits] + .rs-page-now { display: inline; } }
+  @container (inline-size < 478px) { .rs-pages[data-digits="6"]:has(+ .rs-page-now) { display: none; } .rs-pages[data-digits="6"] + .rs-page-now { display: inline; } }
+  @media (width < 360px) { .rs-pages:has(+ .rs-page-now) { display: none; } .rs-pages + .rs-page-now { display: inline; } }
+  @media (width < 430px) { .rs-pages[data-digits]:has(+ .rs-page-now) { display: none; } .rs-pages[data-digits] + .rs-page-now { display: inline; } }
+  @media (width < 514px) { .rs-pages[data-digits="6"]:has(+ .rs-page-now) { display: none; } .rs-pages[data-digits="6"] + .rs-page-now { display: inline; } }
+  .rs-tree-line { min-height: 40px; }
+}

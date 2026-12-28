@@ -1,0 +1,1107 @@
+@import "./desktop.css";
+@import "./tokens.css";
+@import "./prompt.css";
+@import "./preferences.css";
+@import "./spotlight.css";
+@import "./inputs.css";
+@import "./surfaces.css";
+@import "./blocks.css";
+@import "./charts.css";
+@import "./agent.css";
+@import "./react.css";
+
+.rx2 :where(*) { box-sizing: border-box }
+/* A query container has no width of its own, so a flex row, a centred column or a centred grid would leave it at nothing.
+   These parts take the width there is, less their margins. A width from the host always wins: the rule weighs nothing. */
+:where(.ui-wizard), :where(.ui-columns), :where(.ui-facts), :where(.ui-log-list), :where(.ui-items), :where(.ui-page), :where(.ui-dir-page), :where(.ui-desk),
+:where(.ui-preview), :where(.pf-main), :where(.rd-data.r-panel), :where(.r-window[data-window-controls]) { inline-size: -webkit-fill-available }
+.rx2 :where(button), .rx2 :where(select), .rx2 :where(input), .rx2 :where(textarea), .rx2 :where(summary), .rx2 :where(a) {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--rx-action);
+}
+.rx2 :where(button), .rx2 :where(select), .rx2 :where(summary), .rx2 :where(a), .rx2 :where(input[type=checkbox]) { cursor: pointer }
+.rx2 :where(button):focus-visible, .rx2 :where(select):focus-visible, .rx2 :where(summary):focus-visible,
+.rx2 :where(a):focus-visible, .rx2 :where(input):focus-visible, .rx2 :where(textarea):focus-visible {
+  outline: 2px solid var(--ui-ring, var(--rx-link));
+  outline-offset: 2px;
+}
+/* The ring as measured, only in the normal look: on the edge of a control, inside a row of a list, thin on a field of text.
+   With more contrast it stays two points wide and two outside, as it was. */
+@media (prefers-contrast: no-preference) {
+  .rx2 :where(button):focus-visible, .rx2 :where(select):focus-visible, .rx2 :where(summary):focus-visible,
+  .rx2 :where(a):focus-visible, .rx2 :where(input):focus-visible, .rx2 :where(textarea):focus-visible { outline-offset: 0 }
+  .rx2 :where(.r-nav):focus-visible { outline-offset: -2px }
+  .rx2 :where(input, textarea).r-field:focus-visible { outline-width: 1px; outline-offset: -1px }
+}
+.rx2 :where(svg) { flex: none; vertical-align: middle }
+.rx2 :where(small) { font: var(--ui-detail); color: var(--ui-subtle) }
+.rx2 :where(button), .rx2 :where(summary) { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent }
+/* Text position, the one place for it. In a plain line box WebKit draws 14 and 18 px text half a point lower than
+   Chromium. Trimmed to its cap height both draw it alike. The padding puts the baseline 5/14 em under the middle of the line,
+   where Chromium's plain line has it, so nothing moves there, the box keeps its size and long text, accents and
+   descenders keep their room. Only these two sizes: at the others the
+   engines already agree and a trimmed line would move. The block padding of a holder belongs to this rule.
+   A text cut after some lines is left out: WebKit does not trim it, and the padding would show the next line.
+   A paragraph with inline code is left out too: the code makes its line higher, and a trimmed first or last line would lose that.
+   The sentence of an empty page is left out as well: it has a padding of its own. So is a sentence with a button in it, which makes its line higher.
+   An engine without text-box skips the whole rule and keeps the plain line.
+   All entries weigh the same: :not(.z.z) names a class that no element has and only adds the weight of two classes.
+   For a new text, copy the line of one whose own part has as many classes. */
+/* A button's display weighs nothing, so that a class of the host that hides it at a width wins. The hidden attribute hides it always. */
+:where(.rx2 .r-button) { display: inline-flex }
+.rx2 .r-button[hidden] { display: none !important }
+@supports (text-box: trim-both cap alphabetic) {
+  .rx2 .r-nav-text:not(.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :is(.r-nav-list, .r-nav-item) > .r-nav:not([data-parts]):not(.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .r-nav-empty:not(.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .r-nav-more:not(.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .r-nav-title:not(.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .r-sidebar > .r-toolbar:last-child .r-button:is(.r-menu-root > *, .r-toolbar > :first-child:not(.r-only)):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.r-callout:not(.ui-dialog *) h4):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.r-callout:not(.ui-dialog *) p):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.r-nav-section[data-static] > h3):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.r-nav-section > h3 > button):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .r-spot-title:not(.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.r-spot-filters button):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(:is(.pf-content, .pf-head-text) > p:not([data-tone=empty], :has(> .r-button))):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.pf-section:not([data-large]) h3):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .ui-status:not([data-compact]) .ui-status-title:not(.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .ui-status:not([data-compact]) .ui-status-line:not(.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.ui-log-summary > span):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .ui-thread-text:not([data-cut]):not(.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.ui-md p:not(:has(code), .ui-thread-peek-text *)):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where([data-look=messages] .ui-md p:has(code):not(.ui-thread-peek-text *)):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .ui-tool-text:not(.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.ui-tools-head > span):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.ui-bubble-more > span):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.ui-thread-note > span):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 :where(.ui-files-title > span:first-child):not(.z.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .ui-files-path > :not(.z.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)),
+  .rx2 .ui-dir-item .ui-dir-name:not(.z.z.z.z.z):where(:not(:empty, .r-nav-section[data-rows=small] *)) {
+    text-box: trim-both cap alphabetic; padding-block: calc(.5lh + 5em / 14 - 1cap) calc(.5lh - 5em / 14);
+  }
+  /* Text placed directly in a flex button has no box to trim, and trimming does nothing on a flex container.
+     A large button that holds only text is laid out as a block instead: it still centres its text, now on the cap height.
+     So is a text-only button in the footer of a dialog, whose label is 14 as well. */
+  :where(.rx2 .ui-dialog-foot .r-button:not(:has(> *))) { display: inline-block }
+  :where(.rx2 .r-button[data-size=large]:not(:has(> *))) { display: inline-block }
+  .rx2 .ui-dialog-foot .r-button:not(:has(> *)), .rx2 .r-button[data-size=large]:not(:has(> *)) { text-align: center; text-box: trim-both cap alphabetic }
+}
+.rx2 .r-button {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--ui-control);
+  padding: 4px 10px;
+  border: none;
+  border-radius: var(--ui-radius);
+  background: var(--rx-panel);
+  color: var(--ui-ink);
+  /* The weight of plain text and no letter spacing, as captured. The system font spaces its sizes itself. In a list of 500 rows WebKit on macOS 27.2 took about three times as long to lay out spaced text. */
+  font: 430 var(--rx-label)/18px var(--ui-font);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.rx2 .r-button[data-size=small] { min-height: max(24px, var(--ui-control) - 4px); padding: 4px 8px; font: var(--ui-detail) }
+.rx2 .r-button:where([data-size=large]) { gap: 4px } /* no heavier than the gap above: a class of the host still wins */
+.rx2 .r-button[data-size=large] { min-height: max(40px, var(--ui-control)); padding-inline: 16px; border-radius: var(--ui-pill); font: 500 14px/20px var(--ui-font) }
+.rx2 .r-button[data-size=large].r-only { min-height: max(36px, var(--ui-control)) }
+/* A box also where the place of a button makes it a pill, as at the end of a dialog: over every such rule, whatever its length. */
+.r-button[data-shape=box]:not(#z) { border-radius: var(--ui-radius) }
+.rx2 .r-button[data-size=medium] { min-height: 32px }
+.rx2 .r-button[data-size=medium].r-only { min-width: 32px }
+.rx2 .r-button[data-size=title] { min-height: 32px; padding: 0 5.5px 0 6px; gap: 5px; font: var(--ui-brand); letter-spacing: .3px; color: var(--ui-side-ink) }
+.rx2 .r-button[data-size=title] > svg { color: var(--ui-tertiary) }
+.rx2 .r-avatar {
+  display: inline-grid; place-items: center; flex: none; width: var(--ui-avatar, 18px); height: var(--ui-avatar, 18px); border-radius: 50%;
+  background: var(--ui-avatar-fill, light-dark(#1f9d55, #2fcc71)); color: #fff; font: 510 calc(var(--ui-avatar, 18px) * 7 / 18)/1 var(--ui-font);
+}
+.rx2 .r-button[data-tone=outline] { background: transparent; box-shadow: inset 0 0 0 1px var(--ui-strong-stroke) }
+.rx2 .r-button[data-tone=outline][data-size=large] { box-shadow: none; border: 1px solid var(--ui-hairline); padding-inline: 16px }
+.rx2 .r-button[data-tone=ghost] { background: transparent }
+.rx2 .r-button[data-tone=solid] { background: var(--ui-ink); color: var(--rx-bg); border-radius: 99px }
+.rx2 .r-button[data-tone=primary] { background: var(--rx-action); color: white }
+.rx2 .r-button[data-tone=danger] { color: var(--rx-danger); background: color-mix(in srgb, currentColor 9%, transparent) }
+.rx2 .r-button.r-only { min-width: var(--ui-control); padding: 0 }
+/* A small mark at the upper corner of an icon button, as on Show sidebar while rows it hides are unread: 5.5 px, 6.5 px in. */
+.rx2 .r-button:has(> .r-button-mark) { position: relative }
+.rx2 .r-button-mark { position: absolute; inset: calc(50% - 7.5px) calc(50% - 7.5px) auto auto; width: 5.5px; height: 5.5px; border-radius: 50%; background: var(--ui-blue) }
+.rx2 .r-button-mark[data-tone=warning] { background: var(--rx-warn) }
+.rx2 .r-button-mark[data-tone=error] { background: var(--rx-danger) }
+.rx2 .r-button-mark[data-tone=running] { background: var(--rx-ok) }
+.rx2 .r-button[data-size=large].r-only { min-width: 36px }
+.rx2 .r-button:not(:disabled):hover { box-shadow: inset 0 0 0 100px var(--ui-faint) }
+.rx2 .r-button[data-tone=outline]:hover { background: var(--ui-faint); box-shadow: inset 0 0 0 1px var(--ui-strong-stroke) }
+.rx2 .r-button:is([data-tone=solid],[data-tone=primary]):hover { opacity: .92 } /* .91 is the least that keeps the label of primary over 4.5 in dark */
+.rx2 .r-button[aria-pressed=true] { background: var(--rx-selected) }
+.rx2 .r-button[aria-pressed=true]:where([data-tone=solid], [data-tone=primary]) { color: var(--ui-ink) } /* on the surface of a pressed button, and no heavier than the colours above */
+/* While its menu, list or popover is open a button keeps a fill, over the surface it has. The pointer adds none to it. What unfolds a section has no
+   aria-haspopup. A solid button keeps its own surface and, in dark, lets a little of the ground through it. */
+.rx2 .r-button[data-tone=solid][aria-haspopup][aria-expanded=true]:where(:not(:disabled, [aria-disabled=true], :active)) { background: light-dark(var(--ui-ink), color-mix(in srgb, var(--ui-ink) 92%, var(--rx-bg))); opacity: 1 }
+.rx2 .r-button[aria-haspopup][aria-expanded=true]:not([data-tone=solid], [data-tone=primary]):not(.z.z.z) {
+  --ui-faint: transparent; --ui-row-on: transparent;
+  background-image: linear-gradient(var(--ui-open) 0 0);
+}
+/* Measured: a link in text and a part of a path get no fill, the tools of a page a weaker one. A sidebar has its own, below. A prompt has its own. */
+.rx2 .r-button[data-tone=inline], .rx2 .rk-path .r-button, .rx2 .r-prompt { --ui-open: transparent }
+.rx2 .ui-page-tools:not(.z) { --ui-open: color-mix(in srgb, var(--ui-ink) 4.5%, transparent) }
+.rx2 .r-button:not(:disabled):active, .rx2 .r-nav:not(:disabled):active, .rx2 .r-nav-more:not(:disabled):active, .rx2 .r-progress-button:not(:disabled):active { opacity: .65 }
+.rx2 .r-button:disabled, .rx2 .r-nav:disabled, .rx2 .r-switch:disabled, .rx2 .r-check:disabled, .rx2 .r-field:disabled { opacity: .4; cursor: default }
+/* No track, as in the reference: only the chosen segment has a fill, and its label is the only one at full strength. */
+.rx2 .r-segments { display: inline-flex; align-items: stretch; gap: 2px }
+.rx2 .r-segments .r-button {
+  flex: 1; min-height: var(--ui-control); padding: 2px 10px; border-radius: 10px; font-size: 13px; color: light-dark(var(--ui-secondary), var(--ui-tertiary));
+}
+.rx2 .r-segments .r-only { padding: 0 }
+/* In a bar, and in React everywhere, segments that find no room scroll in themselves. The ring lies inside, the scrolling box would cut it. */
+.rx2 :where(.r-toolbar, .r-controls, .rd-control-host) > .r-segments:where(:not(.ui-segment-bar)) { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none }
+.rx2 :is(.r-toolbar, .r-controls, .rd-control-host) > .r-segments:not(.ui-segment-bar)::-webkit-scrollbar { display: none }
+.rx2 :is(.r-toolbar, .r-controls, .rd-control-host) > .r-segments:not(.ui-segment-bar) > .r-button:focus-visible { outline-offset: -2px }
+.rx2 .r-segments [data-separated] { position: relative; margin-inline-start: 15px }
+.rx2 .r-segments [data-separated]::before { content: ""; position: absolute; inset: calc(50% - 8px) auto auto -9px; inline-size: 1px; block-size: 16px; background: var(--ui-stroke) }
+.rx2 .r-segments [aria-pressed=true], .rx2 .r-segments [aria-selected=true], .rx2 .r-segments .rr-choice { color: var(--ui-ink); background: var(--ui-segment); box-shadow: none }
+.rx2 .r-switch {
+  appearance: none; border: 0; padding: 2px; width: 32px; height: 20px; flex: none;
+  border-radius: var(--ui-pill); background: var(--ui-stroke); margin: 0;
+}
+.rx2 .r-switch::after {
+  content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; background: white;
+}
+.rx2 .r-switch:checked { background: var(--ui-send) }
+.rx2 .r-switch:checked::after { transform: translateX(12px) }
+.rx2 .r-switch:disabled { opacity: .6 }
+.rx2 .r-check { width: 16px; height: 16px; margin: 0 }
+.rx2 .r-field {
+  display: block; min-width: 0; width: 100%; border-radius: var(--ui-radius);
+  font: var(--ui-small); padding: 0 8px; border: 1px solid var(--ui-strong-stroke); background: var(--rx-bg);
+}
+/* A text of several lines is as high as its rows, and a height of the host wins: no rule of the library gives it one, in a bar either. It is at
+   least as high as a field (32 px, 44 on touch), as a field is; a host that wants less sets min-height too. */
+.rx2 .r-field:where(:not(textarea)) { height: var(--ui-field) }
+.rx2 .r-field:where(textarea) { padding-block: 8px }
+.rx2 :where(textarea.r-field) { min-height: var(--ui-field) }
+.rx2 .r-field[data-variant=form]:where(:not(textarea)) { height: max(38px, var(--ui-field)) }
+.rx2 .r-field[data-variant=form] { padding-inline: 12px; line-height: 20px }
+.rx2 .r-field[data-variant=control]:where(:not(textarea)) { height: max(40px, var(--ui-field)) }
+.rx2 .r-field[data-variant=control] { padding-inline: 16px; border-radius: 12px; line-height: 20px }
+.rx2 .r-setting .r-select select { height: max(36px, var(--ui-field)); border-radius: 8px; line-height: 13px }
+.rx2 .r-field:hover { border-color: var(--ui-subtle) }
+.rx2 .r-field:focus-visible { outline-offset: 0 }
+.rx2 .r-select { position: relative; display: inline-flex; max-width: 100% }
+.rx2 .r-select select { appearance: none; padding-right: 30px; font: 430 var(--rx-label)/18px var(--ui-font); overflow: clip } /* a long choice in a narrow select does not widen the page in WebKit 17.4 */
+.rx2 .r-select > svg { position: absolute; right: 9px; align-self: center; pointer-events: none; transform: scale(1.125) } /* the arrow as captured, 18 x 10 device pixels */
+.rx2 .r-badge {
+  display: inline-flex; align-items: center; padding: 2px 6px; font: var(--ui-detail);
+  background: var(--ui-faint); border-radius: 6px; color: var(--ui-subtle);
+}
+.rx2 [data-tone=success] { color: var(--rx-ok) }
+.rx2 [data-tone=warning] { color: var(--rx-warn) }
+.rx2 [data-tone=error] { color: var(--rx-danger) }
+.rx2 .r-notice {
+  display: flex; align-items: center; gap: 8px; padding: 10px 12px; font: var(--ui-small);
+  border-radius: 12px; background: color-mix(in srgb, currentColor 6%, transparent);
+}
+/* Without the icon: #302a19 for a warning in the reference, radius 6.5, text in ink at 17 and 13 from the edges. */
+.rx2 .r-notice[data-plain] { display: block; padding: 13px 17px; border-radius: 6.5px; background: light-dark(color-mix(in srgb, currentColor 12%, #fff), color-mix(in srgb, currentColor 14.5%, #0d0d0d)) }
+/* The dark box of a plain warning is yellower than the sign of a warning: half the host's warning colour, half a yellow. */
+.rx2 .r-notice[data-plain]:where([data-tone=warning]) { background: light-dark(color-mix(in srgb, currentColor 12%, #fff), color-mix(in srgb, color-mix(in srgb, currentColor, #ffeb60) 14.5%, #0d0d0d)) }
+.rx2 .r-notice-text { color: var(--ui-ink) }
+/* With a title or buttons: the icon stands on the first line, and only it keeps the colour of the tone. */
+.rx2 .r-notice[data-parts] { align-items: flex-start }
+.rx2 .r-notice[data-parts] > svg { block-size: 1lh }
+.rx2 .r-notice-body { display: grid; flex: 1; gap: 2px; min-width: 0; color: var(--ui-ink); overflow-wrap: anywhere }
+.rx2 .r-notice-body > strong { font: var(--ui-label) }
+.rx2 .r-notice-body > strong + span { color: var(--ui-secondary) }
+.rx2 .r-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
+.rx2 .r-window { display: flex; height: 100dvh; overflow: hidden; background: var(--ui-side) }
+body.rx2 { margin: 0 }
+.rx2 .r-spacer { flex: 1 }
+/* Blocks under each other. [data-align=center]: on the middle, with 24 around them in a panel. */
+.rx2 .r-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0 }
+.rx2 .r-stack > .r-button { justify-self: start }
+.rx2 .r-stack[data-align=center] > * { justify-self: center }
+.rx2 .r-stack[data-align=center] { text-align: center }
+.rx2 .r-panel > .r-stack[data-align=center]:only-child { padding-block: 24px }
+.rx2 .r-cluster { display: inline-flex; align-items: center; gap: 8px; flex: none; min-width: 0 }
+.rx2 .r-sidebar {
+  display: flex; flex-direction: column; flex: none; gap: var(--ui-row-gap); padding: 0 8px; overflow: auto;
+  background: var(--ui-side); color: var(--ui-side-ink); width: var(--ui-sidebar); max-width: 100%;
+  contain: layout paint; user-select: none; -webkit-user-select: none;
+}
+/* Window chrome: the last bar is the footer. Only a shell that draws under the window buttons says so, once,
+   with data-window-controls on the window; in a browser and in an inner sidebar nothing is reserved. */
+.rx2 .r-sidebar > .r-toolbar { flex: none; padding-inline: 0 }
+/* Dark is as measured (#8e8e8e on #1e1e1e, contrast 5.1). Light has no reference: 62% ink on the sidebar gives 4.7, where 50% gave 3.2. */
+.rx2 .r-sidebar > .r-toolbar .r-button { color: light-dark(var(--ui-mark), var(--ui-tertiary)) }
+/* The title keeps the strength of the rows; only its chevron is dimmed. */
+.rx2 .r-sidebar > .r-toolbar .r-button[data-size=title] { color: var(--ui-side-ink) }
+/* A toggle that is on, such as a filter of the list: a disc in the accent colour. Measured in dark: #339cff on #202b3b,
+   which is 13% of #2e83ff over the sidebar. Light has no reference: the darker blue gives the icon a contrast of 4.2 on its disc. */
+.rx2 .r-sidebar > .r-toolbar .r-button.r-only[aria-pressed=true] { border-radius: 50%; background: color-mix(in srgb, #2e83ff 13%, transparent); color: light-dark(var(--ui-blue), var(--ui-accent)) }
+.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child { padding-inline-start: var(--ui-window-controls); margin-bottom: -1px }
+/* The same space in the body's first bar, for as much of it as the sidebar does not cover: all of it when there is no
+   sidebar or it is hidden, a part while it slides, none when it is open. 100cqw - 100% is where the body starts,
+   so the bar moves with the sidebar's edge and never jumps. With something after the body that distance is
+   unknown: then only a body that is first keeps the space, all of it. */
+.rx2 .r-window[data-window-controls] { container-type: inline-size }
+.rx2 .r-window[data-window-controls] > .r-window-body:first-child:not(:last-child) > .r-toolbar:first-child { padding-inline-start: calc(var(--ui-window-controls) + 10px) }
+.rx2 .r-window[data-window-controls] > .r-window-body:last-child > .r-toolbar:first-child {
+  padding-inline-start: max(var(--r-bar-start, var(--ui-pad)), calc(var(--ui-window-controls) + 10px - (100cqw - 100%)));
+}
+/* A bar deeper in the body, such as the first bar of a pane, says itself that it lies under the buttons.
+   It keeps the space while the window has no sidebar. */
+.rx2 .r-window[data-window-controls] > .r-window-body:only-child .r-toolbar[data-window-controls] { padding-inline-start: calc(var(--ui-window-controls) + 10px - var(--r-dock-line, 0px)) }
+.rx2 .r-sidebar > .r-toolbar:not(:first-child, :last-child) { padding-inline-start: 2px; margin-bottom: 7px }
+.rx2 .r-sidebar > .r-toolbar:last-child:not(:first-child) { gap: 4px; margin-top: -1px }
+.rx2 .r-sidebar > .r-toolbar:last-child > :first-child { flex: 1; margin-inline-end: 4px }
+/* One block line like a list row, so that its text takes part in the shared text rule: text placed directly in a
+   flex button has no box to trim and sat half a point low in WebKit. The avatar is centred beside it.
+   It is the first button of the footer, with a menu around it or not. */
+button:where(.rx2 .r-sidebar > .r-toolbar:last-child .r-button:is(.r-menu-root > *, .r-toolbar > :first-child:not(.r-only))) { display: block; }
+.rx2 .r-sidebar > .r-toolbar:last-child .r-button:is(.r-menu-root > *, .r-toolbar > :first-child:not(.r-only)) {
+  flex: 1; height: 32px; min-height: 32px; padding: 0 8px; font: var(--ui-row-text); font-weight: 400; line-height: 32px; letter-spacing: 0;
+  text-align: start; overflow: hidden; text-overflow: ellipsis;
+}
+/* While its menu is open the name stands at full strength (measured in dark: #ffffff, at rest #8e8e8e). */
+.rx2 .r-sidebar > .r-toolbar:last-child .r-button[aria-haspopup][aria-expanded=true]:is(.r-menu-root > *, .r-toolbar > :first-child:not(.r-only)) { color: var(--ui-ink) }
+/* The avatar or icon is taken out of the line, so the line holds text only, the case both engines place alike. */
+.rx2 .r-sidebar > .r-toolbar:last-child .r-button:is(.r-menu-root > *, .r-toolbar > :first-child:not(.r-only)):has(> :is(.r-avatar, svg)) { position: relative; padding-inline-start: 32px }
+.rx2 .r-sidebar > .r-toolbar:last-child .r-button:is(.r-menu-root > *, .r-toolbar > :first-child:not(.r-only)) > .r-avatar,
+.rx2 .r-sidebar > .r-toolbar:last-child .r-button:is(.r-menu-root > *, .r-toolbar > :first-child:not(.r-only)) > :where(svg):not(.z) { position: absolute; inset-block-start: calc((32px - var(--ui-avatar, 18px)) / 2); inset-inline-start: 8px }
+.rx2 .r-sidebar > .r-toolbar:last-child .r-button:is(.r-menu-root > *, .r-toolbar > :first-child:not(.r-only)) > svg { inset-block-start: 8px }
+/* The sidebar surface continues behind the two inner corners. A shadow
+   follows the curve without adding a pixel to the content inset. */
+.rx2 .r-window-body {
+  display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0;
+  background: var(--rx-bg);
+}
+.rx2 .r-window-body[data-docked] {
+  border-radius: var(--rx-radius) 0 0 var(--rx-radius);
+  overflow: clip;
+  --r-dock-line: 1px;
+  padding-inline-start: var(--r-dock-line);
+  position: relative;
+}
+/* The line goes round all four sides. It lies over the panes: their backgrounds, and what is placed in them, would cover a shadow or an outline. */
+.rx2 .r-window-body[data-docked]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: var(--r-dock-line) solid var(--ui-hairline);
+  border-radius: inherit;
+  pointer-events: none;
+}
+@media (min-resolution: 2dppx) {
+  .rx2 .r-window-body[data-docked] { --r-dock-line: .5px }
+}
+/* A service document occupies a separate rectangular webview below the
+   title bar. Continue just the last corner without moving its scroll area. */
+html[data-rx-shell="true"][data-rx-docked]::after {
+  content: ""; position: fixed; left: 0; bottom: 0; pointer-events: none;
+  width: var(--rx-radius); height: var(--rx-radius); z-index: 2147483647;
+  background: radial-gradient(circle at 100% 0,
+    transparent calc(var(--rx-radius) - .75px),
+    color-mix(in srgb, var(--rx-text) 5%, var(--rx-side)) calc(var(--rx-radius) - .25px),
+    var(--rx-side) var(--rx-radius));
+}
+/* A flex row, as in 2.6.0: apps set gap and order on it, add their own children and let it grow.
+   It has no position of its own: WebKit walks through every positioned row at each scroll step, 3 ms a frame in a list of 10,000.
+   What lies over a row belongs to .r-nav-item. */
+.rx2 .r-nav {
+  display: flex; align-items: center; gap: 8px; flex: none; width: 100%; min-height: var(--ui-row); padding: 0 8px; border: 0;
+  border-radius: var(--ui-radius); background: none; color: inherit; font: var(--ui-row-text);
+  text-align: start; white-space: nowrap;
+}
+/* In the library's own lists a plain row is one block line, so its bare text ends in an ellipsis without a label element.
+   Text in a flex row cannot. A row with a second line or an end mark stays flex and has label boxes. */
+.rx2 :is(.r-nav-list, .r-nav-item) > .r-nav:not([data-parts]) {
+  display: block; height: var(--ui-row); line-height: var(--ui-row); overflow: hidden; text-overflow: ellipsis;
+}
+.rx2 :is(.r-nav-list, .r-nav-item) > .r-nav:not([data-parts]) > svg { margin-inline-end: 8px; vertical-align: -3px }
+.rx2 .r-nav-lines { display: grid; flex: 1; min-width: 0 }
+.rx2 .r-nav-text, .rx2 .r-nav-detail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis }
+/* Second line and end mark as measured on two-line menu rows: 12 px at half strength, baseline 17 px under the title. */
+.rx2 .r-nav[data-parts=lines] { padding-block: var(--r-row-pad, 4px) }
+.rx2 .r-nav-detail, .rx2 .r-nav-after { color: var(--ui-tertiary); font: var(--ui-detail) }
+.rx2 .r-nav-after { display: inline-flex; flex: none; margin-inline-start: auto }
+/* A row without an icon lines up with the text of its neighbours, in the library's own lists only: elsewhere an app decides. */
+.rx2 :is(.r-nav-list, .r-nav-item) > .r-nav[data-bare] { padding-inline-start: var(--r-row-bare, 32px) }
+.rx2 .r-nav[data-end] { padding-inline-end: 36px }
+/* As measured: the pointer brings out a row's buttons, but does not fill the row. */
+.rx2 .r-nav:is([aria-current], [aria-pressed=true]) { background: var(--ui-row-on) }
+.rx2 .r-nav[aria-current] { color: var(--ui-ink) }
+.rx2 .r-nav-end {
+  position: absolute; inset: 0 8px 0 auto; width: 20px; display: grid; place-items: center; color: var(--ui-tertiary);
+  pointer-events: none;
+}
+/* The head of a conversation or of a profile: a picture of 56 with the name under it. Small, the name stands on a pill that
+   covers the lower edge of the picture; large, it is a title. */
+.rx2 .r-profile-head {
+  display: inline-flex; flex-direction: column; align-items: center; flex: none; max-width: 100%; min-width: 56px; padding: 0; border: 0; border-radius: 14px;
+  background: none; color: var(--ui-ink); font: 500 16px/20px var(--ui-font); cursor: pointer;
+}
+.rx2 .r-profile-picture {
+  display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden;
+  background: var(--ui-chip); font: 600 24px/1 var(--ui-font);
+}
+.rx2 .r-profile-picture > :where(img), .rx2 .r-profile-picture > :where(svg), .rx2 .r-profile-picture > :where(canvas),
+.rx2 .r-profile-picture > :where(video) { width: 100%; height: 100%; object-fit: cover }
+.rx2 .r-profile-picture:has(> *) { background: none }
+.rx2 .r-profile-name {
+  position: relative; z-index: 1; display: flex; align-items: center; gap: 3px; box-sizing: border-box; max-width: 100%; height: 28px; margin-top: -2px; padding: 0 5px 0 10px;
+  border-radius: 14px; background: var(--rx-bg); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ui-ink) 9%, transparent);
+}
+.rx2 .r-profile-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rx2 .r-profile-name > svg { flex: none; color: var(--ui-tertiary) }
+.rx2 .r-profile-head:dir(rtl) .r-profile-name > svg { transform: scaleX(-1) }
+.rx2 .r-profile-head[data-size=large] { min-width: 60px; font: 700 24px/28px var(--ui-font) }
+.rx2 .r-profile-head[data-size=large] > .r-profile-name { margin-top: 4px; padding: 0 10px; background: none; box-shadow: none }
+.rx2 .r-profile-head:not(:disabled):active { opacity: .65 }
+.rx2 .r-profile-head:disabled { cursor: default }
+/* A 36 px target with a 24 px disc. The ring is 9.5 px wide with a 1.25 px line: dim all round, bright for the done part. */
+.rx2 .r-progress-button {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+}
+.rx2 .r-progress-button > svg { width: 24px; height: 24px; border-radius: 50%; background: var(--ui-send); overflow: visible }
+.rx2 .r-progress-button circle { stroke: #fff; stroke-width: 1.25; stroke-linecap: round; transform-origin: 50% 50%; transform: rotate(-90deg) }
+.rx2 .r-progress-track { opacity: .35 }
+.rx2 .r-progress-arc { stroke-dasharray: calc(var(--ui-progress) * 29.845px) 29.845px }
+.rx2 .r-progress-button:not(:disabled):hover > svg { filter: brightness(1.12) }
+.rx2 .r-progress-button:disabled { opacity: .4; cursor: default }
+@media (prefers-reduced-motion: no-preference) {
+  .rx2 .r-progress-button[data-state=busy] .r-progress-arc { animation: r-progress-turn 1s linear infinite }
+}
+@keyframes r-progress-turn { from { transform: rotate(-90deg) } to { transform: rotate(270deg) } }
+.rx2 .r-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ui-blue) }
+.rx2 .r-dot[data-tone=success] { background: var(--rx-ok) }
+.rx2 .r-nav-item { position: relative; flex: none }
+.rx2 .r-nav-actions {
+  position: absolute; inset: 0 8px 0 auto; display: flex; align-items: center; gap: 6px; opacity: 0;
+}
+.rx2 .r-nav-item:hover > .r-nav-actions, .rx2 .r-nav-item:focus-within > .r-nav-actions { opacity: 1 }
+.rx2 .r-nav-item:hover .r-nav-end, .rx2 .r-nav-item:focus-within .r-nav-end { visibility: hidden }
+/* Round, 20 px. Under the pointer: the fill of a selected row and the icon at full strength (measured #373737 on #262626). */
+.rx2 .r-nav-actions > .r-button { --ui-control: 20px; border-radius: 50%; color: var(--ui-tertiary) }
+/* The fill of a button whose menu is open (--ui-open) has two strengths in a sidebar, both measured in dark: 5% of the ink on
+   the sidebar itself, its bars included (#292929 on #1e1e1e), 4.5% on the row of the button (#393939 on #303030). The one rule of .r-button draws it. */
+.rx2 .r-sidebar { --ui-open: var(--ui-faint) }
+.rx2 .r-nav-actions { --ui-open: color-mix(in srgb, var(--ui-ink) 4.5%, transparent) }
+.rx2 .r-nav-actions > .r-button:not(:disabled):hover { box-shadow: inset 0 0 0 100px var(--ui-row-on); color: var(--ui-ink) }
+/* Always visible at the end of a row: the button for a menu, then the 24 px button that folds the rows below.
+   The row, its status mark and its hover actions make room for them. */
+.rx2 .r-nav-trail { position: absolute; inset: 0 3px 0 auto; display: flex; align-items: center; gap: 2px }
+.rx2 .r-nav-trail > .r-button { --ui-control: 24px; border-radius: 6px; color: var(--ui-tertiary) }
+.rx2 .r-nav-item[data-trail] { --ui-nav-trail: 26px }
+.rx2 .r-nav-item[data-trail="2"] { --ui-nav-trail: 52px }
+.rx2 .r-nav-item[data-trail] > .r-nav { padding-inline-end: calc(var(--ui-nav-trail) + 6px) }
+.rx2 .r-nav-item[data-trail] > .r-nav[data-end] { padding-inline-end: calc(var(--ui-nav-trail) + 36px) }
+.rx2 .r-nav-item[data-trail] > .r-nav-end, .rx2 .r-nav-item[data-trail] > .r-nav-actions { inset-inline-end: calc(var(--ui-nav-trail) + 8px) }
+/* A status mark that stays while the actions show: they stand before it. */
+.rx2 .r-nav-item[data-keep]:hover .r-nav-end, .rx2 .r-nav-item[data-keep]:focus-within .r-nav-end { visibility: visible }
+.rx2 .r-nav-item[data-keep] > .r-nav-actions { inset-inline-end: calc(var(--ui-nav-trail, 0px) + var(--ui-nav-end, 34px)) }
+/* Actions beside the row: the row ends 8 px before the item, where its actions end, and the item draws the fill. */
+.rx2 .r-nav-item[data-beside] { border-radius: var(--ui-radius) }
+.rx2 .r-nav-item[data-beside] > .r-nav { width: calc(100% - 8px) }
+.rx2 .r-nav-item[data-beside] > .r-nav:is(:hover, [aria-current], [aria-pressed=true]) { background: none }
+.rx2 .r-nav-item[data-beside]:has(> .r-nav:is([aria-current], [aria-pressed=true])) { background: var(--ui-row-on) }
+/* A disabled row takes no fill under the pointer, so its item draws none for it. */
+.rx2 .r-nav-item[data-beside]:has(> .r-nav:where(:disabled:not([aria-current], [aria-pressed=true]))):hover { background: none }
+/* While its actions show, a long name ends before them. */
+.rx2 .r-nav-item[data-beside]:not([data-trail], [data-keep]):hover > .r-nav, .rx2 .r-nav-item[data-beside]:not([data-trail], [data-keep]):focus-within > .r-nav { padding-inline-end: var(--ui-nav-actions, 8px) }
+/* In a sidebar the rows of a list get no fill under the pointer: only their hidden buttons appear. */
+/* The second sidebar names a fill (--ui-row-hover, below). */
+.rx2 .r-sidebar :is(.r-nav-list, .r-nav-item:where(:not([data-beside]))) > .r-nav:not([aria-current], [aria-pressed=true], :disabled):hover { background: var(--ui-row-hover, none) }
+/* While the menu of one of its buttons is open, a row looks as under the pointer and keeps the fill of a selected row:
+   its buttons show, its end mark gives way, a long name ends before them. The open button has a paler disc and the
+   strength of the row's text (measured in dark: row #303030, disc #393939, icon #d7d7d7).
+   A button that only unfolds something has no aria-haspopup and changes nothing. */
+.rx2 .r-nav-item:has(> .r-nav-actions [aria-haspopup][aria-expanded=true]) > .r-nav-actions { opacity: 1 }
+.rx2 .r-nav-item:has(> .r-nav-actions [aria-haspopup][aria-expanded=true]) .r-nav-end { visibility: hidden }
+.rx2 .r-nav-item[data-keep]:has(> .r-nav-actions [aria-haspopup][aria-expanded=true]) .r-nav-end { visibility: visible }
+/* The one fill of a row whose menu is open, the menu of the row itself or of one of its buttons: that of a selected row
+   (measured in dark: #303030 on #1e1e1e for both). Where the buttons stand beside the row, the item draws it. */
+.rx2 :not(.r-nav-item[data-beside]) > .r-nav.r-nav[aria-haspopup][aria-expanded=true],
+.rx2 .r-nav-item:not([data-beside]):has(> .r-nav-actions [aria-haspopup][aria-expanded=true]) > .r-nav.r-nav,
+.rx2 .r-nav-item[data-beside]:has(> .r-nav[aria-haspopup][aria-expanded=true], > .r-nav-actions [aria-haspopup][aria-expanded=true]) { background: var(--ui-row-on) }
+.rx2 .r-nav-item[data-beside]:not([data-trail], [data-keep]):has(> .r-nav-actions [aria-haspopup][aria-expanded=true]) > .r-nav { padding-inline-end: var(--ui-nav-actions, 8px) }
+.rx2 .r-nav-actions > .r-button[aria-haspopup][aria-expanded=true] { color: var(--ui-side-ink) }
+/* A number, or a sign with its number, at the end of a row or after the title of a folded section. */
+.rx2 .r-nav-count { font: var(--ui-detail); font-variant-numeric: tabular-nums; color: var(--ui-tertiary) }
+.rx2 .r-nav-mark { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; color: var(--ui-tertiary) }
+.rx2 .r-nav-mark[data-tone=warning] > svg { color: var(--rx-warn) }
+.rx2 .r-nav-mark[data-tone=error] > svg { color: var(--rx-danger) }
+.rx2 .r-nav-toggle { position: absolute; inset: 1px auto auto 2px; opacity: 0 }
+.rx2 .r-nav-list { display: flex; flex-direction: column; gap: var(--ui-row-gap) }
+/* Rows under an open project follow it at the row pitch and leave 8 px after the last one. Under a folder with
+   a disclosure button they start 1 px lower. Measured: 31 and 32 px from row to first child, 9 px to the next row. */
+.rx2 .r-nav-list > .r-nav-list { margin-bottom: 8px }
+.rx2 .r-nav-item:has(> .r-nav-toggle) + .r-nav-list { margin-top: 1px }
+/* Words in place of rows. Under a project they start where its rows would; in a section, at its edge and 4 px lower. */
+.rx2 .r-nav-empty {
+  flex: none; height: 29px; padding-inline: 32px 8px; color: var(--ui-placeholder); font: var(--ui-row-text); line-height: 29px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rx2 .r-nav-section > .r-nav-list > .r-nav-empty { margin-top: 4px; padding-inline-start: 8px }
+/* The button after a shortened list: 4 px under the last row and 4 px of room below. Its text has the regular weight, lighter than
+   the rows (measured: with the weight of the rows its ink was 5.6% heavier and its last letter stood 0.4 pt further). */
+.rx2 .r-nav-more {
+  flex: none; align-self: flex-start; height: 24px; margin: 3px 0 4px 24px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: none; color: var(--ui-tertiary); font: var(--ui-row-text); font-weight: 400; line-height: 24px; white-space: nowrap; cursor: pointer;
+}
+.rx2 .r-nav-more:not(:disabled):hover { background: var(--ui-faint) }
+.rx2 .r-nav-section { padding-top: 3px }
+.rx2 .r-nav-section + .r-nav-section { margin-top: 16px }
+.rx2 .r-nav-section > h3 { margin: 0 6px 6px 8px; font: inherit }
+/* A group that stays open keeps the same rhythm: its heading 21 px below the rows above, its rows 29 px below that. */
+.rx2 .r-nav-section[data-static] { padding-top: 0 }
+.rx2 .r-nav-section[data-static] > h3 { margin: 3px 6px 8px 8px; border-bottom: 1px solid #0000; color: var(--ui-tertiary); font: var(--ui-row-text); font-weight: 500 }
+.rx2 .r-nav-section[data-static] + .r-nav-section { margin-top: 21px }
+.rx2 .r-search {
+  display: flex; align-items: center; gap: 8px; flex: none; height: var(--ui-field); padding: 0 12px; cursor: text;
+  border: 1px solid color-mix(in srgb, var(--ui-ink) 16%, transparent); border-radius: var(--ui-pill);
+}
+.rx2 .r-search > svg { color: var(--ui-secondary) }
+/* The width in percent keeps the usual width of an input out of the least width of a bar, so the bar does not push its page wider. */
+.rx2 .r-search > input {
+  flex: 1; width: 100%; min-width: 0; height: 20px; padding: 0; border: 0; outline: 0; background: none; appearance: none;
+  font: 430 13px/20px var(--ui-font); color: var(--ui-ink);
+}
+/* A button in the field, such as the one for clearing: 20 with a mouse, on touch as high as the field. */
+.rx2 .r-search > .r-button.r-only { flex: none; align-self: stretch; min-block-size: 0; min-inline-size: max(20px, var(--ui-control) - 8px); margin-inline-end: -6px; padding: 0; background: none; color: var(--ui-tertiary) }
+.rx2 .r-search > .r-button.r-only:hover { color: var(--ui-ink) }
+.rx2 .r-search > input::placeholder { color: var(--ui-tertiary); opacity: 1 }
+.rx2 .r-search > input::-webkit-search-cancel-button { display: none }
+.rx2 .r-search:focus-within { outline: 2px solid var(--rx-link); outline-offset: -1px }
+.rx2 .r-sidebar > .r-search { margin-block: 15px 5px; border-color: light-dark(color-mix(in srgb, var(--ui-ink) 11.7%, transparent), color-mix(in srgb, var(--ui-ink) 16%, transparent)) }
+.rx2 .r-search[data-size=large] > input { text-overflow: ellipsis }
+.rx2 .r-search[data-size=large] { height: var(--ui-search-height, 48px); padding-inline: 14.5px 18px; border: .5px solid light-dark(var(--ui-stroke), #3c3c3c); background: light-dark(#fff, #363636); box-shadow: 0 4px 12px -4px light-dark(#0002, #0006) }
+.rx2 .r-search[data-size=large]:not(:has(> svg)) { padding-inline-start: 18px }
+.rx2 .r-sidebar[data-ink=full] { --ui-side-ink: var(--ui-ink) }
+.rx2 .r-sidebar[data-ink=full] .r-nav-list > .r-nav, .rx2 .r-sidebar[data-ink=full] .r-nav-item > .r-nav { font-weight: 400 }
+/* The values of the first sidebar under a second name: a surface of its own that stands inside a second one gets them back. */
+:where(.rx2) { --ui-first-side: var(--ui-side); --ui-first-tertiary: var(--ui-tertiary); --ui-first-row-on: var(--ui-row-on) }
+/* The second sidebar: a sidebar or list that stands inside the page. It has the background of the page and one line towards the
+   content; only the sidebar of the window keeps --ui-side. The library sees a .r-sidebar inside the window body or a page by itself.
+   Any other element says data-place=page and gets the background, the line and the row colours, and nothing of the size, padding
+   or bars of a sidebar. The sidebar of a nested window, of a dialog or of a popover is the first one of that surface and stays as
+   it is, as does data-place=window. The background and the line weigh nothing, so a class on your own element wins; the
+   background of a .r-sidebar weighs .rx2 and one class. For another fill under the pointer a host sets --ui-row-hover. The line is a plain border, so
+   border-width in a query of the host moves it. It stands at the inner side: at the start when the element ends its row. */
+:where(.rx2) :where([data-place=page]:not(dialog, .ui-wizard)),
+:where(.rx2) :where(.r-window-body, .ui-page) :where(.r-sidebar:not([data-place=window], .r-window > *, :is(dialog, [popover]) *)) {
+  --ui-side: var(--rx-bg); --ui-nav-surface: var(--rx-bg);
+  /* Under the pointer a row gets a fill here, weaker than the selected one: on the page nothing else tells where the pointer is. */
+  --ui-row-hover: light-dark(color-mix(in srgb, var(--ui-ink) 3.5%, transparent), color-mix(in srgb, var(--ui-ink) 5%, transparent));
+  /* Quiet text at 50% has a contrast of 3.3 on the white page: 62% gives 4.8. Dark keeps its 5.3. */
+  --ui-tertiary: light-dark(var(--ui-mark), color-mix(in srgb, var(--ui-ink) 50%, transparent));
+  background: var(--rx-bg); border: 0 solid var(--ui-stroke); border-inline-end-width: 1px;
+  /* What takes no room in the row does not count: hidden elements, a splitter, dialogs, popovers. */
+  &:where(:nth-last-child(1 of :not([hidden], .r-splitter, dialog, [popover], template, script, style)):not(:nth-child(1 of :not([hidden], .r-splitter, dialog, [popover], template, script, style)))),
+  &:where([data-line=inline-start]) { border-inline-width: 1px 0 }
+  /* Tall rows are a list in the page and no sidebar: a line only where data-line names one. */
+  &:where([data-rows=tall]:not([data-line])) { border-width: 0 }
+  &:where([data-line=inline-end]) { border-inline-width: 0 1px }
+  &:where([data-line=block-end]) { border-width: 0; border-block-end-width: 1px }
+  &:where([data-line=block-start]) { border-width: 0; border-block-start-width: 1px }
+  /* A pane has its own line. */
+  &:where([data-line=none]), &:where(.ui-pane > *), &:where(.ui-pane-panel > *) { border-width: 0 }
+  /* What has a surface of its own does not inherit the page: dialogs, menus and other popovers, a window, data-place=window. */
+  :where(dialog:not([data-place=page])), :where([popover]:not([data-place=page], .ui-tab-item)), :where(.r-window), :where([data-place=window]) {
+    --ui-side: var(--ui-first-side); --ui-tertiary: var(--ui-first-tertiary); --ui-row-on: var(--ui-first-row-on); --ui-nav-surface: initial; --ui-row-hover: initial;
+  }
+  .r-nav-empty:not(.z) { color: var(--ui-tertiary) }
+  /* A button over the row is beside it in the tree: the row keeps its fill while the pointer is on it. */
+  @media (hover: hover) {
+    .r-nav:where(:not([aria-current], [aria-pressed=true], :disabled)):hover, .r-nav-item[data-beside]:hover,
+    .r-nav-item:where(:not([data-beside])):hover > .r-nav:where(:not([aria-current], [aria-pressed=true], :disabled)) { background-color: var(--ui-row-hover) }
+  }
+  @media (prefers-contrast: more) {
+    --ui-tertiary: var(--ui-secondary); --ui-row-hover: color-mix(in srgb, var(--ui-ink) 8%, transparent); --ui-row-on: color-mix(in srgb, var(--ui-ink) 16%, transparent);
+    border-color: var(--ui-secondary);
+  }
+  @media (forced-colors: active) {
+    /* The whole selected row is in the colour of its text: what stands in it, and the status mark over it. An avatar and a badge have a
+       ground of their own, so they turn it round. The buttons over the row stand on the ground of a button, in every state. */
+    .r-nav:is([aria-current], [aria-pressed=true]):not(.z.z.z) { background: Highlight; color: HighlightText; forced-color-adjust: none; --ui-tertiary: currentColor }
+    .r-nav:is([aria-current], [aria-pressed=true]) ~ .r-nav-end { color: HighlightText; forced-color-adjust: none; --ui-tertiary: currentColor }
+    .r-nav:is([aria-current], [aria-pressed=true]) *, .r-nav:is([aria-current], [aria-pressed=true]) ~ .r-nav-end * { color: inherit !important }
+    .r-nav:is([aria-current], [aria-pressed=true]) .r-dot, .r-nav:is([aria-current], [aria-pressed=true]) ~ .r-nav-end .r-dot { background: currentColor }
+    .r-nav:is([aria-current], [aria-pressed=true]) .r-avatar, .r-nav:is([aria-current], [aria-pressed=true]) .r-badge,
+    .r-nav:is([aria-current], [aria-pressed=true]) ~ .r-nav-end .r-badge { background: HighlightText; color: Highlight !important }
+    .r-nav:is([aria-current], [aria-pressed=true]) ~ .r-nav-toggle, .r-nav:is([aria-current], [aria-pressed=true]) ~ .r-nav-actions > :not(.r-menu-root),
+    .r-nav:is([aria-current], [aria-pressed=true]) ~ .r-nav-actions > .r-menu-root > .r-button,
+    .r-nav:is([aria-current], [aria-pressed=true]) ~ .r-nav-trail > * { background: ButtonFace !important }
+    .r-nav:where(:not([aria-current], [aria-pressed=true], :disabled)):hover,
+    .r-nav-item:hover > .r-nav:where(:not([aria-current], [aria-pressed=true], :disabled)) { outline: 1px solid Highlight; outline-offset: -1px }
+  }
+}
+.rx2 .r-nav-section > h3 > button {
+  display: block; width: calc(100% + 4px); height: 25px; margin-inline-start: -4px; padding: 0 4px; border: 0; border-bottom: 1px solid #0000; border-radius: 6px;
+  background: none; color: var(--ui-tertiary); font: var(--ui-row-text); font-weight: 500; line-height: 24px; text-align: start;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Folded: a chevron after the title, the mark for unread rows at the end, and the next title 21 px lower. */
+.rx2 .r-nav-section > h3 > button > :where(svg):not(.z), .rx2 .r-nav-section > h3 > button > .r-nav-count,
+.rx2 .r-nav-section > h3 > .r-dot { display: none }
+.rx2 .r-nav-section[data-collapsed] > h3 > button > .r-nav-count { display: inline; margin-inline-start: 6px }
+.rx2 .r-nav-section[data-collapsed] > h3 { margin-bottom: 4px }
+.rx2 .r-nav-section[data-collapsed] > h3 > button > svg { display: inline; margin-inline-start: 4px; vertical-align: -2px; color: var(--ui-mark) }
+/* The mark sits after the title button, its centre 18 px before the end of the row the titles share. */
+.rx2 .r-nav-section[data-collapsed] > h3:has(> .r-dot) { display: flex; align-items: center; gap: 18px }
+.rx2 .r-nav-section[data-collapsed] > h3 > .r-dot { display: block; flex: none }
+.rx2 .r-nav-section > h3:has(> .r-dot) > button { flex: 1; width: auto; min-width: 0 }
+.rx2 .r-nav-section[data-spacing=close]:not([data-plain], [data-collapsed]) > h3 { margin-bottom: 2px }
+.rx2 .r-nav-scroll:has(> .r-nav-section[data-spacing=close]:last-child) { padding-bottom: 8px }
+/* Actions at the end of the title line, and a title that is a plain label: 24 px high, rows 3 px below. */
+.rx2 .r-nav-section:has(> .r-nav-section-actions) { position: relative }
+.rx2 .r-nav-section > h3:has(+ .r-nav-section-actions) { margin-inline-end: calc(var(--r-actions) * 28px + 6px) }
+.rx2 .r-nav-section-actions { position: absolute; inset: 3px 6px auto auto; display: flex; gap: 4px; width: fit-content }
+@media (hover: hover) {
+  /* The buttons of a section that folds appear with the pointer or the focus, like those of a row. */
+  .rx2 .r-nav-section:not([data-plain], [data-rows=small], :has(> :is(h3, .r-nav-section-actions):is(:hover, :focus-within), > .r-nav-section-actions [aria-expanded=true])) {
+    --r-cover: -14px;
+    > h3:has(+ .r-nav-section-actions) { margin-inline-end: 14px }
+    > .r-nav-section-actions { width: 1px; overflow: hidden; opacity: 0 }
+  }
+}
+.rx2 .r-nav-section-actions > .r-button { --ui-control: 24px; border-radius: 50%; color: var(--ui-tertiary) }
+.rx2 .r-nav-section[data-plain] > h3 { display: flex; align-items: center; height: 24px; margin-bottom: 3px }
+.rx2 .r-nav-title { flex: 1; min-width: 0; color: var(--ui-tertiary); font: var(--ui-row-text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rx2 .r-nav-section[data-collapsed] > .r-nav-list { display: none }
+/* A title that stays while its rows scroll: 5 under the edge of the scroller, whose line stays visible. Engines count from
+   inside the padding of the scroller, which is 6. Under a toolbar it is 0, and the title stays 3 under the edge, where it starts. The rows fade out over the 4 px under it. */
+.rx2 .r-nav-section[data-sticky]:not([data-rows=small]) {
+  --r-line: 25px; --r-under: 6px; --r-stick: -1px;
+  .r-toolbar + .r-nav-scroll > & { --r-stick: 3px }
+  &[data-spacing=close] { --r-under: 2px }
+  &[data-collapsed] { --r-under: 4px }
+  &[data-plain] { --r-line: 24px; --r-under: 3px }
+  > h3 { position: sticky; z-index: 1; inset-block-start: var(--r-stick) }
+  > h3::before, > h3::after { content: ""; position: absolute; z-index: -1; inset-inline: -8px var(--r-cover, calc(var(--r-actions, 0) * -28px - 6px)); pointer-events: none }
+  > h3::before { inset-block: -4px -.5px; background: var(--ui-nav-surface, var(--ui-side)) }
+  > h3::after { inset-block: calc(100% + .5px) -4.5px; background: var(--ui-solid-none, linear-gradient(var(--ui-nav-surface, var(--ui-side)), #0000)) }
+  /* In the flow, over the end of the title line. */
+  > .r-nav-section-actions { position: sticky; z-index: 2; inset: var(--r-stick) auto auto; align-items: start; block-size: var(--r-line); margin: calc(-1 * var(--r-line) - var(--r-under)) 6px var(--r-under) auto }
+}
+/* A row reached with the keyboard does not stop under the title. */
+.rx2 .r-nav-scroll:has(> .r-nav-section[data-sticky]) { scroll-padding-block-start: 32px }
+/* A row that offers what is not there yet, or the way to all of it. */
+.rx2 .r-nav[data-quiet] { color: var(--ui-tertiary) }
+/* In a list of small rows beside a page, as in a summary, they are quieter still in dark, as captured. */
+.rx2 :where(.r-nav-section[data-rows=small]) .r-nav[data-quiet]:where(:not(.r-sidebar *)) { color: light-dark(var(--ui-tertiary), color-mix(in srgb, var(--ui-tertiary) 80%, transparent)) }
+@media (prefers-contrast: more) { .rx2 :where(.r-nav-section[data-rows=small]) .r-nav[data-quiet]:where(:not(.r-sidebar *)) { color: var(--ui-tertiary) } }
+/* An arrow that belongs to the text instead of the end of the row. */
+.rx2 .r-nav[data-more] > .r-nav-text { flex: 0 1 auto }
+.rx2 .r-nav[data-more] > .r-nav-after { margin-inline-start: 0 }
+/* An arrow at the end of the row, after what `end` holds. */
+.rx2 .r-nav[data-arrow] > .r-nav-after { align-items: center; gap: var(--ui-gap) }
+.rx2 .r-nav[data-arrow]:dir(rtl) > .r-nav-after > svg:last-child { transform: scaleX(-1) }
+/* Tall rows, for a list in a page: at least 44 high with 2 between them, the sign, the second line and the end in --ui-subtle.
+   data-rows=tall stands on the list or on its section. The rows weigh what every row weighs (.rx2 .r-nav). The fill under the
+   pointer is that of data-place=page, on the list or on what holds it; there is no second rule for it here. */
+.rx2 .r-nav-list:where([data-rows=tall], .r-nav-section[data-rows=tall] > *) { gap: 2px }
+.rx2 .r-nav-section:where([data-rows=tall]) > h3 { margin-inline-start: 10px }
+.rx2 .r-nav:where(:is(.r-nav-list[data-rows=tall], .r-nav-section[data-rows=tall] > .r-nav-list) > *, :is(.r-nav-list[data-rows=tall], .r-nav-section[data-rows=tall] > .r-nav-list) > .r-nav-item > *) {
+  --ui-row: 44px; --r-row-pad: 6px; --r-row-bare: 34px; --ui-tertiary: var(--ui-subtle);
+  padding-inline: 10px;
+  &:where([data-parts]) { padding-block: 6px }
+  > svg { color: var(--ui-subtle) }
+}
+/* Small rows, the form of a summary: 28 high with 2 between them, a title line of 28, 16 to the next section.
+   The title button stands 3.5 before the rows, and its text in line with them. */
+.rx2 .r-nav-section[data-rows=small] {
+  --r-side: 20px; --r-end: 10px; --r-add: 28px;
+  position: relative; padding: 0 var(--r-side); color: var(--ui-secondary);
+  > h3 { box-sizing: border-box; height: 28px; margin: 0 calc(var(--r-end) - var(--r-side)) 2px -3.5px; padding-top: 2px }
+  > h3:has(+ .r-nav-section-actions) { margin-inline-end: calc(var(--r-end) - var(--r-side) + 8px + var(--r-actions) * (var(--r-add) + 4px) - 4px) }
+  > h3 > button { width: 100%; height: 23px; margin: 0; padding: 0 3.5px 2px; border: 0; color: inherit; font: 430 13px/21px var(--ui-font) }
+  > .r-nav-section-actions { inset: calc(13px - var(--r-add) / 2) var(--r-end) auto auto }
+  > .r-nav-section-actions > .r-button { --ui-control: var(--r-add); color: var(--ui-ink) }
+  > .r-nav-list { gap: 2px }
+  > .r-nav-list > .r-nav { display: flex; height: auto; min-height: 28px; gap: 13px; padding: 0 0 1px; border-radius: 8px; font: 430 13px/20px var(--ui-font) }
+  > .r-nav-list > .r-nav > svg { margin: 1px 0 0 1px }
+  /* The first row that opens more rows stands right under the plain row before it. Such rows among themselves keep the distance of the list. */
+  > .r-nav-list > .r-nav:not([data-more]) + .r-nav[data-more] { margin-block-start: -2px }
+  .r-nav-after { font: inherit }
+  .r-nav[data-more] > .r-nav-after { margin-inline-start: -5px; color: inherit }
+}
+.rx2 .r-nav-section[data-rows=small][data-collapsed] > h3 {
+  margin-bottom: 0;
+  > button { display: flex; align-items: center }
+  > button > svg { order: 1; inline-size: 12px; color: inherit }
+  > button > .r-nav-count { margin: 0; font: inherit; white-space: pre }
+  > button > .r-nav-count::before { content: " · " }
+}
+.rx2 .r-nav-scroll:has(> .r-nav-section[data-rows=small]) { margin: 0; padding: 10px 0 21px }
+/* The fade tells that more rows follow: at the end of the list, or when all rows fit, the last one shows in full. */
+@property --r-more { syntax: '<number>'; inherits: false; initial-value: 1 }
+@keyframes r-more { from { --r-more: 1 } to { --r-more: 0 } }
+/* Hairline and fade are painted by the scroller itself, so nothing listens for scrolling.
+   The fade is the measured curve: 3% at 2.75 px over the edge, 15% at 5.75, 25% at 7.75, 72% at 15.75, full at 20.5. */
+.rx2 .r-nav-scroll {
+  flex: 1; min-height: 0; margin: 2px -8px 0; padding: 6px 8px 0; overflow: hidden auto; scrollbar-width: none;
+  overscroll-behavior: contain; mask-image: linear-gradient(to top, #0000, #00000008 calc(var(--r-more) * 2.75px), #00000027 calc(var(--r-more) * 5.75px), #00000040 calc(var(--r-more) * 7.75px), #000000b7 calc(var(--r-more) * 15.75px), #000 calc(var(--r-more) * 20.5px));
+}
+@supports (animation-timeline: scroll()) {
+  .rx2 .r-nav-scroll {
+    --r-more: 0;
+    animation: r-more linear both;
+    /* The scroll position drives this, not time, so a rule that stops motion must not end it. */
+    animation-duration: auto !important;
+    animation-timeline: scroll(self);
+    animation-range: calc(100% - 1px) 100%;
+  }
+}
+/* Directly under the mode bar the list starts at once; a group of rows then leads the sections. */
+.rx2 .r-toolbar + .r-nav-scroll { margin-top: 0; padding-top: 0 }
+.rx2 .r-nav-scroll > .r-nav-list + .r-nav-section { margin-top: 16px }
+/* Rows pinned above the list are set off by a line. It lies in a border, so the rows end at it. The list stands where it does without one. */
+.rx2 .r-nav + .r-nav-scroll { border-top: 1px solid #0000; padding-top: 5px; background: linear-gradient(var(--ui-hairline) 0 0) 0 .5px / 100% .5px no-repeat border-box }
+.rx2 .r-greeting {
+  flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 24px; padding: 24px var(--ui-pad) 0; color: var(--ui-ink);
+}
+/* The room under the headline, 254 px with the gap. It gives way in a low window, so the mark never goes under the toolbar. */
+.rx2 .r-greeting::after { content: ''; flex: 0 1 230.25px }
+.rx2 .r-greeting > svg { flex: none; color: var(--ui-placeholder) }
+.rx2 .r-greeting > h1 { flex: none; max-width: 100%; margin: 0; font: var(--ui-heading); text-align: center; text-wrap: balance }
+:where(.rx2 .r-button[data-tone=inline]) { display: inline }
+.rx2 .r-button[data-tone=inline] {
+  min-height: 0; padding: 0; border-radius: 4px; background: none; font: inherit; letter-spacing: inherit;
+  text-decoration: underline dotted var(--ui-tertiary) 1px; text-underline-offset: 3.5px; vertical-align: baseline;
+}
+.rx2 .r-greeting .r-button[data-tone=inline] { line-height: normal }
+/* An action in a line of text. A dotted line means a link to a page, so it has none. Its room does not move the text around it. */
+:where(.rx2 .r-button[data-tone=text]) { display: inline }
+.rx2 .r-button[data-tone=text] {
+  min-height: 0; padding: 2px 6px; margin: -2px -6px; border-radius: 6px; background: none; font: inherit; font-weight: 500; letter-spacing: inherit;
+  vertical-align: baseline;
+}
+@media (hover: hover) { .rx2 .r-button[data-tone=text]:hover:not(:disabled) { background: var(--ui-faint) } }
+.rx2 .r-button[data-tone=text]:active:not(:disabled) { background: var(--ui-faint) }
+.rx2 .r-dock {
+  flex: none; display: flex; flex-direction: column; gap: 8px; width: min(100%, var(--ui-thread)); margin: 0 auto;
+  padding: 14px var(--ui-pad) var(--ui-pad);
+}
+/* A new chat: greeting and dock share the height, so a composer of two rows has its middle in the middle of the pane.
+   Its upper edge stays while the text grows. The 136 is that composer and the 46 of padding the greeting starts with, less 6. */
+.rx2 .r-dock[data-place=middle] { flex: 1 0 136px; width: min(100%, 640px + 2 * var(--ui-pad)); padding-block: 0 var(--ui-pad) }
+.rx2 .r-dock[data-place=middle] > .r-prompt:not([data-compact], [data-row]) .rp-draft { margin-top: 0 }
+.rx2 .r-greeting:has(+ .r-dock[data-place=middle]) { flex: 1 0 0; min-height: min-content; padding-block-end: 22px }
+.rx2 .r-greeting:has(+ .r-dock[data-place=middle])::after { content: none }
+.rx2 .r-greeting:has(+ .r-dock[data-place=middle]) > h1 { line-height: 34px }
+.rx2 .r-callout {
+  display: flex; align-items: center; gap: 8px; padding: 15px 15.7px 15px 15px; border: 1px solid var(--ui-hairline);
+  border-radius: var(--ui-surface-radius); background: light-dark(#fff, #353535); color: var(--ui-ink); font: var(--ui-row-text);
+}
+.rx2 .r-callout > svg { flex: none; box-sizing: content-box; padding: 8px; margin-inline-end: 4px }
+.rx2 .r-callout > div { flex: 1; min-width: 0; margin-inline-end: 16px }
+.rx2 .r-callout :where(.r-button:not([data-size=small], [data-size=large], [data-size=title])) { font-weight: 510 }
+.rx2 .r-callout h4, .rx2 .r-callout p { margin: 0; font: inherit }
+.rx2 .r-callout h4 { font-weight: 500 }
+/* The sentence keeps its own line breaks. */
+.rx2 .r-callout p { margin-top: 2px; color: var(--ui-secondary); white-space: pre-wrap }
+/* A tone colours the sign only. Buttons under the text wrap, and the sign and the close button stay on the first line. */
+.rx2 .r-callout[data-tone] { color: var(--ui-ink) }
+.rx2 .r-callout[data-tone=warning] > svg { color: var(--rx-warn) }
+.rx2 .r-callout[data-tone=error] > svg { color: var(--rx-danger) }
+.rx2 .r-callout[data-stack] { align-items: flex-start }
+.rx2 .r-callout[data-stack] > div { margin-block: 8px 0 }
+.rx2 .r-callout-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px }
+/* A notice over the composer of a narrow pane puts its buttons under the text, one share of the width each. */
+.rx2 .r-dock { container: rx-dock / inline-size }
+/* Over a conversation the notice lets a little of it through, as measured in the dark theme. */
+.rx2 .r-dock > .r-callout { background: var(--ui-solid-raised, light-dark(#fff, color-mix(in srgb, #363636 96%, transparent))) }
+@container rx-dock (max-width: 600px) {
+  .rx2 .r-dock > .r-callout:has(> svg:first-child + div + .r-button):not([data-stack], :has(> .r-only)) { display: grid; grid-template-columns: auto 1fr 1fr; row-gap: 12px }
+  .rx2 .r-dock > .r-callout:has(> svg:first-child + div + .r-button):not([data-stack], :has(> .r-only)) > svg { grid-row: 1 / span 2 }
+  .rx2 .r-dock > .r-callout:has(> svg:first-child + div + .r-button):not([data-stack], :has(> .r-only)) > div { grid-column: 2 / -1; margin-inline-end: 0 }
+  .rx2 .r-dock > .r-callout:has(> svg:first-child + div + .r-button):not([data-stack], :has(> .r-only)) > .r-button { min-width: 0; padding-inline: 2px; white-space: normal; overflow-wrap: anywhere }
+  .rx2 .r-dock > .r-callout:has(> svg:first-child + div + .r-button):not([data-stack], :has(> .r-only)) > .r-button:nth-child(3):last-child,
+  .rx2 .r-dock > .r-callout:has(> svg:first-child + div + .r-button):not([data-stack], :has(> .r-only)) > .r-button:nth-child(n + 5):not(.z) { grid-column: 2 / -1 }
+}
+.rx2 .r-button:is([data-tone=pill], [data-tone=well]) {
+  min-height: 28px; padding: 0 12px; gap: 2.5px; border: 1px solid var(--ui-hairline); border-radius: var(--ui-pill);
+  background: none; font: var(--ui-control-text); letter-spacing: 0;
+}
+/* The words of a line of code, as the host's `highlight` names them. */
+.ui-words > [data-code=keyword] { color: var(--ui-syntax-keyword) }
+.ui-words > [data-code=tag] { color: var(--ui-syntax-tag) }
+.ui-words > [data-code=name] { color: var(--ui-syntax-name) }
+.ui-words > [data-code=variable] { color: var(--ui-syntax-variable) }
+.ui-words > [data-code=value] { color: var(--ui-syntax-value) }
+.ui-words > [data-code=string] { color: var(--ui-syntax-string) }
+.ui-words > [data-code=comment] { color: var(--ui-syntax-quiet) }
+.ui-words > [data-code=punctuation] { color: var(--ui-syntax-quiet) }
+/* The bar over a file: buttons with a soft fill, alone or joined in one. They are 32 high and as high as other controls on touch,
+   and in a bar as high as the bar says. What is inside takes its size from that height. */
+:where(.rx2) .r-button[data-tone=capsule], :where(.rx2) .rk-joined { --rk-h: max(32px, var(--ui-control)); --rk-press: initial }
+.rx2 .r-button[data-tone=capsule], .rx2 .rk-joined:not(.z) { min-height: var(--rk-h); border-radius: var(--ui-pill); background: color-mix(in srgb, var(--ui-ink) 9%, var(--rx-bg)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-ink) 4.3%, transparent), 0 12px 16px -8px #0000000d }
+.rx2 .r-button[data-tone=capsule]:not([aria-pressed=true]), .rx2 .rk-joined.rk-path { box-shadow: 0 0 0 .5px color-mix(in srgb, var(--ui-ink) 15.6%, transparent), 0 12px 16px -8px #0000001f }
+.rx2 .r-button[data-tone=capsule] { gap: 8px; padding: 0 12px; font: 430 13px/20px var(--ui-font); letter-spacing: 0 }
+.rx2 .r-button[data-tone=capsule].r-only { min-width: var(--rk-h); padding: 0 }
+.rx2 .r-button[data-tone=capsule][aria-pressed=true] { background: light-dark(color-mix(in srgb, var(--rx-link) 14%, var(--rx-bg)), color-mix(in srgb, #2e83ff 9.5%, var(--rx-bg))); color: light-dark(var(--rx-link), #63a8f8) }
+.rx2 .rk-joined { display: inline-flex; align-items: center; flex: none; gap: 0; color: var(--ui-tertiary) }
+.rx2 .rk-joined > .r-button, .rx2 .rk-joined > * > .r-button { min-height: var(--rk-h); gap: 8px; padding: 0 4px 0 9px; border-radius: inherit; background: none; box-shadow: none; font: 430 13px/20px var(--ui-font); letter-spacing: 0 }
+.rx2 .rk-joined > .r-button.r-only, .rx2 .rk-joined > * > .r-button.r-only { min-width: calc(var(--rk-h) - 1px); padding: 0 }
+.rx2 .rk-joined > .r-button:where(:last-child:not(.rk-path > *, .r-only)) { padding-inline-end: 9px }
+/* Buttons that are equals, or one with the totals it stands for, are round inside a rim of 2. A button joined with its arrow fills the capsule.
+   The conditions count for nothing and the rim adds no height, so a place that gives its buttons a height of their own, such as a card, keeps it. */
+.rx2 .rk-joined:where(:not(.rk-path, :has(> .r-button:not(.r-only) ~ :is(.r-only, .r-menu-root)))) {
+  gap: 2px; padding-inline: 2px;
+  & > .r-button, & > * > .r-button { --ui-menu-rim: 2px; position: relative; min-height: calc(var(--rk-h) - 4px); gap: 4px }
+  & > .r-button:where(:not(.r-only)), & > * > .r-button:where(:not(.r-only)) { padding-inline: 12px }
+  & > .r-button:where([data-after]:not(.r-only)), & > * > .r-button:where([data-after]:not(.r-only)) { padding-inline: 12.5px 5.5px }
+  & > .r-button.r-only, & > * > .r-button.r-only { min-width: calc(var(--rk-h) - 4px); padding: 0 }
+  & > .r-menu-root > .r-menu { margin-block: 6px } /* 4 from the capsule, not from the button in it */
+  & > .r-button::after, & > * > .r-button::after { content: ""; position: absolute; inset: calc(-1 * var(--ui-menu-rim)); border-radius: inherit } /* the rim presses it too */
+}
+/* The chevron after a label is 18 x 10 device pixels, where the sign at 14 gives 16 x 10. No capture shows a plain button with such an arrow:
+   the size is taken over from the selects and the split buttons, which show it in 279 places (see the pill's arrow below). It is drawn 1.125 times
+   as large in its place: a transform leaves the box of 14 and every margin a place sets for this sign alone, so no word and no button
+   moves. The rules that size this chevron from their own captures take the transform away; a pill, a well and a large tinted button
+   size their sign themselves and are left out. */
+.rx2 .r-button[data-after]:not([data-tone=pill], [data-tone=well], :where([data-tone=tint][data-size=large])) > svg[data-chevron]:last-child { transform: scale(1.125) }
+.rx2 .rk-joined:has(> .rk-totals) > .r-button[data-after] > svg:last-child, .rx2 .rk-joined:has(> .rk-totals) > * > .r-button[data-after] > svg:last-child { width: 13px; height: 13px; transform: none }
+.rk-totals { display: inline-flex; flex: none; gap: 4px; padding-inline-end: 4px; font: 430 13px/16px var(--ui-font); font-feature-settings: "tnum", "ss01" }
+.rk-totals > [data-kind] { direction: ltr; unicode-bidi: isolate } /* the sign stays before its number from right to left */
+/* In light the green of a file list is too weak for text this small: the same hue, darker. */
+.rk-totals > [data-kind=added] { color: light-dark(#007b31, var(--ui-add)) }
+.rk-totals > [data-kind=removed] { color: var(--ui-remove) }
+/* What holds a button together with its menu or card hands the round ends on. */
+.rx2 .rk-joined > :has(> .r-button) { border-radius: inherit }
+/* Signs without a word are quiet until the pointer is on them. */
+.rx2 .rk-joined:not(.rk-path, :has(> .r-button:not(.r-only))) > .r-button.r-only:not(:hover, [aria-pressed=true]), .rx2 .rk-joined:not(.rk-path, :has(> .r-button:not(.r-only))) > * > .r-button.r-only:not(:hover, [aria-pressed=true]) { color: var(--ui-tertiary) }
+/* The arrow after a button opens its other choices. */
+.rx2 .rk-joined > .r-button:not(.r-only) ~ .r-only:not(.z), .rx2 .rk-joined > .r-button:not(.r-only) ~ :is(.r-menu-root > .r-only) { min-width: 0; width: max(24px, var(--rk-h) - 8px) }
+.rx2 .rk-joined > .r-button:not(.r-only) ~ :is(.r-only, .r-menu-root > .r-only) > svg { opacity: .5 }
+.rx2 .rk-joined > .r-button:not(.r-only) ~ .r-only:last-child > svg, .rx2 .rk-joined > .r-button:not(.r-only) ~ .r-menu-root:last-child > .r-only > svg { transform: translate(-2px, .25px) }
+.rx2 .rk-joined > .r-button:not(.r-only) ~ .r-only[data-arrow]:last-child > svg, .rx2 .rk-joined > .r-button:not(.r-only) ~ .r-menu-root:last-child > .r-only[data-arrow] > svg { transform: translate(-2px, .25px) scale(1.125) } /* the narrow arrow, shifted and at its captured size */
+/* It keeps a press of 24 and lies 1 over its neighbour, so what shows is the measured 23. The group for a document, below, has gaps of its own. */
+.rx2 .rk-joined:not(:has(> .r-only:first-child)) > .r-button:not(.r-only) ~ .r-only:last-child:not(.z), .rx2 .rk-joined:not(:has(> .r-only:first-child)) > .r-button:not(.r-only) ~ .r-menu-root:last-child > .r-only { margin-inline-start: -1px }
+.rx2 .rk-joined:not(:has(> .r-only:first-child)) > .r-button:not(.r-only) ~ .r-only:last-child > svg, .rx2 .rk-joined:not(:has(> .r-only:first-child)) > .r-button:not(.r-only) ~ .r-menu-root:last-child > .r-only > svg { transform: translate(-2.5px, .25px) }
+/* The narrow arrow itself is the captured 18 x 10, in every joined group; where it is shifted, the next rule says both. */
+.rx2 .rk-joined > .r-only[data-arrow] > svg, .rx2 .rk-joined > .r-menu-root > .r-only[data-arrow] > svg { transform: scale(1.125) }
+.rx2 .rk-joined:not(:has(> .r-only:first-child)) > .r-button:not(.r-only) ~ .r-only[data-arrow]:last-child > svg, .rx2 .rk-joined:not(:has(> .r-only:first-child)) > .r-button:not(.r-only) ~ .r-menu-root:last-child > .r-only[data-arrow] > svg { transform: translate(-2.5px, .25px) scale(1.125) }
+/* What can be done with a document: icons and words in one, each with its own round surface. An arrow that opens other choices stays narrow and quiet. */
+.rx2 .rk-joined:not(.rk-path):has(> .r-only:first-child):has(> .r-button:not(.r-only)) {
+  gap: 2px; padding-inline: 2px;
+  & > .r-button, & > * > .r-button { position: relative; min-height: calc(var(--rk-h) - 4px) }
+  & > .r-button::after, & > * > .r-button::after { content: ""; position: absolute; inset: var(--rk-press, -2px); border-radius: inherit }
+  & > .r-button:not(.r-only) { padding-inline: 12px 11px }
+  & > .r-only.r-only.r-only:not([data-arrow]), & > * > .r-only.r-only.r-only:not([data-arrow]) { width: calc(var(--rk-h) - 4px); min-width: calc(var(--rk-h) - 4px) }
+  & > .r-only.r-only:not([data-arrow]) > svg, & > * > .r-only.r-only:not([data-arrow]) > svg { opacity: 1; transform: none }
+}
+.rx2 .rk-path { min-width: 0; padding-inline: 10px }
+/* Forced colours give every button an outline, and those of the steps crowd their text. A step reads as a link there:
+   underlined, with an outline only while it is under the pointer, has the focus or has its menu open. */
+@media (forced-colors: active) {
+  .rx2 .rk-path > .r-button.r-button, .rx2 .rk-path > * > .r-button.r-button { border: 0; text-decoration: underline }
+  /* An underline does not show under a sign: a step that is only one, the folded ones among them, keeps a thin line, clear of it. */
+  .rx2 .rk-path > .r-button.r-only:not(:disabled), .rx2 .rk-path > * > .r-button.r-only:not(:disabled) { outline: 1px solid ButtonText; outline-offset: 1px }
+  .rx2 .rk-path > .r-button.r-button:is(:hover:not(:disabled), :focus-visible, [aria-expanded=true]), .rx2 .rk-path > * > .r-button.r-button:is(:hover:not(:disabled), :focus-visible, [aria-expanded=true]) { outline: 2px solid Highlight; outline-offset: 0 }
+}
+/* A step is a child of the path, or stands in the root of what it opens. The rows of a menu lie deeper and keep their own look. */
+.rx2 .rk-path > .r-button.r-button, .rx2 .rk-path > * > .r-button.r-button { min-width: 0; min-height: 19px; padding: 0 0 1px; color: var(--ui-secondary); line-height: 18px }
+.rx2 .rk-path > .r-button.r-only, .rx2 .rk-path > * > .r-button.r-only { width: 24px; min-width: 24px }
+/* '…' is text on the line of the names, in the width of an icon. It never gives room to them. */
+.rx2 .rk-path > [data-ellipsis][data-ellipsis][data-ellipsis] { flex: none; inline-size: 24px; min-inline-size: 24px; text-align: center }
+.rx2 .rk-path > [data-ellipsis] > .r-button.r-button { inline-size: 24px }
+/* A step is a line of text and takes a press over the whole height of its capsule. */
+.rx2 .rk-path > .r-button:where(:not(.rs-card *)), .rx2 .rk-path > * > .r-button:where(:not(.rs-card *)) { position: relative }
+.rx2 .rk-path > .r-button:where(:not(.rs-card *))::after, .rx2 .rk-path > * > .r-button:where(:not(.rs-card *))::after { content: ""; position: absolute; inset: calc((19px - var(--rk-h)) / 2) -2px }
+.rx2 .rk-path > .r-button:last-child, .rx2 .rk-path > .r-menu-root:last-child, .rx2 .rk-path > :last-child > .r-button { color: var(--ui-ink); font-weight: 500 }
+/* The whole path in a popover: the surface is its capsule, long paths wrap, and every step is as strong. */
+.rx2 .rs-card .rk-joined.rk-path { flex-wrap: wrap; row-gap: 4px; max-width: 100%; min-height: 0; padding: 4px; border-radius: 0; background: none; box-shadow: none }
+.rx2 .rs-card .rk-path > .r-button.r-button, .rx2 .rs-card .rk-path > * > .r-button.r-button { max-width: 100%; color: var(--ui-ink); white-space: normal; overflow-wrap: anywhere; text-align: start }
+.rk-slash { margin-inline: 4px }
+.rx2 .r-toolbar:has(> :is(.r-button[data-tone=capsule], .rk-joined)) { --ui-bar-gap: 5.75px; gap: var(--r-row-gap, var(--ui-bar-gap)) var(--ui-bar-gap); min-height: max(49px, var(--ui-toolbar)); padding-inline-start: 9px; border-block-end: 1px solid var(--ui-hairline) }
+/* The empty room in such a bar has no distance of its own, so a full bar fits a narrow pane. */
+.rx2 .r-toolbar:has(> :is(.r-button[data-tone=capsule], .rk-joined)) > .r-spacer { margin-inline-start: calc(-1 * var(--ui-bar-gap)) }
+/* Over a document: its name in words at the start, over the text, and no line under the bar. toolbar() marks a bar that starts with a name. The class counts twice, so this also holds in a panel. */
+.rx2 .r-toolbar.r-toolbar[data-named]:has(> :is(.r-button[data-tone=capsule], .rk-joined)) { --r-bar-start: 20px; padding-inline-start: var(--r-bar-start); border-block-end-color: #0000 }
+/* An address between such buttons looks as they do, its text in the middle. */
+.rx2 .r-toolbar:has(> :is(.r-button[data-tone=capsule], .rk-joined)) > .r-field { flex: 1; width: auto; border-color: #0000; background: color-mix(in srgb, var(--ui-ink) 9%, var(--rx-bg)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-ink) 4.3%, transparent); text-align: center }
+/* Round ends for the address and the single buttons beside it, against the one corner of controls in a bar. */
+.rx2 .r-toolbar.r-toolbar:has(> .r-field):has(> :is(.r-button[data-tone=capsule], .rk-joined)) > .r-field,
+.rx2 .r-toolbar.r-toolbar:has(> .r-field):has(> :is(.r-button[data-tone=capsule], .rk-joined)) > .r-button[data-tone=capsule] { border-radius: var(--ui-pill) }
+/* Its fill while a menu is open. Written out, because an open button sets --ui-faint to nothing. A prompt and the tools of a page keep their own. */
+.rx2 .r-button[data-tone=well]:where(:not(.r-prompt *, .ui-page-tools *)) { --ui-open: color-mix(in srgb, var(--ui-ink) 5%, transparent) }
+.rx2 .r-button[data-tone=well] { background: light-dark(#0000, color-mix(in srgb, var(--ui-ink) 3%, transparent)); border-radius: 10px } /* in light only its edge shows, as measured */
+.rx2 .r-button:is([data-tone=pill], [data-tone=well]) > svg:first-child:not(:last-child) { margin-inline-end: 3.5px }
+.rx2 .r-button-detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ui-secondary); font: inherit }
+.rx2 :where(.r-button:is([data-tone=solid], [data-tone=primary])) > .r-button-detail { color: inherit }
+.rx2 .r-button-detail > small { font-size: 12px }
+/* The words of a button over room for its longest ones, which are laid out but neither seen nor read. */
+.rx2 .r-button-room { display: inline-grid; justify-items: center; min-width: 0 }
+.rx2 .r-button-room::after { content: attr(data-room); block-size: 0; overflow: hidden; visibility: hidden; white-space: pre }
+/* The arrow of a control that opens a list is 18 x 10 device pixels in every capture that shows one (selects of settings, 205 places; the
+   narrow arrow of a split button, 74), read at three thresholds. A box of 15.75 draws the sign at 14 so; the margins keep its room. */
+.rx2 .r-button:is([data-tone=pill], [data-tone=well]) > svg:last-child { width: 15.75px; height: 15.75px; margin-block: -.875px; margin-inline: auto -.25px; color: var(--ui-mark) }
+.rx2 .r-button:is([data-tone=pill], [data-tone=well]) > .r-dot { width: 12px; height: 12px; margin-inline-end: 3.5px; background: var(--ui-send) }
+.rx2 .r-button[data-tone=pill]:has(> .r-avatar) { min-width: 176px; padding-inline-start: 3px; gap: 6px; justify-content: flex-start }
+.rx2 .r-button[data-tone=pill] > .r-avatar { --ui-avatar: 20px; background: none; box-shadow: inset 0 0 0 1px var(--ui-stroke); color: var(--ui-blue); font: 510 12px/1 var(--ui-font) }
+/* A state beside a control: the dot has the color of the tone, the text that of the page. */
+.rx2 .r-badge[data-dot] { gap: 6px; min-height: 28px; padding: 0 9px; background: none; font: var(--ui-control-text); color: var(--ui-ink) }
+.rx2 .r-badge[data-dot]::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-tertiary) }
+.rx2 .r-badge[data-dot][data-tone=success]::before { background: var(--rx-ok) }
+.rx2 .r-badge[data-dot][data-tone=warning]::before { background: var(--rx-warn) }
+.rx2 .r-badge[data-dot][data-tone=error]::before { background: light-dark(var(--rx-danger), #e02e2a) }
+.rx2 .r-badge[data-tone=mono] { padding: 0; background: none; font: 400 12px/18px var(--ui-code) }
+.rx2 .r-button[data-tone=tint][data-size=large] { padding-inline: 17px 17.1px; gap: 6px }
+:where(.rx2 .r-button[data-tone=tint][data-size=large]) { margin-inline-end: -.75px } /* its end reaches out, so what stands before it keeps its place; a margin of the host wins */
+.rx2 .r-button[data-tone=tint] > svg { width: 14px; height: 14px; fill: currentColor }
+.rx2 .r-button[data-tone=tint][data-size=large] > svg { width: 18px; height: 18px; margin-block: -2px; margin-inline: -1px -3px } /* larger, in the room of 14 */
+.rx2 .r-button[data-tone=tint] { background: color-mix(in srgb, #85a8d0 20%, transparent); color: light-dark(#225fbe, #63a8f8) }
+.rx2 .r-toolbar {
+  display: flex; align-items: center; gap: 8px; min-height: var(--ui-toolbar); flex: none;
+  padding-inline: var(--ui-pad); font: var(--ui-label);
+}
+/* A toolbar has one row. Where it is too narrow, a search field and a select get narrower, down to a least width. Beside segments they give
+   way first, and only then do the segments. A path gives way as well: first the steps before the last one, which end in an ellipsis.
+   With a field beside selects, a path or segments the bar has a second row where one row has no room, by the width of the bar and not of
+   the window. The start widths decide: 88 for the field, 140 beside segments, 120 for segments, 200 for a path. A bar that fits keeps its
+   height. A dialog has rules of its own (dialog.css), and so has the bar over a tree (tree.css).
+   What the bar holds is asked once, on the bar, and handed on in --r-give and --r-*-start: each :has() costs time in every bar.
+   All conditions stand in :where(), so each rule weighs as much as .rx2 .your-class and a later rule of the host wins. */
+.rx2 .r-toolbar { --r-give: initial; --r-field-start: initial; --r-field-grow: initial; --r-field-least: initial; --r-most: initial; --r-path-start: initial; --r-path-grow: initial; --r-path-least: initial; --r-segments-flex: initial; --r-segments-most: initial; --r-row-gap: initial; --r-bar-pad: initial } /* a bar inside a bar, as in its popover, starts anew */
+.rx2 .r-toolbar:where(:has(> .r-segments, > .rd-control-host > .r-segments)) { --r-give: 9999 }
+.rx2 .r-toolbar:where(:has(> .r-select, > .rd-control-host > .r-select, > .rk-path):has(> .r-search):not(.ui-dialog *)) {
+  flex-wrap: wrap; padding-block: var(--r-bar-pad, calc((var(--ui-toolbar) - var(--ui-bar-h)) / 2));
+  --r-field-start: 88px; --r-field-grow: 1; --r-field-least: min(88px, 100%); --r-most: max-content; --r-path-start: 200px; --r-path-grow: 9999; --r-path-least: min(200px, 100%); --r-row-gap: 8px;
+}
+.rx2 .r-toolbar:where(:has(> .r-segments, > .rd-control-host > .r-segments):has(> .r-search):not(.ui-dialog *)) {
+  flex-wrap: wrap; padding-block: var(--r-bar-pad, calc((var(--ui-toolbar) - var(--ui-bar-h)) / 2));
+  --r-field-start: 140px; --r-field-grow: 1; --r-most: max-content; --r-segments-flex: 9999 1 120px; --r-segments-most: max-content;
+}
+.rx2 :where(.r-toolbar) > .rd-control-host { min-inline-size: 0; max-inline-size: 100% }
+.rx2 :where(.r-toolbar) > .r-search { flex-shrink: var(--r-give, 1); min-inline-size: var(--r-field-least, min(140px, max(88px, 30%))) } /* 88: the icon and the word Search, whole */
+/* A field with a class or a style of the host keeps the width the host gives. */
+.rx2 :where(.r-toolbar) > .r-search:where([class="r-search"], [class="r-search rd-filter-search rd-control-host"]):where(:not([style])) { flex: var(--r-field-grow, 0) 1 var(--r-field-start, auto); max-inline-size: var(--r-most, none) }
+.rx2 :where(.r-toolbar) > .rd-search { flex: 1 var(--r-give, 1) auto }
+.rx2 :where(.r-toolbar) > .rd-search:where([class="r-search rd-search"]):where(:not([style])) { flex: 1 1 var(--r-field-start, auto) }
+.rx2 :where(.r-toolbar) > .r-select, .rx2 :where(.r-toolbar) > .rd-control-host:where(:has(> .r-select)) { flex-shrink: var(--r-give, 1); min-inline-size: 64px } /* two letters, the ellipsis and the arrow */
+.rx2 :where(.r-toolbar) > .r-segments, .rx2 :where(.r-toolbar) > .rd-control-host:where(:has(> .r-segments)) { flex: var(--r-segments-flex, 0 1 auto); max-inline-size: var(--r-segments-most, 100%) }
+/* The least width of a path is min(its own width, --r-path-least): so works min-width: auto beside a given width. As min-inline-size it would stretch a short path. */
+.rx2 :where(.r-toolbar) > .rk-path { flex: var(--r-path-grow, 0) 1 var(--r-path-start, max-content); inline-size: var(--r-path-least, min(140px, 40%)); min-inline-size: auto; max-inline-size: var(--r-most, none) }
+.rx2 .r-toolbar > .rk-path > :not(:last-child) { flex-shrink: 100000; min-inline-size: 17px } /* so many times, or the last one gives a tenth of a pixel and with it two letters */
+.rx2 .r-toolbar > .rk-path > :last-child { min-inline-size: 0 }
+.rx2 .r-toolbar > .rk-path > .rk-slash.rk-slash, .rx2 .r-toolbar > .rk-path > .rk-fold.rk-fold { flex: none; min-inline-size: auto }
+.rx2 .r-toolbar > .rk-path > .r-button:not(:has(> *)) { display: block; overflow-x: clip; text-overflow: ellipsis }
+.rx2 .r-toolbar > .rk-path > .r-button:not(:has(> *))::after { inset-inline: 0 } /* nothing sideways: the width of its content says whether a step is cut */
+.rx2 .r-toolbar > .rk-path > .r-menu-root > .r-button { max-inline-size: 100%; overflow-x: clip }
+.rx2 .rk-path > [hidden][hidden][hidden], .rx2 .rk-path > [data-folded][data-folded][data-folded], .rx2 .rk-path > [hidden] + .rk-slash.rk-slash, .rx2 .rk-path > .rk-slash:not(:has(~ :not([hidden], [data-folded], .rk-slash))) { display: none } /* a step the host hides, with its slash, a slash with nothing after it, and a step that is in the menu of the path */
+/* Controls in one bar, as above a table: every kind has one height, corner, edge, line of text and size of icon, whatever size it asks for.
+   --ui-bar-control on the bar sets the height: 28px small, 32px as it is, 36px large. The bars of a data table are such bars, and a toolbar is
+   one as soon as a field, a select or a date stands in it. What opens from a bar keeps its own sizes, and the bar over a file tree has the 28 of its rows (tree.css). */
+.rx2 .r-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-inline-size: 0 }
+.rx2 .r-controls[data-size=small] { --ui-bar-control: 28px }
+.rx2 .r-controls[data-size=large] { --ui-bar-control: 36px }
+.rx2 .rd-data > .rd-line > .rd-actions, .rx2 .rd-data > .rd-line > .rd-line { gap: 8px }
+.rx2 .r-controls:not(.z.z), .rx2 .rd-data > .rd-line > .rd-actions, .rx2 .rd-data > .rd-line > .rd-line,
+.rx2 .r-toolbar:has(:is(.r-search, .r-field, .ui-date):not([popover] *, dialog *)):where(:not(:has(+ .ui-tree))) {
+  --ui-bar-h: max(var(--ui-bar-control, 32px), var(--ui-control));
+  & .rk-joined:not([popover] *, dialog *) { --rk-h: var(--ui-bar-h) }
+  & .r-button:not([popover] *, dialog *, .rk-joined *, .r-search *), & .r-search:not([popover] *, dialog *, .rk-joined *),
+  & .r-field:not(textarea, [popover] *, dialog *, .rk-joined *) {
+    box-sizing: border-box; height: var(--ui-bar-h); min-height: 0; padding-block: 0; border-radius: var(--ui-radius); font-size: 13px; line-height: 18px;
+  }
+  & .r-search { padding-inline: 9px; border-color: var(--ui-strong-stroke) }
+  & .r-search > input { height: 18px; line-height: 18px }
+  & .r-field { padding-inline: 9px }
+  & .r-select > select { padding-inline: 9px 28px; border-color: var(--ui-strong-stroke); background-color: transparent }
+  & .r-select > select:hover, & .r-select > select[aria-expanded=true] { border-color: var(--ui-strong-stroke); background-color: var(--ui-faint) }
+  & .r-button.r-only:not([popover] *, dialog *, .rk-joined *, .r-search *) { inline-size: var(--ui-bar-h); min-inline-size: 0; padding: 0 }
+  & .r-button:not([popover] *, dialog *, .rk-joined *, .r-search *) > svg:not([width="14"]) { inline-size: 16px; block-size: 16px }
+  & .ui-date > .ui-date-button > svg:last-child { margin-inline: 0 } /* in a bar the arrow has no room beside it */
+  & .r-button[data-tone=outline]:not([popover] *, dialog *) > svg[width="14"] { color: var(--ui-subtle) }
+}
+/* The tools of a page, of a folder head or of a settings head, a folder's bar, the end of a page bar and a cluster, also one in the bar of a settings page,
+   are bars as well once a search field stands in them: everything has its height, also a menu, a date, segments or tabs. They keep their own
+   look, so only the height is set here, from the same --ui-bar-h. A large field takes the others with it. What opens from the bar keeps its
+   sizes. An icon button that stands inside the field, right after it there, stays as it is (settings.css). Tabs with a
+   field at their end in a settings page (.pf-tabs) keep their 28 beside the 32, as measured. */
+.rx2 .ui-page-tools:where(:has(> .r-search)), .rx2 .ui-page-bar-end:where(:has(> .r-search)),
+.rx2 .ui-dir-tools:where(:has(> .r-search)), .rx2 .pf-tools:where(:has(> .r-search)),
+.rx2 .r-cluster:where(:has(> .r-search)), .rx2 .ui-dir-bar:where(:has(> .r-search, > .ui-dir-tools > .r-search)) {
+  --ui-bar-h: var(--ui-field);
+  & .rk-joined:not([popover] *) { --rk-h: var(--ui-bar-h) }
+  & .r-button:not([popover] *, .ui-date-pop *, .rk-joined *, .r-search *, .r-segments *):not(:where(.pf-bar .r-search + .r-only)), & .r-field:not(textarea, [popover] *, .ui-date-pop *, .rk-joined *), & .r-segments:not([popover] *) {
+    box-sizing: border-box; height: var(--ui-bar-h); min-height: 0;
+  }
+  & .r-segments > .r-button:not([popover] *) { min-height: 0 }
+  & .r-button.r-only:not([popover] *, .ui-date-pop *, .rk-joined *, .r-search *, .r-segments *):not(:where(.pf-bar .r-search + .r-only)) { inline-size: var(--ui-bar-h); min-inline-size: 0 }
+}
+.rx2 .ui-page-tools:where(:has(> .r-search[data-size=large])),
+.rx2 .ui-page-bar-end:where(:has(> .r-search[data-size=large])),
+.rx2 .ui-dir-tools:where(:has(> .r-search[data-size=large])),
+.rx2 .pf-tools:where(:has(> .r-search[data-size=large])),
+.rx2 .r-cluster:where(:has(> .r-search[data-size=large])),
+.rx2 .ui-dir-bar:where(:has(> .r-search[data-size=large], > .ui-dir-tools > .r-search[data-size=large])) { --ui-bar-h: var(--ui-search-height, 48px) }
+.rx2 :where(.r-controls > .r-search) { flex: 1 1 200px; max-inline-size: 320px }
+.rx2 .r-controls > :where(.r-field) { flex: 0 1 200px; width: auto }
+.rx2 .r-controls > [data-bar-width] { flex: 0 1 auto; inline-size: var(--ui-bar-width); min-inline-size: 0; max-inline-size: 100% }
+.rx2 .r-controls > [data-bar-width] > .r-button { inline-size: 100%; min-inline-size: 0 }
+.rx2 .r-controls > .r-button[data-bar-width], .rx2 .r-controls > [data-bar-width] > .r-button { justify-content: flex-start }
+.rx2 .r-controls > .r-button[data-bar-width] > svg[width="14"]:last-child, .rx2 .r-controls > [data-bar-width] > .r-button > svg[width="14"]:last-child { margin-inline-start: auto }
+.rx2 .r-panel {
+  min-width: 0; padding: 0 var(--ui-panel); background: var(--rx-bg);
+  border: 1px solid var(--ui-stroke); border-radius: var(--ui-card);
+}
+.rx2 .r-setting {
+  min-height: var(--ui-settings-row); padding-block: 10px; display: flex; align-items: center;
+  gap: 12px; justify-content: space-between; flex-wrap: wrap;
+}
+.rx2 .r-setting + .r-setting { border-top: 1px solid var(--ui-stroke) }
+.rx2 .r-setting-label { font: var(--ui-text); letter-spacing: normal }
+.rx2 .r-setting-label small { display: block; margin-top: 2px }
+.rx2 .r-message { overflow-wrap: anywhere; white-space: pre-wrap; font: var(--ui-text) }
+.rx2 .r-message[data-from=user] {
+  width: fit-content; max-width: 70%; margin-left: auto; padding: 10px 16px;
+  background: var(--ui-faint); border-radius: var(--ui-message);
+}
+.rx2[data-density=compact] .r-message[data-from=user] {
+  max-width: min(456px,100%); padding: 8px 12px; border-radius: 16px;
+  line-height: 18px; letter-spacing: -.01em; background: light-dark(#f3f3f3,#414141);
+}
+.rx2 .r-composer {
+  border-radius: var(--ui-message); padding: 14px var(--ui-composer-side) 8px;
+  background: var(--ui-top); box-shadow: var(--ui-compose-shadow), inset 0 0 0 1px light-dark(#0000000d,#ffffff1f);
+}
+.rx2 .r-composer:focus-within { box-shadow: var(--ui-compose-shadow), inset 0 0 0 1px var(--ui-strong-stroke) }
+.rx2 .r-composer textarea {
+  display: block; resize: none; width: 100%; font: var(--ui-text); line-height: 20px; color: inherit;
+  background: transparent; margin: 0; border: 0; padding: 0 var(--ui-composer-text); min-height: 40px;
+  field-sizing: content; max-height: min(28dvh,240px); outline: none;
+}
+.rx2 .r-composer textarea::placeholder { color: var(--ui-subtle) }
+.rx2 .r-tools { display: flex; gap: 5px; align-items: center; margin-top: 8px; flex-wrap: wrap }
+.rx2 .r-tools > button:last-child { margin-left: auto; border-radius: 50%; width: var(--ui-control) }
+.rx2 .r-tools > button:last-child:disabled { background: var(--ui-strong-stroke); color: var(--ui-subtle); opacity: 1 }
+.rx2 .r-code { max-width: 100%; overflow: hidden; border-radius: 12px; background: var(--rx-field); border: 1px solid var(--ui-stroke) }
+.rx2 .r-code-head, .rx2 .r-dialog-head {
+  min-height: var(--ui-pane-header); gap: 8px; display: flex; align-items: center; font: var(--ui-label);
+}
+.rx2 .r-code-head { padding: 0 8px 0 14px; color: var(--ui-subtle); border-bottom: 1px solid var(--ui-stroke) }
+.rx2 :is(.r-code-head,.r-dialog-head) .r-button { margin-left: auto }
+.rx2 .r-code-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rx2 .r-code-language { margin-left: auto; font: var(--ui-small); font-weight: 550 }
+.rx2 .r-code-head .r-code-language + .r-button { margin-left: 0 }
+.rx2 .r-code pre { font: 400 13px/1.62 var(--ui-code); color: var(--ui-ink); max-height: 462px; overflow: auto; margin: 0; padding: 12px 14px; tab-size: 2; white-space: pre }
+.rx2 .r-code pre:focus-visible { outline: 2px solid var(--rx-blue); outline-offset: -3px }
+.rx2 .r-code pre code { font: inherit }
+.rx2 .r-code pre.r-patch { padding-inline: 0 }
+.rx2 .r-patch > code { display: block; width: max-content; min-width: 100% }
+.rx2 .r-change { display: inline-block; width: 100%; padding-inline: 14px; vertical-align: top }
+.rx2 .r-add { background: color-mix(in srgb, var(--ui-add) 9%, transparent) }
+.rx2 .r-del { background: color-mix(in srgb, var(--ui-remove) 9%, transparent) }
+.rx2 .r-change > [data-code=add] { color: light-dark(#076336, #76e694); font-weight: 650 }
+.rx2 .r-change > [data-code=del] { color: light-dark(#9c1836, #ff96a4); font-weight: 650 }
+@media (max-width: 650px) {
+  .rx2 .r-code pre { font-size: 12px }
+  .rx2 .r-code-head { gap: 5px; padding-left: 9px }
+}
+@media (forced-colors: active) { .ui-words > [data-code] { color: CanvasText } }
+.rx2 .r-details summary {
+  list-style: none; display: flex; align-items: center; gap: 6px; min-height: var(--ui-row); font: var(--ui-small); color: var(--ui-subtle);
+}
+.rx2 .r-details summary::-webkit-details-marker { display: none }
+.rx2 .r-details-name { display: contents } /* a box only where it carries the focus ring: a settings page */
+.rx2 .r-details[open] > summary svg:last-child { transform: rotate(90deg) }
+.rx2 .r-menu-root { display: inline-flex }
+.rx2 .r-menu {
+  inset: auto; position: fixed; margin: 0; position-area: bottom span-right; margin-block: 4px;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; min-width: min(168px,100vw - 16px); max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px); padding: var(--ui-menu-pad);
+}
+.rx2 .r-select select {
+  min-width: 0; text-overflow: ellipsis; cursor: pointer;
+  background-color: var(--ui-faint); border-color: transparent; border-radius: 9px;
+}
+.rx2 .r-select select:hover, .rx2 .r-select select[aria-expanded=true] {
+  background-color: color-mix(in srgb, var(--ui-ink) 9%, transparent);
+  border-color: transparent;
+}
+.rx2 .r-select select[aria-expanded=true] { outline: none }
+.rx2 .r-select > svg { color: var(--ui-subtle) }
+/* RXSettingSelect: as wide as its place, or as wide as its own select when the caller gave that a width. */
+.rx2 .r-select[data-width] { display: flex; min-width: 0; width: 100% }
+.rx2 .r-select[data-width=own] { width: fit-content }
+/* As wide as the chosen value. WebKit before 26.2 does not know field-sizing: there it is as wide as its longest one. */
+.rx2 .r-select[data-fit] select { width: auto; field-sizing: content }
+.rx2 .r-select select[aria-expanded=true] + svg { transform: rotate(180deg) scale(1.125); color: var(--ui-ink) }
+.rx2 .r-select .r-options {
+  inset: auto; position: fixed; margin: 0; padding: var(--ui-menu-pad); width: max-content; scroll-padding-block: var(--ui-menu-pad);
+  position-area: bottom span-right; margin-block: 4px; min-width: max(168px, anchor-size(width));
+  max-height: min(338px, 100dvh - 28px); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  max-width: min(344px, 100vw - 20px); overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; outline: none; text-align: start; user-select: none; -webkit-user-select: none;
+}
+.rx2 .r-select .r-options, .rx2 .r-menu:not(.z), .rx2 .rs-menu:not(.z) {
+  border-radius: var(--ui-menu-radius); border: 0;
+  color: var(--ui-ink); background: var(--ui-menu-surface);
+  box-shadow: var(--ui-menu-shadow);
+  backdrop-filter: var(--ui-solid-none, blur(var(--ui-menu-blur))); -webkit-backdrop-filter: var(--ui-solid-none, blur(var(--ui-menu-blur)));
+}
+.rx2 .r-option:not(.z), .rx2 :where(.r-menu button):not(.z.z), .rx2 .rs-menu .rs-btn {
+  display: flex; align-items: center; justify-content: flex-start; gap: var(--ui-menu-item-gap); text-align: start;
+  width: 100%; height: auto; min-height: var(--ui-menu-item); border-radius: var(--ui-menu-item-radius); padding: 4px var(--ui-menu-item-pad); font: var(--ui-small);
+  letter-spacing: normal; white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+}
+.rx2 :is(.r-setting, .rc-head) .r-options { position-area: bottom span-left }
+/* Asked for by the caller. 'end' keeps the end edges together and grows towards the start; it turns upwards before it changes side. */
+.rx2 :is(.r-menu, .r-select .r-options)[data-align=start] { position-area: block-end span-inline-end }
+.rx2 :is(.r-menu, .r-select .r-options)[data-align=end] { position-area: block-end span-inline-start }
+.rx2 .r-option-name { flex: 1; min-width: 0 }
+.rx2 .r-option-group { display: block }
+.rx2 .r-option-group:not(:first-child) { margin-top: 4px }
+.rx2 .r-option-head { display: block; padding: 6px var(--ui-menu-item-pad) 2px; font: var(--ui-detail); color: var(--ui-subtle); overflow-wrap: anywhere }
+.rx2 .r-option[aria-disabled=true] { opacity: .48; cursor: default }
+.rx2 .r-select .r-option > svg { position: static; color: var(--ui-subtle) }
+.rx2 .r-select .r-option > svg:last-child { color: var(--ui-ink) }
+.rx2 .r-option[data-active], .rx2 :where(.r-menu button):not(.z.z):is(:hover,:focus-visible):not(:disabled),
+.rx2 .rs-menu .rs-btn:is(:hover,:focus-visible):not(:disabled) {
+  background: var(--ui-menu-on); color: var(--ui-ink); outline: none;
+}
+.rx2 :is(.r-menu button,.rs-menu .rs-btn) > svg { color: var(--ui-menu-icon) }
+.rx2 :is(.r-menu button,.rs-menu .rs-btn):is(:hover,:focus-visible):not(:disabled) > svg { color: inherit }
+@media (prefers-contrast: more) {
+  .rx2 .r-button, .rx2 .r-setting-label, .rx2 .r-select select { font-weight: 510 }
+  .rx2 .r-option[data-active],.rx2 :where(.r-menu button):not(.z.z):focus-visible:not(:disabled), .rx2 .rs-menu .rs-btn:focus-visible:not(:disabled) { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+}
+@media (forced-colors: active) {
+  .rx2 .r-option[data-active], .rx2 :where(.r-menu button):not(.z.z):focus-visible:not(:disabled), .rx2 .rs-menu .rs-btn:focus-visible:not(:disabled) { outline: 1px solid Highlight; outline-offset: -2px }
+}
+.rx2 .r-dialog {
+  color: var(--ui-ink); background: var(--ui-top); box-shadow: var(--ui-floating);
+  padding: 12px var(--ui-panel) var(--ui-panel); width: min(440px, 100vw - 32px);
+  border: 0; border-radius: 16px; max-height: calc(100dvh - 40px);
+}
+.rx2 .r-dialog::backdrop { background: #0000002e }
+.rx2 .r-dialog-head { font: var(--ui-section); margin-bottom: 12px }
+@media (prefers-reduced-motion: no-preference) {
+  .rx2 .r-switch::after { transition: transform .14s ease }
+}
+@media (forced-colors: active) {
+  .rx2 .r-switch { appearance: auto }
+  .rx2 .r-button { border: 1px solid ButtonText }
+  .rx2 .r-segments > [aria-pressed=true], .rx2 .r-segments > [aria-selected=true] { background: Highlight !important; color: HighlightText !important; forced-color-adjust: none }
+}
+.rx2 .r-message[data-from=assistant] { line-height: 1.625 }
+.rx2[data-density=compact] .r-composer { padding-top: 12px }
+.rx2[data-density=compact] .r-composer textarea { min-height: 20px }
+@media (pointer:fine) {
+  .rx2[data-density=compact] .r-tools { --ui-control: 20px }
+  .rx2[data-density=compact] .r-tools > :is(.r-menu-root > .r-button),
+  .rx2[data-density=compact] .r-tools > .r-button[aria-haspopup=menu] { padding-block: 1px }
+}
+
+.rx2 .r-splitter { position:absolute; z-index:5; touch-action:none; user-select:none; -webkit-user-select: none; outline:0 }
+.rx2 .r-splitter[aria-orientation=vertical] { top:0; bottom:0; width:8px; cursor:col-resize }
+.rx2 .r-splitter[aria-orientation=horizontal] { left:0; right:0; height:8px; cursor:row-resize }
+.rx2 .r-splitter:is(:hover,:focus-visible,[data-dragging])::after {
+  content:''; position:absolute; inset:0 3px; background:var(--rx-link); border-radius:2px
+}
+.rx2 .r-splitter[aria-orientation=horizontal]::after { inset:3px 0 }

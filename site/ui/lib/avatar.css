@@ -1,0 +1,20 @@
+/* Avatar. The disc, its green and the size of its initials are those of ui.css (r-avatar). Here: a colour from a key,
+   the picture over the initials, and the lighter letters of a large one. */
+:where(.ui-avatar) { position: relative; overflow: hidden; vertical-align: middle; user-select: none; -webkit-user-select: none }
+/* The measured green of the light theme, turned to the hue of the key, in both themes: white letters read better on the deeper colour. */
+:where(.ui-avatar[data-keyed]) { --ui-avatar-fill: oklch(61.4% .15 var(--ui-avatar-hue)) }
+:where(.ui-avatar-picture) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover }
+.ui-avatar[data-large] { font-weight: 400 }
+/* An icon in place of the letters. */
+:where(.ui-avatar) > svg { inline-size: calc(var(--ui-avatar, 18px) * 5 / 12); block-size: calc(var(--ui-avatar, 18px) * 5 / 12) }
+/* More contrast: white letters need a darker disc. */
+@media (prefers-contrast: more) {
+  :where(.ui-avatar) { --ui-avatar-fill: oklch(45% .13 var(--ui-avatar-hue, 152)) }
+}
+/* A neutral ground, as for a count: the ground of a segment with the ordinary text colour. */
+:where(.ui-avatar[data-tone=neutral]) { --ui-avatar-fill: var(--ui-segment) }
+.ui-avatar[data-tone=neutral] { color: var(--ui-ink) }
+/* Forced colours take the fill away: an edge shows the disc. */
+@media (forced-colors: active) {
+  :where(.ui-avatar) { outline: 1px solid CanvasText; outline-offset: -1px; color: CanvasText }
+}

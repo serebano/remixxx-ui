@@ -1,0 +1,111 @@
+/* Viewer. Load after dialog.css: it turns the panel of a dialog into a stage over the whole window.
+   Measured on the reference: round buttons of 40 at 12 from the top and the end, 8 apart, on the surface
+   of a form; a zoom bar of 152 by 44 with buttons of 36, 32 above the lower edge; pictures with a corner of 16. */
+.ui-dialog.ui-viewer { padding: 0 }
+.ui-dialog.ui-viewer > .ui-dialog-panel {
+  inline-size: 100%;
+  /* Never wider than the window, whatever the content: that scrolls inside. */
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  max-block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  --ui-viewer-fill: var(--ui-dialog-surface-form);
+  --ui-viewer-edge: 12px;
+  --ui-dialog-close: max(40px, var(--ui-control));
+  --ui-dialog-close-top: var(--ui-viewer-edge);
+  --ui-dialog-close-end: var(--ui-viewer-edge);
+  --ui-dialog-cross: 13.6px;
+  --ui-dialog-cross-line: 1px;
+  --ui-dialog-cross-shift: .25px;
+}
+.ui-viewer > .ui-dialog-panel > .ui-dialog-body { min-inline-size: 0; margin: 0; padding: 0 }
+/* The stage is the dim around the content: a press on it closes. Auto margins keep content that is larger than the window reachable by scrolling. */
+.ui-viewer-stage { display: flex; box-sizing: border-box; inline-size: max-content; min-inline-size: 100%; min-block-size: 100%; padding: 64px }
+.ui-viewer > .ui-dialog-panel:has(.ui-viewer-zoom) .ui-viewer-stage { padding-block-end: 112px }
+.ui-viewer-content { flex: none; margin: auto; color: var(--ui-ink) }
+/* A picture keeps its proportions and fits between the buttons at 100%. The engine writes that room in pixels on the stage, because a zoomed
+   element scales pixels alike in every engine. Before it has, the lengths of the window stand in. */
+.ui-viewer-content > img, .ui-viewer-content > svg, .ui-viewer-content > video, .ui-viewer-content > canvas { display: block; inline-size: auto; block-size: auto; max-inline-size: var(--ui-viewer-w, calc(100vw - 128px)); max-block-size: var(--ui-viewer-h, calc(100dvh - 176px)); border-radius: 16px }
+.ui-viewer-stage[data-frame=card] > .ui-viewer-content { box-sizing: border-box; padding: 32px; border: 1px solid var(--ui-hairline); border-radius: 14px; background: var(--ui-viewer-fill) }
+.ui-viewer-stage[data-frame=card] { padding-block-end: 68px }
+/* A drawing that zooms takes more of the window than a table: 32 at the sides, the room of the buttons above and of the zoom bar below. */
+.ui-viewer > .ui-dialog-panel:has(.ui-viewer-zoom) .ui-viewer-stage[data-frame=card] { padding: 48px 32px 96px }
+.ui-viewer > .ui-dialog-panel:has(.ui-viewer-zoom) .ui-viewer-stage[data-frame=card] > .ui-viewer-content { border-color: transparent }
+/* A table of a message in the card: text of 12 on the lines of the conversation, 1.625 of its 14. */
+.ui-viewer-content .ui-md table { inline-size: max-content; font-size: 12px; line-height: 22.75px; letter-spacing: .1px }
+.ui-viewer-content .ui-md-table { padding: 0 8px 20.5px 0; mask-image: none }
+.ui-viewer-content .ui-md th, .ui-viewer-content .ui-md td { max-inline-size: 256px; padding-block: 9px 8.5px }
+.ui-viewer-content .ui-md th { padding-block: 2px 3.25px }
+.ui-viewer-content .ui-md tr:last-child > td { padding-block-end: 8.5px; border-block-end: 0 }
+/* Round buttons on the dim: Close, what the host puts beside it, previous and next. */
+.ui-viewer > .ui-dialog-panel > .ui-dialog-close, .ui-viewer-button, .ui-viewer > .ui-dialog-panel > .ui-dialog-tools > button,
+.ui-viewer > .ui-dialog-panel > .ui-dialog-tools > a {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--ui-dialog-close);
+  block-size: var(--ui-dialog-close);
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ui-viewer-fill);
+  color: var(--ui-ink);
+  cursor: default;
+}
+.ui-viewer > .ui-dialog-panel > .ui-dialog-close { inset-block-start: var(--ui-viewer-edge); inset-inline-end: var(--ui-viewer-edge) }
+.ui-viewer > .ui-dialog-panel > .ui-dialog-tools { inset-block-start: var(--ui-viewer-edge); inset-inline-end: calc(var(--ui-viewer-edge) + var(--ui-dialog-close) + 8px); gap: 8px }
+/* A button or a link with words beside the round ones: as wide as they are, 36 high. */
+.ui-viewer > .ui-dialog-panel > .ui-dialog-tools > button.r-button:not(.r-only),
+.ui-viewer > .ui-dialog-panel > .ui-dialog-tools > a.r-button:not(.r-only) { inline-size: auto; block-size: max(36px, var(--ui-control)); padding-inline: 16px; border-radius: 99px; font: 500 13px/18px var(--ui-font) }
+.ui-viewer-button { position: absolute; inset-block-start: calc(50% - var(--ui-dialog-close) / 2) }
+.ui-viewer-button[data-kind=previous] { inset-inline-start: var(--ui-viewer-edge) }
+.ui-viewer-button[data-kind=next] { inset-inline-end: var(--ui-viewer-edge) }
+.ui-viewer > .ui-dialog-panel > .ui-dialog-close:not(z):hover, .ui-viewer-button:not(.z.z z):hover,
+.ui-viewer > .ui-dialog-panel > .ui-dialog-tools > button:hover, .ui-viewer > .ui-dialog-panel > .ui-dialog-tools > a:hover { background: color-mix(in srgb, var(--ui-ink) 10%, var(--ui-viewer-fill)); color: var(--ui-ink) }
+.ui-viewer-button:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 2px }
+/* The footer of the dialog holds them. It takes no room: its buttons are placed against the stage. */
+.ui-viewer > .ui-dialog-panel > .ui-dialog-foot { display: block; block-size: 0; margin: 0 }
+/* The zoom bar: two buttons of 36 and the level between them. */
+.ui-viewer-zoom {
+  position: absolute;
+  inset-block-end: 32px;
+  inset-inline-start: 50%;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 22px;
+  background: var(--ui-viewer-fill);
+  color: var(--ui-ink);
+  transform: translateX(-50%);
+}
+.ui-viewer-zoom:dir(rtl) { transform: translateX(50%) }
+.ui-viewer-zoom > .ui-viewer-button { position: relative; inset: auto; inline-size: 36px; block-size: 36px; background: var(--ui-stroke) }
+.ui-viewer-zoom > .ui-viewer-button:hover { background: var(--ui-strong-stroke) }
+.ui-viewer-level { min-inline-size: 72px; font: 430 13px/16px var(--ui-font); font-variant-numeric: tabular-nums; text-align: center; user-select: none; -webkit-user-select: none }
+/* The signs are drawn here, with the stroke of the cross of Close. */
+.ui-viewer-button::before, .ui-viewer-button::after { content: ""; position: absolute; inset: 50% auto auto 50%; box-sizing: border-box; transform: translate(-50%, -50%) }
+.ui-viewer-button:is([data-kind=out], [data-kind=in])::before { inline-size: 12px; block-size: 1.25px; border-radius: 1px; background: currentColor }
+.ui-viewer-button[data-kind=in]::after { inline-size: 1.25px; block-size: 12px; border-radius: 1px; background: currentColor }
+.ui-viewer-button:is([data-kind=previous], [data-kind=next])::before { inline-size: 8px; block-size: 8px; border: solid currentColor; border-width: 0 1.25px 1.25px 0; transform: translate(-70%, -50%) rotate(-45deg) }
+.ui-viewer-button[data-kind=previous]::before, .ui-viewer-button[data-kind=next]:dir(rtl)::before { transform: translate(-30%, -50%) rotate(135deg) }
+.ui-viewer-button[data-kind=previous]:dir(rtl)::before { transform: translate(-70%, -50%) rotate(-45deg) }
+/* A narrow window: the content takes the width, the buttons lie over its edge. */
+@media (max-width: 480px) {
+  .ui-viewer-stage { padding-inline: 12px }
+  /* The buttons of the host stay between the edges: closer words first, then a second line. */
+  .ui-viewer > .ui-dialog-panel > .ui-dialog-tools { flex-wrap: wrap; justify-content: flex-end; max-inline-size: calc(100% - 2 * var(--ui-viewer-edge) - var(--ui-dialog-close) - 8px) }
+  .ui-viewer > .ui-dialog-panel > .ui-dialog-tools > button.r-button:not(.r-only),
+  .ui-viewer > .ui-dialog-panel > .ui-dialog-tools > a.r-button:not(.r-only) { padding-inline: 10px }
+  .ui-viewer > .ui-dialog-panel:has(.ui-viewer-zoom) .ui-viewer-stage[data-frame=card] { padding-inline: 12px }
+  .ui-viewer-content > img, .ui-viewer-content > svg, .ui-viewer-content > video, .ui-viewer-content > canvas { max-inline-size: var(--ui-viewer-w, calc(100vw - 24px)) }
+}
+@media (forced-colors: active) { .ui-viewer > .ui-dialog-panel > .ui-dialog-close, .ui-viewer-button, .ui-viewer-zoom, .ui-viewer-stage[data-frame=card] > .ui-viewer-content { border: 1px solid CanvasText } }

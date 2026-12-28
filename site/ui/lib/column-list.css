@@ -1,0 +1,131 @@
+@import "./action-bar.css";
+@import "./list-foot.css";
+/* Column list: a table whose rows are grids with the same tracks, so the columns meet without a table layout.
+   A row has no position, transform or overflow of its own: in WebKit each of them makes a layer for every row. */
+.ui-columns { --ui-col-gap: 12px; --ui-col-pad: 12px; --ui-col-line: light-dark(color-mix(in srgb, var(--ui-ink) 6%, transparent), #222); --ui-col-on: light-dark(color-mix(in srgb, var(--ui-ink) 5%, transparent), #242424); container: ui-columns / inline-size; position: relative; display: grid; grid-template: auto auto / minmax(0, 1fr); min-inline-size: 0; color: var(--ui-ink); font: 430 13px/20px var(--ui-font) }
+.ui-columns[data-framed] { border: 1px solid var(--ui-hairline); border-radius: 16px }
+.ui-col-table, .ui-col-head, .ui-col-body { display: block }
+.ui-col-table { grid-area: 2 / 1; margin: 0; border: 0; font: inherit; text-align: start }
+.ui-col-table th, .ui-col-table td { padding: 0; border: 0; font: inherit; text-align: start }
+.ui-col-alert { grid-area: 1 / 1; min-inline-size: 0; padding-block-end: var(--ui-gap) }
+.ui-col-state { grid-row: 3; min-inline-size: 0; padding: var(--ui-pad); color: var(--ui-subtle) }
+.ui-col-alert > .ui-col-state { padding-inline: 0; color: inherit }
+.ui-col-foot { grid-row: 5; min-inline-size: 0; padding: var(--ui-gap) var(--ui-col-pad) }
+.ui-columns[data-state] .ui-col-table, .ui-columns[data-state] .ui-col-scroll { display: none }
+
+/* One grid per row. The first border is the space around the fill of a row, the last pixel of the second one is the rule. */
+.ui-col-row, .ui-col-heads { display: grid; grid-template: minmax(0, 1fr) auto / var(--ui-col-tracks); align-items: center; column-gap: var(--ui-col-gap); padding-inline: var(--ui-col-pad) }
+.ui-col-heads { min-block-size: var(--ui-col-head); color: var(--ui-secondary); font: 430 13px/18px var(--ui-font) }
+.ui-col-row { box-sizing: border-box; min-block-size: var(--ui-col-row); border: solid transparent; border-width: 4px 0 5px; border-radius: 12px / 17px; background-clip: padding-box }
+.ui-col-row::after { content: ""; grid-column: 1 / -1; block-size: 1px; margin-block: 4px -5px; margin-inline: calc(0px - var(--ui-col-pad)); background: var(--ui-col-line) }
+.ui-columns[data-framed] .ui-col-body:last-child > .ui-col-row:last-child::after, .ui-col-row[data-open]::after { background: none }
+.ui-col-row:is([data-selected], [data-current]) { background-color: var(--ui-col-on) }
+@media (hover: hover) { .ui-col-row[data-press]:hover { background-color: var(--ui-col-on) } }
+.ui-columns[data-auto] .ui-col-table { display: grid; grid-template-columns: var(--ui-col-tracks); column-gap: var(--ui-col-gap) }
+.ui-columns[data-auto] .ui-col-head, .ui-columns[data-auto] .ui-col-body { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid }
+.ui-columns[data-auto] .ui-col-row, .ui-columns[data-auto] .ui-col-heads, .ui-columns[data-auto] .ui-col-more { grid-column: 1 / -1; grid-template-columns: subgrid }
+
+/* Heads. */
+.ui-col-label { min-inline-size: 0 }
+.ui-col-sort { display: inline-flex; align-items: center; gap: 4px; min-block-size: 24px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit }
+.ui-col-sort:hover, .ui-col-label[aria-sort] { color: var(--ui-ink) }
+.ui-col-table :is(.ui-col-label, .ui-col-cell)[data-align=end] { text-align: end }
+
+/* The name: a mark or a button before it, a second line under it. */
+.ui-col-name { display: flex; align-items: center; gap: 12px; min-inline-size: 0 }
+.ui-col-lead { display: grid; flex: none; place-items: center; min-inline-size: 16px }
+.ui-col-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere }
+.ui-col-main { display: inline-flex; align-items: center; gap: 6px; max-inline-size: 100%; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; user-select: text; -webkit-user-select: text }
+.ui-col-meta { color: var(--ui-tertiary); font: 430 12px/16px var(--ui-font) }
+.ui-col-arrow { display: grid; flex: none; transition: transform var(--ui-motion-fast) var(--ui-ease) }
+[aria-expanded=true] > .ui-col-arrow { transform: rotate(90deg) }
+:dir(rtl) > .ui-col-arrow { transform: scaleX(-1) }
+:dir(rtl)[aria-expanded=true] > .ui-col-arrow { transform: rotate(90deg) }
+@media (prefers-reduced-motion: reduce) { .ui-col-arrow { transition: none } }
+.ui-col-fold { display: grid; flex: none; place-items: center; inline-size: 24px; block-size: 24px; margin: 0; margin-inline: -4px -6px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ui-secondary) }
+.ui-col-cell { min-inline-size: 0; color: var(--ui-secondary); overflow-wrap: anywhere; font-variant-numeric: tabular-nums }
+.ui-col-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px }
+.ui-col-go { display: grid; color: var(--ui-tertiary) }
+/* The box has a target of 40 by the height of the row. */
+.ui-col-pick { display: grid; align-self: stretch }
+.ui-col-tick { display: grid; place-items: center; margin-inline: calc(0px - var(--ui-col-pad)) }
+.ui-col-detail { display: block; min-inline-size: 0; grid-column: 1 / -1 }
+.ui-col-more { display: block; box-sizing: border-box; padding: 4px var(--ui-col-pad) 16px; border-block-end: 1px solid var(--ui-col-line) }
+.ui-columns[data-auto] .ui-col-more { display: grid }
+
+/* The cell the arrow keys are at. */
+.ui-col-table[role=grid] :is(.ui-col-row, .ui-col-more) > :focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px; border-radius: 4px }
+
+/* Rows on their way keep the place of the rows to come. */
+.ui-col-wait { display: grid; grid-column: 1 / -1; gap: 8px }
+.ui-col-wait::before, .ui-col-wait::after { content: ""; block-size: 12px; border-radius: 6px; background: light-dark(color-mix(in srgb, var(--ui-ink) 6%, transparent), #272727) }
+.ui-col-wait::before { inline-size: min(391px, 60%) }
+.ui-col-wait::after { inline-size: min(160px, 30%) }
+
+/* What is chosen, over the heads, so nothing moves when it comes. The box that chooses all stays free. */
+/* In the cell of the table: without a column of its own the grid would open a second one and narrow the table. */
+.ui-col-bar { z-index: 2; grid-area: 2 / 1; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--ui-gap); box-sizing: border-box; min-block-size: var(--ui-col-head); margin-inline-start: calc(var(--ui-col-pad) + 16px + var(--ui-col-gap)); padding-inline-end: var(--ui-col-pad); border-radius: inherit; background: var(--ui-col-surface, var(--rx-bg)) }
+.ui-col-count { margin-inline-end: auto; font-variant-numeric: tabular-nums }
+.ui-columns[data-headless] > .ui-col-bar { grid-row: 1; margin-inline-start: 0; padding-inline-start: var(--ui-col-pad) }
+.ui-columns[data-headless] .ui-col-head { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
+
+/* Virtual: it fills its container and scrolls, the heads stay. Every row has the same height, so its text is cut. */
+.ui-columns[data-virtual] { grid-template-rows: auto minmax(0, 1fr) auto auto auto; block-size: 100% }
+.ui-columns[data-virtual][data-state] { grid-template-rows: none; align-content: start }
+.ui-col-scroll { grid-area: 2 / 1; position: relative; overflow: hidden auto; overflow-anchor: none; contain: strict; scroll-padding-block-start: var(--ui-col-head) }
+.ui-col-scroll .ui-col-head { position: sticky; z-index: 1; inset-block-start: 0; background: var(--ui-col-surface, var(--rx-bg)) }
+.ui-col-scroll .ui-col-heads { block-size: var(--ui-col-head) }
+.ui-col-scroll .ui-col-row { block-size: var(--ui-col-row) }
+.ui-col-scroll .ui-col-cell, .ui-col-scroll .ui-col-main:not(:has(> *)), .ui-col-scroll .ui-col-title, .ui-col-scroll .ui-col-meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-col-scroll .ui-col-actions { flex-wrap: nowrap }
+.ui-col-scroll .ui-col-main > span:not(.ui-col-arrow) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-col-scroll .ui-col-cell :focus-visible { outline-offset: -2px }
+.ui-col-gap { display: block }
+
+/* Narrow: the name with the buttons on the first line, the cells under it, a number with the name of its column. */
+@container ui-columns (max-width: 559.98px) {
+  .ui-columns[data-auto] .ui-col-table, .ui-columns[data-auto] .ui-col-head, .ui-columns[data-auto] .ui-col-body { display: block }
+  .ui-columns .ui-col-row { display: flex; flex-wrap: wrap; align-content: center; gap: 2px 12px; padding-block: 4px }
+  .ui-columns[data-pick] .ui-col-row { padding-inline-start: calc(var(--ui-col-pad) * 2 + 16px) }
+  .ui-columns[data-pick] .ui-col-row > .ui-col-pick { inline-size: 16px; margin-inline-start: -28px }
+  .ui-col-row > .ui-col-name { flex: 1 1 140px }
+  /* A virtual row has one height, so each of its two lines stays one line: the cells share theirs and are cut,
+     and the name gives way to the buttons. */
+  .ui-col-scroll .ui-col-row > .ui-col-name { flex-basis: 64px }
+  .ui-columns .ui-col-scroll .ui-col-row > .ui-col-cell { flex: 1 1 0; max-inline-size: max-content }
+  /* Buttons never go to a line of their own: past the room beside the name they share it and are cut. */
+  .ui-col-scroll .ui-col-row > .ui-col-actions { min-inline-size: 0; max-inline-size: calc(100% - 76px); justify-content: flex-start }
+  .ui-col-scroll .ui-col-row:has(> .ui-col-go) > .ui-col-actions { max-inline-size: calc(100% - 102px) }
+  .ui-col-scroll .ui-col-actions > * { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; white-space: nowrap; justify-content: flex-start }
+  .ui-col-row > .ui-col-actions, .ui-col-row > .ui-col-go { order: 1 }
+  .ui-col-row::before { content: ""; order: 2; flex: 1 0 100% }
+  .ui-col-row > .ui-col-cell { order: 3; font: 430 12px/16px var(--ui-font) }
+  .ui-col-row::after { order: 4; flex: 1 0 100%; margin-block: 6px -9px }
+  .ui-columns .ui-col-row > .ui-col-cell[data-align=end] { text-align: start }
+  .ui-col-row > .ui-col-cell:is([data-narrow=hide], :empty) { display: none }
+  .ui-col-cell[data-narrow=label]:not(:empty)::before { content: attr(data-label) " "; color: var(--ui-quiet) }
+  .ui-col-wait { flex: 1 }
+  /* The heads that do something stay as a row of buttons, the others are only read out. */
+  .ui-columns .ui-col-heads { display: flex; gap: var(--ui-pad) }
+  .ui-columns:not([data-tools]) .ui-col-head, .ui-col-heads > .ui-col-label:not([data-sort]) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
+  .ui-col-heads > .ui-col-go, .ui-col-heads > :where(td):not(.z) { display: none }
+  .ui-col-heads > .ui-col-pick { flex: none; inline-size: 16px }
+  .ui-col-sort { white-space: nowrap }
+  /* What is chosen stands at the lower edge: over the heads it would have no room. */
+  .ui-columns:is([data-headless], *) > .ui-col-bar { position: sticky; inset-block-end: 0; grid-row: 4; align-self: end; margin-inline-start: 0; padding: 4px var(--ui-col-pad); border-block-start: 1px solid var(--ui-hairline); border-start-start-radius: 0; border-start-end-radius: 0 }
+}
+
+/* Sideways: the table is as wide as its columns, and the first one stays, with the box before it. Its cells cover what goes under
+   them, so they have the ground of the list and over it that of the row. Below 560 px the cells stand under the name. */
+@container ui-columns (min-width: 560px) {
+  .ui-columns[data-sideways] > .ui-col-scroll { overflow: auto }
+  .ui-columns[data-sideways] .ui-col-table { min-inline-size: var(--ui-col-least) }
+  .ui-columns[data-sideways] .ui-col-head { z-index: 2 }
+  .ui-columns[data-sideways] .ui-col-name, .ui-columns[data-sideways] .ui-col-pick, .ui-columns[data-sideways] .ui-col-heads > .ui-col-label:first-child, .ui-columns[data-sideways] .ui-col-heads > .ui-col-pick + .ui-col-label { position: sticky; z-index: 1; inset-inline-start: 0; align-self: stretch; align-content: center; margin-inline-start: calc(0px - var(--ui-col-pad)); padding-inline-start: var(--ui-col-pad); background: linear-gradient(var(--ui-col-fill, transparent) 0 0), var(--ui-col-surface, var(--rx-bg)); border-start-start-radius: 12px; border-end-start-radius: 12px }
+  .ui-columns[data-sideways] .ui-col-pick + .ui-col-name.ui-col-name, .ui-columns[data-sideways] .ui-col-heads > .ui-col-pick + .ui-col-label { inset-inline-start: calc(var(--ui-col-pad) + 16px); border-radius: 0 }
+  .ui-columns[data-sideways] .ui-col-row:is([data-selected], [data-current]) { --ui-col-fill: var(--ui-col-on) }
+  .ui-columns[data-past] .ui-col-name:not(.z.z), .ui-columns[data-past] .ui-col-heads > .ui-col-label:first-child,
+  .ui-columns[data-past] .ui-col-heads > .ui-col-pick + .ui-col-label { border-inline-end: 1px solid var(--ui-hairline) }
+  .ui-columns[data-sideways] .ui-col-detail { position: sticky; inset-inline-start: var(--ui-col-pad); inline-size: calc(100cqi - var(--ui-col-pad) * 2) }
+}
+@media (hover: hover) { .ui-columns[data-sideways] .ui-col-row[data-press]:hover { --ui-col-fill: var(--ui-col-on) } }

@@ -1,0 +1,264 @@
+@import "./toast.css";
+.rx2 .rd-control-host { display: block }
+.rx2 .rd-control-host:where(:not(.r-toolbar > *)) { min-width: 0; max-width: 100% } /* in a toolbar: ui.css, wherever this file is loaded */
+.rx2 .rd-inline-host { display: contents }
+.rx2 .rd-data.r-panel { padding-block: 8px; min-width: 0; container: rd-data / inline-size }
+.rx2 .rd-data[data-size=sm] .rd-cards td, .rx2 .rd-data[data-size=sm] .rd-cards th { height: 32px }
+.rx2 .rd-data .rd-mobile:empty { display: none }
+.rx2 .rd-cards [data-align=end] { text-align: end }
+.rx2 .rd-cards tr[tabindex], .rx2 .rd-cards tr[data-row-action] { cursor: pointer }
+.rx2 .rd-table td:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+.rx2 .rd-cards tr:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+.rx2 .rd-cards .r-badge { gap: 4px }
+.rx2 .rd-mobile { display: none }
+/* Tables live inside split panes, so use their available width. */
+@container rd-data (width < 65rem) {
+  .rx2 .rd-mobile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+  .rx2 table.rd-cards { display: block; min-width: 0 }
+  .rx2 .rd-cards thead { display: none }
+  .rx2 .rd-cards tbody { display: block }
+  .rx2 .rd-cards tr { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px 12px; padding: 14px 0; border-bottom: 1px solid var(--ui-stroke) }
+  .rx2 .rd-data table.rd-cards td { min-width: 0; max-width: none; width: auto; height: auto; white-space: normal; padding: 0; border: none; text-align: start; overflow-wrap: anywhere }
+  .rx2 .rd-cards td:not([data-card=meta]) { grid-column: 1 / -1 }
+  .rx2 .rd-cards td[data-card=hide] { display: none }
+  .rx2 .rd-cards td:is([data-card=meta],[data-card=wide])::before { content: attr(data-label); display: block; color: var(--ui-subtle); font: var(--ui-detail) }
+}
+@container rd-data (width < 30rem) {
+  .rx2 .rd-cards tr { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@container rd-data (width < 19rem) {
+  .rx2 .rd-cards tr { grid-template-columns: minmax(0,1fr) }
+}
+.rx2 .rd-settings:where([data-react-settings]) { container-type: inline-size; overflow-wrap: anywhere }
+.rx2 .rd-settings:where([data-react-settings]) + .rd-settings:where([data-react-settings]) { margin-top: 14px }
+.rx2 .rd-settings:where([data-react-settings]) > .rd-title { gap: 10px; flex-wrap: wrap; padding-block: 6px; font: var(--ui-detail); color: var(--ui-subtle) }
+.rx2 .rd-settings:where([data-react-settings]) .rd-title > h2, .rx2 .rd-settings:where([data-react-settings]) .rd-title > h3 { margin: 0; flex: 1; font: var(--ui-label); color: var(--ui-ink) }
+.rx2 .rd-settings:where([data-react-settings]) > summary { list-style: none }
+.rx2 .rd-settings:where([data-react-settings]) > summary::-webkit-details-marker { display: none }
+.rx2 .rd-settings:where([data-react-settings]) > summary::before { content: "›" }
+.rx2 .rd-settings:where([data-react-settings])[open] > summary::before { transform: rotate(90deg) }
+.rx2 .rd-settings:where([data-react-settings]) ul, .rx2 .rd-settings:where([data-react-settings]) dl,
+.rx2 .rd-settings:where([data-react-settings]) dd { margin: 0; padding: 0; list-style: none }
+.rx2 .rd-settings:where([data-react-settings]) .r-setting { position: relative; min-height: 38px; padding-block: 8px; gap: 10px }
+.rx2 .rd-settings:where([data-react-settings]) .r-setting-label { min-width: 0; flex: 1 1 120px; font: var(--ui-label) }
+.rx2 .rd-settings:where([data-react-settings]) .r-setting-label > small, .rx2 .rd-setting-note, .rx2 .rd-setting-status { color: var(--ui-subtle); font: var(--ui-detail) }
+.rx2 .rd-setting-note { padding-block: 9px; margin: 0 }
+.rx2 .rd-settings:where([data-react-settings]) .r-setting[data-stack] { flex-direction: column; align-items: stretch }
+.rx2 .rd-settings:where([data-react-settings]) [data-stack] .r-setting-label { flex: auto }
+.rx2 .rd-settings:where([data-react-settings]) .rd-setting-control { min-width: 0; max-width: 100%; display: flex; align-items: center; border-radius: var(--ui-radius) }
+.rx2 .rd-settings:where([data-react-settings]) [data-changed] { box-shadow: 0 0 0 1px var(--rx-action) }
+.rx2 .rd-settings:where([data-react-settings]) .r-field[aria-invalid=true] { box-shadow: 0 0 0 1px var(--rx-danger) }
+.rx2 .rd-settings:where([data-react-settings]) :is(input,select).r-field { width: min(190px, 100%); height: 26px }
+/* A select: the whole has the width of a field here, so the chevron stands on it. Every select has the height of the fields. */
+.rx2 .rd-settings:where([data-react-settings]) .r-select:not([data-fit], [data-width=own]) { width: 190px }
+.rx2 .rd-settings:where([data-react-settings]) .r-select:not([data-fit], [data-width=own]) > select.r-field { width: 100% }
+.rx2 .rd-settings:where([data-react-settings]) .r-setting .r-select > select.r-field { height: 26px; line-height: 18px }
+@media (pointer: coarse) {
+  .rx2 .rd-settings:where([data-react-settings]) :is(input,select).r-field:not(.z), .rx2 .rd-settings:where([data-react-settings]) .r-setting .r-select > select.r-field { height: var(--ui-field) }
+}
+.rx2 .rd-settings:where([data-react-settings]) input[inputmode] { width: 86px; text-align: center }
+.rx2 .rd-settings:where([data-react-settings]) textarea.r-field { padding: 8px; resize: vertical }
+.rx2 .rd-settings:where([data-react-settings]) dd { max-width: 60%; text-align: end; font: var(--ui-small); font-variant-numeric: tabular-nums }
+.rx2 .rd-setting-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; background: var(--ui-faint); padding: 2px 8px; border-radius: var(--ui-radius); font: var(--ui-detail) }
+.rx2 .rd-setting-chip bdi, .rx2 .rd-settings:where([data-react-settings]) .rd-setting-reset { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rx2 .rd-settings:where([data-react-settings]) .rd-setting-reset { max-width: min(220px,100%); display: block }
+.rx2 .rd-settings:where([data-react-settings]) .rd-setting-hidden { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+
+/* React Table. Limit the row and cell rules to this table's own sections. */
+.rx2 .rx-table-scroll { position: relative; min-width: 0; max-width: 100%; overflow-x: auto }
+.rx2 .rx-table {
+  --table-ink: var(--rx-primary, var(--rx-text));
+  --table-rule: var(--rx-rule, var(--rx-border));
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--table-ink);
+  font-size: var(--rx-label);
+}
+.rx2 .rx-table > caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr > th {
+  padding: 0 10px 8px;
+  color: var(--rx-dim, var(--rx-muted));
+  font-size: var(--rx-small);
+  font-weight: 400;
+  text-align: start;
+  white-space: nowrap;
+  border-bottom: .5px solid var(--table-rule);
+}
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr > td {
+  height: 38px;
+  padding: 0 10px;
+  border-bottom: .5px solid var(--table-rule);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr > :is(th,td)[data-align=end] { text-align: end }
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr > th[aria-sort] > button { display: inline-flex; align-items: baseline; gap: 4px }
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr > th[aria-sort][data-align=end] > button { flex-direction: row-reverse }
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr > th[aria-sort] > button:hover,
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr > th[aria-sort]:not([aria-sort=none]) > button { color: var(--table-ink) }
+.rx2 .rx-table[data-wrap] > :where(thead,tbody,tfoot) > tr > td { padding-block: 8px }
+.rx2 .rx-table[data-wrap] > :where(thead,tbody,tfoot) > tr > td:not([data-align=end]) { white-space: normal }
+.rx2 .rx-table[data-density=compact] > :where(thead,tbody,tfoot) > tr > td { height: 30px }
+.rx2 .rx-table[data-density=compact][data-wrap] > :where(thead,tbody,tfoot) > tr > td { padding-block: 4px }
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr[aria-selected=true] > td {
+  background: color-mix(in srgb, var(--rx-blue, var(--rx-action)) 22%, transparent);
+}
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr[data-tone=critical]:not([aria-selected=true]) > td {
+  background: color-mix(in srgb, var(--rx-danger) 8%, transparent);
+}
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr[data-tone=caution]:not([aria-selected=true]) > td {
+  background: color-mix(in srgb, var(--rx-warning, var(--rx-warn)) 8%, transparent);
+}
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr[data-interactive] { cursor: pointer }
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr[data-interactive]:not([aria-selected=true]):hover > td { background: var(--rx-hover) }
+.rx2 .rx-table > :where(thead,tbody,tfoot) > tr[data-interactive]:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+
+.rx2 .rd-ring { flex: none; vertical-align: middle }
+@media (prefers-reduced-motion: no-preference) {
+  .rx2 .rd-ring circle:last-child { transition: stroke-dasharray .6s ease }
+}
+.rx2 .rd-area { display: block; min-width: 0 }
+.rx2 .rd-plot { width: 100%; min-width: 0; font: var(--ui-detail); font-variant-numeric: tabular-nums }
+.rx2 .rd-plot-scroll { overflow-x: auto; direction: ltr }
+.rx2 .rd-plot-frame { position: relative }
+.rx2 .rd-plot-frame svg { display: block }
+.rx2 .rd-plot text { fill: var(--color-text-tertiary, var(--rx-muted)); font-size: 11px }
+.rx2 .rd-plot-empty { display: grid; place-items: center; color: var(--rx-muted) }
+.rx2 .rd-plot-legend { display: flex; justify-content: center; align-items: center; gap: 4px 12px; min-height: 24px; flex-wrap: wrap }
+.rx2 :is(.rd-plot-legend,.rd-chart-tip) > span { display: flex; align-items: center; gap: 5px }
+.rx2 :is(.rd-plot-legend,.rd-chart-tip) span i { width: 9px; height: 9px; border-radius: 2px; flex: none }
+.rx2 .rd-cursor { position: absolute; top: 6px }
+.rx2 .rd-cursor:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -1px }
+.rx2 .rd-cursor > i { position: absolute; height: 100%; background: var(--ui-stroke); pointer-events: none }
+.rx2 .rd-chart-tip { position: sticky; z-index: 1; left: 0; right: 0; display: block; box-sizing: border-box; width: max-content; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--rx-border);
+  background: var(--rx-panel); color: var(--rx-text); max-width: 100%; overflow-wrap: anywhere; pointer-events: none; box-shadow: var(--ui-floating) }
+.rx2 .rd-chart-tip[data-after] { margin-left: auto }
+.rx2 .rd-plot-names { display: grid; padding-bottom: 4px; color: var(--color-text-tertiary, var(--rx-muted)); font-size: 11px; line-height: 14px; text-align: center }
+.rx2 .rd-plot-names > span { padding-inline: 3px; overflow-wrap: anywhere; text-wrap: balance }
+.rx2 .rd-rows { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none }
+.rx2 .rd-rows strong { display: block; margin-bottom: 4px; font-weight: 510; overflow-wrap: anywhere }
+.rx2 .rd-rows dl { display: grid; grid-template-columns: fit-content(40%) minmax(0,1fr) max-content; gap: 3px 10px; margin: 0 }
+.rx2 .rd-rows dl > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center }
+.rx2 .rd-rows dt { color: var(--rx-muted) }
+.rx2 .rd-rows dd { display: grid; grid-column: 2 / -1; grid-template-columns: subgrid; align-items: center; margin: 0; text-align: end }
+.rx2 .rd-rows dd > span { height: 8px; border-radius: 4px; background: var(--rx-panel); overflow: hidden }
+.rx2 .rd-rows dd i { display: block; height: 100%; min-width: 3px; border-radius: 4px }
+@media (forced-colors: active) {
+  .rx2 .rd-rows dd i, .rx2 .rd-plot-legend i, .rx2 .rd-chart-tip i { forced-color-adjust: none }
+  .rx2 .rd-cursor > i { border: 1px solid Highlight }
+}
+
+/* Controlled React overlays use the same surface and control roles as the DOM entry. */
+/* The surface and the rows are the measured menu of tokens.css, as in menu.css. */
+.rx2 .rr-menu {
+  width: max-content; z-index: 100; overflow-wrap: anywhere; padding: var(--ui-menu-pad); border: 0; border-radius: var(--ui-menu-radius);
+  background: var(--ui-menu-surface); box-shadow: var(--ui-menu-shadow); backdrop-filter: var(--ui-solid-none, blur(var(--ui-menu-blur))); -webkit-backdrop-filter: var(--ui-solid-none, blur(var(--ui-menu-blur)));
+}
+.rx2 .rr-group-title { box-sizing: border-box; height: 26px; padding: 6px var(--ui-menu-item-pad) 0; color: var(--ui-tertiary); font: var(--ui-small); line-height: 15px }
+.rx2 .rr-divider { margin: 4px var(--ui-menu-item-pad); height: 1px; border: 0; background: var(--ui-menu-on) }
+.rx2 .rr-item {
+  display: flex; align-items: center; gap: var(--ui-menu-item-gap); width: 100%; min-height: var(--ui-menu-item);
+  font: var(--ui-small); text-align: start; padding: 4px var(--ui-menu-item-pad); border-radius: var(--ui-menu-item-radius);
+  color: inherit; border: 0; background: transparent;
+}
+.rx2 .rr-menu[data-variant=compact] .rr-item { padding: 4px var(--ui-menu-item-pad) }
+.rx2 .rr-item[aria-checked=true] { background: var(--ui-faint) }
+.rx2 .rr-item:not(:disabled):is(:hover,:focus-visible) { background: var(--ui-menu-on); outline: none }
+.rx2 .rr-item:disabled { color: var(--ui-tertiary); cursor: default }
+.rx2 .rr-overlay {
+  position: fixed; inset: 0; margin: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+  background: transparent; padding: 12px; color: var(--ui-ink); border: 0;
+  overflow: hidden; overscroll-behavior: contain;
+}
+.rx2 .rr-overlay[open] { display: flex; justify-content: end }
+.rx2 .rr-overlay[open][data-side=start] { justify-content: start }
+.rx2 .rr-overlay::backdrop { background: #0003 }
+.rx2 :where(.rr-drawer) {
+  width: 100%; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  border: 1px solid var(--ui-stroke); border-radius: var(--ui-card); background: var(--rx-bg);
+  box-shadow: 0 8px 30px var(--ui-stroke); overflow: hidden;
+}
+:where(.rx2 .rr-drawer[data-size=sm]) { max-width: 320px }
+:where(.rx2 .rr-drawer[data-size=md]) { max-width: 400px }
+:where(.rx2 .rr-drawer[data-size=lg]) { max-width: 600px }
+.rx2 .rr-drawer-heading {
+  display: flex; gap: var(--ui-gap); align-items: start; padding: var(--ui-pad);
+  border-bottom: 1px solid var(--ui-stroke); overflow-wrap: anywhere;
+}
+.rx2 .rr-drawer-heading h2 { margin: 0; font: var(--ui-section) }
+.rx2 .rr-drawer-body { min-height: 0; flex: 1; overflow: auto; overscroll-behavior: contain; padding: var(--ui-pad) }
+.rx2 .rr-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-subtle) }
+.rx2 .rr-dot[data-color=green] { background: var(--rx-ok) }
+.rx2 .rr-dot[data-color=yellow] { background: var(--rx-warn) }
+.rx2 .rr-dot[data-color=indigo] { background: var(--rx-link) }
+.rx2 .rr-dot[data-color=red] { background: var(--rx-danger) }
+.rx2 .rr-key {
+  padding: 1px 5px; font: var(--ui-detail); border-radius: 5px; color: var(--ui-subtle);
+  background: var(--ui-faint); border: 1px solid var(--ui-stroke); white-space: nowrap;
+}
+.rx2 .rr-skeleton { display: block; background: var(--ui-stroke); border-radius: 6px; min-height: 1em }
+.rx2 .rr-skeleton[data-shape=circle] { aspect-ratio: 1; border-radius: 50% }
+.rx2 .rr-toaster {
+  display: grid; gap: var(--ui-gap); position: fixed; z-index: 200; pointer-events: none;
+  width: min(400px, 100vw - 24px); max-height: calc(100dvh - 24px); margin: 0; overflow-y: auto;
+}
+.rx2 .rr-toaster[data-position^=bottom] { bottom: 12px }
+.rx2 .rr-toaster[data-position^=top] { top: 12px }
+.rx2 .rr-toaster[data-position$=end] { inset-inline-end: 12px }
+.rx2 .rr-toaster[data-position$=start] { inset-inline-start: 12px }
+.rx2 .rr-toast {
+  pointer-events: auto; display: flex; gap: 8px; padding: 12px;
+  align-items: start; border-radius: var(--ui-card); background: var(--ui-top);
+  font: var(--ui-small); overflow-wrap: anywhere; border: 1px solid var(--ui-strong-stroke);
+}
+.rx2 .rr-note { margin-top: 4px; color: var(--ui-subtle) }
+@media (pointer: coarse) {
+  .rx2 .rr-menu .rr-item { min-height: 44px }
+  .rx2 .rr-overlay { padding: 8px }
+}
+
+.rx2 .rd-label-icon { display:inline-flex; align-items:center; gap:4px }
+.rx2 .rd-inline-progress { display:block; margin-top:4px }
+.rx2 .rd-compact-progress { flex:1; min-width:0; margin-top:0 }
+/* The React search fields are .r-search. Search takes the room of its line, FilterSearch may get narrower.
+   In a column Search would grow in height, so without a class of the host it is at most as high as a field or its bar.
+   With a class the host gives the height. */
+.rx2 .rd-search:where(:not(.r-toolbar > *)) { min-width:0; flex:1 1 auto }
+.rx2 .rd-search[class="r-search rd-search"] { max-height:max(var(--ui-field), var(--ui-bar-h, 0px)) }
+.rx2 .rd-filter-search { display:flex }
+.rx2 .rd-filter-search:where(:not(.r-toolbar > *)) { min-width:0; flex:0 1 auto }
+/* The gaps are those of the line each stands on. Written out: WebKit 17 does not pass `inherit` on from a summary. */
+.rx2 .rd-head-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; max-width:100% }
+.rx2 .rd-title > .rd-head-actions { gap:10px }
+.rx2 .rd-page-header > .rd-head-actions { gap:12px }
+.rx2 .rd-head-actions:has(> :only-child) { display:contents }
+.rx2 .rd-head-actions:empty { display:none }
+.rx2 .rd-page-header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; min-width:0; margin-bottom:24px }
+.rx2 .rd-page-header:not(:has(h1 + p)) { align-items:center }
+.rx2 .rd-page-header > div { min-width:0 }
+.rx2 .rd-page-header h1 { margin:0; font:700 1.5rem/2.125rem var(--ui-font) }
+.rx2 .rd-page-header p { margin:4px 0 0; max-width:42rem; font:var(--ui-text); color:var(--ui-subtle) }
+.rx2 .rd-status[data-dot=false]::before { content:none }
+.rx2 .rd-status > span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.rx2 .rd-tile[data-leading] {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 16px;
+  align-content: center;
+  align-items: center;
+}
+.rx2 .rd-tile > .rd-leading { grid-column: 1; grid-row: 1 / span 3; display: flex }
+.rx2 .rd-tile[data-leading] > :not(.rd-leading) { grid-column: 2 }
+.rx2 .rd-tile[data-size=compact] { gap: 3px; padding: 7px 10px }
+.rx2 .rd-tile[data-size=compact] > .rd-value {
+  font: var(--ui-label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

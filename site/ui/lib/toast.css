@@ -1,0 +1,85 @@
+/* Toasts. The region is a popover in the top layer, in one corner of the viewport. A panel on an edge,
+   such as a drawer, moves it clear by setting --ui-toast-clear-end, -start or -bottom on itself: see dialog.css. */
+.ui-toaster-home { display: contents }
+.ui-toaster {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
+  box-sizing: border-box;
+  inline-size: min(360px, 100vw - 2 * var(--ui-pad));
+  color: inherit;
+  font: var(--ui-small);
+  pointer-events: none;
+  z-index: 2147483647;
+}
+.ui-toaster:where(:not([popover]), :popover-open) { display: block }
+/* --ui-toast-stack is the height of the toasts, written by toast.js. When they do not fit under a dialog
+   (stack and both distances against the free space, turned into all or nothing), they sit above its footer. */
+.ui-toaster[data-position^=bottom] {
+  inset-block-end: calc(max(var(--ui-pad), env(safe-area-inset-bottom)) + max(var(--ui-toast-clear-bottom, 0px),
+    min(var(--ui-toast-above-foot, 0px), max(0px, (var(--ui-toast-stack, 0px) + 2 * var(--ui-pad) - var(--ui-toast-below, 100dvh)) * 9999))));
+}
+.ui-toaster[data-position^=top] { inset-block-start: max(var(--ui-pad), env(safe-area-inset-top)) }
+.ui-toaster[data-position$=end] { inset-inline-end: calc(var(--ui-pad) + var(--ui-toast-clear-end, 0px)) }
+.ui-toaster[data-position$=start] { inset-inline-start: calc(var(--ui-pad) + var(--ui-toast-clear-start, 0px)) }
+.ui-toaster-list { display: flex; flex-direction: column; gap: var(--ui-gap) }
+.ui-toaster[data-position^=top] .ui-toaster-list { flex-direction: column-reverse }
+.ui-toaster-say { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.ui-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  padding: 10px 10px 10px 14px;
+  border-radius: var(--ui-card);
+  background: var(--ui-raised);
+  color: var(--ui-ink);
+  box-shadow: var(--ui-floating);
+  pointer-events: auto;
+  transition: opacity var(--ui-motion) var(--ui-ease), transform var(--ui-motion) var(--ui-ease);
+  @starting-style { opacity: 0; transform: translateY(8px) }
+}
+.ui-toaster[data-position^=top] .ui-toast { @starting-style { transform: translateY(-8px) } }
+.ui-toast[data-leaving] { opacity: 0; transform: scale(.96); transition-duration: var(--ui-motion-fast) }
+.ui-toaster[data-moving] .ui-toast { transition: none }
+/* ui.css colours any [data-tone]. In a toast only the glyph takes the colour of the tone. */
+.ui-toaster .ui-toast[data-tone] { color: var(--ui-ink) }
+.ui-toast-glyph { flex: none; display: grid; block-size: 20px; place-items: center; color: var(--rx-link) }
+.ui-toast[data-tone=success] .ui-toast-glyph { color: var(--rx-ok) }
+.ui-toast[data-tone=warning] .ui-toast-glyph { color: var(--rx-warn) }
+.ui-toast[data-tone=error] .ui-toast-glyph { color: var(--rx-danger) }
+.ui-toast-body { flex: 1; min-inline-size: 0; overflow-wrap: anywhere }
+.ui-toast-title { font: var(--ui-label); line-height: 20px }
+.ui-toast-text { color: var(--ui-subtle) }
+.ui-toast .ui-toast-action, .ui-toast .ui-toast-dismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--rx-link);
+  font: var(--ui-label);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ui-toast .ui-toast-dismiss { padding: 0; color: var(--ui-subtle) }
+.ui-toast .ui-toast-action:hover, .ui-toast .ui-toast-dismiss:hover { background: var(--ui-faint) }
+.ui-toast .ui-toast-action:focus-visible, .ui-toast .ui-toast-dismiss:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 1px }
+@media (pointer: coarse) {
+  .ui-toast .ui-toast-action, .ui-toast .ui-toast-dismiss { min-inline-size: 44px; block-size: 44px; margin-block: -12px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-toast, .ui-toast[data-leaving] { transform: none; transition: opacity var(--ui-motion-fast) linear; @starting-style { transform: none } }
+}
+@media (prefers-contrast: more) { .ui-toast { box-shadow: 0 0 0 1px var(--ui-ink) } }

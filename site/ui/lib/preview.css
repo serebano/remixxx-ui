@@ -1,0 +1,56 @@
+/* Preview frame: toolbar, an optional line above the page, then the bed with the page at its scale and its caption. */
+/* Its width comes from its container, never from the page inside it, which is scaled to that width. */
+.ui-preview { display: flex; flex-direction: column; justify-self: stretch; container-type: inline-size; min-inline-size: 0; min-block-size: 0; block-size: var(--ui-preview-height, 100%); color: var(--ui-ink) }
+.ui-preview-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: var(--ui-unit) var(--ui-gap); border-block-end: 1px solid var(--ui-hairline) }
+/* The address takes the room the buttons leave. */
+.rx2 .ui-preview-bar > .r-field { flex: 1 1 120px; inline-size: auto; min-inline-size: 0; margin-inline: var(--ui-unit); font-family: var(--ui-code); font-size: 12px }
+.ui-preview-above { flex: none }
+.ui-preview-bed { position: relative; flex: 1 1 0; min-block-size: 0; overflow: hidden; padding: 12px; background: var(--ui-faint) }
+/* A page with a height of its own can be taller than the bed. The room of the scrollbar is always taken, in every engine: if it
+   came and went with the height, the scale and the height would change each other without end. */
+.ui-preview-bed[data-fixed] { overflow: hidden scroll }
+.ui-preview-bed[data-place] { display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; justify-items: center; overflow: hidden auto; padding: var(--ui-pad); background: none }
+.ui-preview-place { inline-size: min(100%, 560px); min-inline-size: 0 }
+.ui-preview-fit { position: relative; margin-inline: auto; border-radius: 4px; box-shadow: 0 0 0 1px var(--ui-hairline) }
+/* The page keeps its own size and is drawn smaller from its upper left corner. Its colours are not those of the app. */
+.ui-preview-page { position: absolute; inset: 0 auto auto 0; overflow: hidden; border-radius: 4px; background: #fff; color-scheme: light; transform-origin: 0 0 }
+.ui-preview-page > * { display: block; inline-size: 100%; block-size: 100%; border: 0 }
+.ui-preview-caption { margin: var(--ui-gap) 0 0; text-align: center; color: var(--ui-secondary); font: var(--ui-detail); font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+/* Frames over elements of the page. They never take a press, and what leaves the page is cut. */
+.ui-preview-marks { position: absolute; inset: 0; overflow: hidden; border-radius: 4px; pointer-events: none }
+.ui-preview-ring, .ui-preview-outline { position: absolute; inset: 0 auto auto 0; box-sizing: border-box; border-radius: 4px }
+.ui-preview-ring { border: 1.5px dashed var(--rx-action); box-shadow: 0 0 0 1px #ffffffb3 }
+.ui-preview-outline { border: 2px solid var(--ui-blue) }
+.ui-preview-tag { position: absolute; inset-block-end: 100%; inset-inline-start: -2px; max-inline-size: 320px; overflow: hidden; text-overflow: ellipsis; padding: 1px 6px; border-radius: 4px 4px 0 0; background: var(--rx-action); color: #fff; font: var(--ui-mono); line-height: 18px; white-space: nowrap }
+/* At the upper edge of the page the tag has no room above its frame. */
+.ui-preview-outline[data-low] > .ui-preview-tag { inset-block: 0 auto; border-radius: 0 0 4px }
+.ui-preview-fit > .ui-pin { position: absolute; inset: 0 auto auto 0 }
+
+/* Pin: a number in a circle. 24 over a page, 20 in a line of text. */
+.rx2 .ui-pin { display: inline-grid; place-content: center; flex: none; box-sizing: border-box; inline-size: 24px; block-size: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--rx-action); color: #fff; font: var(--ui-label); font-variant-numeric: tabular-nums; user-select: none; -webkit-user-select: none }
+.rx2 .ui-pin[data-size=small] { inline-size: 20px; block-size: 20px; font-size: 12px }
+/* Over a page of any colour: a white edge. */
+.rx2 button.ui-pin { cursor: pointer; box-shadow: 0 0 0 2px #fff }
+.rx2 button.ui-pin:focus-visible { outline: 2px solid var(--ui-blue); outline-offset: 3px }
+.rx2 button.ui-pin:active { opacity: .65 }
+/* Sent: one fixed look, because the page under it does not change with the theme. */
+.rx2 .ui-pin[data-look=sent] { background: #fff; color: #1f2a22; box-shadow: inset 0 0 0 1.5px #4a5a50 }
+.rx2 button.ui-pin[data-look=sent] { box-shadow: inset 0 0 0 1.5px #4a5a50, 0 0 0 2px #fff }
+/* Its element is gone: an open circle with a dashed edge. */
+.rx2 .ui-pin[data-look=gone] { border: 1.5px dashed var(--ui-secondary); background: var(--rx-bg); color: var(--ui-ink); box-shadow: none }
+@media (forced-colors: active) {
+  .rx2 .ui-pin { border: 1px solid ButtonText; forced-color-adjust: none; background: ButtonText; color: ButtonFace }
+  .rx2 .ui-pin:is([data-look=sent], [data-look=gone]) { background: ButtonFace; color: ButtonText }
+}
+
+/* Anchored card: placed by script with a transform, inside its nearest positioned ancestor. In a room lower than the card it scrolls. */
+.ui-anchor-card { position: absolute; inset: 0 auto auto 0; z-index: 2; display: grid; gap: var(--ui-gap); box-sizing: border-box; inline-size: min(320px, 100%); max-block-size: 100%; overflow: auto; padding: var(--ui-pad); border-radius: var(--rx-radius); background: var(--ui-raised); color: var(--ui-ink); box-shadow: var(--ui-floating), 0 8px 24px #0000001f }
+.ui-anchor-card:not([data-side]) { visibility: hidden }
+@media (prefers-contrast: more) {
+  .ui-anchor-card { outline: 1px solid var(--ui-ink) }
+  .ui-preview-fit { box-shadow: 0 0 0 1px var(--ui-ink) }
+  .rx2 .ui-pin[data-look=gone] { border-color: var(--ui-ink) }
+}
+@media (forced-colors: active) {
+  .ui-anchor-card { border: 1px solid CanvasText }
+}

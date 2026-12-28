@@ -1,0 +1,31 @@
+{
+  "shipped": {
+    "react-charts.js": "0b124737f199375a8227005c3866a8b116362991fa87d567fba3aeba80b4d787",
+    "react-charts.d.ts": "f1a34dffbf5cc570b042825de7c795ea3c68d1b0912aae604945fb9e740e1375",
+    "react-feedback.js": "9ee84be43347c7d54194c4fe6b83491eb2a190a258c370e1b3591a77afb88f2c",
+    "react-feedback.d.ts": "6a54547532ea5ed8023f607537bbc94b8044180ae4d6468793b0136f9fbfbc47",
+    "react-overlays.js": "1aee94efd03d0662ba721497cfb99a45ff8dfea61e9420e665df0a5175b40e3c",
+    "react-overlays.d.ts": "5d59677276c6dce59ed50188c2e02322b534550386b1ead98575f18174fc754d",
+    "react-navigation.js": "f09acca6d6fbcb82b675e9524d9391d6b82f988927d255cd1da70ef22056d7ed",
+    "react-navigation.d.ts": "5bf3733d1eb44e5f9769681dabee61ae62c0717446221b0f564e80af21d1b96a",
+    "react.js": "cc24d4cf98d93ec85848d525685ddd2f22e833d865201f917a5fa28a5c58587a",
+    "react.d.ts": "f974771e7a13c3f77d1ef52d4611bb2b1b91199b8758c4690e57174f6a5f2a1c",
+    "react-controls.js": "0e89d228d7cef27de938e3930f45e3f705acd76999e3235919cb4e8aa54862d3",
+    "react-controls.d.ts": "2e3f72517090ed4d8ccd8e5765e7660db0c0954f39dfb6797bbee54dac45ffcf"
+  },
+  "sources": {
+    "glyph.d.ts": "83a1c5d1612ec824d987242cd68e2a212e608229718d506e687b2a9d0bd1be2c",
+    "modal.d.ts": "956699b5b04200b5ed8633cc2b401474f521b6426c946e10269b9c5858645707",
+    "pagination.d.ts": "6b912d58f031089d1bafeb52a483c3887ac0cc0709fafdebcb747a78aa0d2cb6",
+    "react-charts.tsx": "c8023e75a3144decd3b9e4262db14e432b67e418d288a6fea32afbee4a4bdba2",
+    "react-controls.tsx": "7ff05d1bbcdf29262cd80ac78f1a7193ae926b77ba2efaa7d52e9860635dd81b",
+    "react-feedback.tsx": "a6f7799f6ce1e14c1c45f99fa152f975082be322cf49ba8e9292c5b1e5e417d7",
+    "react-navigation.tsx": "761c5f7241a6475acb528b8804fd639d6092974046c186e2267081fa59643ea4",
+    "react-overlays.tsx": "f216d04f86938d85f59cbd21a7950bc39aeb9b15d361586d20fb8f0fef96fe72",
+    "react.tsx": "b394e8c6e47aa2b7ee0b2cf38432bc1a04968c240fa9a0187e447e43aa4ffe69",
+    "search-box.d.ts": "39568ab9fcb8843f11add6ab5b91c173fba7a99def9cc7555fab4f98b99c0e49",
+    "segment-view.d.ts": "4abef013a6756330055c0fbc93b446a7724a0384e3c54cf2d330e0ad7e972962",
+    "select-list.d.ts": "760a17b2a9282f3ff859c976b052ad39ae1db6d9c3047a74e5d1e7de617c9b46",
+    "table-keys.d.ts": "9f3f0d39858cdfd4e23918a0be5eaa5db477f6ce9920963cd13c4259e99eaf40"
+  }
+}

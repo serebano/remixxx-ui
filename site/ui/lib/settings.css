@@ -1,0 +1,370 @@
+@import "./result-line.css";
+@import "./spinner.css";
+/* Settings page, header bar, section, row and text. Column, rows and headings share their measures with the
+   positional forms in preferences.css. Dark values are measured from the reference, the light ones follow the ink. */
+.rx2 .pf-head { display: flex; align-items: flex-start; gap: 24px }
+/* A small button in the sentence, such as a key binding: the line takes its height, less one point as measured. */
+.rx2 .pf-head-text > p > .r-button { vertical-align: middle }
+.rx2 .pf-head-text > p:has(> .r-button) { margin-bottom: -1px }
+.rx2 .pf-head-text { flex: 1; min-width: 0 }
+.rx2 .pf-head-status { display: flex; margin-top: 6px }
+/* A dot badge that stands for the whole page is a filled pill in the colour of its tone. The dark green is measured. */
+.rx2 .pf-head-status .r-badge[data-dot] { gap: 4px; padding: 0 10px; border-radius: var(--ui-pill); background: color-mix(in srgb, currentColor 12%, transparent); font: 400 12px/16px var(--ui-font) }
+.rx2 .pf-head-status .r-badge[data-dot]:is([data-tone=success], [data-tone=warning], [data-tone=error])::before { background: currentColor }
+.rx2 .pf-head-status .r-badge[data-dot][data-tone=success] { color: light-dark(var(--rx-ok), #67d391); background: light-dark(color-mix(in srgb, currentColor 12%, transparent), rgb(0 219 87 / 12.5%)) }
+.rx2 .pf-head-status .r-badge[data-dot][data-tone=warning] { color: var(--rx-warn) }
+.rx2 .pf-head-status .r-badge[data-dot][data-tone=error] { color: var(--rx-danger) }
+.rx2 .pf-tools { display: flex; flex: none; align-items: center; gap: 8px }
+
+/* The heading of a section: 45 high, then its rule. With a description the block starts at the top and the
+   controls with it. */
+.rx2 .pf-section-head { display: flex; align-items: center; gap: 24px; min-height: 45px; padding: 5.5px 0 11.5px }
+.rx2 .pf-section-head[data-hint] { align-items: flex-start; padding-block: 0 calc(80px / 7) }
+.rx2 .pf-section-head[data-rule] { border-bottom: 1px solid var(--pf-line); min-height: 46px }
+.rx2 .pf-section-text { flex: 1; min-width: 0 }
+.rx2 .pf-section[data-large] h3, .rx2 .pf-section[data-large] > h2, .rx2 .pf-section[data-large] > h3,
+.rx2 .pf-section[data-large] > h4, .rx2 .pf-section[data-large] .pf-section-text > h2,
+.rx2 .pf-section[data-large] .pf-section-text > h3, .rx2 .pf-section[data-large] .pf-section-text > h4 { font: 500 16px/23.4px var(--ui-font) }
+.rx2 .pf-section[data-large] > h2, .rx2 .pf-section[data-large] > h3, .rx2 .pf-section[data-large] > h4 { margin-block: 8.5469px 15.4532px }
+.rx2 .pf-section[data-large] > .pf-section-head[data-hint] { padding-block: .625px 11.4063px }
+.rx2 .pf-section[data-large] .pf-section-text > p { margin-top: 2.8907px }
+.rx2 .pf-section-text > p { margin: 2px 0 0; color: var(--pf-muted); font: var(--ui-control-text); line-height: 18.57px }
+.rx2 .pf-section-head:not([data-rule]) + .r-setting { border-top: 0 }
+/* A small heading belongs to the part above it: 13, 24 below that part and 8 over its rows. */
+.rx2 .pf-content .pf-section[data-small] { margin-top: 24px }
+.rx2 .pf-content .pf-section[data-small] > .pf-section-head { min-height: 0; padding: 0 0 8px }
+.rx2 .pf-content .pf-section[data-small] > .pf-section-head .pf-section-text > h2,
+.rx2 .pf-content .pf-section[data-small] > .pf-section-head .pf-section-text > h3,
+.rx2 .pf-content .pf-section[data-small] > .pf-section-head .pf-section-text > h4 { font: 500 13px/18.5782px var(--ui-font) }
+/* Two sections of one group: 2 nearer than two groups. */
+.rx2 .pf-section + .pf-section[data-spacing=group] { margin-top: 38px }
+/* A group that belongs to the one before it. */
+.rx2 .pf-section + .pf-section[data-spacing=close] { margin-top: 16px }
+/* A page of close sections: 24 between them and a heading of 32 with its rule. Its rows are those of every page. */
+.rx2 .pf-main[data-spacing=close] .pf-content { --pf-apart: 24px }
+.rx2 .pf-main[data-spacing=close] .pf-section-head:not([data-hint]) { min-height: 32px; padding: 0 0 6px }
+/* Under a directory head, as in the settings of a plugin: 22 between them, a heading of 20, also a large one, with 12 under it and its rule. Its texts
+   have lines of 18, 4 apart, so a row is 68 high. In closer rows the two lines touch, and a row with one line is 60 high. */
+.rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .pf-content { --pf-apart: 22px }
+.rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .pf-section-head:not([data-hint]) { min-height: 33px; padding: 0 0 12px }
+.rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .pf-section-head:not([data-hint]) .pf-section-text > h2, .rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .pf-section-head:not([data-hint]) .pf-section-text > h3, .rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .pf-section-head:not([data-hint]) .pf-section-text > h4 { line-height: 20px }
+.rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .r-setting-label { line-height: 18px }
+.rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .r-setting-label small { margin-top: 4px; line-height: 18px }
+.rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .pf-section[data-rows=compact] .r-setting, .rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head))[data-rows=compact] .r-setting { --pf-row: 12px; min-height: 60px }
+.rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .pf-section[data-rows=compact] .r-setting + .r-setting, .rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head))[data-rows=compact] .r-setting + .r-setting { min-height: 61px }
+.rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .pf-section[data-rows=compact] .r-setting-label, .rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head))[data-rows=compact] .r-setting-label { padding-block: 0 }
+.rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head)) .pf-section[data-rows=compact] .r-setting-label small, .rx2 .pf-main[data-spacing=close]:where(:has(> .pf-content > .ui-dir-head))[data-rows=compact] .r-setting-label small { margin-top: 0; line-height: 18.57px }
+
+/* Tabs under the title and controls such as a search field stay in view while the page scrolls under them. */
+.rx2 .pf-tabs, .rx2 .pf-bar {
+  position: sticky; z-index: 1; inset-block-start: calc(var(--pf-top) + var(--pf-over, 0px) - 20px);
+  padding-block: 20px 8px; background: var(--rx-bg);
+}
+/* The fade is the flat colour of the page under a mask: a gradient of that colour comes out a step off it, most in WebKit. */
+.rx2 .pf-tabs::after, .rx2 .pf-bar::after {
+  content: ""; position: absolute; inset-inline: 0; inset-block-start: 100%; block-size: 20px; background: var(--ui-solid-none, var(--rx-bg)); pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000, #0000); mask-image: linear-gradient(#000, #0000);
+}
+.rx2 .pf-bar { display: grid; gap: 12px }
+.rx2 .pf-content > .pf-tabs { display: flex; align-items: center; gap: 24px; margin-top: 12px; padding-block-end: 0 }
+.rx2 .pf-tabs::after { block-size: 8px }
+.rx2 .pf-tabs + * { margin-top: 16px }
+.rx2 .pf-tabs:has(+ .pf-bar) { position: static }
+/* A search field at the end of the tabs. */
+.rx2 .pf-tabs > .rd-page-tabs:not(:last-child) { flex: 0 1 auto; width: auto; min-width: 0 }
+.rx2 .pf-content > .pf-tabs > .r-search { flex: 0 1 224px; min-width: 0; margin-inline-start: auto; border-radius: 8px }
+.rx2 .pf-content > .pf-tabs:has(> .r-search) + * { margin-top: var(--pf-apart) }
+.rx2 .pf-content > .pf-bar + * { margin-top: 20px }
+/* The search field of the page: filled, with the type of the page. A button after it stands inside its end. */
+.rx2 .pf-content .r-search { background: light-dark(var(--pf-field), color-mix(in srgb, var(--ui-ink) 9.1%, transparent)); border-color: var(--pf-edge); padding-inline: 10px }
+.rx2 .pf-content .r-search > svg { width: 18px; height: 18px }
+.rx2 .pf-section > .r-search { margin-block: 6px }
+.rx2 .pf-bar > .r-segments { justify-self: start }
+.rx2 .pf-content .r-search > input { font: var(--ui-row-text) }
+.rx2 .pf-bar .r-cluster { display: flex }
+/* A control bar as the bar of the page: tabs or a search field without a width take the room, the others stand at the end. */
+.rx2 .pf-bar > .r-controls > .rd-page-tabs { flex: 1 1 auto; width: auto; min-width: 0 }
+.rx2 .pf-bar > .r-controls > .r-search:not([data-bar-width]) { flex: 1 1 200px; max-inline-size: none }
+.rx2 .pf-bar > .r-controls > .r-search:not(.z.z) { border-radius: var(--ui-pill) }
+.rx2 .pf-bar > .r-controls[data-size=small] > .r-search:not(.z.z) { gap: 4px; padding-inline: 12px; background: none; border-color: color-mix(in srgb, var(--ui-ink) 16%, transparent) }
+.rx2 .pf-bar > .r-controls[data-size=small] > .r-search > svg { width: 16px; height: 16px }
+.rx2 .pf-bar > .r-controls[data-size=small] > .r-search > input { height: 20px; font: var(--ui-small) }
+.rx2 .pf-bar > .r-controls[data-size=small] { align-items: flex-start; align-content: flex-start; min-height: 36px }
+.rx2 .pf-bar .r-cluster > .r-search { flex: 1 1 100%; min-width: 0 }
+.rx2 .pf-bar .r-search:has(+ .r-only) { padding-inline-end: 47px }
+.rx2 .pf-bar .r-search:not(.r-controls > *) + .r-button.r-only { margin-inline: -47px 11px; border-radius: var(--ui-pill) }
+/* The chosen page tab is darker than the page. A switch between two pages at the title has a track in that shade. */
+.rx2 .pf-main { --pf-shade: light-dark(var(--ui-segment), #0000002b) }
+.rx2 .pf-main .rd-page-tabs .r-segments { gap: 2px }
+.rx2 .pf-main .rd-page-tabs .r-segments .r-button { padding-inline: 8px; font: 500 13px/18.57px var(--ui-font); letter-spacing: 0 }
+@media (pointer: fine) { .rx2 .pf-main .rd-page-tabs .r-segments .r-button { min-height: 28px } .rx2 .pf-main .pf-bar .rd-page-tabs .r-segments .r-button { min-height: 26.57px } }
+.rx2 .pf-main .rd-page-tabs .r-segments [aria-pressed=true] { background: var(--pf-shade) }
+.rx2 .pf-main .pf-head > .pf-tools .r-segments { gap: 1px; padding: 2px; border-radius: 12px; background: var(--pf-shade) }
+.rx2 .pf-main .pf-head > .pf-tools .r-segments .r-button:where(:not(.r-only)) { padding-inline: calc(65px / 7); font-weight: 430; line-height: 18px }
+.rx2 .pf-main .pf-head > .pf-tools .r-segments [aria-pressed=true] { background: var(--rx-bg) }
+/* Filter chips: the chosen one is solid. */
+.rx2 .pf-main .rk-row.rk-group:has(> .rk-chip) { gap: 8px }
+.rx2 .pf-main .rk-row .r-button.rk-chip { min-height: 28px; padding: 0 8px; border: 1px solid var(--pf-line); box-shadow: none; background: color-mix(in srgb, var(--ui-ink) 3%, transparent); font: var(--ui-control-text); font-weight: 430; letter-spacing: 0 }
+.rx2 .pf-main .rk-row .r-button.rk-chip[aria-pressed=true] { background: var(--ui-ink); color: var(--rx-bg) }
+/* A command in the colors of a field, such as the one that sets a shortcut: it has the box and the sign of every other button here. */
+.rx2 .pf-main .r-button[data-tone=well]:where(:not([data-after], .r-only)) { padding-inline: 8px }
+.rx2 .pf-main .r-button[data-tone=well]:where(:not([data-after], .r-only)) > svg:last-child { width: 16px; height: 16px; margin: 0; color: inherit }
+
+/* A text that a person wrote, on one line. */
+.rx2 .r-setting-label:has(> .pf-cut) { min-width: 0 }
+.rx2 .pf-cut { display: block; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+/* Rows that stand apart, 12 from each other and without rules: a list of things, not of settings. */
+.rx2 .pf-section[data-rows=apart] > .r-setting + .r-setting { margin-top: 12px; border-top: 0 }
+/* A state before the description: a dot of 8, 8 from the text, on the first line. Such a description is .73 higher, as measured. */
+.rx2 .pf-content .r-setting-label > .pf-stated { display: flex; gap: 8px; padding-block: .365px }
+.rx2 .pf-state { flex: none; box-sizing: border-box; inline-size: 8px; block-size: 8px; margin-block-start: 5.28px; border-radius: 50%; background: var(--ui-tertiary) }
+.rx2 .pf-state[data-tone=success] { background: light-dark(var(--rx-ok), #41c977) }
+.rx2 .pf-state[data-tone=warning] { background: var(--rx-warn) }
+.rx2 .pf-state[data-tone=error] { background: var(--rx-danger) }
+@media (forced-colors: active) { .rx2 .pf-state { border: 4px solid CanvasText } }
+/* Rows: an icon or an elbow before the text, a warning over it, several lines beside it. */
+.rx2 .pf-lead { display: flex; flex: none; margin-inline-end: calc(12px - var(--pf-gap)) }
+/* An icon on a disc before the text, as wide as a picture there: the quiet ground of the page. */
+.rx2 .pf-lead > .ui-avatar[data-tone=neutral]:has(> svg) { --ui-avatar-fill: var(--pf-shade, var(--ui-segment)) }
+.rx2 .pf-lead > .ui-avatar[data-tone=neutral] > svg { color: var(--ui-secondary) }
+.rx2 .pf-press { --pf-gap: 12px }
+.rx2 .pf-elbow { flex: none; width: 7.5px; height: 7px; margin-inline: 7px calc(15.5px - var(--pf-gap)); border: solid var(--pf-secondary); border-width: 0 0 1px 1px; border-end-start-radius: 2px }
+.rx2 .pf-caution { display: flex; align-items: center; gap: 4px; margin-bottom: 4.125px; color: var(--ui-warm); line-height: 18.5782px }
+.rx2 .pf-control { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; max-width: 100%; min-width: 0 }
+.rx2 .r-setting[data-control] > .pf-control { inline-size: var(--pf-control) }
+.rx2 .pf-content .r-setting[data-control] > .pf-control > .r-button,
+.rx2 .pf-content .r-setting[data-control] > .pf-control > .ui-field,
+.rx2 .pf-content .r-setting[data-control] > .pf-control > .r-field,
+.rx2 .pf-content .r-setting[data-control] > .pf-control > .r-select { flex: 1; inline-size: auto; min-inline-size: 0 }
+/* Two controls, the second under the first and as far to the end: the file name under the store. */
+.rx2 .pf-control[data-stack] { flex-direction: column; align-items: flex-end; gap: var(--ui-unit) }
+.rx2 .pf-control-part { display: flex; align-items: center; justify-content: flex-end; gap: 8px; max-width: 100%; min-width: 0 }
+/* A select beside a button gives way before the row is too wide. */
+.rx2 .pf-content .r-setting :is(.pf-control, .pf-control-part) > .r-select { flex-shrink: 1; min-inline-size: 0 }
+.rx2 .r-setting[data-control] > .pf-control[data-stack] { align-items: stretch }
+.rx2 .pf-content .r-setting[data-control] .pf-control-part > .ui-field,
+.rx2 .pf-content .r-setting[data-control] .pf-control-part > .r-field,
+.rx2 .pf-content .r-setting[data-control] .pf-control-part > .r-select { flex: 1; inline-size: auto; min-inline-size: 0 }
+.rx2 .pf-content .r-setting[data-lines] > .r-setting-label { flex: 1; max-width: 360px }
+.rx2 .pf-lines-column { flex: 0 1 384px; min-width: 0 }
+.rx2 .pf-line { display: flex; align-items: center; gap: 4px; min-height: 32px }
+/* A key binding and its quiet actions. The fill is measured on dark; on light it is the usual faint one. */
+.rx2 .pf-line .rd-key { display: flex; align-items: center; height: 20px; margin-inline-end: -1px; padding: 0 8px; border-radius: 8px; box-shadow: none; background: light-dark(var(--ui-faint), color-mix(in srgb, var(--ui-ink) 6.5%, transparent)); color: var(--pf-muted); font: 430 12px/1 var(--ui-font) }
+.rx2 .pf-line .r-only { color: var(--pf-secondary) }
+.rx2 .pf-line .r-only:is(:hover, :focus-visible) { color: inherit }
+.rx2 .pf-line-end { display: flex; margin-inline-start: auto }
+.rx2 .pf-press {
+  display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; margin-block: calc(-1 * var(--pf-row)); padding: var(--pf-row) 0; border: 0;
+  background: none; color: inherit; font: inherit; text-align: start; text-decoration: none;
+}
+.rx2 .pf-press:disabled { opacity: .4; cursor: default }
+.rx2 .pf-go { display: flex; flex: none; color: var(--pf-secondary); transition: transform var(--ui-motion-fast) var(--ui-ease) }
+.rx2 .pf-press:hover > .pf-go { transform: translateX(2px) }
+
+/* An icon before a heading. */
+.rx2 .pf-section-text > :is(h2, h3, h4) > svg { margin-block: -5px; margin-inline-end: 8px; vertical-align: -3px }
+
+/* Text of the page that belongs to no row. After a row it takes the place of one. */
+.rx2 .pf-content .pf-text { color: var(--pf-muted); font: var(--ui-small) }
+.rx2 :where(.pf-content) p.pf-text { margin: 0 }
+/* Right under the head of a page a text or a frame starts a fifth lower than a control: the title is 28.8 high, not 29. */
+.rx2 .pf-content > :is(p, .pf-head) + .pf-text, .rx2 .pf-content > :is(p, .pf-head) + .r-callout { margin-top: 32.2032px }
+.rx2 .pf-content > :is(.pf-section, .pf-text, .pf-note, .pf-usage) + .pf-text,
+.rx2 .pf-content > :is(.pf-section, .pf-text, .pf-note, .pf-usage) + .pf-note,
+.rx2 .pf-content > :is(.pf-section, .pf-text, .pf-note, .pf-usage) + .pf-usage { margin-top: var(--pf-apart) }
+.rx2 .pf-section > .r-setting + .pf-text[data-tone=body] { margin-top: -1px; padding-block: 18px 14px; border-top: 1px solid var(--pf-line) }
+.rx2 .pf-content .pf-text[data-tone=lead] { color: var(--ui-ink) }
+.rx2 .pf-content .pf-text[data-tone=lead] a { color: var(--pf-secondary); text-decoration: underline }
+/* Two such texts in a row are the page itself: lines of 24, and one line between them. */
+.rx2 .pf-content > .pf-text[data-tone=lead]:has(+ .pf-text[data-tone=lead]), .rx2 .pf-content > .pf-text[data-tone=lead] + .pf-text[data-tone=lead] { line-height: 24px }
+.rx2 .pf-content > .pf-text[data-tone=lead] + .pf-text[data-tone=lead] { margin-top: 24px }
+/* A button after one such text is a group of its own. */
+.rx2 .pf-content > :where(.pf-text[data-tone=lead]:not(.pf-text[data-tone=lead] + *)) + .r-button { margin-top: var(--pf-apart) }
+.rx2 .pf-content .pf-text[data-tone=caption] { margin: 6px 16px 0; font: var(--ui-detail) }
+/* The rows of a section are on their way: one line of 42.6 under its heading. */
+.rx2 .pf-content .pf-text[data-tone=loading] { display: flex; align-items: center; gap: 8px; padding-block: 12px }
+.rx2 .pf-content .pf-text[data-tone=empty] { padding-block: 22.6px 22.85px; text-align: center }
+
+/* A callout on the page has a frame and no fill. */
+.rx2 .pf-content > .r-callout { gap: 16.5px; padding: 21px 27.5px 21.75px; border: .5px solid var(--pf-edge); border-radius: 20px; background: transparent }
+.rx2 .pf-content > .r-callout > svg { margin: 0 }
+.rx2 .pf-content > .r-callout + * { margin-top: 20px }
+.rx2 .pf-content > .r-callout h4 { line-height: 21px }
+.rx2 .pf-content > .r-callout p { margin: 0; font: 430 var(--rx-label)/16.25px var(--ui-font); color: var(--pf-muted) }
+/* A text with a button at the end of its line. */
+.rx2 .pf-note { display: flex; align-items: center; gap: 24px; min-height: 28px }
+.rx2 .pf-note > .pf-text { flex: 1; min-width: 0 }
+
+/* A framed table. Its first column stays while the others scroll, and so does the last one, which holds the arrows.
+   The frame lies over the cells, so its line has the tint of what is under it. */
+.rx2 .pf-table { --pf-cell: light-dark(color-mix(in srgb, var(--ui-ink) 5%, var(--rx-bg)), color-mix(in srgb, var(--ui-ink) 4.75%, var(--rx-bg))); position: relative; isolation: isolate; overflow: hidden; border-radius: 16px; font: var(--ui-control-text) }
+.rx2 .pf-table::after { content: ""; position: absolute; z-index: 2; inset: 0; border: 1px solid var(--pf-line); border-radius: inherit; pointer-events: none }
+/* Has the width of the frame and no height: the table watches it. */
+.rx2 .pf-table-size { display: block }
+/* The first column stays, and takes no more than 30 % of a narrow page. */
+.rx2 .pf-table-scroll { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: var(--pf-first) 56px }
+.rx2 .pf-table-scroll:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px; border-radius: inherit }
+.rx2 .pf-table table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 }
+/* The text of the head stands in the middle of its cell, line included. That of a row does so from the second row on; in the first it stands half a point higher, as measured. */
+.rx2 .pf-table th, .rx2 .pf-table td { box-sizing: border-box; height: 53px; padding: 0 8px 1px; background: var(--pf-cell); font: inherit; line-height: 18.57px; text-align: start }
+.rx2 .pf-table tbody th { font-weight: 500 }
+.rx2 .pf-table tbody tr + tr > * { border-top: 1px solid var(--pf-line) }
+.rx2 .pf-table thead > tr > * { height: 46px; padding-block: 1px 0; border-bottom: 1px solid var(--pf-line); background: color-mix(in srgb, var(--ui-ink) 9.1%, var(--rx-bg)); color: var(--pf-muted); font: var(--ui-small); font-weight: 500 }
+.rx2 .pf-table tr > :first-child, .rx2 .pf-table tr > .pf-table-end { position: sticky; z-index: 1; inset-inline-start: 0; padding-inline-start: 13px }
+.rx2 .pf-table tr > .pf-table-end { inset-inline: auto 0; padding-inline-start: 8px }
+.rx2 .pf-table-end > div { display: flex }
+.rx2 .pf-table-end .r-button.r-only { min-width: 20px; min-height: 20px; color: var(--pf-muted) }
+.rx2 .pf-table-end [aria-disabled=true] { opacity: .5; cursor: default }
+/* Without a frame: the cells have the color of the page, and a row is its content with 12 above and below. */
+.rx2 .pf-table[data-plain] { --pf-cell: var(--rx-bg); border-radius: 0 }
+.rx2 .pf-table[data-plain]::after { content: none }
+.rx2 .pf-table[data-plain] th, .rx2 .pf-table[data-plain] td { height: 52px; padding: 12px 8px 12px 0; line-height: 18.5px }
+.rx2 .pf-table[data-plain] tr > :last-child { padding-inline-end: 0 }
+.rx2 .pf-table[data-plain] td > .r-button, .rx2 .pf-table[data-plain] td > .r-menu-root { vertical-align: top }
+.rx2 .pf-table[data-plain] tbody, .rx2 .pf-table[data-plain] tbody th { font-weight: 430 }
+.rx2 .pf-table[data-plain] thead > tr > * { height: 35.5px; padding-block: 8px; background: var(--pf-cell); color: inherit }
+
+/* A group that opens: its heading is 42.57 high and a row 43.84, with 6 between groups. The rule of a row is inset by 16 and lies on the end of what is above it. */
+.rx2 .pf-section-head + .pf-fold { margin-top: .2032px }
+.rx2 .pf-fold + .pf-fold { margin-top: 6px }
+.rx2 .pf-fold > .pf-fold-head { margin: 0; font: inherit }
+.rx2 .pf-fold-head > button {
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box; inline-size: 100%; min-height: 42.57px; padding: 12px 0; border: 0;
+  background: none; color: inherit; font: 500 var(--rx-label)/18.57px var(--ui-font); text-align: start; cursor: pointer;
+}
+.rx2 .pf-fold-head > button > span { flex: 1; min-width: 0 }
+.rx2 .pf-fold-head > button > svg { flex: none; margin-inline-end: -1px; color: var(--pf-secondary); transition: transform var(--ui-motion) var(--ui-ease) }
+.rx2 .pf-fold[data-open] > .pf-fold-head > button > svg { transform: rotate(180deg) }
+.rx2 .pf-fold-body > .r-setting, .rx2 .pf-fold-body > .r-setting + .r-setting { position: relative; min-height: 43.84px; margin: 0; padding: 0 0 .34px; border: 0 }
+.rx2 .pf-fold-body > .r-setting::before { content: ""; position: absolute; inset: -1px 16px auto; height: 1px; background: var(--pf-line) } /* the only thing a row is positioned for */
+.rx2 .pf-fold-body > .r-setting > .r-setting-label { display: flex; flex-wrap: wrap; gap: 0 8px; margin-block: 0; padding-block: 11px; font-weight: 400 }
+.rx2 .pf-fold-body > .r-setting > .r-setting-label > small { margin: 0 }
+.rx2 .pf-fold-body .pf-lead { align-items: center; gap: 12px; color: var(--pf-muted) }
+.rx2 .pf-fold-body .pf-lead input { inline-size: 14px; block-size: 14px; margin: 0 }
+@media (prefers-reduced-motion: reduce) { .rx2 .pf-fold-head > button > svg { transition: none } }
+
+/* What a command returned: inset by 16, right under its row. The text keeps its breaks, the message stands under a rule. */
+.rx2 .pf-output { margin-inline: 16px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ui-ink) 4.4%, transparent); border-radius: 16px }
+.rx2 .pf-output + * { margin-top: 12px }
+.rx2 .pf-output-code { position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 12px; background: light-dark(var(--ui-faint), #141414) }
+.rx2 .pf-output-code::after { content: ""; position: absolute; inset: auto 16px 0; height: 1px; background: var(--pf-line) }
+.rx2 .pf-output-code:last-child::after { content: none }
+.rx2 .pf-output pre { flex: 1; min-width: 0; margin: 0; font: 400 12px/16px var(--ui-code); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2 }
+.rx2 .pf-output-code > .r-button { flex: none; color: var(--pf-muted) }
+.rx2 .pf-output-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 44px; padding: 8px 12px }
+.rx2 .pf-output-text { flex: 1 1 150px; min-width: 0; font: 430 12px/16px var(--ui-font); color: var(--pf-muted) }
+.rx2 .pf-output-text[data-tone=error] { color: light-dark(var(--rx-danger), #e02e2a) }
+.rx2 .pf-output-said { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+@media (prefers-contrast: more) { .rx2 .pf-output-text[data-tone=error] { color: var(--rx-danger) } }
+
+/* One bar for what takes how much, with the parts under it. In a row it keeps room for ordinary words: only a longer one breaks. */
+.rx2 .pf-usage { min-inline-size: min(100%, 96px); overflow-wrap: anywhere; --pf-part-1: #ffc300; --pf-part-2: #07b84c; --pf-part-3: #0385ff; --pf-part-4: #959595 }
+.rx2 .pf-usage-head { display: flex; align-items: center; gap: 24px; min-height: 28px; margin-bottom: 12px }
+.rx2 .pf-usage-head > strong { flex: 1; min-width: 0; font: 590 13px/18px var(--ui-font) }
+.rx2 .pf-usage-bar { display: flex; height: 24px; overflow: hidden; border-radius: 10px; background: var(--ui-faint) }
+.rx2 .pf-usage ul { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: var(--ui-small) }
+.rx2 .pf-usage-name { display: flex; align-items: center; gap: 8px; color: var(--pf-muted) }
+.rx2 .pf-usage-name > span { flex: none; width: 8px; height: 8px; border-radius: 50% }
+/* A line that opens a list of amounts under the parts. */
+.rx2 .pf-usage-details { margin-top: 12px; color: var(--pf-muted); font: var(--ui-control-text); line-height: 18.5782px }
+.rx2 .pf-usage-details > button { display: flex; align-items: center; gap: 3px; inline-size: 100%; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; outline-offset: -1px }
+.rx2 .pf-usage-mark { flex: none; inline-size: 8px; block-size: 8px; background: currentColor; clip-path: polygon(0 0, 88% 50%, 0 100%); transition: transform var(--ui-motion) var(--ui-ease) }
+.rx2 .pf-usage-mark:dir(rtl) { transform: scaleX(-1) }
+.rx2 .pf-usage-details[data-open] .pf-usage-mark { transform: rotate(90deg) }
+.rx2 .pf-usage-details > ul[hidden] { display: none }
+.rx2 .pf-usage-details > ul:not([hidden]) { display: grid; gap: 4px; margin: 8px 0 0; font: inherit }
+.rx2 .pf-usage-details li { display: flex; justify-content: space-between; gap: 16px }
+.rx2 .pf-usage-details li > span:last-child { flex: none; font-variant-numeric: tabular-nums }
+@media (prefers-reduced-motion: reduce) { .rx2 .pf-usage-mark { transition: none } }
+@media (forced-colors: active) { .rx2 .pf-usage-mark { background: CanvasText; forced-color-adjust: none } }
+/* One limit in a frame: 73.6 high, as measured. Empty, the bar shows its track only. */
+.rx2 .pf-usage[data-look=card] { padding: 12px 16px; border-radius: 16px; background: light-dark(color-mix(in srgb, var(--ui-ink) 5%, var(--rx-bg)), color-mix(in srgb, var(--ui-ink) 4.75%, var(--rx-bg))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-ink) 4%, transparent) }
+.rx2 .pf-usage[data-look=card] > .pf-usage-head { min-height: 0; margin: 0 }
+.rx2 .pf-usage[data-look=card] > .pf-usage-head > strong { font: 500 var(--rx-label)/18.5782px var(--ui-font) }
+.rx2 .pf-usage-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin-top: 4px; color: var(--pf-muted); font: 400 12px/16px var(--ui-font) }
+.rx2 .pf-usage-line > span { min-width: 0 }
+/* The amount goes under a hint that leaves it no room, and stays at the end. */
+.rx2 .pf-usage-line > .pf-usage-text { margin-inline-start: auto; text-align: end }
+.rx2 .pf-usage[data-look=card] > .pf-usage-bar { height: 6px; margin-top: 5px; border-radius: var(--ui-pill); background: color-mix(in srgb, var(--ui-ink) 10%, transparent) }
+.rx2 .pf-usage small { display: block; margin-top: 4px; color: var(--pf-muted); font: var(--ui-detail) }
+/* Forced colors drop fills and shadows: outlines, which take no room, stand for the frame and the track. Parts keep the colors the list names. */
+@media (forced-colors: active) {
+  .rx2 .pf-usage[data-look=card], .rx2 .pf-usage-bar { outline: 1px solid CanvasText; outline-offset: -1px }
+  .rx2 .pf-usage-part, .rx2 .pf-usage-name > [aria-hidden] { forced-color-adjust: none }
+  .rx2 .pf-usage[data-look=card] > .pf-usage-bar { gap: 2px; outline-offset: 0 }
+  .rx2 .pf-usage[data-look=card] .pf-usage-part { background: Highlight !important }
+}
+
+/* The bar of a page opened from another page: 92 high, so the title of the page stays at 112. */
+.rx2 .pf-top { position: sticky; z-index: 3; inset-block-start: 0; margin-inline: -24px; background: var(--rx-bg) }
+.rx2 .pf-main:focus-visible > .pf-top { box-shadow: inset 2px 2px var(--rx-link), inset -2px 0 var(--rx-link) }
+/* The bar reaches to the edges of the page: in a narrow window the page keeps 16 at its sides, not 24. */
+@media (max-width: 768px) { .rx2 .pf-top { margin-inline: -16px } }
+.rx2 .pf-main:has(> .pf-top) { --pf-over: 92px }
+.rx2 .pf-main:has(> .pf-top) > .pf-content { --pf-top: 20px }
+.rx2 .pf-main:has(> .pf-top) > .pf-content::before { display: none }
+/* A page that is one text to write: a smaller description, and the fields after the text stand 6 further. */
+.rx2 .pf-head:has(+ .rd-editor) > .pf-head-text > p { margin-top: 6.2032px; font: var(--ui-small) }
+.rx2 .pf-content > .rd-editor + .ui-field { margin-top: calc(var(--pf-apart) + 6px) }
+.rx2 .pf-content > .rd-editor[data-plain] { margin-top: 22px; line-height: 24px }
+.rx2 .pf-crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; padding: calc(var(--pf-over) - 37px) 20px 9px; font: var(--ui-control-text) }
+.rx2 .pf-crumbs nav { min-width: 0 }
+/* The way back is 68 wide with its sign, as captured. */
+.rx2 .pf-crumbs .r-button[data-tone=ghost] { gap: 4.6px; min-height: 28px; font: inherit; text-decoration: none }
+.rx2 .pf-crumbs li:only-child { font-weight: 500 }
+.rx2 .pf-crumbs ol { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none }
+.rx2 .pf-crumbs li { display: flex; align-items: center; gap: 2px; min-width: 0 }
+.rx2 .pf-crumbs li > :where(svg):not(.z), .rx2 .pf-crumbs li > .r-button { color: var(--pf-secondary) }
+.rx2 .pf-crumbs li > .r-button { padding-inline: 9px }
+.rx2 .pf-crumbs li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rx2 .pf-crumbs > .pf-tools { margin-inline-start: auto }
+
+/* Rows beside a picture. A row after a plain table starts with a rule and more space, as a new group. */
+.rx2 .pf-split { display: flex; align-items: flex-start; gap: 20px; min-width: 0 }
+.rx2 .pf-split-main { flex: 1; min-width: 0; padding-top: 4px }
+.rx2 .pf-split-media { flex: none; inline-size: var(--pf-media, 318px); max-width: 100% }
+.rx2 .pf-split-media > img, .rx2 .pf-split-media > video { display: block; inline-size: 100%; block-size: auto }
+.rx2 .pf-content > * + .pf-split { margin-top: 20px }
+.rx2 .pf-table[data-plain] + .r-setting { padding-top: 20px; border-top: 1px solid var(--pf-line) }
+.rx2 .pf-table[data-control] .r-button[aria-haspopup] { inline-size: var(--pf-control); max-width: 100%; justify-content: flex-start; padding-inline: 13px; font-weight: 400 }
+.rx2 .pf-table[data-control] .r-button[aria-haspopup] > svg[width="14"]:last-child { margin-inline-start: auto }
+/* Quieter words in a dropdown stand a word space after its value: 3.5 in all, as measured. */
+.rx2 .pf-main .r-button[data-tone=well] > .r-button-detail { margin-inline-start: 1px }
+/* A sign before the text of a button stands closer than elsewhere. The arrow of a dropdown keeps its place. */
+.rx2 .pf-content .r-button:not(.r-only):has(> svg:first-child):not(:has(> svg[width="14"])) { gap: 4px }
+/* What a page is about: a text beside a picture, with a rule under both. */
+.rx2 .pf-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 340px; box-shadow: inset 0 -1px var(--pf-line) }
+.rx2 .pf-intro[data-wide] { position: relative; display: block; min-height: 0; box-shadow: none }
+.rx2 .pf-intro-text { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; padding: 30px 36px }
+.rx2 .pf-intro-text > * { margin: 0; font: 500 14px/24px var(--ui-font) }
+.rx2 .pf-intro-text > p { margin-top: 12px; max-width: 300px; color: var(--pf-muted); font: var(--ui-small); line-height: 18px }
+.rx2 .pf-intro-text > :not(p) + p { margin-top: 5px }
+.rx2 .pf-intro-text > .pf-intro-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px }
+.rx2 .pf-intro-media { position: relative; min-width: 0; overflow: hidden }
+.rx2 .pf-intro-media > img, .rx2 .pf-intro-media > video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover }
+.rx2 .pf-intro[data-wide] > .pf-intro-media { display: grid; justify-items: center }
+.rx2 .pf-intro[data-wide] > .pf-intro-media > * { inline-size: auto; max-inline-size: 100%; block-size: auto; object-fit: contain }
+.rx2 .pf-intro[data-wide] > .pf-intro-actions { position: absolute; inset-block-end: 16px; inset-inline-end: 16px; display: flex; gap: 8px }
+.rx2 .pf-content > .pf-intro + .pf-text { margin-top: calc(130px / 7); line-height: 20px }
+.rx2 .pf-content > .pf-intro + .pf-section { margin-top: var(--pf-apart) }
+@container pf (max-width: 580px) {
+  .rx2 .pf-head { flex-wrap: wrap; gap: 12px }
+  .rx2 .pf-head-text { flex-basis: 200px }
+  .rx2 .pf-top { margin-inline: 0 }
+  .rx2 .pf-crumbs { padding: 12px 0 8px }
+  .rx2 .pf-control { justify-content: flex-start }
+  .rx2 .pf-control[data-stack] { align-items: flex-start }
+  .rx2 .pf-control-part { justify-content: flex-start }
+  .rx2 .pf-split { flex-direction: column; align-items: stretch }
+  .rx2 .pf-split-media { inline-size: auto }
+  .rx2 .pf-intro { grid-template-columns: minmax(0, 1fr); min-height: 0 }
+  .rx2 .pf-intro:not([data-wide]) > .pf-intro-media { block-size: 260px }
+  .rx2 .pf-intro-text { padding-inline: 0 }
+  .rx2 .pf-content > .pf-tabs:has(> .r-search) { gap: 12px }
+  .rx2 .pf-tabs > .rd-page-tabs:not(:last-child) { flex: 1 0 140px }
+  .rx2 .pf-content > .pf-tabs > .r-search { flex: 1 1 100px }
+  .rx2 .pf-content .r-setting[data-lines] > .r-setting-label { flex-basis: 100% }
+  .rx2 .pf-lines-column { flex: 1 1 100% }
+}
+@media (max-height: 740px) { .rx2 .pf-main:has(> .pf-top) { --pf-over: 49px } }
+@media (prefers-reduced-motion: reduce) { .rx2 .pf-go { transition: none } }

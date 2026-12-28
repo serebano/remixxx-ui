@@ -1,0 +1,48 @@
+@import "./markdown.css";
+/* Markdown view. The type of a document: body text at 14 px with a line of 1.4, a blank line between two blocks. */
+.ui-markdown-view { position: relative; box-sizing: border-box; block-size: 100%; min-block-size: 0; background: var(--rx-bg); color: var(--ui-ink) }
+.ui-markdown-page {
+  box-sizing: border-box;
+  block-size: 100%;
+  overflow: hidden auto;
+  /* On the right there is room for the button, in a narrow pane too. */
+  padding: 2px 48px 24px 16px;
+  outline: none;
+  font: 430 14px/1.4 var(--ui-font);
+}
+/* The look of a chat: the type and spacing of an answer, with wider edges. A block off screen is skipped here too. */
+.ui-markdown-sheet { padding: 43px 32px 48px; font: var(--ui-thread-text) }
+.ui-markdown-sheet > .ui-md > :where(p):not(.z), .ui-markdown-sheet > .ui-md > :where(ul):not(.z),
+.ui-markdown-sheet > .ui-md > :where(ol):not(.z), .ui-markdown-sheet > .ui-md > :where(blockquote):not(.z),
+.ui-markdown-sheet > .ui-md > :where(pre):not(.z), .ui-markdown-sheet > .ui-md > .ui-md-table { content-visibility: auto; contain-intrinsic-block-size: auto 60px }
+.ui-markdown-sheet > .ui-md > * + blockquote { margin-block-start: 21px }
+/* A document gives a column no least width: a short one is as narrow as its longest word. Only code in a cell may break inside a word
+   to make its column narrower. Beside a very long word or address the table scrolls. */
+.ui-markdown-sheet .ui-md th, .ui-markdown-sheet .ui-md td { min-inline-size: 0; overflow-wrap: break-word }
+.ui-markdown-sheet .ui-md :is(th, td) code { overflow-wrap: anywhere }
+.ui-markdown-sheet .ui-md > pre { overflow-x: auto; padding: 8px 12px; border: 1px solid var(--ui-card-edge); border-radius: var(--ui-radius); font: 400 12px/22px var(--ui-code) }
+.ui-markdown-page:focus-visible { box-shadow: inset 0 0 0 2px var(--ui-ring, var(--ui-accent)) }
+.ui-markdown-file > .ui-md > * + * { margin-block-start: 27.6px }
+.ui-markdown-file > .ui-md > [data-block=table]:not(:first-child) { margin-block-start: 25.6px }
+.ui-md-block { content-visibility: auto; contain-intrinsic-block-size: auto 60px }
+.ui-md-block > * { margin-block: 0 }
+/* A line breaks as in an editor: the space after its last word has to fit too. In the cells of a table as well, but not in a heading. */
+.ui-markdown-file .ui-md-block > :not(pre, h3, h4, h5, h6) { white-space: break-spaces }
+.ui-markdown-file .ui-md-block > h3, .ui-markdown-file .ui-md-block > h4, .ui-markdown-file .ui-md-block > h5,
+.ui-markdown-file .ui-md-block > h6 { font: 510 14px/1.4 var(--ui-font) }
+.ui-markdown-file .ui-md-block > h3 { font-size: 24px }
+.ui-markdown-file .ui-md-block > h4 { font-size: 20px }
+.ui-markdown-file .ui-md-block > h5 { font-size: 16px }
+.ui-markdown-file .ui-md li > * + *, .ui-markdown-file .ui-md li + li { margin-block-start: 4px }
+.ui-markdown-file .ui-md table { font-size: inherit; line-height: inherit }
+.ui-markdown-file .ui-md th, .ui-markdown-file .ui-md td { padding: 8px 12px }
+.ui-markdown-file .ui-md th { border-color: var(--ui-table-line) }
+.ui-markdown-file .ui-md tbody > tr:last-child > td { padding-block-end: 8px }
+.ui-markdown-file .ui-md-table { mask-image: none }
+.ui-markdown-file .ui-md-block > pre { overflow-x: auto; padding: 8px 12px; border: 1px solid var(--ui-card-edge); border-radius: var(--ui-radius); font: 400 12px/22px var(--ui-code); color: var(--ui-shell-ink) }
+.ui-markdown-file .ui-md a { display: inline-block; max-inline-size: 100%; color: var(--ui-link); font-weight: inherit; text-decoration: underline; text-underline-offset: 1px }
+.ui-markdown-page a:focus-visible, .ui-markdown-copy:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 1px }
+.ui-markdown-copy { position: absolute; inset-block-start: 8px; inset-inline-end: 16px; display: grid; place-items: center; inline-size: 26px; block-size: 26px; padding: 0; border: 0; border-radius: 8px; background: var(--rx-bg); color: var(--ui-tertiary); cursor: default }
+@media (hover: hover) { .ui-markdown-copy:hover { background: var(--ui-faint); color: var(--ui-ink) } }
+.ui-markdown-page pre[data-language]::before { content: attr(data-language); display: block; color: var(--ui-subtle); font: var(--ui-small); margin-block-end: 4px }
+.ui-markdown-page pre[data-language] > code { font: inherit }

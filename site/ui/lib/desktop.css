@@ -1,0 +1,174 @@
+/* The host supplies the shared theme and density tokens from ui.css. */
+.rx2 .rd-stack, .rx2 .rd-activity, .rx2 .rd-actions, .rx2 .rd-confirm, .rx2 .rd-settings, .rx2 .rd-scroll, .rx2 .rd-skeleton,
+.rx2 .rd-empty {
+  width: 100%; min-width: 0; max-width: 100%; overflow-wrap: anywhere;
+}
+.rx2 .rd-stack { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; align-content: start }
+.rx2 .rd-title { font: var(--ui-label) }
+.rx2 .rd-line, .rx2 .rd-actions, .rx2 .rd-crumbs, .rx2 .rd-picker, .rx2 .rd-range-wrap {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%;
+}
+.rx2 .rd-line, .rx2 .rd-picker { justify-content: space-between }
+.rx2 .rd-line > .r-field { width: 150px; flex: 1 1 120px; min-width: 0 }
+.rx2 .rd-actions { justify-content: flex-end }
+.rx2 .rd-status {
+  display: inline-flex; gap: 6px; align-items: center; max-width: 100%; overflow-wrap: anywhere;
+  font: 500 var(--rx-small)/16px var(--ui-font); min-height: 22px; padding: 3px 9px;
+  border-radius: 16px; background: color-mix(in srgb,currentColor 7%,transparent);
+}
+.rx2 .rd-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none; background: currentColor }
+.rx2 .rd-status[data-tone=active] { color: var(--rx-link) }
+.rx2 .rd-tile { padding: 14px; border-radius: var(--rx-radius); background: var(--rx-side); font-variant-numeric: tabular-nums }
+.rx2 .rd-value { font: 500 20px/24px var(--ui-font); font-variant-numeric: tabular-nums }
+.rx2 .rd-trend { width: 120px; max-width: 100%; height: 32px; color: var(--rx-link) }
+.rx2 .rd-trend polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.rx2 .rd-meter, .rx2 .rd-progress { width: 100%; display: block; height: 5px; appearance: none; border: none; background: var(--ui-stroke); border-radius: 5px; overflow: hidden }
+.rx2 .rd-meter::-webkit-meter-bar, .rx2 .rd-progress::-webkit-progress-bar { background: transparent; border: 0; height: 5px }
+.rx2 .rd-meter::-webkit-meter-optimum-value, .rx2 .rd-progress::-webkit-progress-value { border-radius: 5px; background: var(--rx-action) }
+.rx2 .rd-meter::-moz-meter-bar { background: var(--rx-action) }
+.rx2 .rd-masked { display: flex; align-items: center; gap: 8px; min-height: var(--ui-field); min-width: 0; font: var(--ui-small) }
+.rx2 .rd-masked-text { flex: 1; min-width: 0; color: var(--ui-subtle); overflow-wrap: anywhere }
+.rx2 .rd-masked > .r-field { flex: 1 }
+/* Nearly full, and full. The tone colours the value only: the name of the meter says the amount. */
+.rx2 .rd-meter[data-tone=warning] { --rd-meter: var(--rx-warn) }
+.rx2 .rd-meter[data-tone=full] { --rd-meter: var(--rx-danger) }
+.rx2 .rd-meter[data-tone]::-webkit-meter-optimum-value { background: var(--rd-meter) }
+.rx2 .rd-meter[data-tone]::-moz-meter-bar { background: var(--rd-meter) }
+.rx2 .rd-meter[data-size=small], .rx2 .rd-meter[data-size=small]::-webkit-meter-bar { height: 3px }
+.rx2 .rd-progress::-moz-progress-bar { background: var(--rx-action) }
+.rx2 .rd-progress:indeterminate { background: repeating-linear-gradient(120deg,var(--rx-action) 0 6px,var(--rx-tint) 6px 12px) }
+.rx2 .rd-empty { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 24px 8px }
+.rx2 .rd-empty .rd-title { font-size: 15px }
+.rx2 .rd-empty small { max-width: 36ch; font: var(--ui-small) }
+.rx2 .rd-empty[data-size=page] { flex: 1; box-sizing: border-box; min-height: min-content; align-content: center; gap: 0; padding: 24px 16px }
+.rx2 .rd-empty[data-size=page]:has(+ .r-dock) { padding-block-end: 68px }
+.rx2 .rd-empty[data-size=page] > svg { color: var(--ui-secondary) }
+.rx2 .rd-empty[data-size=page] > .rd-title { margin-top: 12px; font: 510 16px/25px var(--ui-font) }
+.rx2 .rd-empty[data-size=page] > small { max-width: 100%; margin-top: 8px; font: 430 13px/19px var(--ui-font) }
+.rx2 .rd-empty[data-size=page] > :nth-child(n + 4) { margin-top: 16px }
+/* The first page of a feature. */
+.rx2 .rd-empty[data-size=large] { flex: 1; align-content: center; gap: 0; padding: 24px }
+.rx2 .rd-empty[data-size=large] > svg { box-sizing: content-box; padding: 16px; border-radius: 16px; background: light-dark(var(--ui-ink), #000); color: #fff }
+.rx2 .rd-empty[data-size=large] > .rd-title { margin-block-start: 24px; font: 600 28px/40px var(--ui-font) }
+.rx2 .rd-empty[data-size=large] > small { max-width: none; margin-block-start: 14px; color: var(--ui-ink); font: 430 16px/19px var(--ui-font) }
+.rx2 .rd-empty[data-size=large] > .r-stack { margin-block-start: 27px }
+.rx2 .rd-empty[data-size=large] > .r-stack > .r-button { justify-self: stretch; justify-content: center; min-block-size: 41px; padding-inline: 17px }
+:where(.rx2 .rd-skeleton) { position: relative }
+.rx2 .rd-skeleton { display: grid; gap: 10px }
+.rx2 .rd-skeleton > .rd-said { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.rx2 .rd-skeleton span { display: block; height: 12px; border-radius: 6px; background: var(--ui-stroke) }
+.rx2 .rd-skeleton span:last-child { width: 64% }
+/* Rows with a picture: a disc of 32 and two bars of 16 and 12, 6 apart, the rows 62 apart. Three widths take turns, so the rows
+   do not look like a table. Measured fill: #414040 on #2d2d2d. Nothing moves. */
+.rx2 .rd-skeleton[data-rows=picture] { gap: 28px; padding: 18px 12px 12px }
+.rx2 .rd-skeleton-row { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 6px 8px; --rd-wait: color-mix(in srgb, var(--ui-ink) 9.5%, transparent) }
+.rx2 .rd-skeleton-row > i { grid-row: 1 / 3; inline-size: 32px; block-size: 32px; border-radius: 50%; background: var(--rd-wait) }
+.rx2 .rd-skeleton-row > span { inline-size: 213.5px; max-inline-size: 100%; block-size: 16px; border-radius: 4px; background: var(--rd-wait) }
+.rx2 .rd-skeleton-row > span:last-child { inline-size: 160px; block-size: 12px }
+.rx2 .rd-skeleton-row:nth-of-type(3n+2) > span { inline-size: 160px }
+.rx2 .rd-skeleton-row:nth-of-type(3n+2) > span:last-child { inline-size: 128px }
+.rx2 .rd-skeleton-row:nth-of-type(3n) > span { inline-size: 240px }
+.rx2 .rd-skeleton-row:nth-of-type(3n) > span:last-child { inline-size: 192px }
+/* Blocks in place of bars: cards, small tiles, or the cells of a year by days. */
+.rx2 .rd-skeleton[data-rows=cards], .rx2 .rd-skeleton[data-rows=tiles] { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px }
+.rx2 .rd-skeleton[data-rows=tiles] { grid-auto-columns: minmax(0, 56px); justify-content: start }
+.rx2 .rd-skeleton[data-rows=grid] { grid-template-columns: repeat(52, minmax(0, 1fr)); gap: 3px }
+.rx2 .rd-skeleton > i { display: block; background: color-mix(in srgb, var(--ui-ink) 3.5%, transparent) }
+.rx2 .rd-skeleton[data-rows=cards] > i { block-size: 160px; border-radius: 20px }
+.rx2 .rd-skeleton[data-rows=tiles] > i { block-size: 56px; border-radius: 8px }
+.rx2 .rd-skeleton[data-rows=grid] > i { aspect-ratio: 1; border-radius: 4px }
+@media (forced-colors: active) { .rx2 .rd-skeleton span, .rx2 .rd-skeleton-row > i { background: GrayText; forced-color-adjust: none } }
+@media (forced-colors: active) { .rx2 .rd-skeleton > i { background: GrayText; forced-color-adjust: none } }
+.rx2 .rd-scroll { position: relative; overflow: auto; border: 1px solid var(--ui-stroke); border-radius: var(--rx-radius) }
+.rx2 .rd-stacked-meter { display: flex; width: 100%; height: 16px; overflow: hidden; border-radius: 8px; background: var(--ui-stroke) }
+.rx2 .rd-page-tabs {
+  position: relative; display: flex; width: 100%; max-width: 100%; min-width: 0;
+  overflow: clip;
+}
+/* No overflow-clip-margin: behind the select the hidden row is wider than the box, and Chromium lets the page scroll over
+   what such a margin keeps of it (4 px sideways). So nothing is drawn outside the box, and the focus ring goes inside. */
+.rx2 .rd-page-tabs .r-button:focus-visible, .rx2 .rd-page-tabs .r-field:focus-visible { outline-offset: -2px }
+/* Keep one intrinsic row for the observer to measure, even in wrapping galleries. */
+.rx2 .rd-page-tabs > .r-segments { width: max-content; max-width: none; flex: none; flex-wrap: nowrap }
+/* Free pills of 32 in the middle of the line (look 'pills'): the sections of a profile in a narrow pane. */
+.rx2 .rd-page-tabs[data-look=pills] { justify-content: center }
+.rx2 .rd-page-tabs[data-look=pills] > .r-segments { gap: 4px; padding: 0; border-radius: 0; background: none; box-shadow: none }
+.rx2 .rd-page-tabs[data-look=pills] > .r-segments > .r-button { flex: none; min-height: 32px; padding: 0 12px; border-radius: 16px; background: none; box-shadow: none; color: var(--ui-secondary); font: 400 14px/20px var(--ui-font); letter-spacing: -.15px }
+.rx2 .rd-page-tabs[data-look=pills] > .r-segments > [aria-pressed=true], .rx2 .rd-page-tabs[data-look=pills] > .r-segments > [aria-selected=true] { background: color-mix(in srgb, var(--ui-ink) 5.2%, transparent); color: var(--ui-ink) }
+.rx2 .rd-page-tabs[data-menu] > .r-segments { position: absolute; visibility: hidden; pointer-events: none }
+.rx2 .rd-page-tabs:not([data-menu]) > .r-select { display: none }
+.rx2 .rd-page-tabs > .r-select { width: min(140px, 100%); min-width: 0 }
+/* As high as the tabs it stands for. Another height would resize the row while its observer measures it. */
+.rx2 .rd-page-tabs > .r-select select { min-height: 0; height: var(--ui-control) }
+.rx2 .rd-table { width: 100%; border-collapse: collapse; font: var(--ui-small); font-variant-numeric: tabular-nums }
+.rx2 .rd-table th, .rx2 .rd-table td { text-align: left; white-space: nowrap; height: 38px; padding: 0 10px; border-bottom: 1px solid var(--ui-stroke) }
+.rx2 .rd-table tbody tr:last-child td { border: none }
+.rx2 .rd-table th { padding-inline: 2px; background: var(--rx-side) }
+.rx2 .rd-table th:not(:has(button)) { padding-inline: 10px; font: var(--ui-detail); color: var(--ui-subtle) }
+.rx2 .rd-table .rd-spoken { width: 1px }
+.rx2 .rd-spoken > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.rx2 .rd-table th button { font: var(--ui-detail); color: var(--ui-subtle); padding-inline: 8px }
+.rx2 .rd-table th button::after { content: '↕'; width: 12px }
+.rx2 .rd-table [aria-sort=ascending] button::after { content: '↑' }
+.rx2 .rd-table [aria-sort=descending] button::after { content: '↓' }
+.rx2 .rd-table tr:hover td { background: var(--ui-faint) }
+.rx2 .rd-tabs { display: flex; overflow: auto; padding: 4px; gap: 4px }
+.rx2 .rd-tabs button { flex: none; padding-inline: 9px; font: var(--ui-small) }
+.rx2 .rd-tabs .r-button[aria-selected=true] { background: var(--rx-selected) }
+.rx2 .rd-pane { padding: 12px; font: var(--ui-small); border-top: 1px solid var(--ui-stroke) }
+.rx2 .rd-crumbs { gap: 2px }
+.rx2 .rd-crumbs svg { color: var(--ui-subtle) }
+.rx2 .rd-crumbs .rd-title { padding-inline: 6px }
+.rx2 .rd-crumbs button { max-width: 100%; white-space: normal }
+.rx2 .rd-crumbs > a.r-button { text-decoration: none; cursor: default }
+/* In the bar of a window the way is quiet and the page it ends on is not: 13 px, 24 between two steps. */
+.rx2 .r-toolbar > .rd-crumbs { gap: 4px; margin-inline-start: -1px; font: 430 13px/18px var(--ui-font) }
+.rx2 .r-toolbar > .rd-crumbs > svg { width: 16px; height: 16px; color: var(--ui-tertiary) }
+.rx2 .r-toolbar > .rd-crumbs > .r-button { min-height: 28px; padding-inline: 9px; color: var(--ui-quiet); font: inherit; letter-spacing: 0 }
+.rx2 .r-toolbar > .rd-crumbs > .rd-title { padding-inline: 8px; font: inherit }
+.rx2 .rd-key { display: inline-block; border-radius: 6px; padding: 2px 6px; background: var(--ui-faint); box-shadow: inset 0 -1px var(--ui-stroke); font: var(--ui-detail) }
+.rx2 .r-button.rd-avatar { border-radius: 50%; background: var(--rx-tint); width: max(32px,var(--ui-control)); height: max(32px,var(--ui-control)); padding: 0; font: var(--ui-label); overflow: hidden }
+.rx2 .rd-activity { list-style: none; padding: 0; margin: 0 }
+.rx2 .rd-activity li { display: grid; grid-template-columns: 16px minmax(0,1fr) auto; gap: 12px; padding-block: 12px }
+.rx2 .rd-activity li + li { border-top: 1px solid var(--ui-stroke) }
+.rx2 .rd-activity .rd-stack { gap: 3px }
+.rx2 .rd-activity svg { color: var(--ui-subtle) }
+.rx2 .rd-log { margin: 0; border-radius: 10px; background: var(--rx-field); padding: 12px; font: var(--ui-mono); white-space: pre-wrap; overflow: auto; max-height: 260px; min-height: 72px }
+.rx2 .rd-card { padding: var(--ui-pad); gap: 12px; background: var(--rx-side); border-radius: var(--rx-radius) }
+.rx2 .rd-card > button { justify-self: start }
+.rx2 .rd-settings { padding: 0 13px }
+.rx2 .rd-settings > .rd-title { display: flex; align-items: center; min-height: 38px; font-size: var(--rx-body) }
+.rx2 .rd-settings > * + * { border-top: 1px solid var(--ui-stroke) }
+.rx2 .r-field.rd-number { width: 84px; font-variant-numeric: tabular-nums }
+.rx2 .rd-range { margin: 0; width: 128px; min-width: 0; height: var(--ui-control); max-width: 100% }
+.rx2 .rd-readout { min-width: 3ch; font: var(--ui-detail); font-variant-numeric: tabular-nums }
+.rx2 .rd-editor { border: 1px solid var(--ui-stroke); background: var(--rx-field); padding: 8px; width: 100%; max-width: 100%; resize: vertical; min-height: 88px; border-radius: 8px; font: var(--ui-small) }
+.rx2 .rd-editor::placeholder { color: light-dark(#757575, var(--ui-tertiary)); opacity: 1 }
+.rx2 .rd-editor[data-compact] { min-height: 0; padding-block: 6px }
+/* Its caret shows the focus: a ring would frame the whole page. */
+.rx2 .rd-editor[data-plain] { padding: 0; border: 0; outline: none; background: none; resize: none; field-sizing: content; font: var(--ui-row-text) }
+.rx2 .rd-confirm { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; max-width: 560px; padding: clamp(12px,3vw,24px); border: 1px solid var(--ui-stroke); border-radius: var(--ui-card); font: var(--ui-small) }
+.rx2 .rd-confirm > .rd-title { font-size: 19px; line-height: 24px; font-weight: 600 }
+.rx2 .rd-confirm .r-field { min-width: 0; width: 100% }
+.rx2 .rd-confirm button { min-height: max(36px,var(--ui-control)); white-space: normal }
+.rx2 .rd-step { display: flex; align-items: center; gap: 4px; max-width: 100% }
+.rx2 .rd-step .rd-number { text-align: center; width: 64px; min-width: 0; appearance: textfield }
+.rx2 .rd-step .rd-number::-webkit-inner-spin-button { appearance: none }
+.rx2 .rd-step button { flex: none }
+.rx2 .rd-reviews { padding: 0; margin: 0; list-style: none; width: 100%; container-type: inline-size }
+.rx2 .rd-reviews li + li { border-top: 1px solid var(--ui-stroke) }
+.rx2 .rd-reviews label { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; min-height: 60px; padding: 8px 10px; gap: 10px; cursor: pointer }
+.rx2 .rd-reviews .rd-stack { gap: 3px }
+.rx2 .rd-reviews .rd-title { font-size: var(--rx-body) }
+.rx2 .rd-reviews label:has(:checked) { background: var(--ui-faint); border-radius: var(--ui-radius) }
+@container (width < 340px) {
+  .rx2 .rd-reviews .rd-status { grid-column: 2; justify-self: start }
+}
+.rx2 .rd-checks { list-style: none; padding: 0; margin: 0 }
+.rx2 .rd-checks > li { padding: 6px 12px; border-top: 1px solid var(--ui-stroke) }
+.rx2 .rd-checks .rd-stack { flex: 1 1 110px; gap: 2px }
+.rx2 .rd-thumb, .rx2 .rd-picture { display: grid; place-items: center; align-content: center; background: var(--ui-faint); overflow: hidden; gap: 10px }
+.rx2 .rd-picture { width: 100%; min-height: 220px; border-radius: 12px; grid-template-columns: minmax(0,1fr) }
+.rx2 .rd-picture img { max-width: 100%; max-height: 520px; object-fit: contain; border-radius: 12px }
+.rx2 .rd-thumb { width: 30px; height: 40px; border-radius: 6px }
+.rx2 .rd-thumb img { width: 30px; height: 40px; object-fit: cover }
