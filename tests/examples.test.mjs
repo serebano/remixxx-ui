@@ -9,6 +9,26 @@ const { JSDOM } = createRequire(new URL('site/ui-checks/package.json', root))('j
 const docs = read('README.md')
 const pkg = JSON.parse(read('site/ui/lib/package.json'))
 
+test('the overview uses the real archive, one title, and the approved two marks', () => {
+  const html = read('assets/overview.html').replaceAll('@@VERSION@@', pkg.version)
+  const dom = new JSDOM(html, { url: 'https://example.invalid/components/' })
+  const doc = dom.window.document
+  assert.equal(doc.querySelectorAll('main').length, 1)
+  assert.equal(doc.querySelectorAll('h1').length, 1)
+  assert.equal(doc.querySelectorAll('.brand svg circle[fill="#ff2056"]').length, 2)
+  assert.equal(doc.querySelectorAll('g,svg').length, 4)
+  assert.equal(doc.querySelector('.intro').lastElementChild.id, 'actions')
+  assert.equal(doc.querySelector('.intro').lastElementChild.nextSibling.textContent.trim(), '')
+  assert(doc.querySelector('#overview > .stage #plot'))
+  assert(doc.querySelector('main > footer'))
+  const filename = 'remixxx-ui-' + pkg.version + '.tgz'
+  assert.equal(doc.getElementById('archive').href, 'https://example.invalid/components/' + filename)
+  assert.equal(doc.getElementById('archive').download, filename)
+  assert(!doc.querySelector('#examples'), 'Reserve #examples for the explorer')
+  assert(!html.includes('@@'))
+  dom.window.close()
+})
+
 test('the Quick Start installs the local artifact and links to actual API entries', () => {
   assert(docs.includes('npm pack ./site/ui/lib'))
   assert(docs.includes('npm install ./remixxx-ui-' + pkg.version + '.tgz'))

@@ -70,11 +70,16 @@ export function metadata(root, { commit, repository }) {
       '</a> · <a href="./llms.txt">Documentation index</a></nav>' +
       '<p>Enable JavaScript to try the controls or <a href="./remixxx-ui-' + pkg.version +
       '.tgz" download>download the library</a>.</p></main>'
+    const fallback = file === 'index.html'
+      ? '<p>Enable JavaScript to try the controls.</p><nav aria-label="Documentation">' +
+        '<a href="./examples.html">Browse the examples</a> · <a href="./llms.txt">Documentation index</a></nav>'
+      : summary
     html = html.replace(/  <meta name="description"[^>]*>\n/, '')
       .replace(/<title>[^<]+<\/title>/, () => tags)
-      .replace(/<noscript>[^]*?<\/noscript>/, () => '<noscript>' + summary + '</noscript>')
+      .replace(/<noscript>[^]*?<\/noscript>/, () => '<noscript>' + fallback + '</noscript>')
     assert.equal(html.match(/<meta name="description"/g)?.length, 1)
-    assert(html.includes('<main><h1>'))
+    assert.equal(html.match(/<main\b/g)?.length, 1)
+    assert.equal(html.match(/<h1\b/g)?.length, 1)
     writeFileSync(join(root, file), html)
   }
 }
