@@ -1,0 +1,233 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><base href="/ui/"><title>Checks of the library</title>
+<style>html, body { margin: 0; block-size: 100% } #pane { block-size: 400px; overflow: auto }</style>
+<body class="rx2"><div id="pane"></div>
+<script type="module">
+// What only a browser can tell about the library. Run it with lib-checks.mjs. Every check returns what is wrong, so an empty list is good.
+import * as ui from '/ui/lib/index.js'
+import { itemList, page } from '/ui/lib/page.js'
+import { markdownView } from '/ui/lib/markdown-view.js'
+import { factList } from '/ui/lib/fact-list.js'
+import { directorySection } from '/ui/lib/directory.js'
+import { settingsSection } from '/ui/lib/settings.js'
+import { sortList } from '/ui/lib/sort-list.js'
+import { searchPicker } from '/ui/lib/search-picker.js'
+import { diffLine } from '/ui/lib/diff-lines.js'
+import { radioGroup } from '/ui/lib/inputs.js'
+import { wizard } from '/ui/lib/wizard.js'
+import { dom } from '/ui/lib/core.js'
+import { dateRange } from '/ui/lib/date-range.js'
+import { tree } from '/ui/lib/tree.js'
+
+const pane = document.getElementById('pane'), { sheets, selectors } = await (await fetch('/checks.json')).json()
+await Promise.all(sheets.map(name => new Promise((done, failed) => {
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/ui/lib/' + name, onload: done, onerror: failed }))
+})))
+const tick = () => new Promise(done => setTimeout(done, 40))
+const box = el => el.getBoundingClientRect()
+const near = (a, b) => Math.abs(a - b) < 1
+/** Shows one element in the pane, `width` wide, for as long as `look` runs. */
+async function show(width, make, look) {
+  const host = document.createElement('div')
+  host.style.inlineSize = width + 'px'
+  pane.append(host)
+  try { host.append(await make(host) ?? ''); await tick(); return await look(host) } finally {
+    for (const el of host.querySelectorAll('*')) el.dispose?.()
+    for (const el of document.querySelectorAll('dialog[open]')) el.close()
+    pane.replaceChildren()
+  }
+}
+const columns = [{ id: 'name', label: 'Name', sortable: true }, { id: 'owner', label: 'Owner', width: 120 }, { id: 'size', label: 'Size', width: 80 }]
+const items = [{ id: 'a', title: 'Plan', selectLabel: 'Select Plan', cells: ['You', '2 MB'] }, { id: 'b', title: 'Budget', selectLabel: 'Select Budget', cells: ['Alex', '1 MB'] }]
+
+const checks = {
+  /** A browser drops a rule with a selector it does not know, and says nothing. */
+  selectors: () => selectors.filter(one => !CSS.supports('selector(' + one.plain + ')')).map(one => one.file + ': ' + one.selector),
+
+  columns: () => show(1000, () => page({ title: 'Files', content: itemList({ label: 'Files', columns, items }) }), host => {
+    const heads = [...host.querySelectorAll('.ui-items-col[data-column]')].map(box), cells = [...host.querySelector('.ui-item').querySelectorAll('.ui-item-cell')].map(box)
+    return heads.flatMap((head, i) => near(head.x, cells[i].x) && near(head.width, cells[i].width) && near(head.width, columns[i + 1].width) ? []
+      : [`column ${i + 1}: head at ${head.x}, ${head.width} wide; cell at ${cells[i].x}, ${cells[i].width} wide`])
+  }),
+
+  /** The columns of a table in a narrow document: no short word is broken, and a table that needs more room scrolls. */
+  async 'table in a narrow document'() {
+    const bad = [], long = 'A long column with a full sentence of text that needs much more room than there is beside the short ones, so it wraps.'
+    const tables = {
+      'a long column beside short heads': '| Status | Name | Notes |\n|---|---|---|\n| Published | Coordinator | ' + long + ' |',
+      'many columns': '| Status | Name | Owner | Region | Version | Updated |\n|---|---|---|---|---|---|\n| Published | Coordinator | Administrator | International | Development | Yesterday |',
+      'one long word': '| Status | Value |\n|---|---|\n| Published | ' + 'x'.repeat(90) + ' |',
+    }
+    for (const width of [360, 575]) for (const [name, text] of Object.entries(tables)) await show(width, () => markdownView({ text, look: 'chat', label: 'Document' }), host => {
+      const frame = host.querySelector('.ui-md-table'), range = document.createRange()
+      for (const cell of host.querySelectorAll('th, td')) for (const node of [...cell.childNodes].filter(one => one.nodeType === 3)) for (const word of node.data.matchAll(/[a-z]+/gi)) {
+        range.setStart(node, word.index)
+        range.setEnd(node, word.index + word[0].length)
+        const lines = new Set([...range.getClientRects()].map(one => Math.round(one.top))).size
+        if (word[0].length < 20 && lines > 1) bad.push(`${width} wide, ${name}: "${word[0].slice(0, 20)}" stands on ${lines} lines`)
+      }
+      if (name === 'many columns' && frame.scrollWidth <= frame.clientWidth) bad.push(`${width} wide, ${name}: the table does not scroll`)
+      if (box(frame).right > box(host).right) bad.push(`${width} wide, ${name}: the table goes out of the document`)
+    })
+    return bad
+  },
+
+  /** The box of each row can be pressed, in every kind, on every width. */
+  async pick() {
+    const bad = []
+    for (const width of [320, 600, 687, 688, 1000]) for (const kind of ['files', 'table', 'outline']) for (const whole of [false, true]) {
+      const said = [], name = `${kind}${whole ? ', whole' : ''}, ${width} wide`
+      await show(width, () => page({ title: 'Files', content: itemList({ label: 'Files', kind, whole, columns, items, onOpen: () => said.push('open'), onSelect: id => said.push(id) }) }), host => {
+        const input = host.querySelector('.ui-item-check > input'), { x, y, width, height } = box(input), hit = document.elementFromPoint(x + width / 2, y + height / 2)
+        const lead = box(host.querySelector('.ui-item-title'))
+        if (hit !== input) return bad.push(`${name}: the box at ${x} is not under the pointer`)
+        hit.click()
+        if (said.join() !== 'a') bad.push(`${name}: a press said "${said}"`)
+        if (x < box(host).x || x + width > lead.x) bad.push(`${name}: the box at ${x} is outside of the page or on the name at ${lead.x}`)
+        if (matchMedia('(hover: none)').matches && getComputedStyle(input.parentElement).opacity !== '1') bad.push(`${name}: the box does not show without a pointer`)
+      })
+    }
+    return bad
+  },
+
+  /** In a row that is one button, the controls in its cells still take their own press. */
+  controls: () => {
+    const said = [], cell = ui.button('Owner', { onPress: () => said.push('cell') })
+    return show(1000, () => itemList({ label: 'Files', whole: true, columns, items: [{ ...items[0], cells: [cell] }], onOpen: () => said.push('open') }), () => {
+      const { x, y, width, height } = box(cell)
+      document.elementFromPoint(x + width / 2, y + height / 2)?.click()
+      return said.join() === 'cell' ? [] : [`a press on the button of a cell said "${said}"`]
+    })
+  },
+
+  /** Facts are stacked on a narrow page, also in the sections that give them columns on a wide one. */
+  async facts() {
+    const facts = () => factList({ label: 'About', facts: [{ id: 'a', label: 'Version', value: '2.1' }, { id: 'b', label: 'Folder', value: 'Documents', action: { id: 'show', label: 'Show' } }] }), bad = []
+    for (const [name, make] of [['alone', facts], ['settings', () => settingsSection({ title: 'About', content: facts() })], ['directory', () => directorySection({ title: 'About', content: facts() })]]) {
+      for (const width of [320, 1000]) await show(width, make, host => {
+        const list = box(host.querySelector('.ui-facts-list')), fact = host.querySelectorAll('.ui-fact')[1], [label, value, action] = [...fact.children].map(box)
+        const good = width === 320 ? near(value.x, list.x) && value.y >= label.bottom - 1 && action.x - value.right <= 20 && getComputedStyle(fact.children[1]).borderTopWidth === '0px'
+          : value.x >= label.x + 40 && value.y < label.bottom
+        if (!good) bad.push(`${name}, ${width} wide: label ${label.x} ${label.y}, value ${value.x} ${value.y} ${value.width} wide, action ${action.x}`)
+      })
+    }
+    return bad
+  },
+
+  /** Whatever takes the focus can be seen. In a narrow table the names of the columns show only then. */
+  focus: () => show(320, () => page({ title: 'Tasks', content: itemList({ label: 'Tasks', kind: 'table', columns, items, onSort() {} }) }), host => {
+    const button = host.querySelector('.ui-items-head button'), head = button.closest('.ui-items-head'), before = box(host.querySelector('.ui-item')).y
+    const quiet = box(head).width
+    button.focus()
+    if (!button.matches(':focus')) return [] // The window is not in front: nothing has the focus here.
+    const { x, y, width, height } = box(button), seen = document.elementFromPoint(x + width / 2, y + height / 2) === button
+    return quiet === 1 && seen && box(host.querySelector('.ui-item')).y === before ? [] : [`head ${quiet} wide at rest, button seen with the focus: ${seen}, rows moved by ${box(host.querySelector('.ui-item')).y - before}`]
+  }),
+
+  /** A long name in a row ends before the actions that stand beside it. */
+  beside: () => show(240, () => ui.navList(ui.navItem(ui.navRow('A name that is much longer than the row it stands in'), { beside: true, actions: [ui.iconButton('Add', 'plus'), ui.iconButton('More', 'more')] })), host => {
+    const row = host.querySelector('.r-nav'), action = host.querySelector('.r-nav-actions button')
+    row.focus()
+    if (!row.matches(':focus')) return []
+    const end = box(row).right - parseFloat(getComputedStyle(row).paddingRight)
+    return end <= box(action).x && end >= box(action).x - 12 ? [] : [`the name ends at ${end}, the actions start at ${box(action).x}`]
+  }),
+
+  /** Whatever stands in one bar has the same height, corner, line of text and place, in every size, wrapped or not, light and dark. */
+  async bar() {
+    const sites = ['All sites', 'One site'].map(label => ({ label, value: label })), bad = [], shown = v => v !== 'rgba(0, 0, 0, 0)' && !/ 0\)$/.test(v)
+    const range = (from, to) => dateRange({ label: 'Dates', value: { from, to }, onApply() {} })
+    const kinds = () => ({
+      search: ui.searchField('Search'), field: ui.field('Name', { placeholder: 'Name' }), select: ui.select('Site', sites, 'All sites'), date: range('2026-12-01', '2026-12-22'), 'long date': range('2025-09-28', '2026-12-22'),
+      segments: ui.segmented('View', sites, 'All sites'), button: ui.button('Export CSV', { tone: 'outline', glyph: 'copy' }), dropdown: ui.button('Status', { tone: 'outline', after: 'chevronDown' }), 'small button': ui.button('Clear', { size: 'small' }),
+      menu: ui.menu(ui.button('Columns', { tone: 'outline', after: 'chevronDown' }), sites, () => {}), main: ui.button('New', { tone: 'primary', glyph: 'plus' }), icon: ui.iconButton('More', 'more'), 'icon with an edge': ui.iconButton('Refresh', 'refresh', null, { tone: 'outline' }),
+    })
+    const touch = matchMedia('(pointer: coarse)').matches
+    // As the React data table writes it: each control in an element of its own.
+    const table = all => {
+      const data = document.createElement('section'), line = document.createElement('div'), bar = document.createElement('div')
+      data.className = 'r-panel rd-stack rd-data'; line.className = 'rd-line'; bar.className = 'rd-actions'
+      bar.append(...all.map(el => { const own = document.createElement('div'); own.append(el); return own }))
+      line.append('20 posts', bar); data.append(line)
+      return data
+    }
+    for (const theme of ['light', 'dark']) for (const size of ['small', 'normal', 'large', 'toolbar', 'table']) for (const width of size === 'toolbar' ? [1800] : [1800, 700, 320]) {
+      const parts = kinds(), want = touch ? 44 : { small: 28, large: 36 }[size] || 32
+      document.body.dataset.theme = theme
+      await show(width, () => size === 'toolbar' ? ui.toolbar(...Object.values(parts)) : size === 'table' ? table(Object.values(parts)) : ui.controlBar('Filters', Object.values(parts), { size }), host => {
+        const lines = new Map(), at = `${size}, ${width} wide, ${theme}: `
+        for (const [name, el] of Object.entries(parts)) {
+          const control = el.matches('.r-segments, .ui-date, .r-menu-root') ? el.querySelector('button') : el.matches('.r-select') ? el.querySelector('select') : el, b = box(control), s = getComputedStyle(control)
+          const text = getComputedStyle(el.matches('.r-search') ? el.querySelector('input') : control), icon = el.querySelector('svg'), arrow = ['select', 'date', 'long date', 'dropdown', 'menu'].includes(name)
+          if (Math.abs(b.height - want) > .1) bad.push(`${at}${name} is ${b.height} high, not ${want}`)
+          if (s.borderRadius !== '10px') bad.push(`${at}${name} has the corner ${s.borderRadius}`)
+          if (text.fontSize !== '13px' || text.lineHeight !== '18px') bad.push(`${at}${name} has the text ${text.fontSize}/${text.lineHeight}`)
+          if (icon && Math.abs(box(icon).width - (arrow ? 15.75 : 16)) > .1) bad.push(`${at}${name} has an icon of ${box(icon).width}`)
+          // The arrow after a label is drawn an eighth larger in its room of 14, so no button gets wider by it.
+          if (icon && arrow && Math.abs(parseFloat(getComputedStyle(icon).width) - 14) > .1) bad.push(`${at}${name} gives its arrow a room of ${getComputedStyle(icon).width}`)
+          if (!['segments', 'small button', 'main', 'icon'].includes(name) && !(s.borderTopWidth === '1px' && shown(s.borderTopColor)) && !/inset/.test(s.boxShadow)) bad.push(`${at}${name} has no edge`)
+          if (width < 1800 && b.right > box(host).right + .5) bad.push(`${at}${name} is cut at the edge of the bar`)
+          const line = [...lines.keys()].find(top => Math.abs(top - b.top) < want / 2) ?? b.top
+          lines.set(line, [...lines.get(line) || [], [name, b.top]])
+        }
+        for (const line of lines.values()) for (const [name, top] of line) if (Math.abs(top - line[0][1]) > .1) bad.push(`${at}${name} is at ${top}, ${line[0][0]} at ${line[0][1]}`)
+        const tops = [...lines.keys()].sort((a, b) => a - b)
+        tops.slice(1).forEach((top, i) => { if (Math.abs(top - tops[i] - want - 8) > .1) bad.push(`${at}line ${i + 2} stands ${top - tops[i] - want} under the one before`) })
+        if (width < 1800 && tops.length < 2) bad.push(at + 'the bar does not wrap')
+      })
+    }
+    delete document.body.dataset.theme
+    // The bar over a file tree is a bar of its own, with the height of the rows.
+    for (const density of ['', 'compact']) for (const width of [500, 249, touch ? 220 : 160]) { // three buttons of 44 need 220
+      const want = touch ? 44 : 28, at = `over a tree, ${width} wide${density && ', ' + density}: `
+      const parts = {
+        search: ui.searchField('Filter files'), icon: ui.iconButton('Show the open file', 'pointer'), 'large icon': ui.iconButton('Refresh', 'refresh', null, { size: 'large' }),
+        menu: ui.menu(ui.iconButton('More', 'more', null, { size: 'medium' }), sites, () => {}),
+      }
+      if (density) document.body.dataset.density = density
+      await show(width, () => { const all = document.createElement('div'); all.append(ui.toolbar(...Object.values(parts)), tree({ label: 'Files', items: [{ id: 'a', label: 'readme.md' }], expanded: [], onExpandedChange() {}, labels: {} })); return all }, host => {
+        const first = box(parts.search).top
+        for (const [name, el] of Object.entries(parts)) {
+          const b = box(el.matches('.r-menu-root') ? el.querySelector('button') : el)
+          if (Math.abs(b.height - want) > .1) bad.push(`${at}${name} is ${b.height} high, not ${want}`)
+          if (name !== 'search' && Math.abs(b.width - want) > .1) bad.push(`${at}${name} is ${b.width} wide, not ${want}`)
+          if (Math.abs(b.top - first) > .1) bad.push(`${at}${name} is at ${b.top}, search at ${first}`)
+          if (b.right > box(host).right + .5) bad.push(`${at}${name} is cut at the edge of the bar`)
+        }
+      })
+      delete document.body.dataset.density
+    }
+    return bad
+  },
+
+  /** Text that is only read aloud stays in its pane. Without a positioned parent it makes the page around the pane longer. */
+  async scroll() {
+    const { partExamples } = await import('/ui/parts-examples.js'), { examples } = await import('/ui/catalog.mjs'), bad = []
+    const cases = {
+      ...Object.fromEntries(Object.entries(partExamples).map(([id, one]) => [id, host => { one.run(host) }])),
+      // These two open over the page.
+      ...Object.fromEntries(Object.entries(examples).filter(([id]) => !['Dialog', 'Spotlight', 'Splitter'].includes(id)).map(([id, code]) => [id, () => new Function('ui', 'return ' + code)(ui)])),
+      'a hidden legend': () => radioGroup({ label: 'Theme', labelHidden: true, level: 3, items: [{ value: 'a', label: 'Light' }] }),
+      'a table of items': () => itemList({ label: 'Tasks', kind: 'table', columns, items, onSort() {}, loading: true, loadingLabel: 'Loading' }),
+      'a wizard': () => wizard({ label: 'Setup', step: 'a', steps: [{ id: 'a', label: 'Start', content: 'Text', continueLabel: 'Go on' }] }),
+      'a sort list': () => sortList({ label: 'Columns', items: [{ id: 'a', label: 'Name' }], onChange() {} }),
+      'a picker': () => searchPicker({ label: 'Find', items: [{ id: 'a', label: 'Name' }] }),
+      'a line of a diff': () => dom({ view: (p, h) => diffLine({ kind: 'added', number: 1, text: 'one' }, h, { added: 'Added', removed: 'Removed' }) })(),
+      'a setting without a visible name': () => Object.assign(document.createElement('div'), { innerHTML: '<dl class="r-panel rd-settings" data-react-settings><div class="r-setting"><dt class="rd-setting-hidden"><span>Name</span></dt><dd>Value</dd></div></dl>' }),
+    }
+    const root = document.documentElement
+    for (const [name, make] of Object.entries(cases)) await show(320, async host => {
+      host.style.paddingBlockStart = '1500px'
+      return make(host)
+    }, () => {
+      if (root.scrollHeight > innerHeight || root.scrollWidth > innerWidth) bad.push(`${name}: the page is ${root.scrollWidth} by ${root.scrollHeight} in a window of ${innerWidth} by ${innerHeight}`)
+    }).catch(error => bad.push(name + ': ' + error.message))
+    return bad
+  },
+}
+window.__run = async () => {
+  const found = {}
+  for (const [name, check] of Object.entries(checks)) try { found[name] = await check() } catch (error) { found[name] = [String(error.stack || error)] }
+  return found
+}
+window.__ready = true
+</script></body></html>

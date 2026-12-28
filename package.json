@@ -1,0 +1,14 @@
+{
+  "name": "remixxx-ui-workspace",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs dist",
+    "api": "node scripts/api.mjs --write",
+    "test:package": "node site/ui-checks/types.mjs",
+    "test:examples": "node --test tests/examples.test.mjs"
+  }
+}

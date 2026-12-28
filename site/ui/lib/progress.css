@@ -1,0 +1,29 @@
+@import "./action-bar.css";
+/* Progress with amounts and Stop. The bar moves with transform only. */
+.ui-progress { display: flex; align-items: center; gap: var(--ui-pad); position: relative; min-inline-size: 0; color: var(--ui-ink); font: var(--ui-small) }
+.ui-progress-main { flex: 1; display: grid; gap: var(--ui-gap); min-inline-size: 0 }
+.ui-progress-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: calc(var(--ui-unit) / 2) var(--ui-pad) }
+.ui-progress-label { font: var(--ui-label); overflow-wrap: anywhere }
+.ui-progress-text { color: var(--ui-subtle); font-variant-numeric: tabular-nums }
+.ui-progress-text:empty { display: none }
+.ui-progress-bar { block-size: calc(var(--ui-unit) + 1px); border-radius: var(--ui-pill); background: var(--ui-stroke); overflow: hidden }
+.ui-progress-bar > span {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--rx-action);
+  transform: translateX(calc(var(--ui-progress-value, 0%) - 100%));
+  transition: transform var(--ui-motion) var(--ui-ease);
+}
+.ui-progress-bar:dir(rtl) > span { transform: translateX(calc(100% - var(--ui-progress-value, 0%))) }
+/* Unknown length: a part of the bar travels. Under reduced motion the whole bar is tinted and stands still. */
+.ui-progress-bar[data-unknown] > span { inline-size: 40%; transform: none; transition: none; opacity: .5 }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-progress-bar[data-unknown] > span { opacity: 1; animation: ui-progress-travel 1.4s var(--ui-ease) infinite }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-progress-bar > span { transition: none }
+  .ui-progress-bar[data-unknown] > span { inline-size: 100% }
+}
+@keyframes ui-progress-travel { from { transform: translateX(-100%) } to { transform: translateX(250%) } }
+.ui-progress-stop { flex: none }

@@ -1,0 +1,131 @@
+body {margin:0}
+#kit{display:flex;height:100vh;height:100dvh;overflow:hidden;font:var(--ui-text);color:var(--ui-ink)}
+#kit [hidden]{display:none!important}
+.k-frame{display:flex;flex-direction:column;flex:1;min-width:0}
+.k-side{width:var(--ui-sidebar);flex:none;display:none;flex-direction:column;background:var(--rx-side);border-right:1px solid var(--ui-stroke)}
+.open>.k-side{display:flex}
+.k-brand,.k-top,.k-find,.k-row,.k-group,.k-foot,.k-title,.k-section,.k-index,.k-related-link,.k-strip,.k-pair,.k-path,.k-part-name{display:flex;align-items:center;gap:8px}
+.k-brand{margin:0 16px 10px;height:var(--ui-toolbar);border-bottom:1px solid transparent;flex:none;font:590 16px/24px var(--ui-font);letter-spacing:-.25px}
+.k-mark{width:24px;height:24px;object-fit:contain;color-scheme:inherit}
+.k-back{margin-left:auto}
+.rx2 .k-brand .k-back,.k-shade{display:none}
+.k-find{margin:0 12px;position:relative;color:var(--ui-subtle)}
+.k-find svg{position:absolute;left:9px;pointer-events:none}
+.rx2 .k-find input.r-field{padding-inline:30px 36px;width:100%;background:var(--ui-faint);border:0}
+.k-find kbd{position:absolute;right:10px;font:var(--ui-detail);pointer-events:none}
+.k-find:focus-within kbd,.k-find:has(input:not(:placeholder-shown)) kbd{display:none}
+.rx2 .k-find input:focus,.rx2 .k-find input:not(:placeholder-shown){padding-right:10px}
+.k-jump{padding:12px 8px 8px}
+.k-row,.k-crumb,.k-related-link,.k-index,.k-part-name{text-decoration:none}
+.k-row{min-height:var(--ui-row);padding:3px 8px;border-radius:var(--ui-radius);font:var(--ui-small);margin-bottom:1px}
+.k-row[aria-current]{background:var(--rx-selected);font-weight:540}
+.k-row:not([aria-current]):hover,.k-related-link:hover,.k-index:hover{background:var(--rx-hover)}
+.k-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k-filter{padding:0 12px 10px;border-bottom:1px solid var(--ui-stroke)}
+.rx2 .k-filter :is(.r-select,select){width:100%}
+.k-list{flex:1;min-height:0;overflow:auto;padding:0 8px 12px;scroll-padding:12px 0;scrollbar-width:thin}
+.k-list .k-row{padding-left:30px}
+.k-group{margin:18px 8px 5px;color:var(--ui-subtle);font:var(--ui-label)}
+.k-badge{flex:none;border-radius:20px;background:var(--ui-faint);color:var(--ui-subtle);font:510 11px/17px var(--ui-font);padding:0 6px}
+.k-row .k-badge,.k-index .k-badge{margin-left:auto}
+.k-new{color:light-dark(#1859ac,#8ac1ff);background:color-mix(in srgb,var(--rx-link) 11%,transparent)}
+.k-empty{padding:20px 8px;color:var(--ui-subtle)}
+.k-foot{height:45px;flex:none;border-top:1px solid var(--ui-stroke);padding:0 16px;justify-content:space-between;font:var(--ui-detail);color:var(--ui-subtle)}
+.k-top{height:var(--ui-toolbar);flex:none;padding-inline:12px 16px;border-bottom:1px solid var(--ui-stroke);background:var(--rx-bg)}
+.k-pair{gap:0}
+.k-path{min-width:0;font:var(--ui-label);margin-inline:2px auto;color:var(--ui-subtle)}
+.k-crumb{white-space:nowrap}
+.k-crumb:hover,.k-part-name:hover{color:var(--rx-link)}
+.k-current{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ui-ink)}
+.k-content{flex:1;overflow:auto;min-height:0}
+.k-inner{margin:0 auto;padding:clamp(32px,6vh,72px) 24px 48px;width:min(100%,760px)}
+.k-title{gap:10px}
+.k-heading{font:590 22px/28px var(--ui-font);letter-spacing:-.45px;margin:0}
+.k-intro{color:var(--ui-subtle);font:var(--ui-small);margin:8px 0 0;text-wrap:pretty}
+.k-panel{border:1px solid var(--ui-stroke);border-radius:var(--ui-card);box-shadow:0 2px 8px #00000005;margin:22px 0 28px}
+.k-strip{padding:6px 10px 6px 16px;justify-content:space-between;color:var(--ui-subtle);font:var(--ui-label);border-bottom:1px solid var(--ui-stroke);background:var(--rx-field);border-radius:15px 15px 0 0}
+.kit-demo{min-height:264px;padding:32px 24px;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:16px}
+.kit-demo>*{min-width:0;max-width:100%}
+.k-section{font:var(--ui-label);margin:24px 0 10px;letter-spacing:-.08px}
+.k-section small{margin-left:auto}
+.k-related{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.k-related-link,.k-index{font:var(--ui-small);justify-content:space-between;padding:8px 10px;border-radius:var(--ui-radius)}
+.k-related-link{background:var(--rx-field)}
+.k-related-link svg,.k-index svg{color:var(--ui-subtle)}
+.k-note{margin-top:24px;font:var(--ui-detail);color:var(--ui-subtle)}
+.k-collection{padding-bottom:8px;border-bottom:1px solid var(--ui-stroke)}
+.k-composition{width:100%;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.k-part{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px}
+.k-part+.k-part{padding-top:18px;border-top:1px solid var(--ui-stroke)}
+.k-part-name{font:var(--ui-label);color:var(--ui-subtle);gap:4px}
+@media(max-width:950px){.k-crumb,.k-path>svg{display:none}}
+@media(max-width:780px){
+  .open>.k-side{position:fixed;inset:0 auto 0 0;z-index:30;max-width:92vw;box-shadow:var(--ui-floating)}
+  .open>.k-shade{display:block;position:fixed;inset:0;background:#0005;z-index:29}
+  .rx2 .k-brand .k-back{display:flex}
+  .k-inner{padding:28px 14px 32px}
+  .kit-demo{padding:20px 12px}
+  .k-top{padding:0 8px;gap:2px;min-height:calc(var(--ui-control) + 8px)}
+}
+@media(max-width:500px){
+ .k-related{grid-template-columns:1fr}
+ .k-top .k-pair{display:none}
+ .k-heading{font-size:20px}
+ .k-strip{padding:4px 8px 4px 12px}
+ .k-panel{margin-top:16px}
+}
+@media(max-width:360px){.kit-demo{padding-inline:8px}.k-inner{padding-inline:10px}}
+
+
+.k-download,.k-log{display:flex;align-items:center;gap:8px;font:var(--ui-label);text-decoration:none}
+.k-download{padding:8px 16px 14px}
+.k-log{color:var(--rx-link);margin-top:12px}
+.k-download:hover,.k-log:hover{color:var(--rx-link);text-decoration:underline}
+@media(max-height:560px){.k-side{overflow:auto}.k-list{flex:1 0 140px}.k-brand{margin-bottom:0}}
+
+.k-inner.k-wide{width:min(100%,1200px)}
+.k-wide .kit-demo{padding:16px}
+.gx-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0}
+.gx-row,.gx-reply,.gx-link{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gx-row .r-only,.gx-link svg:last-child{margin-left:auto}
+.gx-result{font:var(--ui-detail);overflow-wrap:anywhere;color:var(--ui-subtle)}
+.gx-result:empty{display:none}
+.gx-question{display:grid;gap:18px;padding:16px;border-radius:20px;border:1px solid var(--ui-stroke);background:var(--rx-panel);font:var(--ui-label)}
+.gx-reply .r-field{flex:1 1 120px;min-width:0}
+.gx-link{font:var(--ui-small);padding:6px 8px;text-decoration:none;border-radius:var(--ui-radius)}
+.gx-link:hover{background:var(--rx-hover)}
+.gx-workbench{display:grid;height:clamp(350px,50dvh,520px);place-items:center;grid-template-columns:minmax(0,1fr);border:1px solid var(--ui-stroke);border-radius:14px;overflow:hidden}
+.gx-expanded{height:82dvh}
+@media(max-width:500px){.k-wide .kit-demo{padding:8px}.gx-reply .r-field{flex-basis:100%}}
+
+/* Shared cards for the agent gallery and its deep links. */
+.k-agent-set { width: min(100%, 1260px) }
+.k-agent-set .k-title, .k-title:has(.r-segments) { flex-wrap: wrap }
+.k-title .r-segments { margin-left: auto }
+.k-agents { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,335px),1fr)); gap: 12px }
+.k-agent-card {
+  padding: 16px; border: 1px solid var(--rx-border);
+  border-radius: var(--ui-card); min-width: 0; background: var(--rx-bg);
+}
+.k-agent-card h2 { margin: 0 0 4px; font: 590 15px/22px var(--ui-font); letter-spacing: -.35px }
+.k-agent-link { text-decoration: none; display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.k-agent-link svg { color: var(--ui-subtle); opacity: 0 }
+.k-agent-link:is(:hover,:focus-visible) svg { opacity: 1 }
+.k-agent-link:hover { color: var(--rx-link) }
+.k-agent-card > small { display: block; margin-bottom: 18px }
+.k-agent-demo > .ra-agent { max-width: 400px }
+.k-inner > details .r-code { max-width: 100%; min-width: 0 }
+
+/* The account demo owns both top-layer surfaces. Keep their space in Preview. */
+.kit-demo:has(> .gx-account){align-content:start;padding-block:clamp(16px,12vh,116px);min-height:0}
+.gx-account > .gx-row{justify-content:center;scroll-margin-block:8px}
+/* Match the 1px border, 5px inset and 9px row padding of the options. */
+.gx-account .rs-card .r-button{justify-content:flex-start;gap:var(--ui-menu-item-gap);padding-inline:calc(var(--ui-menu-pad) + var(--ui-menu-item-pad))}
+.gx-account > .gx-result{text-align:center}
+.gx-account .r-select select[aria-expanded=true] + svg{transform:none}
+.gx-account .r-select .r-options{
+  /* Override the kit's inline viewport flip only in this three-option example. */
+  position-area:none!important;margin:0!important;
+  top:var(--gx-options-top)!important;left:var(--gx-options-left)!important;
+  min-width:var(--gx-options-width)!important;max-height:none!important;
+}

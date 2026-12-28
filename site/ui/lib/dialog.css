@@ -1,0 +1,563 @@
+/* Dialog, drawer and confirmation. The <dialog> is a box over the viewport that carries the dim, the panel
+   inside is what shows, so a press on the dialog itself is a press outside. On closing the dialog is closed
+   at once and stays drawn through [data-closing] while its opacity fades. */
+.ui-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: none;
+  /* One track of the size of the window: with an automatic one, a tall panel would grow past the window and not scroll. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: var(--ui-pad);
+  border: 0;
+  /* The dim is the dialog itself, so one fade covers it and the panel, in the top layer and after it. */
+  background: var(--ui-backdrop);
+  color: var(--ui-ink);
+  font: var(--ui-small);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  outline: none;
+  opacity: 0;
+  pointer-events: none;
+  --ui-dialog-move: scale(.97);
+  /* Lengths a host gives are written on the element itself. A dialog opened inside this one starts without them. */
+  --ui-dialog-w: initial;
+  --ui-dialog-h: initial;
+  --ui-dialog-inset: initial;
+  --ui-dialog-gap: initial;
+  --ui-dialog-head-gap: initial;
+  --ui-dialog-foot-gap: initial;
+  /* `overlay` keeps it above other dialogs during the fade where the engine knows it. Elsewhere it fades in place. */
+  transition: opacity var(--ui-motion-fast) var(--ui-ease), overlay var(--ui-motion-fast) allow-discrete;
+}
+.ui-dialog::backdrop { background: none }
+.ui-dialog[data-dim=task] { background: var(--ui-backdrop-task) }
+.ui-dialog[data-dim=task] { -webkit-backdrop-filter: var(--ui-solid-none, blur(1px)); backdrop-filter: var(--ui-solid-none, blur(1px)) }
+.ui-dialog[data-dim=viewer] { background: var(--ui-backdrop-viewer) }
+.ui-dialog[data-closing] { display: grid }
+.ui-dialog[open] {
+  display: grid;
+  opacity: 1;
+  pointer-events: auto;
+  transition-duration: var(--ui-motion);
+  @starting-style { opacity: 0 }
+}
+.ui-dialog-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: min(100%, var(--ui-dialog-w, var(--ui-dialog-md)));
+  max-block-size: 100%;
+  --ui-dialog-pad: var(--ui-dialog-inset, var(--ui-panel));
+  padding: var(--ui-dialog-pad);
+  --ui-dialog-corner: var(--ui-dialog-radius);
+  border-radius: var(--ui-dialog-corner);
+  /* Set here and not on the dialog, so a dialog opened inside this one starts from its own values. */
+  --ui-dialog-fill: var(--ui-dialog-surface);
+  --ui-dialog-close: calc(var(--ui-control) - 4px);
+  --ui-dialog-close-top: var(--ui-pad);
+  --ui-dialog-close-end: var(--ui-pad);
+  --ui-dialog-cross: 11.05px;
+  --ui-dialog-cross-line: 1.2px;
+  --ui-dialog-cross-shift: .25px;
+  background: var(--ui-dialog-fill);
+  box-shadow: var(--ui-dialog-shadow);
+  transform: var(--ui-dialog-move);
+  transition: transform var(--ui-motion-fast) var(--ui-ease);
+}
+/* The grid centres it. No translate that corrects the fraction of its height: an engine puts a box on whole pixels of the
+   screen by itself, and a part of a pixel added after that blurs the edge and the text. */
+/* An ordinary dialog lets a tenth of the page through, blurred. One over a part of the page is solid. Without the filter, or with more contrast, it is solid. */
+@media (prefers-contrast: no-preference) {
+  .ui-dialog[data-side=center]:not([data-surface=form], [data-surface=gallery], [data-surface=bare], [data-dim=viewer], [data-over]) > .ui-dialog-panel { background: var(--ui-dialog-glass); -webkit-backdrop-filter: var(--ui-dialog-glass-filter); backdrop-filter: var(--ui-dialog-glass-filter) }
+}
+.ui-dialog[open] > .ui-dialog-panel { transform: none; transition-duration: var(--ui-motion); @starting-style { transform: var(--ui-dialog-move) } }
+.ui-dialog[data-size=sm] > .ui-dialog-panel { inline-size: min(100%, var(--ui-dialog-w, var(--ui-dialog-sm))) }
+.ui-dialog[data-size=lg] > .ui-dialog-panel { inline-size: min(100%, var(--ui-dialog-w, var(--ui-dialog-lg))) }
+.ui-dialog[data-size=xl] > .ui-dialog-panel { inline-size: min(100%, var(--ui-dialog-w, var(--ui-dialog-xl))) }
+/* A height from the host: the heading and the footer stay, the body scrolls between them. Never taller than the window. */
+.ui-dialog[data-side=center] > .ui-dialog-panel { block-size: var(--ui-dialog-h, auto) }
+/* A fixed place near the top, so the dialog does not move when its content grows. */
+.ui-dialog[data-side=center][data-place=top] { align-items: start }
+.ui-dialog[data-side=center][data-place=top] > .ui-dialog-panel {
+  margin-block-start: max(0px, (100dvh - var(--ui-dialog-tall)) / 2 - var(--ui-pad));
+  max-block-size: min(100%, var(--ui-dialog-tall));
+}
+/* The surface of a form that must be answered, and of a gallery or a long list. Set on the panel, so a confirmation inside keeps its own. */
+.ui-dialog[data-surface=form] > .ui-dialog-panel { --ui-dialog-corner: var(--ui-dialog-radius-form); --ui-dialog-fill: var(--ui-dialog-surface-form); --ui-dialog-close: calc(var(--ui-control) + 4px); --ui-dialog-cross: 13.2px; --ui-dialog-cross-line: 1.5px; --ui-dialog-cross-shift: 0px; --ui-dialog-close-end: 14px }
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel { --ui-dialog-corner: var(--ui-dialog-radius-gallery); --ui-dialog-fill: var(--ui-dialog-surface-gallery); --ui-dialog-close: calc(var(--ui-control) + 4px); --ui-dialog-cross: 13.2px; --ui-dialog-cross-line: 1.5px; --ui-dialog-cross-shift: 0px; --ui-dialog-close-top: 12px; --ui-dialog-close-end: 12px; box-shadow: var(--ui-dialog-shadow-gallery) }
+/* A bare surface: no heading to see, no footer, no room around the content. The host places its controls on it; the Close
+   button stands at the start, 8 from the side and 12 from the top. Light: not measured. */
+.ui-dialog[data-surface=bare] > .ui-dialog-panel { --ui-dialog-pad: 0px; --ui-dialog-inset: 0px; --ui-dialog-fill: light-dark(#fff, #212121); --ui-dialog-close: var(--ui-control); --ui-dialog-close-top: 12px; --ui-dialog-cross: 13px; --ui-dialog-cross-line: 1px; position: relative }
+.ui-dialog[data-surface=bare] > .ui-dialog-panel > .ui-dialog-close { inset-inline: 8px auto; z-index: 1 }
+.ui-dialog[data-surface=bare] > .ui-dialog-panel > .ui-dialog-body { --ui-dialog-ring-room: 0px; position: relative; margin: 0; padding: 0; border-radius: var(--ui-dialog-corner) }
+/* Over a part of the page, at its place and with its width: an edit mode of that part. It keeps 4 around its content and has no Close button. */
+.ui-dialog[data-over] { padding: 0; --ui-dialog-move: none }
+.ui-dialog[data-over] > .ui-dialog-panel {
+  --ui-dialog-fill: var(--ui-dialog-surface-form);
+  --ui-dialog-inset: 4px;
+  --ui-dialog-corner: 12px;
+  --ui-dialog-gap: 0px;
+  position: absolute;
+  top: var(--ui-over-y, 0);
+  left: var(--ui-over-x, 0);
+  inline-size: min(100vw - var(--ui-over-x, 0px) - 8px, var(--ui-over-w, var(--ui-dialog-sm)));
+  max-block-size: min(var(--ui-dialog-h, 100dvh), 100dvh - var(--ui-over-y, 0px) - 8px);
+}
+.ui-dialog[data-over] > .ui-dialog-panel > .ui-dialog-body { --ui-dialog-ring-room: 0px; display: flex; flex-direction: column }
+.ui-dialog[data-over] > .ui-dialog-panel > .ui-dialog-body > * { flex: 1; min-block-size: 0 }
+/* A drawer: the full height of one edge. */
+.ui-dialog:is([data-side=start], [data-side=end]) { place-items: stretch end; padding: calc(var(--ui-pad) - 4px); --ui-dialog-move: translateX(calc(100% + 16px)) }
+.ui-dialog[data-side=start] { place-items: stretch start; --ui-dialog-move: translateX(calc(-100% - 16px)) }
+.ui-dialog:is([data-side=start], [data-side=end]):dir(rtl) { --ui-dialog-move: translateX(calc(-100% - 16px)) }
+.ui-dialog[data-side=start]:dir(rtl) { --ui-dialog-move: translateX(calc(100% + 16px)) }
+.ui-dialog:is([data-side=start], [data-side=end]) { --ui-drawer: var(--ui-drawer-md) }
+.ui-dialog:is([data-side=start], [data-side=end])[data-size=sm] { --ui-drawer: var(--ui-drawer-sm) }
+.ui-dialog:is([data-side=start], [data-side=end])[data-size=lg] { --ui-drawer: var(--ui-drawer-lg) }
+.ui-dialog:is([data-side=start], [data-side=end]) > .ui-dialog-panel { inline-size: min(100%, var(--ui-drawer)); --ui-dialog-corner: var(--ui-card); box-shadow: var(--ui-floating) }
+/* What a drawer tells the toasts, as inherited values that toast.css adds to its distances, so they also reach
+   a confirmation inside the drawer. With room beside the drawer (its width, 360 for the toasts and the
+   distances), the toasts keep clear of its edge. Without, they keep clear of its footer, whose height
+   dialog.js writes into --ui-dialog-foot. The widths below are those of --ui-drawer-sm, -md and -lg. */
+@media (min-width: 724px) { .ui-dialog[data-size=sm] { --ui-drawer-room: 1 } }
+@media (min-width: 804px) { .ui-dialog[data-size=md] { --ui-drawer-room: 1 } }
+@media (min-width: 1004px) { .ui-dialog[data-size=lg] { --ui-drawer-room: 1 } }
+.ui-dialog:is([data-side=start], [data-side=end]) {
+  --ui-drawer-beside: calc(var(--ui-drawer-room, 0) * (var(--ui-pad) - 4px + var(--ui-drawer)));
+  /* Footer, the space under it and a gap above it, less what the toasts keep from the edge anyway. Without a footer the sum is 0. */
+  --ui-toast-clear-bottom: calc((1 - var(--ui-drawer-room, 0)) * (var(--ui-dialog-foot, calc(4px - var(--ui-panel) - var(--ui-gap))) + var(--ui-panel) + var(--ui-gap) - 4px));
+}
+.ui-dialog[data-side=center] {
+  /* The free space under the panel, and how far up the toasts go to sit above its footer. toast.css takes
+     the second when its stack does not fit into the first. Without a footer the second is 0. */
+  --ui-toast-below: calc((100dvh - var(--ui-dialog-height, 100dvh)) / 2);
+  --ui-toast-above-foot: calc(var(--ui-dialog-foot, calc(var(--ui-pad) - var(--ui-toast-below) - var(--ui-panel) - var(--ui-gap))) + var(--ui-toast-below) + var(--ui-panel) + var(--ui-gap) - var(--ui-pad));
+}
+.ui-dialog[data-side=center][data-place=top] { --ui-toast-below: calc(100dvh - max(var(--ui-pad), (100dvh - var(--ui-dialog-tall)) / 2) - var(--ui-dialog-height, 100dvh)) }
+.ui-dialog[data-side=end] { --ui-toast-clear-end: var(--ui-drawer-beside) }
+.ui-dialog[data-side=start] { --ui-toast-clear-start: var(--ui-drawer-beside) }
+/* A picture over the full width above the heading, 21 above it. */
+.ui-dialog-cover { flex: none; margin: calc(-1 * var(--ui-dialog-pad)) calc(-1 * var(--ui-dialog-pad)) calc(var(--ui-panel) + 1px); border-radius: var(--ui-dialog-corner) var(--ui-dialog-corner) 0 0; overflow: hidden }
+.ui-dialog-cover > img, .ui-dialog-cover > svg, .ui-dialog-cover > video { display: block; inline-size: 100%; block-size: auto }
+/* A mark above the heading: 40 high, 12 above it. */
+.ui-dialog-mark { display: flex; align-self: flex-start; block-size: 40px; margin-block-end: 12px }
+.ui-dialog-title {
+  margin: 0;
+  /* Room for the Close button and for the controls beside it, whose width the engine writes on the panel. */
+  padding-inline-end: calc(var(--ui-dialog-close) + 8px + var(--ui-dialog-tools, 0px));
+  font: var(--ui-dialog-title);
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.ui-dialog[data-surface=form] > .ui-dialog-panel > .ui-dialog-title { font: var(--ui-dialog-title-form); letter-spacing: -.02em }
+.ui-confirm .ui-dialog-title, .ui-dialog-mark ~ .ui-dialog-title, .ui-dialog-cover ~ .ui-dialog-title { padding-inline-end: 0 }
+/* A word beside the heading, 8 after it: what kind of thing this is, when it changed. */
+.ui-dialog-line { display: flex; align-items: baseline; gap: var(--ui-gap); padding-inline-end: calc(var(--ui-dialog-close) + 8px + var(--ui-dialog-tools, 0px)) }
+.ui-dialog-line > .ui-dialog-title { min-inline-size: 0; padding-inline-end: 0 }
+.ui-dialog-note { flex: none; color: var(--ui-secondary); font: 400 20px/28px var(--ui-font) }
+.ui-dialog-mark ~ .ui-dialog-line { padding-inline-end: 0 }
+/* The heading as a bar of 56 with a line under it over the full width. The body scrolls under that line. */
+.ui-dialog[data-bar] > .ui-dialog-panel > .ui-dialog-line { flex: none; box-sizing: border-box; min-block-size: 57px; margin: calc(-1 * var(--ui-dialog-pad)) calc(-1 * var(--ui-dialog-pad)) 0; padding-block: 12px; padding-inline-start: var(--ui-dialog-pad); border-block-end: 1px solid var(--ui-hairline) }
+.ui-dialog[data-bar] > .ui-dialog-panel .ui-dialog-title { font: 400 18px/20px var(--ui-font) }
+.ui-dialog[data-bar] > .ui-dialog-panel .ui-dialog-note { font: var(--ui-small) }
+.ui-dialog[data-bar] > .ui-dialog-panel > .ui-dialog-line { align-items: center; gap: 12px }
+.ui-dialog[data-bar] > .ui-dialog-panel > .ui-dialog-body { margin-block-start: 0; padding-block-start: var(--ui-dialog-gap, var(--ui-pad)) }
+/* A field of several lines under it is a message field: a filled pill of 56 with a round button at its end. */
+.ui-dialog[data-bar] > .ui-dialog-panel > .ui-dialog-foot .ui-field[data-rows] > .ui-field-frame { gap: 6px; min-block-size: 56px; padding: 0 9px 0 15px; border-radius: 28px; background: light-dark(#fff, color-mix(in srgb, var(--ui-ink) 6.5%, transparent)) }
+.ui-dialog[data-bar] > .ui-dialog-panel > .ui-dialog-foot .ui-field[data-rows]:not([data-invalid]) > .ui-field-frame:not(:has(.ui-field-input:focus-visible)) { border-color: var(--ui-hairline) }
+.ui-dialog[data-bar] > .ui-dialog-panel > .ui-dialog-foot .ui-field[data-rows] .ui-field-input { min-block-size: 36px; padding: 8px 12px }
+.ui-dialog[data-bar] > .ui-dialog-panel > .ui-dialog-foot .ui-field[data-rows] .r-only { border-radius: 50% }
+/* Everything on the middle: a notice with a picture, a first step. */
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-title,
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-description { padding-inline: 0; text-align: center }
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-mark { block-size: auto; align-self: center; margin-block-end: 24px }
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-title { letter-spacing: -.02em }
+/* Level with the close mark: a long title keeps off it. */
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-title:not(.ui-dialog-mark ~ *, .ui-dialog-cover ~ *) { padding-inline: 12px; font-weight: 500; letter-spacing: 0 }
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-description { font: 400 14px/20px var(--ui-font); letter-spacing: -.01em }
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-mark ~ .ui-dialog-title { font: 600 24px/28.8px var(--ui-font); letter-spacing: 0 }
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-mark ~ .ui-dialog-description { margin-block-start: 8px; font: 400 14px/21px var(--ui-font); letter-spacing: 0 }
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-cover ~ .ui-dialog-description { margin-block-start: 4px; padding-inline: 8px; color: var(--ui-ink); font-weight: 430; letter-spacing: 0 }
+.ui-dialog[data-align=center] > .ui-dialog-panel > .ui-dialog-foot:not(:has(.r-spacer)) { justify-content: center }
+/* A heading that is only spoken: it still names the dialog and can take the focus. */
+.ui-dialog-title[data-spoken] { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.ui-dialog-title[data-spoken] + .ui-dialog-head { margin-block-start: 0 }
+.ui-dialog-title[data-spoken] + .ui-dialog-body { --ui-dialog-body-gap: 0px }
+/* Under the heading, above the body: it stays while the body scrolls. */
+.ui-dialog-head { flex: none; margin-block-start: var(--ui-dialog-head-gap, var(--ui-pad)) }
+.ui-dialog-head + .ui-dialog-body { --ui-dialog-body-gap: calc(var(--ui-gap) + 4px) }
+/* Controls beside the Close button: a switch, a menu. With them the row is 28 high at 20 from the top and the end. */
+.ui-dialog-tools {
+  position: absolute;
+  inset-block-start: var(--ui-dialog-tools-top, var(--ui-panel));
+  inset-inline-end: calc(var(--ui-dialog-tools-top, var(--ui-panel)) + var(--ui-dialog-close) + var(--ui-dialog-tools-gap, 4px));
+  display: flex;
+  align-items: center;
+  gap: var(--ui-gap);
+  min-block-size: var(--ui-control);
+}
+/* In a gallery the row stays with its Close button, 12 from both edges, and its buttons are round. */
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel { --ui-dialog-tools-top: 12px; --ui-dialog-tools-gap: 12px }
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-tools .r-only { border-radius: 50% }
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-tools .r-only > svg { inline-size: 20px; block-size: 20px }
+:where(.ui-dialog:not([data-surface=gallery])) > .ui-dialog-panel:has(> .ui-dialog-tools) > .ui-dialog-close { inset-block-start: calc(var(--ui-panel) + (var(--ui-control) - var(--ui-dialog-close)) / 2); inset-inline-end: var(--ui-panel) }
+.ui-dialog-description { margin-block-start: 4px; font: 430 14px/21px var(--ui-font); overflow-wrap: anywhere }
+.ui-dialog-mark ~ .ui-dialog-description { font: 430 16px/24px var(--ui-font) }
+.ui-dialog-body {
+  flex: 1;
+  min-block-size: 0;
+  /* The body scrolls, so it cuts what is drawn outside it. It is 4 larger at the top and the bottom than its
+     content, inside the same place, so the focus ring of the first and the last control is whole. */
+  --ui-dialog-ring-room: 4px;
+  margin: calc(var(--ui-dialog-gap, var(--ui-dialog-body-gap, var(--ui-pad))) - var(--ui-dialog-ring-room)) calc(-1 * var(--ui-dialog-pad)) calc(-1 * var(--ui-dialog-ring-room));
+  padding: var(--ui-dialog-ring-room) var(--ui-dialog-pad);
+  scroll-padding-block: var(--ui-dialog-ring-room);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ui-dialog-body:empty { display: none }
+/* Without a footer the body scrolls up to the edge, and its last control keeps the distance. */
+.ui-dialog-body:not(:has(+ .ui-dialog-foot)) { margin-block-end: calc(-1 * var(--ui-dialog-pad)); padding-block-end: var(--ui-dialog-pad); border-radius: 0 0 var(--ui-dialog-corner) var(--ui-dialog-corner) }
+.ui-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: calc(var(--ui-gap) + 4px);
+  margin-block-start: var(--ui-dialog-foot-gap, var(--ui-panel));
+}
+.ui-dialog-foot { color: var(--ui-secondary) }
+/* A field in the footer takes the line. */
+.ui-dialog-foot > .ui-field { flex: 1 }
+.ui-dialog-foot .r-button { min-block-size: var(--ui-field) }
+/* Measured: 32 high with radius 10 and a label of 14 at 17 from each end. In a form 36 high pills. */
+.ui-dialog .ui-dialog-foot .r-button { border-radius: var(--ui-radius); font: 430 14px/18px var(--ui-font); letter-spacing: 0 }
+.ui-dialog .ui-dialog-foot .r-button:not(.r-only) { padding-inline: 17px }
+.ui-dialog[data-surface=form] > .ui-dialog-panel > .ui-dialog-foot .r-button { min-block-size: max(36px, var(--ui-field)); border-radius: 18px; font-weight: 500 }
+/* The small ones: 28 high with a label of 13. With an icon it is a pill, as a first step, or a box with shape: 'box'. Cancel without a fill is grey. */
+.ui-dialog .ui-dialog-foot .r-button[data-size=small] { min-block-size: 28px; font: 430 13px/18px var(--ui-font) }
+.ui-dialog .ui-dialog-foot .r-button[data-size=small]:not(.r-only) { gap: 4px; padding-inline: 9px }
+.ui-dialog .ui-dialog-foot .r-button[data-size=small]:has(> svg) { border-radius: 14px }
+.ui-dialog .r-button[data-size=large]:not(.r-only) { min-block-size: 36.57px; padding: 0 13px; border-radius: 19px; font: 500 13px/18.57px var(--ui-font); letter-spacing: 0 }
+/* Under a picture the one button is wider. */
+.ui-dialog-cover ~ .ui-dialog-foot .r-button[data-size=large]:not(.r-only) { min-block-size: 36px; padding-inline: 21.4px; font: 430 14px/18px var(--ui-font) }
+.ui-dialog .ui-dialog-foot .r-button[data-tone=ghost] { color: var(--ui-tertiary) }
+/* The fill is the same red at 16%, in dark at 15%: #462f2d in both captured feet. The dark red is the captured one read as sRGB. */
+.ui-dialog .ui-dialog-foot .r-button[data-tone=danger] { color: var(--ui-dialog-danger); background: light-dark(color-mix(in srgb, currentColor 16%, transparent), color-mix(in srgb, currentColor 15%, transparent)) }
+/* A plain button, such as Cancel, is filled with ink at 5.2%: #363535 on the surface, #383737 in a form. */
+.ui-dialog .ui-dialog-foot .r-button[data-tone=neutral] { background: var(--ui-segment) }
+/* An outlined button in a dialog's foot lies on a faint fill, with a fainter line than on a page. Light: not measured, left as it was. */
+.ui-dialog .ui-dialog-foot .r-button[data-tone=outline]:where(:not(:hover, [data-size=large], [aria-pressed=true])) { background: light-dark(transparent, color-mix(in srgb, var(--ui-ink) 3.3%, transparent)); box-shadow: inset 0 0 0 1px light-dark(var(--ui-strong-stroke), color-mix(in srgb, var(--ui-strong-stroke) 51%, transparent)) }
+@media (prefers-contrast: more) { .ui-dialog .ui-dialog-foot .r-button[data-tone=outline]:where(:not(:hover, [data-size=large], [aria-pressed=true])) { box-shadow: inset 0 0 0 1px var(--ui-strong-stroke) } }
+/* A main button that cannot be pressed is solid grey with the surface as its text, not a faded one. */
+.ui-dialog :is(.ui-dialog-foot, .ui-dialog-body) .r-button[data-tone=solid]:is(:disabled, [aria-disabled=true]) { opacity: 1; background: color-mix(in srgb, var(--ui-ink) 40%, var(--ui-dialog-fill)); color: var(--ui-dialog-fill) }
+/* The label stands on its capital height in every engine: ui.css trims it with its large buttons, as a block. Here the block is centred. */
+.ui-dialog .ui-dialog-foot .r-button:not(:has(> *)) { align-content: center }
+.ui-dialog-close {
+  position: absolute;
+  inset-block-start: var(--ui-dialog-close-top);
+  inset-inline-end: var(--ui-dialog-close-end);
+  inline-size: var(--ui-dialog-close);
+  block-size: var(--ui-dialog-close);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  /* Solid, or the two lines would be brighter where they cross. */
+  color: color-mix(in srgb, var(--ui-ink) 80%, var(--ui-dialog-fill));
+  cursor: default;
+}
+/* The cross is drawn here: 8.5 wide and high (10 in the larger button), ink at 80% (#d4d4d4 on the surface). Its length, line and shift give
+   the captured pixels in three dialogs of each size. */
+.ui-dialog-close::before, .ui-dialog-close::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% + var(--ui-dialog-cross-shift, .25px)) auto auto calc(50% - var(--ui-dialog-cross-shift, .25px));
+  inline-size: var(--ui-dialog-cross);
+  block-size: var(--ui-dialog-cross-line, 1px);
+  border-radius: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.ui-dialog-close::after { transform: translate(-50%, -50%) rotate(-45deg) }
+/* In a form it is fainter, as in all seven captures of one, but not over a picture. It weighs no more than the rule above, so a host's colour wins. */
+@media not (prefers-contrast: more) { .ui-dialog-close:where(.ui-dialog[data-surface=form] > .ui-dialog-panel > :not(.ui-dialog-cover ~ *)) { color: color-mix(in srgb, var(--ui-ink) 50%, var(--ui-dialog-fill)) } }
+.ui-dialog-close:hover { background: var(--ui-faint); color: var(--ui-ink) }
+/* On a picture the button is 36 and stands 17 from both edges. An empty <svg> only holds the place of a picture that is
+   not there yet, and there the button stays as without one. */
+.ui-dialog-cover:where(:not(:has(> svg:empty))) ~ .ui-dialog-close { inset-block-start: 17px; inset-inline-end: 17px; inline-size: 36px; block-size: 36px }
+/* The focus ring of a dialog is blue and touches its control. */
+.ui-dialog-close:focus-visible, .ui-dialog .r-button:focus-visible { outline: 2px solid var(--ui-blue); outline-offset: 0 }
+/* The first focus of a dialog without a control, so that its name is read. There is nothing to press: no ring, which WebKit would draw after a click too. */
+.ui-dialog-title:focus { outline: none }
+.ui-dialog [aria-disabled=true] { opacity: .4; pointer-events: none }
+
+/* Fields in a dialog: the frame is the surface with ink at 1%, not the page colour, and the
+   focused frame has a blue edge of one point. With more contrast the thick outline of form-field.css stays. */
+.ui-dialog .ui-field-frame, .ui-confirm-input { background: color-mix(in srgb, var(--ui-ink) 1%, transparent) }
+.ui-dialog:not([data-surface]) .ui-field-frame, .ui-dialog:not([data-surface]) .r-search:not(.r-toolbar > *) { background: var(--ui-dialog-field) }
+/* A field that names no height is 36 with a corner of 8 here: thirteen fields of the reference's dialogs. */
+.ui-dialog .ui-field:not([data-height], [data-rows]) { --ui-field-h: 36px; --ui-field-r: 8px; --ui-field-pad: 10px }
+.ui-dialog .ui-field { gap: var(--ui-field-gap, 8px) }
+.ui-dialog .ui-field-label { font: 500 13px/1.42857 var(--ui-font) }
+.ui-dialog .ui-field-hint { color: var(--ui-secondary) }
+.ui-dialog-description { color: var(--ui-tertiary) }
+.ui-dialog-mark ~ .ui-dialog-description, .ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-description { color: var(--ui-secondary) }
+.ui-dialog .ui-field-input::placeholder { color: var(--ui-tertiary); opacity: 1 }
+@media (prefers-contrast: no-preference) {
+  .ui-dialog .ui-field-frame:has(.ui-field-input:focus-visible) { border-color: var(--ui-blue); outline: none }
+}
+/* A field with an error keeps its red edge while it has the focus, and the edge is twice as thick. */
+.ui-dialog[data-side] .ui-field[data-invalid] > .ui-field-frame:has(.ui-field-input:focus-visible) { border-color: var(--rx-danger); outline: 1px solid var(--rx-danger); outline-offset: 0 }
+/* A choice of a few, without a box: round marks of 16 at the start of the line, a label of 14 after 6, 30 apart. */
+.ui-dialog .ri-control:has(> .ri-choices:not([data-grouped])) > .ri-label { font: 500 13px/1.42857 var(--ui-font) }
+.ui-dialog .ri-choices:not([data-grouped]) { gap: 10px; margin-inline: 0 }
+.ui-dialog .ri-choices:not([data-grouped]) > .ri-choice { gap: 6px; padding: 0; font: 430 14px/20px var(--ui-font) }
+.ui-dialog .ri-choices:not([data-grouped]) > .ri-choice:hover { background: none }
+.ui-dialog .ri-choices:not([data-grouped]) .ri-radio { appearance: none; -webkit-appearance: none; inline-size: 16px; block-size: 16px; margin-block-start: 2px; border: 1px solid var(--ui-strong-stroke); border-radius: 50% }
+.ui-dialog .ri-choices:not([data-grouped]) .ri-radio:checked { border: 5px solid var(--ui-blue); background: #fff }
+/* A group of rows on a dialog: a box of 16 with rows of 52.6 and a line between them. In a form the box has no fill, the rows are 48 and the line stands 16 in. */
+.ui-dialog .r-panel { padding: 0 16px; border-color: var(--ui-hairline); border-radius: 16px; background: var(--ui-group-fill) }
+.ui-dialog { --ui-segment-on: var(--ui-dialog-surface) }
+.ui-dialog[data-surface=form] { --ui-segment-on: var(--ui-dialog-surface-form) }
+/* An outline that keeps its height (--ui-panel-h) while its content loads: the content in the middle, an icon button after it in the lower corner. */
+.ui-dialog .r-panel[data-outline] { position: relative; display: grid; place-items: center; box-sizing: border-box; min-block-size: var(--ui-panel-h, 0); padding: 16px; border-color: color-mix(in srgb, var(--ui-ink) 5.2%, transparent); border-radius: 24px; background: none }
+.ui-dialog .r-panel[data-outline] > .r-only:last-child:not(:only-child) { position: absolute; inset-block-end: 11px; inset-inline-end: 11px }
+.ui-dialog .r-panel[data-outline] > .r-only:last-child:not(:only-child, :hover) { color: var(--ui-tertiary) }
+.ui-dialog .r-panel > .r-setting { position: relative; min-block-size: var(--ui-dialog-row, 52.57px); padding-block: 6px; border: 0 }
+.ui-dialog .r-panel > * + .r-setting::before { content: ""; position: absolute; inset: -1px 0 auto; border-block-start: 1px solid var(--ui-hairline) }
+/* A row that stands alone keeps 16 at both ends. Its value is 14. The text gives way down to 100, then the control goes under it. */
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-setting { min-block-size: 0; padding: 12px 16px; border: 0; font: 430 14px/21px var(--ui-font) }
+.ui-dialog .r-setting > .r-setting-label { flex: 1 1 100px; min-inline-size: 0 }
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-setting > .r-setting-label { font: 500 13px/1.42857 var(--ui-font); letter-spacing: 0 }
+/* Several of them without a box are a list of texts: a line over each, 12 at the ends. */
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-setting:is(:has(+ .r-setting), .r-setting + .r-setting) { padding: 2px 12px; border-block-start: 1px solid var(--ui-hairline) }
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-setting:is(:has(+ .r-setting), .r-setting + .r-setting) > .r-setting-label { padding-block: 6px; font: 430 13px/20px var(--ui-font) }
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-setting > .r-only:not(:where([data-tone=solid], [data-tone=primary])) { color: var(--ui-tertiary) }
+/* A callout on a dialog is darker than the dialog, with text of 12. */
+.ui-dialog .r-callout { flex-wrap: wrap; gap: 16px; padding: 16px 12px 16px 20px; border-color: transparent; border-radius: 14px; background: light-dark(color-mix(in srgb, var(--ui-ink) 5%, transparent), var(--rx-bg)) }
+/* The text goes above the buttons when it would get narrower than this. */
+.ui-dialog .r-callout > div { flex: 1 1 180px }
+.ui-dialog .r-callout p { margin: 0; font: 430 12px/16px var(--ui-font); letter-spacing: -.015em }
+.ui-dialog .r-callout h4 + p { margin-block-start: 2px }
+.ui-dialog .r-callout > .r-button[data-size=large] { padding-inline: 16px }
+/* A toolbar with a search field is 36 high, 44 on touch, and everything in it has that height. The field is 320 wide.
+   In a gallery the button beside the field is 32, as measured, and so are joined buttons there. The bar over a tree has the height of its rows (tree.css). */
+.ui-dialog .r-toolbar:has(> .r-search):where(:not(:has(+ .ui-tree))) { --ui-bar-h: max(36px, var(--ui-control)) }
+.ui-dialog .r-toolbar > .r-search { flex: 0 var(--r-give, 1) 320px; block-size: var(--ui-bar-h) }
+.ui-dialog:not([data-surface=gallery]) .r-toolbar:has(> .r-search):where(:not(:has(+ .ui-tree))) {
+  & .r-field:not(textarea, [popover] *, .r-toolbar dialog *, .rk-joined *) { block-size: var(--ui-bar-h) }
+  & .rk-joined:not([popover] *, .r-toolbar dialog *) { --rk-h: var(--ui-bar-h) }
+  & .r-button[data-tone=capsule]:not([popover] *, .r-toolbar dialog *) { --rk-h: var(--ui-bar-h) }
+  & .r-button:not([popover] *, .r-toolbar dialog *, .rk-joined *, .r-search *) { min-height: var(--ui-bar-h) }
+  & .r-button.r-only:not([popover] *, .r-toolbar dialog *, .rk-joined *, .r-search *, .r-segments *) { min-width: var(--ui-bar-h) }
+}
+/* By the width of the dialog, not of the window: the field gives way first, from 320 down to 140, and what does not fit then goes to the next
+   row, so no select, date or time beside it is cut. The free room is for the field, not for a spacer. */
+.ui-dialog:not([data-surface=gallery]) .r-toolbar:has(> .r-search):where(:not(:has(+ .ui-tree))) {
+  flex-wrap: wrap;
+  /* Two rows have the room above and below that one row has: half of what the height of a toolbar leaves beside its controls. */
+  &:where(:not(.ui-dialog-head > *, .ui-field-frame > *, .r-stack > *)) { padding-block: calc((var(--ui-toolbar) - var(--ui-bar-h)) / 2) }
+  &:has(> :is(.r-button[data-tone=capsule], .rk-joined)) { padding-block: calc((max(49px, var(--ui-toolbar)) - 1px - var(--ui-bar-h)) / 2) }
+}
+/* A field with a class or a style of the host keeps the width the host gives, as in ui.css. */
+.ui-dialog:not([data-surface=gallery]) .r-toolbar:has(> .r-search):where(:not(:has(+ .ui-tree))) > .r-search:where([class="r-search"], [class="r-search rd-search"], [class="r-search rd-filter-search rd-control-host"]):where(:not([style])) { flex: 99 1 140px; max-inline-size: var(--ui-bar-field, 320px) }
+/* On a narrow window every field takes its whole line. */
+@media (max-width: 480px) { .ui-dialog:not([data-surface=gallery]) .r-toolbar:has(> .r-search):where(:not(:has(+ .ui-tree))) > .r-search { --ui-bar-field: none; flex: 99 1 140px } }
+/* With only icon buttons after it the field takes the line. */
+.ui-dialog .r-toolbar:not(:has(.r-button:not(.r-only), > :not(.r-button, .r-search, .r-menu-root))) > .r-search { --ui-bar-field: none; flex-grow: 1 }
+/* A search field in a dialog: its last control stands 10 from the end. */
+.ui-dialog .r-search { padding-inline-end: 10px }
+.ui-dialog .r-search > input { min-inline-size: 0; block-size: 18px; line-height: 18px }
+/* On its own it is a field of the dialog: the text of a field, an icon of 18 and quiet icon buttons. */
+.ui-dialog:not([data-surface]) .r-search:not([data-size=large], .r-toolbar > *) > input { font: 400 14px/18px var(--ui-font); letter-spacing: 0 }
+.ui-dialog:not([data-surface]) .r-search:not([data-size=large], .r-toolbar > *) > svg { inline-size: 18px; block-size: 18px; margin-inline: -1px }
+.ui-dialog:not([data-surface]) .r-search:not([data-size=large], .r-toolbar > *) > .r-only:not(:hover, [aria-pressed=true]) { color: var(--ui-tertiary) }
+/* A line of controls inside a dialog starts and ends with the content. */
+.ui-dialog :is(.ui-dialog-head, .ui-field-frame, .r-stack) > .r-toolbar { min-block-size: 0; padding: 0; font: 500 13px/1.42857 var(--ui-font) }
+.ui-dialog .r-toolbar > .ui-field { flex: 1 }
+.ui-dialog .r-stack-text { color: var(--ui-secondary) }
+/* Under a mark the text of the body is as large as the names in it. Its line keeps the height. */
+.ui-dialog-mark ~ .ui-dialog-body > .r-stack > .r-stack-text { font: 430 14px/18.57px var(--ui-font) }
+/* A small button inside a dialog: a pill of 24.6 with a label of 13. Without a fill it is grey. */
+.ui-dialog .ui-dialog-body .r-button[data-size=small]:not([data-tone=well], .r-only) { gap: 4px; min-block-size: 24.57px; padding: 3px 9px; border-radius: 13px; font: 430 13px/18.57px var(--ui-font); letter-spacing: 0 }
+.ui-dialog .ui-dialog-body .r-button[data-size=small][data-tone=neutral] { background: var(--ui-segment) }
+.ui-dialog .ui-dialog-body .r-button[data-size=small][data-tone=ghost] { color: var(--ui-tertiary) }
+/* Parts that keep to a width of their own on a page fill the dialog. */
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .rs-accordion:not(.z),
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .ri-control:has(> .ri-choices) { inline-size: 100% }
+/* A long text: 14 on lines of 24, its sections 18 high under 16 and over 4. */
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-message { font: 400 14px/24px var(--ui-font); white-space: normal }
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-message > p { margin: 0 }
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-message > h3 { margin: 16px 0 4px; padding-block-start: 2px; font: 600 18px/calc(10 / 7) var(--ui-font) }
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-message > :first-child { margin-block-start: 0 }
+/* In a box: 13 on lines of 1.625, as a message in a conversation, with one em between the paragraphs. Alone in the body the box scrolls inside its own edge. */
+.ui-dialog .ui-dialog-body > .r-panel:only-child:has(> .r-message) { box-sizing: border-box; max-block-size: 100%; overflow: auto }
+.ui-dialog .r-panel:has(> .r-message) { background: var(--ui-dialog-text-fill) }
+/* Its frame is the one of a framed folding list (surfaces.css). All four sides are the same in both captures of such a box. */
+.ui-dialog .ui-dialog-body > .r-panel:only-child:has(> .r-message) { border-radius: 12px }
+@media not (prefers-contrast: more) { .ui-dialog .ui-dialog-body > .r-panel:only-child:has(> .r-message) { border-color: color-mix(in srgb, var(--ui-ink) 5.7%, transparent) } }
+.ui-dialog .r-panel > .r-message { padding-block: 15px; font: 430 13px/1.625 var(--ui-font); white-space: normal }
+.ui-dialog .r-panel > .r-message > p, .ui-dialog .r-panel > .r-message > h3 { margin: 0 0 1em }
+.ui-dialog .r-panel > .r-message > h3 { margin-block: 16px 7.5px; font: 590 20px/27px var(--ui-font) }
+.ui-dialog .r-panel > .r-message > :last-child { margin-block-end: 0 }
+.ui-dialog .r-panel > .r-message strong { font-weight: 600 }
+/* A section of a long list has the heading of a settings page. The list gives the space between two of them. */
+.ui-dialog .pf-section { margin: 0 }
+.ui-dialog .pf-section > h3 { margin-block-start: 0 }
+.ui-dialog .r-panel .rd-key { padding: 2px 8px; font: 430 12px/16px var(--ui-font); border-radius: 9px; background: color-mix(in srgb, var(--ui-ink) 10%, transparent); box-shadow: none; color: var(--ui-ink) }
+.ui-dialog .r-panel .r-cluster { gap: 6px }
+.ui-dialog .r-panel > .r-setting { font: 430 13px/20px var(--ui-font); color: var(--ui-secondary) }
+.ui-dialog .r-panel .r-setting-label { color: var(--ui-ink) }
+/* A table on a dialog: a frame with a corner of 12, a dark head of 36 and rows of 43. */
+.ui-dialog .rd-scroll { border-color: var(--ui-hairline); border-radius: 12px }
+.ui-dialog .rd-table { font: 430 13px/1.42857 var(--ui-font); color: var(--ui-secondary) }
+.ui-dialog .rd-table th, .ui-dialog .rd-table td { block-size: 43px; padding-inline: 12px; border-color: var(--ui-hairline) }
+.ui-dialog .rd-table tr > th { block-size: 35px; padding-inline: 12px; background: var(--rx-bg); font: 500 13px/20px var(--ui-font); color: var(--ui-secondary) }
+.ui-dialog .rd-table td > a:only-child { display: block; overflow: hidden; text-overflow: ellipsis }
+.ui-dialog .rd-table td > .r-only { min-inline-size: 26px; min-block-size: 26px; color: var(--ui-tertiary) }
+.ui-dialog .rd-table td a { color: var(--ui-ink); text-underline-offset: 2px }
+.ui-dialog .r-callout .r-button[data-size=large] { block-size: 36px; min-block-size: 0 }
+/* The same without a box, on a line of its own: a grey pill. */
+.ui-dialog :is(.ui-dialog-body, .r-stack) > .r-button[data-tone=ghost][aria-haspopup] { gap: 6px; padding-inline: 8px; border-radius: 14px; color: var(--ui-secondary); font: 430 14px/18px var(--ui-font) }
+/* A value that opens a list: a box of 28 with a corner of 10. As the control of a field it is as large as the field. */
+.ui-dialog .r-button[data-tone=well] { min-block-size: 28px; border-radius: var(--ui-radius) }
+.ui-dialog .r-button[data-tone=well][data-size=small] { min-block-size: 24px; padding: 0 8px; border-radius: 8px; font: 430 12px/16px var(--ui-font) }
+.ui-dialog .r-button[data-tone=well][data-size=small] > svg:last-child { margin-inline: 1.5px 0; inline-size: 16px; block-size: 16px; color: inherit }
+.ui-dialog .ui-field[data-custom] > .ui-field-frame { min-block-size: 0 }
+/* Filters of one word above a list: 24 high and 6 apart, solid when selected. */
+.ui-dialog .rk-row:has(> .rk-chip):not(:has(> .rk-chip > svg)) { gap: 6px }
+.ui-dialog .rk-row .r-button.rk-chip:not(:has(> svg)) { min-height: 24px; padding: 0 9px; font: 430 12px/16px var(--rx-font); letter-spacing: 0; box-shadow: inset 0 0 0 1px var(--ui-hairline) }
+.ui-dialog .rk-row .r-button.rk-chip:not(:has(> svg), [aria-pressed=true], [aria-selected=true], [aria-checked=true], :hover) { background: color-mix(in srgb, var(--ui-ink) 3.2%, transparent) }
+.ui-dialog .rk-row .r-button.rk-chip:not(:has(> svg))[aria-pressed=true] { background: var(--ui-ink); color: var(--rx-bg); box-shadow: none }
+/* A box as the control of a field looks like a field: its corner and its light fill. */
+.ui-dialog .ui-field[data-custom] > .ui-field-frame > .r-panel { border-radius: var(--ui-radius); background: var(--ui-dialog-field) }
+.ui-dialog .ui-field-frame > .r-button[data-tone=well] { min-block-size: var(--ui-field-h, 36px); padding-inline: 10px 12px; border-radius: var(--ui-field-r, 8px); color: var(--ui-secondary) }
+.ui-dialog .r-panel .r-setting-label { font: 500 13px/1.42857 var(--ui-font); letter-spacing: 0 }
+.ui-dialog .r-panel .r-setting-label small { margin-block-start: 2px; font: 430 12px/16px var(--ui-font); color: var(--ui-secondary) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel { --ui-dialog-row: 48px }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-panel > .r-setting:only-child { min-block-size: 46px }
+/* A framed list at the end of a dialog with a height of its own scrolls inside its frame. */
+.ui-dialog-body > .r-stack:has(> .rs-accordion[data-framed]:last-child) { display: flex; flex-direction: column; box-sizing: border-box; block-size: 100% }
+.ui-dialog-body > .r-stack > .rs-accordion[data-framed]:last-child { flex: 0 1 auto; min-block-size: 0; overflow: auto }
+/* Alone in a dialog, a centred stack stands in the middle: the content is still on its way. */
+.ui-dialog-body > .r-stack[data-align=center]:only-child { box-sizing: border-box; block-size: 100%; align-content: center; color: var(--ui-tertiary) }
+.ui-dialog-body > .r-stack[data-align=center]:only-child > .r-stack-text { color: inherit; font: 430 16px/22px var(--ui-font) }
+/* In the middle of the dialog, not of the room under its bar. */
+.ui-dialog[data-bar] > .ui-dialog-panel > .ui-dialog-body > .r-stack[data-align=center]:only-child { padding-block-end: 50px }
+/* A slider beside a button. */
+.ui-dialog .rd-range-wrap:only-child, .ui-dialog .r-cluster > .rd-range-wrap { flex: none }
+.ui-dialog .rd-range { inline-size: 163px }
+/* The kinds of a gallery: pills of 38 with 16 beside a label of 13, the chosen one stronger. The same in the three captures of a gallery, at all six pills. */
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head .rd-page-tabs { align-items: center; min-block-size: 38px }
+/* Above tabs the title stands 4 higher, and the tabs stay in place. */
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-title:has(+ .ui-dialog-head .rd-page-tabs) { margin-block: -4px 4px }
+/* A narrow window: the tabs become a list with room for its name, and what does not fit goes to the next row. */
+@media (max-width: 640px) {
+  .ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head > .r-toolbar { flex-wrap: wrap }
+  .ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head .rd-page-tabs { flex: 99 1 140px; inline-size: auto; min-inline-size: min(140px, 100%) }
+}
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head .r-segments { gap: 4px }
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head .r-segments > .r-button { min-block-size: 38px; padding-inline: 16px; border-radius: 19px; color: var(--ui-tertiary); font: 400 13px/20px var(--ui-font); letter-spacing: 0 }
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head .r-segments > [data-separated] { margin-inline-start: 17px }
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head .r-segments > [aria-pressed=true],
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head .r-segments > [aria-selected=true] { background: color-mix(in srgb, var(--ui-ink) 8%, transparent); color: var(--ui-ink); font-weight: 500 }
+/* The actions beside them: a wide pill, with the label and the gap of the one at the top of a page (page.css), and a grey icon. */
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head .r-button[data-size=medium]:not(.r-only) { gap: 4px; padding-inline: 17px; font: 500 13px/20px var(--ui-font); letter-spacing: 0 }
+.ui-dialog[data-surface=gallery] > .ui-dialog-panel > .ui-dialog-head .r-toolbar > .r-only { color: var(--ui-secondary) }
+/* A long form keeps 8 at the end of its rows for the scroll bar. */
+.ui-dialog[data-surface=form][data-place=top] > .ui-dialog-panel > .ui-dialog-body { padding-inline-end: calc(var(--ui-dialog-pad) + 8px) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-panel { padding: 0 20px }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-panel > * + .r-setting::before { inset: -1px -4px auto }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-button:not(:where([data-tone=solid], [data-tone=primary]))[aria-haspopup]:not([data-size=large]) > svg:last-child { margin-inline: -2px 1px; color: var(--ui-tertiary) }
+/* A button in the box is a whole row that opens something: its name, and its value with the arrow at the end. */
+button:where(.ui-dialog[data-surface=form] > .ui-dialog-panel :is(.r-panel, .r-panel > .r-menu-root) > .r-button:not(:where([data-tone=solid], [data-tone=primary]))) { display: flex; }
+.ui-dialog[data-surface=form] > .ui-dialog-panel :is(.r-panel, .r-panel > .r-menu-root) > .r-button:not(:where([data-tone=solid], [data-tone=primary])) { justify-content: flex-start; gap: 7px; inline-size: calc(100% + 40px); min-block-size: 48px; margin-inline: -20px; padding-inline: 20px 21px; border-radius: 16px; background: none; font: 400 14px/20px var(--ui-font); letter-spacing: -.01em }
+.ui-dialog[data-surface=form] > .ui-dialog-panel :is(.r-panel, .r-panel > .r-menu-root) > .r-button:not(:where([data-tone=solid], [data-tone=primary])):hover { background: color-mix(in srgb, var(--ui-ink) 4%, transparent) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-panel :where(.r-button:not([data-tone=solid], [data-tone=primary])) > .r-button-detail { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 6.5px; color: var(--ui-tertiary) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-panel :where(.r-button:not([data-tone=solid], [data-tone=primary])) > .r-button-detail + svg { color: var(--ui-tertiary) }
+/* A solid or primary button is no value and no row: here and below it keeps its own look. */
+/* In a form a value is plain text at the end of its row. A large one is grey, takes the height of the row and stands on the edge. */
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-button:not(:where([data-tone=solid], [data-tone=primary])) { padding-inline: 6px; border-radius: 8px; color: var(--ui-ink); font: 400 14px/20px var(--ui-font); letter-spacing: -.01em }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-button:not(:where([data-tone=solid], [data-tone=primary])):is([data-size=large], :not([aria-haspopup])) { color: var(--ui-secondary) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-button:not(:where([data-tone=solid], [data-tone=primary])):not([aria-haspopup]) { padding-inline: 7px; color: var(--ui-quiet) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-button:not(:where([data-tone=solid], [data-tone=primary])):not([aria-haspopup]):hover { color: var(--ui-secondary) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-button:not(:where([data-tone=solid], [data-tone=primary]))[data-size=large] { gap: 11px; min-block-size: 40px; margin-block: -4px; padding-inline: 0 3px }
+/* A select in a row reads as the value buttons beside it: as wide as its value, which stands at the chevron. WebKit before 26.2 keeps the width of the longest one. */
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-select { margin-block: -4px }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-select > select { inline-size: auto; block-size: 40px; padding: 0 28px 0 0; field-sizing: content; background-color: transparent; color: var(--ui-secondary); font: 400 14px/20px var(--ui-font); letter-spacing: -.01em }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-select > svg { right: 3px; color: var(--ui-secondary) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting > .r-select > select:is(:hover, [aria-expanded=true]):not(:disabled) { color: var(--ui-ink) }
+/* What opened a menu stays marked while the menu is open. The large value of a row does not, and a button with a colour keeps it. */
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-panel .r-button[aria-haspopup][aria-expanded=true]:not([data-tone=inline], [data-tone=solid], [data-tone=primary]) { --ui-open: color-mix(in srgb, var(--ui-ink) 7.6%, transparent); background-color: transparent }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-panel .r-button[data-size=large][aria-haspopup][aria-expanded=true] { --ui-open: transparent }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-setting-label { font: 400 14px/20px var(--ui-font); letter-spacing: -.01em }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .ui-field-input { font-weight: 400; letter-spacing: -.0107em }
+/* A long text scrolls inside the space above and below it. The space stays padding and is only masked, so scrollHeight, the height and the place of a press are as before. */
+.ui-dialog[data-surface=form] > .ui-dialog-panel > .ui-dialog-body .ui-field[data-rows]:not([data-custom]) .ui-field-input { mask: linear-gradient(#000 0 0) 0 17px / 100% calc(100% - 34px) no-repeat }
+/* A button on its own line opens more rows: grey text, 8 from the edge. */
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-stack > .r-button[data-tone=ghost] { gap: 7px; padding-inline: 8px 11px; color: var(--ui-secondary); font: 400 14px/20px var(--ui-font); letter-spacing: -.01em }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-panel:has(> .r-setting:only-child) { border-color: var(--ui-hairline) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel > .ui-dialog-title + .ui-dialog-body { --ui-dialog-body-gap: var(--ui-panel) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .ui-field-frame { background: none; border-color: var(--ui-hairline) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .ui-field-frame:has(.ui-field-input:focus-visible) { border-color: var(--ui-blue) }
+/* The tall field, as the title of what the form is about, keeps its grey edge: the text cursor and the marked text show the focus, as captured.
+   The lower fields of a form have the blue edge. So has this one with more contrast or forced colours. */
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  .ui-dialog[data-surface=form] > .ui-dialog-panel .ui-field[data-height="48"]:not([data-invalid]) > .ui-field-frame:has(.ui-field-input:focus-visible) { border-color: var(--ui-hairline) }
+  .ui-dialog[data-surface=form] > .ui-dialog-panel .ui-field[data-height="48"] .ui-field-input::selection { background: color-mix(in srgb, var(--ui-blue) 60%, transparent) }
+}
+.ui-dialog[data-surface=form] > .ui-dialog-panel .ui-field[data-invalid] > .ui-field-frame { border-color: var(--rx-danger) }
+.ui-dialog[data-surface=form] > .ui-dialog-panel .r-panel { background: none; border-color: color-mix(in srgb, var(--ui-ink) 15.2%, transparent) }
+
+.ui-confirm-content, .ui-confirm-phrase { display: block; margin-block-end: calc(var(--ui-gap) + 4px) }
+.ui-confirm-phrase { color: var(--ui-subtle) }
+.ui-confirm-input {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: max(36px, var(--ui-field));
+  margin-block-start: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--ui-strong-stroke);
+  border-radius: 8px;
+  color: var(--ui-ink);
+  font: var(--ui-small);
+}
+.ui-confirm-input:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 0 }
+.ui-confirm-error { color: var(--rx-danger); overflow-wrap: anywhere }
+.ui-confirm-error:empty { display: none }
+.ui-confirm-status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
+.ui-confirm-action[data-busy] { opacity: 1; position: relative; color: transparent }
+.ui-confirm-action[data-busy]::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 14px;
+  block-size: 14px;
+  margin: -7px;
+  border: 1.5px solid var(--ui-ink);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  box-sizing: border-box;
+  animation: ui-dialog-spin .7s linear infinite;
+}
+.ui-confirm-action[data-busy][data-tone=primary]::after { border-color: #fff; border-inline-end-color: transparent }
+.ui-confirm-action[data-busy][data-tone=danger]::after { border-color: var(--rx-danger); border-inline-end-color: transparent }
+@keyframes ui-dialog-spin { to { transform: rotate(1turn) } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-dialog, .ui-dialog[open] { --ui-dialog-move: none }
+  .ui-confirm-action[data-busy]::after { animation-duration: 2s }
+}
+@media (prefers-contrast: more) { .ui-dialog .ri-choices:not([data-grouped]) .ri-radio { border-color: var(--ui-ink) } }
+@media (prefers-contrast: more) { .ui-dialog[data-side] > .ui-dialog-panel { box-shadow: 0 0 0 1px var(--ui-ink) } }
+@media (forced-colors: active) { .ui-dialog-panel { border: 1px solid CanvasText } }

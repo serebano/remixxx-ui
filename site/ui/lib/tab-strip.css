@@ -1,0 +1,210 @@
+@import "./menu.css";
+/* Tab strip. Sizes and colours measured on the reference panel. The engine reads
+   --ui-tab-min, --ui-tab-gap and --ui-tab-button from here, so they must resolve to pixel lengths. */
+.ui-tab-strip {
+  --ui-tab-min: 88px;
+  --ui-tab-max: 238px;
+  --ui-tab-gap: 2px;
+  --ui-tab-radius: 8px;
+  --ui-tab-button: var(--ui-control, 28px);
+  --ui-tab-on: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+  /* A tab at rest, as measured. An app that wants its labels stronger sets --ui-tab-ink on the strip or above it. */
+  --ui-tab-rest: var(--ui-tab-ink, var(--ui-tertiary, color-mix(in srgb, var(--ui-ink) 50%, transparent)));
+  --ui-tab-line: var(--ui-hairline, color-mix(in srgb, var(--ui-ink) 8.2%, transparent));
+  --ui-tab-move: var(--ui-motion, .2s) var(--ui-ease, cubic-bezier(.2, 0, 0, 1));
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  font: var(--ui-small);
+  color: var(--ui-ink);
+}
+.ui-tab-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ui-tab-gap);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  block-size: var(--ui-toolbar, 46px);
+  padding-inline: calc(var(--ui-unit, 4px) * 2);
+  /* The tabs stand half a pixel above the middle, as measured: 8.5 from the top. */
+  padding-block-end: 1px;
+  box-shadow: inset 0 -.5px 0 var(--ui-tab-line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ui-tab-side { display: flex; flex: none; align-items: center }
+/* The buttons at the end keep 40 from the tabs, so there is room to drag the window. A narrow strip gives that room to its tabs. */
+.ui-tab-fit + .ui-tab-side { gap: 6px; margin-inline: clamp(0px, 20% - 72px, 40px) 2px; margin-block-start: 1px }
+.rx2 .ui-tab-side > .r-button.r-only { border-radius: 50% }
+.rx2 .ui-tab-side > .r-button.r-only[aria-pressed=true]:not([data-tone=capsule]) { background: var(--ui-bar-pressed) }
+.ui-tab-fit {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--ui-tab-gap);
+  position: relative;
+  min-inline-size: 0;
+  overflow: clip;
+}
+.ui-tab-strip[data-dragging] .ui-tab-fit { overflow: visible }
+.ui-tab-strip[data-dragging] { cursor: grabbing }
+.ui-tab-list {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--ui-tab-gap);
+  min-inline-size: 0;
+  touch-action: pan-y;
+}
+.ui-tab-item {
+  display: flex;
+  flex: 1 1 auto;
+  position: relative;
+  box-sizing: border-box;
+  inline-size: var(--ui-tab-max);
+  min-inline-size: var(--ui-tab-min);
+  max-inline-size: var(--ui-tab-max);
+  block-size: var(--ui-control, 28px);
+  border-radius: var(--ui-tab-radius);
+  color: var(--ui-tab-rest);
+  transition: transform var(--ui-tab-move);
+}
+.ui-tab-item[data-selected] { background: var(--ui-tab-on); color: var(--ui-ink) }
+/* The line between two tabs at rest: 1 by 12, in the second half of the gap, as the pixels of the reference have it. */
+.ui-tab-item:not([data-selected]) + .ui-tab-item:not([data-selected])::before {
+  content: "";
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: calc(var(--ui-tab-gap) / -2);
+  inline-size: 1px;
+  background: var(--ui-tab-line);
+}
+.ui-tab-strip[data-dragging] .ui-tab-item::before { opacity: 0 }
+.ui-tab-item[data-drag] {
+  z-index: 1;
+  background: color-mix(in srgb, var(--ui-ink) 8%, var(--rx-bg));
+  color: var(--ui-ink);
+  transition: none;
+}
+/* The same tab in the top layer, while it is out of its row. */
+.ui-tab-item[popover] { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; overflow: visible; pointer-events: none }
+.ui-tab-strip[data-dragging] .ui-tab-item { will-change: transform }
+.ui-tab-strip[data-settle] .ui-tab-item { transition: none }
+.ui-tab, .ui-tab-close, .ui-tab-button {
+  appearance: none;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: default;
+  outline: none;
+}
+.ui-tab {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  padding-block: 0;
+  padding-inline: 10px 4px;
+  border-radius: inherit;
+  text-align: start;
+}
+.ui-tab-item[data-closable][data-selected] > .ui-tab, .ui-tab-item[data-closable]:hover > .ui-tab, .ui-tab-item[data-closable]:focus-within > .ui-tab { padding-inline-end: 27px }
+.ui-tab-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(to left, transparent, #000 20px);
+}
+.ui-tab-label:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 20px) }
+.ui-tab-item[data-closable][data-selected] .ui-tab-label, .ui-tab-item[data-closable]:hover .ui-tab-label, .ui-tab-item[data-closable]:focus-within .ui-tab-label { mask-image: linear-gradient(to left, transparent, #000 16px) }
+.ui-tab-item[data-closable][data-selected] .ui-tab-label:dir(rtl), .ui-tab-item[data-closable]:hover .ui-tab-label:dir(rtl), .ui-tab-item[data-closable]:focus-within .ui-tab-label:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 16px) }
+.ui-tab-strip svg { flex: none }
+.ui-tab[data-state=error] > svg { color: var(--rx-danger) }
+.ui-tab[data-state=asks] > svg { color: var(--rx-warn) }
+.ui-tab[data-state=unread] { color: var(--ui-ink) }
+/* Something unread: a dot at the end of the tab. On the button of the menu it has the tone of the heaviest state in there. */
+.ui-tab-dot { flex: none; inline-size: 8px; block-size: 8px; margin-inline: 2px 4px; border-radius: 50%; background: var(--ui-blue) }
+.ui-tab-button { position: relative }
+.ui-tab-button > .ui-tab-dot { position: absolute; inset-block-start: 3px; inset-inline-end: 3px; inline-size: 6px; block-size: 6px; margin: 0 }
+.ui-tab-button[data-state=error] > .ui-tab-dot { background: var(--rx-danger) }
+.ui-tab-button[data-state=asks] > .ui-tab-dot { background: var(--rx-warn) }
+.ui-tab-close {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  /* It takes a press on 24, and its disc is drawn on 20, as measured. */
+  inset-block-start: calc(50% - 12px);
+  inset-inline-end: 5px;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 2px;
+  border-radius: 50%;
+  color: var(--ui-tab-rest);
+  /* At rest it is not drawn and takes no press, but a screen reader still finds it. */
+  opacity: 0;
+  pointer-events: none;
+}
+.ui-tab-item[data-selected] > .ui-tab-close, .ui-tab-item:hover > .ui-tab-close, .ui-tab-item:focus-within > .ui-tab-close { opacity: 1; pointer-events: auto }
+.ui-tab-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--ui-tab-button);
+  block-size: var(--ui-tab-button);
+  padding: 0;
+  border-radius: 50%;
+}
+.ui-tab-close:hover, .ui-tab-button:hover, .ui-tab-button[aria-expanded=true] { background: var(--ui-tab-on); color: var(--ui-ink) }
+.ui-tab-close:hover { background-clip: content-box }
+/* One ring, inside, because the row cuts what stands out. ui.css gives every button an outline outside.
+   After a press in the strip there is none, after a key in it there is one, and otherwise the engine decides. */
+.ui-tab-strip .ui-tab:focus-visible, .ui-tab-strip .ui-tab-close:focus-visible, .ui-tab-strip .ui-tab-button:focus-visible,
+.ui-tab-strip .ui-tab-panel:focus-visible, .ui-tab-strip[data-focus=keys] > .ui-tab-row .ui-tab:focus,
+.ui-tab-strip[data-focus=keys] > .ui-tab-row .ui-tab-close:focus, .ui-tab-strip[data-focus=keys] > .ui-tab-row .ui-tab-button:focus { outline: 2px solid var(--ui-accent); outline-offset: -2px }
+.ui-tab-strip[data-focus=pointer] > .ui-tab-row .ui-tab:focus, .ui-tab-strip[data-focus=pointer] > .ui-tab-row .ui-tab-close:focus,
+.ui-tab-strip[data-focus=pointer] > .ui-tab-row .ui-tab-button:focus { outline: none }
+/* Where an item from elsewhere would land. It moves with transform only. */
+.ui-tab-marker {
+  position: absolute;
+  inset-block: 9px;
+  inset-inline-start: -1px;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: var(--ui-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--ui-motion-fast, .12s) var(--ui-ease, cubic-bezier(.2, 0, 0, 1)), opacity var(--ui-motion-fast, .12s);
+}
+.ui-tab-marker[data-on] { opacity: 1 }
+.ui-tab-panels, .ui-tab-place { flex: 1 1 auto; position: relative; min-block-size: 0 }
+.ui-tab-panel { box-sizing: border-box; block-size: 100%; outline: none }
+.ui-tab-panel[hidden] { display: none }
+/* Spoken only: the state of a tab and the place a tab moved to. */
+.ui-tab-said {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-tab[data-state=pending] > svg { animation: ui-tab-spin .8s linear infinite }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-tab-item, .ui-tab-marker { transition: none }
+}
+@media (forced-colors: active) {
+  .ui-tab-item[data-selected] { outline: 1px solid; outline-offset: -1px }
+  .ui-tab-dot { background: CanvasText !important }
+}
+@keyframes ui-tab-spin { to { transform: rotate(1turn) } }

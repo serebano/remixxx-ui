@@ -1,0 +1,34 @@
+/* Virtual list. The list needs a height from its container: it is a scroll area with strict containment. */
+.ui-virtual-list {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  block-size: 100%;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  contain: strict;
+  outline: none;
+}
+.ui-virtual-list[data-overflow=scroll] { overflow-x: auto }
+.ui-virtual-rows { position: relative; min-inline-size: 100%; contain: layout style }
+.ui-virtual-row {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--ui-virtual-row);
+  overflow: clip;
+  white-space: nowrap;
+  contain: strict;
+  outline: none;
+}
+.ui-virtual-list[data-measured] .ui-virtual-row { block-size: auto; white-space: normal; overflow-wrap: anywhere; contain: layout style paint }
+.ui-virtual-list[data-overflow=scroll] .ui-virtual-row { inline-size: max-content; min-inline-size: 100%; contain: layout style paint }
+.ui-virtual-row[data-active] { background: var(--rx-hover) }
+.ui-virtual-row[aria-selected=true] { background: var(--rx-selected) }
+.ui-virtual-row[aria-disabled=true] { color: var(--rx-muted) }
+.ui-virtual-list:focus-visible, .ui-virtual-row:focus-visible { box-shadow: inset 0 0 0 2px var(--ui-ring, var(--ui-accent)) }
+/* A row of a file tree has a thin ring on its box. Some pictures of it show a purer blue than the ring of the rest; which part
+   of the system gives it cannot be told, so the shared colour stands. */
+@media (prefers-contrast: no-preference) { .ui-tree .ui-virtual-row:focus-visible { box-shadow: inset 0 0 0 1px var(--ui-ring, var(--ui-accent)) } }

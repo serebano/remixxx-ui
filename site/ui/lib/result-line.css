@@ -1,0 +1,23 @@
+@import "./spinner.css";
+/* Result line: a mark and one sentence under a field or in a setting row. Passed is a check in a circle, failed the
+   stop sign, working the busy mark. The text keeps the colour of a hint; only the mark has a tone. */
+.ui-result { display: flex; align-items: start; gap: var(--ui-unit); min-inline-size: 0; overflow-wrap: anywhere }
+/* Waiting for its first result it takes no room, and no gap. It is never display: none: a reader announces a change only
+   in a region it already knows. */
+.ui-result:empty { position: absolute }
+.ui-result-mark { flex: none; display: grid; place-items: center; inline-size: 14px; block-size: 1lh }
+.ui-result-text { min-inline-size: 0 }
+.ui-result[data-tone=passed] > .ui-result-mark { color: var(--rx-ok) }
+.ui-result[data-tone=failed] > .ui-result-mark { color: var(--rx-danger) }
+/* Under a field without a hint in that place it is a line of its own, in the type of a hint. */
+.ui-field > .ui-result { color: var(--ui-subtle); font: var(--ui-detail) }
+/* In the place of a hint: both lie in one cell. The hint keeps its room while the result is shown, so nothing
+   under it moves when a result of the same length comes or goes. */
+.ui-under { display: grid; grid-template-columns: minmax(0, 1fr) }
+.rx2 .r-setting-label small.ui-under { display: grid }
+/* A row without a hint that waits: its title stands where the titles of the other rows without a hint stand. */
+.rx2 .r-setting-label small.ui-under[data-wait] { position: absolute }
+.ui-under > .ui-under-text { grid-area: 1 / 1 }
+.ui-under > .ui-result { grid-area: 1 / 1 }
+/* An attribute, not :has(:empty): WebKit 17.4 keeps the hint hidden after the result has gone. */
+.ui-under > .ui-under-text[data-covered] { visibility: hidden }

@@ -1,0 +1,41 @@
+@import "./virtual-list.css";
+@import "./list-foot.css";
+@import "./spinner.css";
+/* Log list. One line per row: time, level sign, part, text, note. It takes a height from the host. */
+.ui-log-list { display: flex; flex-direction: column; gap: var(--ui-gap); block-size: var(--ui-log-list-height, 320px); min-inline-size: 0; container-type: inline-size; color: var(--ui-ink) }
+.ui-log-rows { position: relative; flex: 1 1 0; min-block-size: 0 }
+.ui-log-row { display: flex; align-items: center; gap: var(--ui-gap); block-size: 24px; padding-inline: var(--ui-pad); font: var(--ui-mono); line-height: 24px }
+.ui-log-time { flex: none; min-inline-size: var(--ui-log-time, 8ch); color: var(--ui-subtle) }
+.ui-log-sign { flex: none; display: grid; place-items: center; inline-size: 14px }
+.ui-log-part { flex: none; inline-size: var(--ui-log-part, 9ch); overflow: hidden; text-overflow: ellipsis; color: var(--ui-subtle) }
+.ui-log-text { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre }
+.ui-log-note { flex: none; color: var(--ui-subtle) }
+.ui-log-row[data-level=error] .ui-log-sign { color: var(--rx-danger) }
+.ui-log-row[data-level=warn] .ui-log-sign { color: var(--rx-warn) }
+.ui-virtual-row[aria-selected=true] .ui-log-time, .ui-virtual-row[aria-selected=true] .ui-log-part,
+.ui-virtual-row[aria-selected=true] .ui-log-note { color: var(--ui-ink) }
+/* The row the keyboard is on is marked only while it has the focus: the newest line is not a chosen one. */
+.ui-log-list .ui-virtual-row[data-active]:not(:focus, [aria-selected=true]) { background: transparent }
+.rx2 .r-button.ui-log-fresh[data-tone=outline] { position: absolute; inset-block-end: var(--ui-gap); inset-inline: 0; inline-size: max-content; margin-inline: auto; background: var(--rx-bg); box-shadow: var(--ui-floating) }
+/* It lies over lines of the log: the hover color goes on top of the ground and never replaces it. */
+.rx2 .r-button.ui-log-fresh[data-tone=outline]:hover { background: linear-gradient(var(--ui-faint), var(--ui-faint)), var(--rx-bg); box-shadow: var(--ui-floating) }
+/* Errors in front: a block above the lines. It stays while they scroll or are filtered, takes at most 45% of the height
+   and scrolls by itself. Long texts wrap. */
+.ui-log-errors { flex: 0 1 auto; display: flex; flex-direction: column; min-block-size: 0; max-block-size: 45% }
+/* No lines, as when only the errors are asked for: the block has all the room. */
+.ui-log-errors[data-only] { max-block-size: none }
+.ui-log-errors-title { flex: none; padding: 0 var(--ui-pad) var(--ui-gap); color: var(--ui-secondary); font: var(--ui-detail) }
+.ui-log-error-list { flex: 0 1 auto; min-block-size: 0; overflow: hidden auto; overscroll-behavior: contain; margin: 0; padding: 0; list-style: none }
+.ui-log-error-list:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: -2px }
+.ui-log-error { display: flex; flex-wrap: wrap; align-items: start; gap: var(--ui-gap); padding: var(--ui-gap) var(--ui-pad); border-block-start: 1px solid var(--ui-hairline) }
+.ui-log-error > .ui-log-sign { block-size: 22px; color: var(--rx-danger) }
+.ui-log-error-text { flex: 1 1 200px; display: grid; gap: 2px; min-inline-size: 0 }
+/* Positioned for the word that is only read aloud: it stays in its row. */
+.ui-log-error-what { position: relative; font: var(--ui-mono); white-space: pre-wrap; overflow-wrap: anywhere }
+.ui-log-error-text > small { color: var(--ui-secondary); font: var(--ui-detail); font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+.ui-log-error-text > small:empty { display: none }
+.ui-log-error > .r-button { flex: none; margin-inline-start: auto }
+/* Narrow: the part is left out, and stays in the name of the row. */
+@container (max-width: 419.98px) {
+  .ui-log-part, .ui-log-note { display: none }
+}

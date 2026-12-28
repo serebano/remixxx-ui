@@ -1,0 +1,59 @@
+/* Examples of the entries added since 2.7.0. Loaded with parts-examples.js, when a page that shows one opens.
+   ui.css does not import these entry styles yet, so the examples bring them. */
+@import "./lib/virtual-list.css";
+@import "./lib/wizard.css";
+@import "./lib/pane-group.css";
+@import "./lib/dialog.css";
+@import "./lib/viewer.css";
+@import "./lib/sort-list.css";
+@import "./lib/card-grid.css";
+@import "./lib/page.css";
+@import "./lib/form-field.css";
+@import "./lib/tooltip.css";
+@import "./lib/menu.css";
+@import "./lib/thread.css";
+@import "./lib/diff-lines.css";
+@import "./lib/tree.css";
+@import "./lib/diff.css";
+@import "./lib/code-view.css";
+@import "./lib/code-editor.css";
+@import "./lib/terminal.css";
+@import "./lib/resource-card.css";
+@import "./lib/markdown-view.css";
+@import "./lib/tab-strip.css";
+@import "./lib/status-block.css";
+@import "./lib/progress.css";
+@import "./lib/log-block.css";
+@import "./lib/step-list.css";
+@import "./lib/action-bar.css";
+@import "./lib/spinner.css";
+@import "./lib/fact-list.css";
+@import "./lib/search-picker.css";
+@import "./lib/settings.css";
+@import "./lib/directory.css";
+@import "./lib/date-range.css";
+@import "./lib/time-picker.css";
+@import "./lib/log-list.css";
+@import "./lib/code-check.css";
+@import "./lib/preview.css";
+@import "./lib/segment-bar.css";
+@import "./lib/duo-icon.css";
+@import "./lib/range-slider.css";
+@import "./lib/slider.css";
+@import "./lib/avatar.css";
+@import "./lib/file-drop.css";
+@import "./lib/shade-picker.css";
+@import "./lib/symbol-picker.css";
+@import "./lib/prompt-chips.css";
+@import "./lib/list-foot.css";
+@import "./lib/column-list.css";
+@import "./lib/review.css";
+
+/* The box of a sample. Not the explorer's .sample: that class restyles every h2 inside it, and a wizard has its own heading. */
+.part { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 14px; margin-top: 24px; padding: var(--ui-panel); border: 1px solid var(--ui-stroke); border-radius: 16px }
+.part > h2 { font: var(--ui-label); letter-spacing: -.08px; color: var(--ui-subtle) }
+.part > .r-details { width: 100% }
+@container (max-width: 600px) { .part { padding: 12px } }
+.part-live { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 12px; width: 100% }
+.part-live > :is(div, form) { width: 100% }
+.part-live > p { margin: 0; color: var(--ui-subtle); font: var(--ui-small) }

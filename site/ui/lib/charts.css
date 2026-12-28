@@ -1,0 +1,187 @@
+/* Remixxx chart figures inherit their host's light/dark appearance. A page takes the same colors from .rx2. */
+.rx2, .rc-chart {
+  --rc-blue:var(--rx-link);
+  --rc-green:light-dark(#147d72,#54c9b6);
+  --rc-amber:light-dark(#aa6116,#ecad5b);
+  --rc-purple:light-dark(#7c59ba,#b896f6);
+}
+.rc-chart {
+  container:rc-chart / inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+  margin:0;
+  width:100%;
+  min-width:0;
+  color:var(--rx-text);
+  font:430 var(--rx-label,13px)/1.4 var(--rx-font);
+  font-variant-numeric:tabular-nums;
+  text-align:left;
+}
+.rc-chart * { box-sizing:border-box }
+.rc-chart strong { font-weight:550 }
+.rc-head { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap }
+.rc-reading { display:grid; gap:2px }
+.rc-chart .rc-headline { font-size:22px; font-weight:530; line-height:28px; letter-spacing:-.5px }
+.rc-caption,.rc-day,.rc-scale,.rc-axis,.rc-ramp,.rc-column-name { color:var(--rx-muted); font-size:12px }
+.rc-chart :where(select):not(.z):focus-visible, .rc-chart :where(summary):not(.z):focus-visible, .rc-chart .rc-scroll:focus-visible,
+.rc-chart :where(input):not(.z):focus-visible { outline:2px solid var(--ui-ring, var(--rx-link)); outline-offset:2px }
+.rc-plot { display:grid; gap:10px; grid-template-columns:minmax(0,1fr); min-width:0 }
+.rc-plot svg { display:block; width:100%; height:100%; overflow:visible }
+.rc-plot[data-kind=rings] { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:16px }
+.rc-dial { position:relative; width:148px; max-width:100%; aspect-ratio:1 }
+.rc-plot[data-kind=gauge] { justify-items:center }
+.rc-dial-label {
+  position:absolute;
+  inset:0;
+  display:grid;
+  align-content:center;
+  justify-items:center;
+  color:var(--rx-muted);
+  font-size:12px;
+}
+.rc-dial-label strong { font-size:26px; letter-spacing:-.5px; color:var(--rx-text) }
+.rc-legend { display:grid; gap:10px; min-width:0 }
+.rc-metric { display:flex; gap:8px; align-items:center; justify-content:space-between; font-size:12px }
+.rc-plot[data-kind=rings] .rc-legend { flex:1; min-width:min(146px,100%); max-width:270px }
+.rc-key,.rc-readout { display:flex; align-items:center; gap:5px }
+.rc-readout { justify-content:center; font-size:12px; color:var(--rx-muted); flex-wrap:wrap; gap:6px 14px }
+.rc-dot { display:inline-block; width:8px; height:8px; border-radius:50%; flex:none }
+.rc-graph { display:grid; direction:ltr; grid-template-columns:auto minmax(0,1fr); align-items:stretch; gap:10px; margin:8px 6px 24px 0 }
+.rc-frame { position:relative; height:clamp(116px,36cqi,175px); min-width:0 }
+.rc-graph .rc-frame svg { position:absolute; inset:0 }
+.rc-scale,.rc-axis { display:flex; justify-content:space-between; font-size:11px; line-height:14px }
+.rc-scale { flex-direction:column; text-align:right; margin-block:-7px }
+.rc-axis { position:absolute; inset:calc(100% + 8px) 0 auto; gap:4px }
+.rc-tick { position:absolute; transform:translateX(-50%); max-width:30%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.rc-axis[data-flow] { position:relative; inset:auto; grid-column:2; min-height:14px }
+.rc-graph:has(> .rc-axis[data-flow]) { row-gap:8px; margin-bottom:2px }
+.rc-tick[data-edge] { position:static; transform:none; overflow:visible; white-space:normal; overflow-wrap:anywhere }
+.rc-tick[data-edge=end] { margin-left:auto; text-align:right }
+.rc-cursor {
+  position:absolute;
+  width:100%;
+  inset:0;
+  margin:0;
+  padding:0;
+  opacity:0;
+  pointer-events:none;
+}
+.rc-frame[data-read] { cursor:crosshair; touch-action:pan-y }
+.rc-frame:has(.rc-cursor:focus-visible) { outline:2px solid var(--ui-ring, var(--rx-link)); outline-offset:5px }
+.rc-marker,.rc-point { position:absolute; width:8px; height:8px; border-radius:50%; transform:translate(-50%,-50%); background:var(--rc-blue) }
+.rc-marker { box-shadow:0 0 0 2px var(--rx-bg) }
+.rc-point { opacity:.8 }
+.rc-axis > .rc-tick { max-width:none }
+.rc-axis > .rc-tick[data-end] { transform:translateX(-100%) }
+/* One reading for the plots of chart-plots.js: the marks lie on a grid, and so do the sign on the chosen one and its tooltip. */
+.rc-read { position:relative; display:grid; isolation:isolate; min-width:0; border-radius:4px; touch-action:pan-y }
+.rc-read:focus-visible { outline:2px solid var(--ui-ring, var(--rx-link)); outline-offset:5px }
+.rc-on { position:absolute; inset:-2px; border:2px solid var(--rx-text); border-radius:5px; pointer-events:none }
+.rc-tip {
+  position:absolute; z-index:1; top:calc(100% + 6px); inset-inline-start:0; display:grid; width:max-content; max-width:100%; padding:8px 10px;
+  border:1px solid var(--rx-border); border-radius:10px; background:var(--rx-panel); color:var(--rx-text); box-shadow:var(--ui-floating);
+  font-size:12px; overflow-wrap:anywhere; text-align:start; pointer-events:none;
+}
+.rc-tip[data-side^=above] { top:auto; bottom:calc(100% + 6px) }
+.rc-tip[data-side$=end] { inset-inline:auto 0 }
+.rc-bars { grid-template-columns:fit-content(45%) minmax(0,1fr) max-content; gap:10px; font-size:12px; align-items:center }
+.rc-bars > .rc-on { inset:-5px 0; z-index:-1; border:0; background:var(--rx-hover) }
+.rc-name { overflow-wrap:anywhere }
+.rc-value { text-align:end }
+.rc-share { color:var(--rx-muted) }
+.rc-track { height:10px; border-radius:4px; background:var(--rx-panel); overflow:hidden }
+.rc-fill { display:block; border-radius:inherit; height:100%; background:var(--rc-blue) }
+.rc-matrix { grid-template-rows:auto; grid-auto-rows:clamp(15px,4cqi,24px); gap:3px }
+.rc-day { align-self:center; padding-inline-end:4px; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.rc-column-name { min-width:0; padding-bottom:7px; white-space:nowrap }
+.rc-column-name[data-end] { text-align:end }
+.rc-column-name[data-each] { font-size:11px; text-align:center }
+.rc-column-name[data-less] { display:none }
+.rc-cell { display:grid; place-items:center; border-radius:3px; background:color-mix(in srgb, var(--rc-blue) var(--rc-intensity), var(--rx-panel)) }
+.rc-number { font-size:11px; line-height:1; pointer-events:none }
+/* In the middle of the scale only plain black reaches a contrast of 4.5, in light and in dark. */
+.rc-cell[data-deep=half] { color:#000 }
+.rc-cell[data-deep=full] { color:var(--rx-bg) }
+.rc-columns { position:absolute; inset:0; border-radius:0 }
+.rc-column { display:flex; align-items:flex-end; height:100%; min-width:0; padding-inline:min(1px,8%) }
+.rc-column > span { flex:1; border-radius:4px 4px 0 0; background:var(--rc-blue); opacity:.94 }
+.rc-columns > .rc-on { inset:0; z-index:-1; border:0; border-radius:4px; background:var(--rx-hover) }
+.rc-tip[data-side^=inside] { top:0; margin-inline:6px; max-width:calc(100% - 12px) }
+.rc-ramp { display:flex; justify-content:flex-end; align-items:center; gap:3px; font-size:11px }
+.rc-ramp .rc-cell { width:12px; height:12px }
+.rc-steps { grid-template-columns:minmax(0,1.35fr) minmax(min-content,1fr); grid-auto-rows:minmax(39.5px,auto); column-gap:14px }
+/* Over its row and not in it: WebKit would give the row the height of the picture. */
+.rc-steps > svg { position:absolute; inset:0 }
+.rc-steps > .rc-on { inset:0 0 3px; z-index:-1; border:0; background:var(--rx-hover) }
+/* The name takes a line of its own where it has no room beside its numbers. */
+.rc-steps > .rc-metric { flex-wrap:wrap; align-content:center; gap:0 8px; min-width:130px }
+/* A number stays whole: the drawing gives way to it, and its unit may take the next line. */
+.rc-amount { display:flex; align-items:center; gap:8px; margin-inline-start:auto; text-align:end }
+.rc-steps .rc-share { flex:none; min-width:4ch }
+.rc-plot[data-kind=radar] svg { height:190px }
+.rc-plot[data-kind=sankey] { grid-template-columns:46px minmax(0,1fr) 46px; grid-template-rows:160px; gap:7px }
+.rc-flow-labels { position:relative; font-size:12px }
+.rc-flow-labels:first-child { text-align:right }
+.rc-flow-label { position:absolute; width:100%; display:grid; transform:translateY(-50%); font-size:11px; color:var(--rx-muted) }
+.rc-flow-label strong { color:var(--rx-text); font-size:12px }
+.rc-plot[data-kind=stages] .rc-scale { margin-block:0; justify-content:space-around }
+.rc-details { font-size:12px; width:100%; min-width:0 }
+.rc-details > summary { width:max-content; color:var(--rx-muted); cursor:pointer; padding-block:3px; user-select:none; -webkit-user-select: none }
+.rc-details > summary:hover { color:var(--rx-text) }
+.rc-scroll { max-height:186px; margin-top:6px; overflow:auto; overscroll-behavior:contain }
+.rc-chart .rc-table { border-collapse:collapse; width:100%; white-space:nowrap; font:inherit }
+.rc-chart .rc-table th, .rc-chart .rc-table td { border:0; border-bottom:1px solid var(--rx-border); padding:6px; font-weight:430; text-align:right }
+.rc-chart .rc-table thead th { color:var(--rx-muted); position:sticky; top:0; background:var(--rx-bg); font-weight:510 }
+.rc-chart .rc-table th:first-child { text-align:left }
+@container rc-chart (max-width:310px) {
+  .rc-head { flex-direction:column-reverse }
+  .rc-plot[data-kind=rings] { gap:10px }
+  .rc-plot[data-kind=rings] .rc-dial { width:100px }
+  .rc-plot[data-kind=rings] .rc-legend { min-width:min(110px,100%) }
+  .rc-plot[data-kind=rings] .rc-metric { flex-direction:column; align-items:flex-start; gap:0 }
+  .rc-plot[data-kind=rings] .rc-metric strong { margin-left:13px }
+  .rc-matrix { gap:2px }
+}
+
+/* Independently sampled lines share the chart's frame, marks and table. */
+.rc-chart[data-component=SparseLines] { gap:10px }
+.rc-chart[data-component=SparseLines] .rc-key { min-width:0; overflow-wrap:anywhere }
+.rc-pending {
+  display:grid;
+  place-items:center;
+  text-align:center;
+  height:clamp(116px,36cqi,175px);
+  color:var(--rx-muted);
+}
+.rc-plot[data-kind=sparse] .rc-graph { grid-template-columns:minmax(0,auto) minmax(0,1fr) }
+.rc-plot[data-kind=sparse] .rc-graph:has(.rc-frame + .rc-scale) {
+  grid-template-columns:minmax(0,auto) minmax(0,1fr) minmax(0,auto);
+}
+.rc-plot[data-kind=sparse] .rc-frame + .rc-scale { text-align:left }
+.rc-plot[data-kind=sparse] :is(.rc-axis,.rc-scale) span {
+  max-width:72px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.rc-plot[data-kind=sparse] .rc-axis span { max-width:48% }
+@container rc-chart (max-width:310px) {
+  .rc-plot[data-kind=sparse] .rc-graph { gap:6px }
+  .rc-plot[data-kind=sparse] .rc-scale span { max-width:52px }
+}
+/* Names of columns and numbers in cells stand only where all of them have room. The tooltip and the table have them always. */
+@container rc-chart (max-width:310px) { .rc-chart [data-room] { display:none } .rc-column-name[data-less] { display:block } }
+@container rc-chart (max-width:480px) { .rc-chart [data-room=m], .rc-chart [data-room=l], .rc-chart [data-room=xl] { display:none } .rc-column-name:is([data-less=m],[data-less=l],[data-less=xl]) { display:block } }
+@container rc-chart (max-width:640px) { .rc-chart [data-room=l], .rc-chart [data-room=xl] { display:none } .rc-column-name:is([data-less=l],[data-less=xl]) { display:block } }
+@container rc-chart (max-width:900px) { .rc-chart [data-room=xl] { display:none } .rc-column-name[data-less=xl] { display:block } }
+/* The system takes every background away here. Marks keep a color of the system and get an edge. */
+@media (forced-colors: active) {
+  .rc-chart { --rc-blue:Highlight; --rc-green:CanvasText; --rc-amber:GrayText; --rc-purple:LinkText; --rx-panel:Canvas }
+  .rc-dot, .rc-marker, .rc-point, .rc-fill, .rc-cell, .rc-column > span { forced-color-adjust:none }
+  .rc-track, .rc-cell { outline:1px solid GrayText; outline-offset:-1px }
+  .rc-column > span { outline:1px solid CanvasText; outline-offset:-1px }
+  .rc-number { padding:1px 2px; border-radius:2px; background:Canvas; color:CanvasText }
+  .rc-bars > .rc-on, .rc-steps > .rc-on, .rc-columns > .rc-on { outline:1px solid Highlight }
+  .rc-steps polygon { stroke:CanvasText; vector-effect:non-scaling-stroke }
+}

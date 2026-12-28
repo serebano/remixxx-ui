@@ -1,0 +1,168 @@
+@import "./action-bar.css";
+@import "./fact-list.css";
+@import "./form-field.css";
+@import "./menu.css";
+@import "./page.css";
+@import "./segment-bar.css";
+@import "./step-list.css";
+/* Review desk: a bar with the filters, the items as a list with the current one beside it or as cards, the decisions of
+   each, Undo at the lower edge. The parts inside keep their own styles; this places them. It fills its container and
+   scrolls inside. The inset at its sides is the one of every page, --ui-pad, for each host. */
+/* In a low window the desk scrolls. Where the list empties, WebKit would follow what stood under it, and push the text that is being written out of view. */
+.ui-desk { overflow-anchor: none }
+.ui-desk { container: ui-desk / inline-size; position: relative; display: flex; flex: 1; flex-direction: column; min-inline-size: 0; min-block-size: 0; overflow: auto; outline: none; color: var(--ui-ink); font: var(--ui-text) }
+.ui-desk-frame { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; min-block-size: 210px }
+.ui-desk[data-layout=list] > .ui-desk-frame { display: grid; grid-template-columns: 321px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) }
+.ui-desk-rail, .ui-desk-detail { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0 }
+.ui-desk-rail { border-inline-end: 1px solid var(--ui-stroke) }
+.ui-desk-before { display: flex; flex: none; flex-direction: column; gap: 8px; padding: 8px var(--ui-pad); overflow-wrap: anywhere }
+.ui-desk-menu { display: contents }
+
+/* The head: one control bar of 32, the filters take the room that is left. Filters that do not fit are a menu button. */
+.ui-desk-head { display: flex; flex: none; flex-direction: column; gap: 8px; padding: 18px var(--ui-pad) 8px }
+.rx2 .ui-desk-bar { flex-wrap: nowrap }
+.ui-desk-filter { position: relative; display: flex; flex: 1 1 0; min-inline-size: 0 }
+.rx2 .ui-desk-filter > .ui-segment-bar { flex: none; flex-wrap: nowrap; max-inline-size: none }
+/* The bar that does not fit is only measured. It hangs over at the start side, where nothing can be scrolled to. */
+.rx2 .ui-desk-filter[data-menu] > .ui-segment-bar { position: absolute; inset-inline-end: 0; inline-size: max-content; visibility: hidden; pointer-events: none }
+.rx2 .ui-desk-pick { justify-content: space-between; inline-size: 100%; min-inline-size: 0 }
+.ui-desk-pick > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-desk-hint { margin: 0; color: var(--ui-subtle); font: var(--ui-small) }
+.ui-desk-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-inline-size: 0 }
+.ui-desk-all { display: inline-flex; align-items: center; gap: 8px; min-block-size: 24px; font: var(--ui-small) }
+/* The box of a card is 16, its target 24. */
+.ui-desk-box { display: grid; flex: none; place-items: center; inline-size: 24px; block-size: 24px; margin: -4px }
+.ui-desk-quiet { color: var(--ui-subtle); font: var(--ui-small) }
+.ui-desk-keys { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ui-subtle); font: var(--ui-small) }
+
+/* The list and the current item. */
+.ui-desk-items, .ui-desk-scroll { flex: 1; min-block-size: 0; overflow: auto; padding: 4px var(--ui-pad) }
+/* A row: the picture or a glyph, the title over its line, the age over the mark of its kind. The current one and the
+   marked ones have the accent. */
+.ui-items.ui-desk-list[data-kind][data-size] { --ui-item-row: 60px; --ui-item-pad: 10px; --ui-item-gap: 12px; --ui-item-lead: 30px; --ui-item-lead-gap: 12px; --ui-item-rule: transparent }
+.ui-items.ui-desk-list[data-kind][data-size] > .ui-items-list > .ui-item:not(:first-child) { padding-block-start: 0 }
+.ui-items.ui-desk-list[data-kind][data-size] .ui-item-title { font: var(--ui-label) }
+.ui-items.ui-desk-list[data-kind][data-size] .ui-item-meta { display: block; margin-block-start: 3px; color: var(--ui-subtle); font: var(--ui-small); text-overflow: ellipsis }
+.ui-desk-list .ui-item-row[data-current]:not(.z) { background: color-mix(in srgb, var(--ui-accent) 22%, transparent) }
+/* A marked row is lighter than the current one, so the two are never taken for each other; the current one keeps its colour when it is marked. */
+.ui-desk-list .ui-item-row[data-selected]:not([data-current]) { background: color-mix(in srgb, var(--ui-accent) 10%, transparent) }
+/* The colour of the button over the row covers nothing in the dark. */
+.ui-items.ui-desk-list .ui-item-row[data-current] { --ui-item-on: transparent }
+.ui-desk-list .ui-item-lead { place-items: center start }
+.ui-items.ui-desk-list[data-kind] .ui-item-lead > svg { inline-size: 16px; block-size: 16px; padding: 0; border: 0; border-radius: 0 }
+.ui-items.ui-desk-list .ui-item-lead > img { inline-size: 30px; block-size: 40px; border: 0; border-radius: 6px }
+/* A glyph has no corner to spare: on a marked row it makes room for the box. */
+/* An attribute and not :has(): with a thousand cards on the page these two rules cost WebKit 17.4 a second at Select all, though they match no card. */
+.ui-items.ui-desk-list .ui-item-row[data-selected] .ui-item-lead > svg { transform: translate(14px, 4px) }
+.ui-items.ui-desk-list .ui-item-row[data-selected]:dir(rtl) .ui-item-lead > svg { transform: translate(-14px, 4px) }
+.ui-desk-thumb { display: grid; place-items: center; inline-size: 30px; block-size: 40px; border-radius: 6px; background: var(--ui-faint); color: var(--ui-tertiary) }
+.ui-desk-list .ui-item-status { justify-items: end; gap: 3px; min-inline-size: 0; color: var(--ui-ink) }
+.ui-desk-list .ui-item-status > .rd-status { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+/* The box lies over the first corner of the picture. It shows with the pointer on the row or with the focus, and always on a marked row. Its target is 24 by 24;
+   the rest of the picture belongs to the row and opens it. */
+.ui-desk-list .ui-item-check:has(> input:not([aria-label])) { display: none }
+.ui-items.ui-desk-list .ui-item-row > .ui-item-check:not(.z) { z-index: 1; inset-block: 4px auto; inset-inline: 4px auto; place-items: center; inline-size: 24px; block-size: 24px; padding: 0; opacity: 0 }
+.ui-items.ui-desk-list .ui-item-row:hover > .ui-item-check:not(.z) { opacity: 1 }
+.ui-items.ui-desk-list .ui-item-row > .ui-item-check:has(> input:is(:focus-visible, :checked)):not(.z) { opacity: 1 }
+@media (hover: none) { .ui-items.ui-desk-list .ui-item-row > .ui-item-check:not(.z) { opacity: 1 } }
+.ui-desk-list .ui-item-check > input { border-radius: 3px; box-shadow: 0 0 0 2px var(--ui-top) }
+.ui-desk-list .ui-item-check > input[aria-disabled=true] { opacity: .4 }
+.ui-desk-pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; max-inline-size: 900px; padding-block: 24px }
+.ui-desk-copy { display: flex; flex: 1 1 280px; flex-direction: column; align-items: flex-start; gap: 14px; min-inline-size: 0; overflow-wrap: anywhere }
+.ui-desk-copy:only-child { max-inline-size: 560px }
+.ui-desk-copy > .ui-desk-write, .ui-desk-copy > .ui-desk-checks, .ui-desk-copy > .ui-facts { box-sizing: border-box; inline-size: 100% }
+.ui-desk-title { margin: 0; font: var(--ui-section) }
+.ui-desk-body { white-space: pre-wrap; -webkit-user-select: text; user-select: text }
+.ui-desk-copy > .ui-facts { -webkit-user-select: text; user-select: text }
+.ui-desk-media { display: grid; gap: 6px; inline-size: min(250px, 100%) }
+.rx2 .ui-desk-media > .rd-picture { min-height: 180px }
+.rx2 .ui-desk-media > .rd-picture > img { block-size: auto; max-height: 444px }
+.ui-desk-checks > .ui-steps { margin-block-start: 8px }
+.ui-desk-empty { display: grid; flex: 1; place-content: center; min-inline-size: 0; padding: 24px var(--ui-pad) }
+.ui-desk-foot > .ui-desk-keys { flex: none; flex-wrap: nowrap }
+.ui-desk .ui-action > .rd-key { flex: none }
+.ui-desk-foot { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px var(--ui-pad); border-block-start: 1px solid var(--ui-stroke) }
+.ui-desk-marks { flex: 1 0 100% }
+.ui-desk-actions:not(.z) { flex: 1; padding-block: 0; border: 0 }
+/* The item that stops the marked ones, to go to. Its target is 24 high. It has the colour of a link: the accent is too light for text on a light page. */
+.ui-desk-link { margin: 0; padding: 4px 0; border: 0; border-radius: 4px; background: none; color: var(--ui-link, var(--rx-link)); font: inherit; text-align: start; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; cursor: pointer }
+.ui-desk-link:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 2px }
+
+/* Cards: as many columns of 430 as fit. A card out of view is not laid out. */
+.ui-desk-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(430px, 100%), 1fr)); align-content: start; gap: 12px; margin: 0; padding: 8px 0; list-style: none }
+.rx2 .ui-desk-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; overflow-wrap: anywhere; content-visibility: auto; contain-intrinsic-size: auto 300px }
+.rx2 .ui-desk-card[data-current] { border-color: var(--ui-accent) }
+.rx2 .ui-desk-card[data-wait] { min-block-size: 180px; background: var(--ui-faint) }
+.rx2 .ui-desk-card:focus { outline: none }
+.rx2 .ui-desk-card:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 2px }
+.ui-desk-card .r-check[aria-disabled=true] { opacity: .4 }
+.ui-desk-card > .ui-desk-title { font: var(--ui-label) }
+.ui-desk-card > .ui-desk-pair { gap: 12px; padding: 0 }
+.ui-desk-card .ui-desk-media { inline-size: 112px }
+/* The first line of a card is as high as a mark in it, 22, with or without one: the titles of all cards in a row stand on one line. */
+.ui-desk-card > .ui-desk-line { min-block-size: 22px }
+/* A marked card has the colour of a marked row, over the surface of the card. */
+.rx2 .ui-desk-card[data-marked] { background-image: linear-gradient(color-mix(in srgb, var(--ui-accent) 10%, transparent) 0 0) }
+.rx2 .ui-desk-card .rd-picture { min-height: 150px }
+.rx2 .ui-desk-card .rd-picture > img { max-height: 199px }
+.ui-desk-card .ui-desk-copy { flex-basis: 210px; gap: 8px }
+.ui-desk-card > .ui-desk-actions { flex: none; margin-block-start: auto }
+/* The marked cards share one bar under the cards. Where both fit it covers none, and marking moves none: the cards end above the
+   bar, and the room after the last card is smaller by the height of the bar, which is the height of both (100cqb) without that of
+   the cards alone (100%). No card stands in a container that changes its height: WebKit would style every card again. */
+/* In a low window the desk scrolls, and the bar stays at its lower edge. */
+.ui-desk[data-layout=cards] > .ui-desk-frame { flex: 1 0 auto }
+.ui-desk-work { container: ui-desk-work / size; display: flex; flex: 1 0 320px; flex-direction: column; min-inline-size: 0 }
+.ui-desk-work > .ui-desk-items { padding-block-end: 0 }
+.ui-desk-work > .ui-desk-picked { position: sticky; z-index: 1; inset-block-end: 0; box-sizing: border-box; max-block-size: 100cqb; overflow: auto; background: var(--ui-actions-surface, var(--rx-bg)) }
+/* With the text it is higher than a very low window: it stands still then, and the desk scrolls to it. */
+.ui-desk-work > .ui-desk-writes { position: static }
+.ui-desk-picked > .ui-desk-write { inline-size: min(560px, 100%); margin-inline-start: auto }
+/* 4 is the padding of the cards at their upper edge. */
+.ui-desk-work > .ui-desk-items::after { content: ''; display: block; block-size: max(12px, 164px - 100cqb + 100%) }
+/* In one line with its buttons where there is room. */
+.ui-desk-picked > .ui-desk-marks { flex: 1 1 300px }
+.ui-desk-picked > .ui-desk-actions:not(.z) { flex: 0 1 auto; margin-inline-start: auto }
+/* The letters act on the marked cards only from one of them. On another card their caps go, and the buttons keep their size. */
+.ui-desk-keyless .rd-key { visibility: hidden }
+/* One decision at a time: while one runs the buttons of the other cards wait. */
+.ui-desk[data-running] .ui-desk-card:not([data-busy], [data-far]) > .ui-desk-actions { opacity: .5; pointer-events: none }
+
+/* Undo: a bar at the lower edge, in the middle of a place of its own. The place always has the same height, two lines of text, so
+   nothing over it moves when the bar comes, goes or says something longer: a second press never lands on another button. */
+.ui-desk-tray { display: grid; flex: none; place-items: center; box-sizing: border-box; block-size: 60px; padding-inline: var(--ui-pad); overflow: hidden }
+.ui-desk-undo { display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; padding-block: 5px; padding-inline: 16px 5px; border: 1px solid var(--ui-stroke); border-radius: 26px; background: var(--ui-top) }
+.ui-desk-undo-text { display: flex; flex-wrap: wrap; gap: 0 8px; min-inline-size: 0; max-block-size: 40px; overflow: auto; font: var(--ui-text); line-height: 20px; overflow-wrap: anywhere }
+.ui-desk-bad { color: var(--rx-danger) }
+
+/* Without the colours of the page, and where more contrast is asked for, a line shows the current row. A marked one has its box. */
+@media (forced-colors: active) { .ui-desk-list .ui-item-row[data-current] { outline: 2px solid Highlight; outline-offset: -2px } }
+@media (forced-colors: active) { .rx2 .ui-desk-card[data-current] { border-color: Highlight; outline: 2px solid Highlight; outline-offset: -2px } }
+@media (prefers-contrast: more) { .ui-desk-list .ui-item-row[data-current] { outline: 1px solid var(--ui-link); outline-offset: -1px } }
+
+@container ui-desk (max-width: 920px) {
+  .ui-desk-foot > .ui-desk-keys { display: none }
+  .ui-desk .ui-action > .rd-key { display: none }
+}
+@container ui-desk (max-width: 690px) {
+  .ui-desk[data-layout=list] > .ui-desk-frame { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(160px, 38%) minmax(240px, 1fr); min-block-size: 420px }
+  .ui-desk-rail { border-inline-end: 0; border-block-end: 1px solid var(--ui-stroke); overflow: auto }
+  .ui-desk-rail > .ui-desk-items { min-block-size: 64px }
+  .ui-desk-list .ui-item-status { max-inline-size: 32cqi }
+  .ui-desk-head, .ui-desk-foot { padding: 8px var(--ui-pad) }
+  .ui-desk-pair { padding-block: 12px }
+  /* The buttons say how many are marked. */
+  .ui-desk-marks > .rd-status:not(:only-child) { display: none }
+  /* No key hints at all: who holds a small window with a finger has no keys. */
+  .ui-desk-head .ui-desk-keys { display: none }
+  /* The buttons for several marked items have long words and do not fit in one line: one under the other, each as wide as the bar,
+     the main one last. What stops them, with its link, has the line before them. */
+  .ui-desk-foot > .ui-desk-many:not(.z) { flex: 1 1 100%; margin-inline-start: 0 }
+  .ui-desk-many > .ui-actions-end { flex: 1 1 100%; flex-direction: column; flex-wrap: nowrap; align-items: stretch; margin-inline-start: 0 }
+  .ui-desk-work > .ui-desk-items::after { block-size: max(12px, 224px - 100cqb + 100%) }
+}
+/* A new current item and the Undo bar come in with opacity and transform only. */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-desk-scroll > .ui-desk-pair, .ui-desk-undo { animation: ui-desk-in var(--ui-motion) var(--ui-ease) }
+}
+@keyframes ui-desk-in { from { opacity: 0; transform: translateY(4px) } }

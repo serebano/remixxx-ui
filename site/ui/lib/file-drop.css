@@ -1,0 +1,32 @@
+/* File drop: a framed place with a sentence, a button and what the host says under them. Every rule weighs nothing
+   or one class, so one class of the host wins. */
+:where(.ui-file-drop) {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 12px; box-sizing: border-box; min-inline-size: 0; min-block-size: 104px; padding: 16px;
+  border: 1px solid var(--ui-hairline); border-radius: 10px; color: var(--ui-tertiary); font: var(--ui-small); text-align: center; overflow-wrap: anywhere;
+}
+:where(.ui-file-drop-text) :where(strong) { color: var(--ui-ink); font-weight: inherit }
+/* The button is a pill of 24 on the fill of a segment. */
+.ui-file-drop > .r-button { min-block-size: 24px; padding: 3px 10px 3px 8px; border-radius: 12px; background: var(--ui-segment); font: var(--ui-small) }
+:where(.ui-file-drop-hint) { font: var(--ui-detail) }
+:where(.ui-file-drop-status) { color: var(--ui-secondary) }
+:where(.ui-file-drop-error) { color: var(--rx-danger) }
+/* Empty, they take no room but stay in the tree of speech, so that their first words are told. */
+:where(.ui-file-drop-status:empty) { position: absolute }
+:where(.ui-file-drop-error:empty) { position: absolute }
+:where(.ui-file-drop[data-invalid]) { border-color: var(--rx-danger) }
+:where(.ui-file-drop[data-disabled] > .ui-file-drop-text) { opacity: .4 }
+:where(.ui-file-drop[data-disabled] > .ui-file-drop-hint) { opacity: .4 }
+/* A file is held over it: the edge of a field in focus and a faint blue, which fades in. */
+:where(.ui-file-drop)::before { content: ""; position: absolute; inset: -1px; border: 1px solid var(--ui-blue); border-radius: inherit; background: color-mix(in srgb, var(--ui-blue) 8%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--ui-motion-fast) }
+:where(.ui-file-drop[data-over])::before { opacity: 1 }
+@media (prefers-reduced-motion: reduce) { :where(.ui-file-drop)::before { transition: none } }
+@media (pointer: coarse) { .ui-file-drop > .r-button { min-block-size: 44px; padding-inline: 16px; border-radius: 22px } }
+@media (prefers-contrast: more) {
+  :where(.ui-file-drop) { border-color: var(--ui-ink); color: var(--ui-ink) }
+  :where(.ui-file-drop)::before { border-width: 2px }
+}
+@media (forced-colors: active) {
+  :where(.ui-file-drop) { border-color: CanvasText }
+  :where(.ui-file-drop)::before { border: 2px solid Highlight; background: none }
+  :where(.ui-file-drop[data-invalid]) { border-style: dashed }
+}

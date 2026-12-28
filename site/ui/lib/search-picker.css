@@ -1,0 +1,50 @@
+@import "./spinner.css";
+@import "./menu.css";
+/* Search picker: the field, a caption, the rows found, then the commands under a hairline. The rows scroll, the field
+   and the commands stay. Needs ui.css for the tokens and for the field. */
+.ui-picker { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-unit); min-inline-size: 0; color: var(--ui-ink); font: var(--ui-row-text) }
+.ui-picker-find { position: relative; display: grid }
+.rx2 .ui-picker-field { box-sizing: border-box; inline-size: 100%; block-size: max(var(--ui-control), var(--ui-field)) }
+.ui-picker-find > .ui-spin { position: absolute; inset-block: 0; inset-inline-end: var(--ui-gap); color: var(--ui-subtle); pointer-events: none }
+.ui-picker-find:has(> .ui-spin) > .ui-picker-field { padding-inline-end: calc(var(--ui-gap) * 2 + 14px) }
+.ui-picker-list { display: grid; grid-template-columns: minmax(0, 1fr) }
+.ui-picker-found { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ui-row-gap); max-block-size: calc(8.5 * (var(--ui-row) + var(--ui-row-gap))); overflow-y: auto; overscroll-behavior: contain }
+.ui-picker-caption { padding: var(--ui-unit) var(--ui-gap); color: var(--ui-subtle); font: var(--ui-detail); overflow-wrap: anywhere }
+.ui-picker-commands { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-row-gap); margin-block-start: var(--ui-unit); padding-block-start: var(--ui-unit); border-block-start: 1px solid var(--ui-hairline) }
+.ui-picker-row {
+  display: flex; align-items: center; gap: var(--ui-gap); box-sizing: border-box; min-block-size: var(--ui-row); padding-inline: var(--ui-gap);
+  border-radius: var(--ui-radius); white-space: nowrap; cursor: default; user-select: none; -webkit-user-select: none;
+}
+.ui-picker-row > svg { color: var(--ui-subtle) }
+.ui-picker-text > span { color: var(--ui-subtle) }
+.ui-picker-text { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis }
+.ui-picker-check { display: grid; flex: none; color: var(--ui-subtle) }
+.ui-picker-row[data-active] { background: var(--ui-row-on) }
+.ui-picker-row[aria-disabled=true] { color: var(--ui-disabled) }
+/* Focus stays in the field. The row a key moved to carries the ring, until the pointer moves again. */
+.ui-picker[data-keys] .ui-picker-row[data-active] { outline: 2px solid var(--rx-link); outline-offset: -2px }
+@media (prefers-contrast: more) { .ui-picker-row[data-active] { outline: 2px solid var(--rx-link); outline-offset: -2px } }
+@media (forced-colors: active) { .ui-picker-row[data-active] { outline: 2px solid Highlight; outline-offset: -2px } }
+/* The look of a menu: menu.css draws the field, the rows and the line. Here is only what a list in a pop-up needs to stand as they do. */
+.ui-picker[data-look=menu] { display: flex; flex-direction: column; max-block-size: 100%; gap: 0; font: var(--ui-small) }
+.ui-picker[data-look=menu] .ui-picker-row { gap: var(--ui-menu-item-gap); min-block-size: var(--ui-menu-item); padding-inline: var(--ui-menu-item-pad); border-radius: var(--ui-menu-item-radius) }
+.ui-picker[data-look=menu] .ui-picker-text > span { color: var(--ui-tertiary) }
+/* The heading over the rows: 28 high, as captured, also when the rows below it scroll: the grid would squeeze it otherwise. */
+.ui-picker[data-look=menu] .ui-picker-caption { block-size: auto; min-block-size: 28px; padding: 8px var(--ui-menu-item-pad) 4px; line-height: 16px; color: var(--ui-tertiary) }
+.ui-picker[data-look=menu] > .ui-menu-search { flex: none }
+/* In a pop-up of a fixed height the rows scroll. */
+.ui-picker[data-look=menu] > .ui-picker-list { display: flex; flex-direction: column; min-block-size: 0 }
+.ui-picker[data-look=menu] > .ui-picker-list > :not(.ui-picker-found) { flex: none }
+.ui-picker[data-look=menu] .ui-picker-found { gap: 0; max-block-size: calc(12.5 * var(--ui-menu-item)) }
+.ui-picker[data-look=menu] .ui-picker-commands { gap: 0; margin: 0; padding: 0; border: 0 }
+/* A row that cannot be chosen is pale as a whole: its icon, its name and the words after it. */
+.ui-picker[data-look=menu] .ui-picker-row[aria-disabled=true] { opacity: .5; color: inherit }
+.ui-picker[data-look=menu] .ui-picker-row > svg { color: var(--ui-menu-icon) }
+@media (prefers-contrast: more) { .ui-picker[data-look=menu] .ui-picker-row[aria-disabled=true] { opacity: .75 } }
+@media (forced-colors: active) { .ui-picker[data-look=menu] .ui-picker-row[aria-disabled=true] { opacity: 1; color: GrayText } }
+.ui-picker[data-look=menu] .ui-picker-check { color: inherit }
+.ui-picker[data-look=menu] .ui-picker-row[data-active] { background: var(--ui-menu-on) }
+.rs-card[data-plain]:has(> .ui-picker[data-look=menu]) {
+  padding: var(--ui-menu-pad); border: 0; border-radius: var(--ui-menu-radius); background: var(--ui-menu-surface); box-shadow: var(--ui-menu-shadow);
+  -webkit-backdrop-filter: var(--ui-solid-none, blur(var(--ui-menu-blur))); backdrop-filter: var(--ui-solid-none, blur(var(--ui-menu-blur)));
+}

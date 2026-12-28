@@ -1,0 +1,157 @@
+/* Directory: a page of things to browse and open. The page is the scrolling region with one centered column:
+   768 wide for lists, 720 for one entry. Measures are those of the reference at 1728 by 1024. */
+.ui-dir-page { flex: 1; min-block-size: 0; min-inline-size: 0; overflow: hidden auto; scrollbar-gutter: stable; container: ui-dir / inline-size; justify-self: stretch; color: var(--ui-ink); font: 400 14px/20px var(--ui-font) }
+.ui-dir-page:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: -2px }
+.ui-dir-column { box-sizing: content-box; max-inline-size: 768px; margin-inline: auto; padding: 28px 24px 48px }
+/* What scrolls on the page of one entry fades out under the edge, over 40: the flat colour of the page under a mask. It is there
+   before the page scrolls. The ring of the focus stays whole. */
+.ui-dir-page[data-width=narrow]::before {
+  content: ""; display: block; position: sticky; z-index: 1; inset-block-start: 0; block-size: 40px; margin-block-end: -40px; background: var(--ui-solid-none, var(--rx-bg)); pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000000d1, #0000001f 60%, #0000); mask-image: linear-gradient(#000000d1, #0000001f 60%, #0000);
+}
+@media (prefers-contrast: more) { .ui-dir-page[data-width=narrow]::before { content: none } }
+@media (forced-colors: active) { .ui-dir-page[data-width=narrow]::before { content: none } }
+/* A control that takes the focus stops clear of the fade. */
+.ui-dir-page[data-width=narrow] { scroll-padding-block-start: 40px }
+.ui-dir-page[data-width=narrow]:focus-visible::before { clip-path: inset(2px 2px 0) }
+.ui-dir-page[data-width=narrow] > .ui-dir-column { max-inline-size: 720px; padding-block: 20px }
+
+/* The head: a picture, the name with one line under it, and the buttons at its end. */
+.ui-dir-head { display: flex; align-items: center; gap: 12px; min-block-size: 60px; min-inline-size: 0 }
+.ui-dir-head[data-size=page] { min-block-size: 36px; gap: 16px }
+.ui-dir-head > .ui-dir-text { flex: 1 }
+.ui-dir-head .ui-dir-name { margin: 0; font: 500 20px/28px var(--ui-font); letter-spacing: 0 }
+.ui-dir-head[data-size=page] .ui-dir-name { padding-block: 3.6px; font: 500 24px/1.2 var(--ui-font); letter-spacing: 0 }
+/* The tools of a page: a search field of 240, then buttons of 32. */
+.ui-dir-head[data-size=page] .r-search { inline-size: 240px; min-inline-size: 0; flex: 0 1 240px }
+.ui-dir-head[data-size=page] .ui-dir-tools > .r-button.r-only { min-inline-size: 32px; min-block-size: 32px }
+.ui-dir-head[data-size=page] .ui-dir-tools > .r-search + .r-button.r-only { margin-inline-start: 4px }
+.ui-dir-head[data-size=page] .ui-dir-tools > .r-button[data-size=medium] { gap: 4px }
+.ui-dir-head .ui-dir-hint { margin: 5px 0 0; padding-block-end: 1px; font: 430 13px/18px var(--ui-font) }
+.ui-dir-head[data-size=compact] .ui-dir-name { line-height: 27px }
+.ui-dir-head[data-size=compact] .ui-dir-hint { margin-block-start: 1px; padding: 0; font-size: 12px; line-height: 17px }
+/* On a settings page the head takes the place of the title. */
+.pf-content > .ui-dir-head + .pf-section { margin-block-start: 22px }
+/* The buttons of one entry are 28 high, with 9 at their sides and 4 after the sign. A button with a sign only is quiet, also on a list. */
+.ui-dir-head > .ui-dir-tools > .r-button.r-only[data-tone=ghost] { color: var(--ui-tertiary) }
+.ui-dir-head:not([data-size=page]) > .ui-dir-tools > .r-button:not(.r-only) { gap: 4px; padding-inline: 9px }
+/* The head of one entry on a settings page (compact): its buttons have 9 at their sides. An outline button has a faint fill and a
+   quiet ring, and a button that removes is a red ring with red words, without a fill. Measured: #1f1f1f, #313131 and #e02e2a on #181818. */
+.rx2 .ui-dir-head[data-size=compact] > .ui-dir-tools > .r-button:not(.r-only) { padding-inline: 9px }
+.rx2 .ui-dir-head[data-size=compact] > .ui-dir-tools > .r-button[data-tone=outline] { background: color-mix(in srgb, var(--ui-ink) 3%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-ink) 10.8%, transparent) }
+.rx2 .ui-dir-head[data-size=compact] > .ui-dir-tools > .r-button[data-tone=danger] { background: none; color: light-dark(var(--rx-danger), #e02e2a); box-shadow: inset 0 0 0 1px currentColor }
+/* The measured red is 3.9:1 on the dark ground. With more contrast it is the red of a menu: 6.2:1 on white, over 7:1 on #181818. */
+@media (prefers-contrast: more) { .rx2 .ui-dir-head[data-size=compact] > .ui-dir-tools > .r-button[data-tone=danger] { color: var(--ui-menu-danger) } }
+.ui-dir-tools { display: flex; flex: none; align-items: center; gap: 8px; margin-inline-start: auto }
+.ui-dir-text { display: block; min-inline-size: 0 }
+.ui-dir-name, .ui-dir-hint { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-dir-hint { color: var(--ui-secondary) }
+
+/* The picture stands in a frame with a thin edge, so a mark on the page colour still has a shape. */
+.ui-dir-tile { display: grid; flex: none; place-items: center; box-sizing: border-box; inline-size: 36px; block-size: 36px; overflow: hidden; border: 1px solid var(--ui-stroke); border-radius: 8px; color: var(--ui-secondary) }
+.ui-dir-tile > img, .ui-dir-tile > svg, .ui-dir-tile > video { display: block; max-inline-size: 100%; max-block-size: 100% }
+.ui-dir-tile > img { inline-size: 100%; block-size: 100%; object-fit: contain }
+.ui-dir-head > .ui-dir-tile { inline-size: 60px; block-size: 60px; border-radius: 14px }
+
+/* Tabs, and what belongs to the whole list at the end of their line. */
+.ui-dir-bar { display: flex; align-items: center; gap: 8px; min-block-size: 36px; margin-block-start: 20px }
+.ui-dir-bar .rd-page-tabs .r-segments { gap: 4px; padding: 0; background: none }
+.ui-dir-bar .rd-page-tabs .r-segments .r-button { min-block-size: 36px; padding-inline: 17px; border-radius: var(--ui-pill); color: var(--ui-tertiary); font: 500 13px/calc(10 / 7) var(--ui-font); letter-spacing: 0 }
+.ui-dir-bar .rd-page-tabs .r-segments .r-button:is([aria-pressed=true], [aria-selected=true]) { background: color-mix(in srgb, var(--ui-ink) 7.8%, transparent); box-shadow: none; color: var(--ui-ink) }
+.ui-dir-bar > .ui-dir-tools .r-button[data-tone=ghost] { min-inline-size: 32px; min-block-size: 32px; color: var(--ui-tertiary); font-weight: 430 }
+.ui-dir-bar > .ui-dir-tools > .r-button[data-tone=ghost]:not(.r-only) { padding-inline: 9px }
+/* A rule stands between a link and the button that filters the list. */
+.ui-dir-bar > .ui-dir-tools > .r-button:not(.r-only) + .r-only { position: relative; margin-inline-start: 5px }
+.ui-dir-bar > .ui-dir-tools > .r-button:not(.r-only) + .r-only::before { content: ""; position: absolute; inset-block: 8px; inset-inline-start: -7px; inline-size: 1px; background: var(--ui-stroke) }
+
+/* A section: its heading, which may open the whole group, a count beside it and a rule under it. */
+.ui-dir-section { margin-block-start: 32px }
+.ui-dir-bar + .ui-dir-section, .ui-dir-bar + [role=tabpanel] > .ui-dir-section:first-child { margin-block-start: 17px }
+.ui-dir-page[data-apart=wide] .ui-dir-bar + .ui-dir-section, .ui-dir-page[data-apart=wide] .ui-dir-bar + [role=tabpanel] > .ui-dir-section:first-child { margin-block-start: 33px }
+.ui-dir-head + .ui-dir-section { margin-block-start: 26px }
+.ui-dir-section-title { display: flex; align-items: center; gap: 6px; inline-size: fit-content; max-inline-size: 100%; margin: 0; font: 500 16px/24px var(--ui-font) }
+.ui-dir-section-title:has(> .ui-dir-open) { min-block-size: 28px }
+.ui-dir-open { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; text-decoration: none; cursor: default }
+.ui-dir-open > svg { color: var(--ui-tertiary) }
+.ui-dir-open:focus-visible, .ui-dir-press:focus-visible, .ui-dir-prompt:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 2px }
+.ui-dir-count { color: var(--ui-tertiary) }
+.ui-dir-section[data-rule] { position: relative; margin-block-start: 23px }
+.ui-dir-column > p + .ui-dir-section { margin-block-start: 24px }
+.ui-dir-section[data-rule] > .ui-dir-section-title { min-block-size: 28px }
+.ui-dir-section[data-rule] > .ui-dir-section-title::after { content: ""; position: absolute; inset-inline: -8px; inset-block-start: 36px; block-size: 1px; background: var(--ui-table-line) }
+.ui-dir-section[data-rule] > .ui-dir-section-title + * { margin-block-start: 24.75px }
+/* Facts stand half a pixel lower than a list, and a section after a list of small entries half a pixel further from it. */
+.ui-dir-section[data-rule] > .ui-dir-section-title + .ui-facts { margin-block-start: 25.25px }
+.ui-dir-section:has(> .ui-dir-list[data-size=small]) + .ui-dir-section[data-rule] { margin-block-start: 23.5px }
+.ui-dir-section[data-spacing=wide] > .ui-dir-list { margin-block-start: 39px }
+/* An entry that cannot be opened stands a little apart from those that can. */
+.ui-dir-list[data-columns="1"] > .ui-dir-item:has(> div.ui-dir-press):not(:first-child) { margin-block-start: 4px }
+
+/* The list: two columns where they fit, one entry per cell. An entry is 8 wider than the column on each side,
+   so its hover shape has room and its picture still stands on the edge of the column. */
+/* Two columns, or one where a column would be under 240, also outside a directory page. */
+.ui-dir-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(240px, (100% - 24px) / 2)), 1fr)); gap: 8px 24px; margin: 24px -8px 0; padding: 0; list-style: none }
+.ui-dir-list:first-child { margin-block-start: 0 }
+.ui-dir-list[data-columns="1"] { grid-template-columns: minmax(0, 1fr); gap: 3px }
+.ui-dir-item { position: relative; display: flex; min-inline-size: 0; min-block-size: 60.125px; border-radius: 16px }
+.ui-dir-list[data-columns="1"] > .ui-dir-item { min-block-size: 55.125px; border-radius: 12px }
+.ui-dir-list[data-columns="1"] .ui-dir-press { padding-block: 5.5px }
+/* An entry with a framed picture has its text half a pixel higher. */
+.ui-dir-list[data-columns="1"]:not([data-size]) .ui-dir-press { padding-block: 5px 6px }
+.ui-dir-list[data-columns="1"] .ui-dir-name { font-weight: 430 }
+.ui-dir-press { display: flex; flex: 1; align-items: center; gap: 12px; min-inline-size: 0; margin: 0; padding: 8px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: default }
+.ui-dir-press:disabled { opacity: .4 }
+.ui-dir-item .ui-dir-name { font: 500 14px/21px var(--ui-font) }
+.ui-dir-item .ui-dir-hint { margin-block-start: 2px; font: 430 13px/1.625 var(--ui-font) }
+/* The control lies over the end of the entry, which keeps that room free. */
+.ui-dir-item:has(> .ui-dir-control) > .ui-dir-press { padding-inline-end: 48px }
+.ui-dir-control { position: absolute; inset-block: 0; inset-inline-end: 8px; display: flex; align-items: center; justify-content: center; gap: 4px; min-inline-size: 28px; color: color-mix(in srgb, var(--ui-ink) 30%, transparent); pointer-events: none }
+/* Around its controls a press reaches the entry. */
+.ui-dir-control a, .ui-dir-control button, .ui-dir-control input, .ui-dir-control select, .ui-dir-control label { pointer-events: auto }
+@media (hover: hover) { .ui-dir-item:has(> :is(a, button).ui-dir-press:not(:disabled)):hover { background: var(--ui-faint) } }
+/* Large: a picture of 40 and more room between the entries, for things that are told apart by their picture. */
+.ui-dir-list[data-size=large] { gap: 16px }
+.ui-dir-control > [aria-haspopup] { color: var(--ui-ink) }
+.ui-dir-list[data-size=large] .ui-dir-control { inset-inline-end: 12px }
+.ui-dir-list[data-size=large] .ui-dir-tile { inline-size: 40px; block-size: 40px; border-radius: 10px }
+/* Small: a picture of 32 without a frame, for the parts of one entry. */
+.ui-dir-list[data-size=small] .ui-dir-tile { inline-size: 32px; block-size: 32px; border-color: transparent }
+
+/* Example prompts on a picture. Each one is a button that starts with that prompt: as wide as its words, 494 at most, in the middle. */
+.ui-dir-prompts { position: relative; isolation: isolate; overflow: hidden; margin-block-start: 24px; padding: 32px 40px; border-radius: 24px; background: var(--ui-faint) }
+.ui-dir-prompts-picture { position: absolute; z-index: -1; inset: 0; display: grid }
+.ui-dir-prompts-picture > img, .ui-dir-prompts-picture > video, .ui-dir-prompts-picture > svg { inline-size: 100%; block-size: 100%; object-fit: cover }
+.ui-dir-prompts > ul { display: grid; gap: 16px; max-inline-size: 494px; margin: 0 auto; padding: 0; list-style: none }
+.ui-dir-prompt { display: flex; align-items: center; gap: 12px; box-sizing: border-box; inline-size: fit-content; margin: 0 auto; padding: 8px 7px 8px 8px; border: 0; border-radius: 16px; background: light-dark(var(--ui-solid-white, #fffffff0), #171823); color: var(--ui-ink); font: 430 14px/21px var(--ui-font); text-align: start; cursor: default }
+/* On a picture the dark prompt lets a quarter of it through, as measured (#141415 at 75%). The light one keeps its fill of 94%:
+   at 90% its green word was 4.3:1 over a black picture, seen in a browser; now it is 4.7:1. Without a picture nothing changes. */
+.ui-dir-prompts:has(> .ui-dir-prompts-picture) .ui-dir-prompt { --dir-over: var(--ui-solid) light-dark(#fff, #141415); background: var(--dir-over, light-dark(#fffffff0, #141415bf)) }
+@media (prefers-contrast: more) { .ui-dir-prompts:has(> .ui-dir-prompts-picture) .ui-dir-prompt { background: light-dark(#fff, #141415) } }
+.ui-dir-prompt-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; text-wrap: pretty }
+.ui-dir-prompt-lead { color: light-dark(#0b7a53, #a5d6b9) }
+.ui-dir-prompt-lead > img, .ui-dir-prompt-lead > svg { display: inline-block; inline-size: 16px; block-size: 16px; margin-inline-end: 4px; vertical-align: -3px }
+.ui-dir-prompt-go { display: grid; flex: none; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--ui-chip) }
+/* Text of the page that belongs to no list. */
+/* Lines of 21: two of them are 42 high, as measured, with the text of each in its place. */
+.ui-dir-column > p { margin: 24px 0 0; font: 430 13px/21px var(--ui-font) }
+
+/* Facts of one entry: labels in a column of 120, rows of 30. */
+.ui-dir-section .ui-facts-list { font: 430 14px/30px var(--ui-font) }
+@container (min-width: 520px) { .ui-dir-section .ui-facts-list { grid-template-columns: 120px minmax(0, 1fr) auto; gap: 0 12px } }
+.ui-dir-section .ui-fact-label { color: var(--ui-tertiary) }
+.ui-dir-section .ui-fact-value > a:has(> svg) { display: inline-grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: 6px; color: inherit; vertical-align: middle }
+/* The small print after the sections. */
+.ui-dir-column > .ui-dir-section + p { color: var(--ui-tertiary); font: 430 13px/20px var(--ui-font) }
+.ui-dir-column > p a { color: var(--ui-send); text-decoration: underline; text-underline-offset: 2px }
+
+@container ui-dir (max-width: 640px) {
+  .ui-dir-list { grid-template-columns: minmax(0, 1fr) }
+  .ui-dir-head { flex-wrap: wrap }
+  .ui-dir-head > .ui-dir-tools { flex: 1 1 100%; min-inline-size: 0; margin-inline-start: 0 }
+  .ui-dir-head[data-size=page] .r-search { flex: 1 1 96px; inline-size: auto }
+  .ui-dir-bar > .ui-dir-tools { flex: 0 1 auto; min-inline-size: 0 }
+  .ui-dir-head > .ui-dir-text { flex-basis: 160px }
+  .ui-dir-bar { flex-wrap: wrap }
+  .ui-dir-prompts { padding: 16px }
+}
+@media (forced-colors: active) { .ui-dir-tile, .ui-dir-prompt { border: 1px solid CanvasText } }

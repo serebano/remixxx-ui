@@ -1,0 +1,9 @@
+/* What the parts of this batch share, so every one of them brings this file with it: the busy mark and text that is
+   only read aloud. */
+.ui-spoken { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.ui-spin { display: inline-grid; place-items: center; flex: none }
+.ui-spinner { display: inline-flex; align-items: center; gap: var(--ui-gap); position: relative; color: var(--ui-subtle); font: var(--ui-small) }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-spin > svg { animation: ui-spin 1s linear infinite }
+}
+@keyframes ui-spin { to { transform: rotate(1turn) } }

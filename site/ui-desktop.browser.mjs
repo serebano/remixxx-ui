@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict'
+import { names } from './ui/lib/icons-more.js'
+
+export async function checkDesktop({ page, visit, button, snapshot, record }) {
+  const read = selector => page.locator(selector)
+  const click = text => button(text).click()
+  const control = name => page.getByLabel(name, { exact: true })
+  const glyphs = {}
+  await visit('icons')
+  for (const size of [14, 16, 18, 20, 22, 24]) {
+    await control('Icon size').selectOption(String(size))
+    await page.waitForFunction(() => document.querySelector('.icon-bounds')?.textContent)
+    const stats = await read('.icon-tile').evaluateAll(tiles => tiles.map(tile => {
+      const svg = tile.querySelector('svg')
+      const { x, y, width, height } = svg.getBBox()
+      const rect = svg.getBoundingClientRect(), view = svg.viewBox.baseVal
+      return { name: tile.dataset.icon, x: x - view.x, y: y - view.y, width, height, view: view.width, overflow: getComputedStyle(svg).overflow, stroke: parseFloat(getComputedStyle(svg).strokeWidth),
+        frame: [rect.width, rect.height], readout: tile.querySelector('.icon-bounds').textContent }
+    }))
+    assert.deepEqual(new Set(stats.map(item => item.name)), new Set(names))
+    for (const item of stats) {
+      assert.deepEqual(item.frame, [size, size])
+      assert.ok(item.width + item.height > 0 && item.stroke > 0, item.name)
+      // From 16 px on the whole stroke lies in the box. Under that the box is trimmed: the drawing may reach 1.5 units past it and must not be cut.
+      const inset = Math.min(item.x, item.y, item.view - item.x - item.width, item.view - item.y - item.height) - item.stroke / 2
+      assert.equal(item.overflow, 'visible', item.name)
+      assert.ok(inset >= (size < 16 ? -1.501 : -.001), item.name + ' reaches ' + -inset + ' units past its box at ' + size)
+      assert.equal(item.readout, [item.width, item.height].map(n => ((n + item.stroke) * (size / item.view)).toFixed(1)).join(' × '))
+    }
+    glyphs[size] = stats
+  }
+  record('icon-measurements', glyphs)
+  await visit('monitoring')
+  assert.equal(await read('meter').count(), 2)
+  assert.equal(await read('progress').first().getAttribute('value'), '62')
+  assert.equal(await read('progress').last().getAttribute('value'), null)
+  await visit('collections')
+  const checkTabs = read('.rd-page-tabs').first()
+  await checkTabs.locator('.r-segments button').first().press('ArrowRight')
+  assert.equal(await checkTabs.locator('select').inputValue(), 'models')
+  await checkTabs.evaluate(node => { node.style.width = '120px' })
+  await checkTabs.locator('select').waitFor({ state: 'visible' })
+  await checkTabs.locator('select').selectOption('usage')
+  await page.getByText('6 GB in use', { exact: true }).waitFor()
+  await checkTabs.evaluate(node => { node.style.removeProperty('width') })
+  await checkTabs.locator('.r-segments button').last().waitFor({ state: 'visible' })
+  assert.equal(await checkTabs.locator('.r-segments button').last().getAttribute('aria-pressed'), 'true')
+  const tabColors = await page.getByRole('tab').evaluateAll(tabs => tabs.map(tab => getComputedStyle(tab).backgroundColor))
+  assert.notEqual(tabColors[0], tabColors[1], 'Active and inactive tabs need distinct backgrounds')
+  await click('Runs')
+  const ordered = page.getByRole('table', { name: 'Latest requests' })
+  assert.equal(await ordered.getByRole('button').count(), 0)
+  assert.equal(await ordered.getByRole('columnheader').count(), 3)
+  const counts = page.getByRole('table', { name: 'Model inventory' }).locator('tbody td:nth-child(3)')
+  assert.deepEqual(await counts.allTextContents(), ['8', '63', '104'])
+  await click('Runs')
+  assert.deepEqual(await counts.allTextContents(), ['104', '63', '8'])
+  const filtered = await counts.first().evaluate(cell => {
+    const host = cell.closest('[data-component="DataTable"]')
+    const before = Array.from(host.querySelectorAll('tbody tr'))
+    const visible = host.setFilter(row => Number(row[2]) > 60)
+    const remaining = Array.from(host.querySelectorAll('tbody tr:not([hidden])'), row => row.cells[2].textContent)
+    const total = host.setFilter()
+    const stable = before.every((tr, i) => tr === host.querySelectorAll('tbody tr')[i] && !tr.hidden)
+    return { visible, remaining, total, stable }
+  })
+  assert.deepEqual(filtered, { visible: 2, remaining: ['104', '63'], total: 3, stable: true })
+  await page.getByRole('tab', { name: 'Recent' }).press('ArrowLeft')
+  assert.equal(await page.getByRole('tabpanel').textContent(), 'No shared files yet.')
+  await page.getByRole('tab', { name: 'Shared' }).press('Home')
+  assert.equal(await page.getByRole('tab', { name: 'Recent' }).getAttribute('aria-selected'), 'true')
+  await control('Active workspace').selectOption('model')
+  assert.equal(await read('.rd-crumbs button').last().textContent(), 'Model')
+  await visit('runs')
+  await read('[data-component="JobCard"]').getByRole('button', { name: 'Pause', exact: true }).click()
+  assert.equal(await read('[data-component="JobCard"] .rd-status').textContent(), 'Paused')
+  await click('Resume')
+  await page.locator('.rd-reviews input').first().press('Space')
+  await page.getByText('1 selected', { exact: true }).waitFor()
+  await click('Accept preview')
+  await page.getByText('Preview accepted. No file was changed.').waitFor()
+  await page.getByRole('img', { name: 'Remixxx brand mark' }).waitFor()
+  const thumb = await page.getByRole('img', { name: 'Brand thumbnail' }).boundingBox()
+  assert.deepEqual([thumb.width, thumb.height], [30, 40])
+  await page.getByText('Preview checks · 2 of 3 passed').click()
+  await page.getByText('Owner review', { exact: true }).waitFor()
+  await click('Append event')
+  assert.match(await page.getByRole('region', { name: 'Session events' }).textContent(), /Sample 1 received/)
+  await page.getByRole('searchbox', { name: 'Filter log' }).fill('INDEX')
+  assert.equal((await read('[data-component=LogBox] .rd-log').textContent()).split('\n').length, 2)
+  await visit('controls')
+  assert.equal(await control('Masked example').getAttribute('type'), 'password')
+  await click('Decrease Workers')
+  assert.ok(await button('Decrease Workers').isDisabled())
+  await control('Workers').press('ArrowUp')
+  assert.equal(await control('Workers').inputValue(), '2')
+  await control('Context limit').press('ArrowRight')
+  assert.equal(await read('.rd-readout').textContent(), '75')
+  await control('Retries').fill('16')
+  await control('Retries').blur()
+  assert.equal(await control('Retries').inputValue(), '2')
+  const phrase = control('Type reset to confirm'), notes = control('Workspace notes')
+  await notes.fill('Draft')
+  await phrase.fill('no')
+  assert.ok(await button('Reset notes').isDisabled())
+  await phrase.press('Escape')
+  assert.equal(await notes.inputValue(), 'Draft')
+  assert.equal(await phrase.inputValue(), '')
+  await phrase.fill('  ReSeT  ')
+  await phrase.press('Enter')
+  assert.equal(await notes.inputValue(), 'Use the local model for drafts.')
+  assert.ok(await button('Reset notes').isDisabled())
+  for (const theme of ['light', 'dark']) {
+    await visit('playground')
+    await page.locator('.choices').getByText(theme === 'light' ? 'Light' : 'Dark', { exact: true }).click()
+    for (const id of ['monitoring', 'collections', 'runs', 'controls', 'icons']) {
+      await visit(id)
+      await snapshot(id + '-' + theme)
+    }
+  }
+  await visit('playground')
+  await click('Reset')
+}

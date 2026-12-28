@@ -1,0 +1,36 @@
+@import "./spinner.css";
+/* Chips of the message field. The buttons are those of ui.css (r-button, outline and ghost, small); this adds the row,
+   the cut of a long name, the sign and what a form with its own button rules would change.
+   The row wraps and shows three and a half lines: more chips scroll inside it, and the cut line says so.
+   Its 3 px of padding hold the focus ring of a chip at the edge, and the same margin takes them back.
+   A long name never widens the form: the row has no width of its own (contain). It takes the width there is, less its
+   margins, with a rule that weighs nothing, so a width of the host wins. */
+:where(.ui-prompt-chips) { inline-size: -webkit-fill-available }
+.rx2 .ui-prompt-chips {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: var(--ui-unit) var(--ui-gap);
+  box-sizing: border-box; min-inline-size: 0; contain: inline-size; max-block-size: calc(var(--ui-prompt-chips-lines, 3.5) * (max(24px, var(--ui-control) - 4px) + var(--ui-unit)) + 2px);
+  margin: -3px -3px calc(var(--ui-unit) - 3px); padding: 3px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin;
+}
+/* No chips: the row stays for the line that is spoken, out of the flow. In a form that is a flex row or has a gap it
+   would take the room of the text. */
+.rx2 .ui-prompt-chips[data-empty] { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; padding: 0; pointer-events: none }
+.rx2 .ui-prompt-chip { display: flex; align-items: center; gap: 2px; min-inline-size: 0; max-inline-size: 100% }
+.rx2 .ui-prompt-chip > .r-button { flex: none; block-size: auto; min-inline-size: 0; margin: 0; border-radius: var(--ui-pill); gap: 6px; font: var(--ui-detail); color: var(--ui-ink) }
+.rx2 .ui-prompt-chip > .r-button:focus-visible { outline-offset: 1px }
+.rx2 .ui-prompt-chip > .ui-prompt-chip-body { flex: 0 1 auto; justify-content: flex-start; padding: 4px 8px }
+.rx2 .ui-prompt-chip > span.ui-prompt-chip-body { cursor: default; user-select: none; -webkit-user-select: none }
+.rx2 .ui-prompt-chip > .ui-prompt-chip-body > svg { flex: none }
+.rx2 .ui-prompt-chip-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.rx2 .ui-prompt-chip > .ui-prompt-chip-remove { inline-size: max(24px, var(--ui-control) - 4px); min-block-size: max(24px, var(--ui-control) - 4px); padding: 0; color: var(--ui-secondary) }
+.rx2 .ui-prompt-chip > .ui-prompt-chip-remove:is(:hover, :focus-visible) { color: var(--ui-ink) }
+/* Only the sign has the colour of its tone. */
+.rx2 .ui-prompt-chip[data-sign=error] > .ui-prompt-chip-body > svg { color: var(--rx-danger) }
+.rx2 .ui-prompt-chip[data-sign=warning] > .ui-prompt-chip-body > svg { color: var(--rx-warn) }
+@media (prefers-contrast: more) {
+  .rx2 .ui-prompt-chip > .ui-prompt-chip-body { box-shadow: inset 0 0 0 1px var(--ui-ink) }
+  .rx2 .ui-prompt-chip > .ui-prompt-chip-remove { color: var(--ui-ink) }
+}
+/* A form with its own button rules takes the edge of every button away: the body keeps its shape. */
+@media (forced-colors: active) {
+  .rx2 .ui-prompt-chip > .ui-prompt-chip-body { border: 1px solid ButtonText }
+}

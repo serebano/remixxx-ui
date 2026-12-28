@@ -1,0 +1,106 @@
+/* Slider: a native range input and its value. Every rule weighs nothing or one class, so one class of the host wins.
+   The track is a line of 2 that grows brighter towards its end, the thumb a white disc of 20, the value 12 after the track. */
+:where(.ui-slider) {
+  --ui-slider-thumb: 20px; --ui-slider-bleed: 0px; --ui-slider-on: var(--ui-blue); --ui-slider-off: color-mix(in srgb, var(--ui-blue) 34%, transparent); --ui-slider-to: to right;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; box-sizing: border-box; inline-size: 192px; max-inline-size: 100%; min-inline-size: 0;
+}
+:where(.ui-slider:dir(rtl)) { --ui-slider-to: to left }
+:where(.ui-slider[data-width=fill]) { inline-size: 100% }
+:where(.ui-slider[data-disabled]) { opacity: .4 }
+:where(.ui-slider-input) {
+  grid-area: 1 / 1; appearance: none; -webkit-appearance: none; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: max(var(--ui-slider-thumb), var(--ui-control)); margin: 0; padding: 0; border: 0; border-radius: 4px;
+  background: linear-gradient(var(--ui-slider-to), var(--ui-slider-off), var(--ui-slider-on)) center / calc(100% - 2 * var(--ui-slider-bleed)) 2px no-repeat; cursor: pointer; touch-action: pan-y;
+}
+:where(.ui-slider-input:disabled) { cursor: default }
+:where(.ui-slider-input)::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; inline-size: var(--ui-slider-thumb); block-size: var(--ui-slider-thumb); border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px #0003, 0 1px 2px #0003 }
+:where(.ui-slider-input)::-moz-range-thumb { inline-size: var(--ui-slider-thumb); block-size: var(--ui-slider-thumb); border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px #0003, 0 1px 2px #0003 }
+/* The colours of a thumb drawn as a picture, for the finger (at the end of this sheet). */
+:where(.ui-slider) { --ui-slider-disc: #fff; --ui-slider-edge: #0003; --ui-slider-edge-width: .5px; --ui-slider-shade: #0003 }
+:where(.ui-slider[data-invalid]) { --ui-slider-edge: var(--rx-danger); --ui-slider-edge-width: 2px; --ui-slider-shade: transparent }
+/* A value that is not valid: a ring in the colour of an error around the thumb. */
+:where(.ui-slider[data-invalid] > .ui-slider-input)::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--rx-danger) }
+:where(.ui-slider[data-invalid] > .ui-slider-input)::-moz-range-thumb { box-shadow: 0 0 0 2px var(--rx-danger) }
+:where(.ui-slider-value) { grid-area: 1 / 2; min-inline-size: 34px; color: var(--ui-ink); font: var(--ui-small); font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap }
+/* The longest texts there can be, unseen and without a height: the column keeps their width. */
+:where(.ui-slider-value)::after { content: attr(data-room); display: block; block-size: 0; overflow: hidden; visibility: hidden; white-space: pre }
+/* Words of the host under the track, the first at its start and the last at its end. */
+:where(.ui-slider-marks) { grid-area: 2 / 1; display: flex; justify-content: space-between; gap: var(--ui-gap); color: var(--ui-tertiary); font: var(--ui-detail); font-variant-numeric: tabular-nums }
+/* Steps: the track of 24 with a dot per step and the thumb of 28 are those of the effort slider in ui.css. */
+.ui-slider > .rp-range { margin: 0 }
+:where(.ui-slider[data-look=steps]) { inline-size: 242px }
+.ui-slider > .rp-range:dir(rtl) {
+  --rp-track:
+    radial-gradient(circle at calc(100% - 14px) 50%, light-dark(#0003, #fff4) 1.75px, transparent 2.25px) 100% 0 / calc((100% - 28px) / var(--rp-steps)) 100%,
+    linear-gradient(#0385ff 0 0) 100% 0 / calc(14px + (100% - 28px) * var(--rp-at)) 100% no-repeat,
+    linear-gradient(light-dark(#0000001a, #434242) 0 0);
+}
+/* Upright: the lowest value at the bottom, also right to left. The sizes of the input are logical and turn with it. A plain line
+   of 2 and a thumb of 16; the value, if shown, under it. Light: not measured. */
+:where(.ui-slider[data-vertical]) {
+  --ui-slider-thumb: 16px; --ui-slider-off: light-dark(var(--ui-stroke), #5a5a5a);
+  grid-template: minmax(0, 1fr) auto / auto; justify-items: center; gap: 4px; inline-size: max-content; block-size: 160px;
+}
+:where(.ui-slider[data-vertical][data-width=fill]) { inline-size: max-content; block-size: 100% }
+:where(.ui-slider[data-vertical] > .ui-slider-input) {
+  writing-mode: vertical-lr; direction: rtl; touch-action: pan-x;
+  background: linear-gradient(var(--ui-slider-off), var(--ui-slider-off)) center / 2px calc(100% - 2 * var(--ui-slider-bleed)) no-repeat;
+}
+:where(.ui-slider[data-vertical] > .ui-slider-value) { grid-area: 2 / 1; text-align: center }
+:where(.ui-slider[data-vertical]:not([data-invalid]) > .ui-slider-input)::-webkit-slider-thumb { box-shadow: inset 0 0 0 .5px #ccc, 0 4px 5px #0000001f }
+:where(.ui-slider[data-vertical]:not([data-invalid]) > .ui-slider-input)::-moz-range-thumb { box-shadow: inset 0 0 0 .5px #ccc, 0 4px 5px #0000001f }
+@media (prefers-contrast: more) {
+  :where(.ui-slider[data-vertical]) { --ui-slider-off: color-mix(in srgb, var(--ui-ink) 60%, transparent) }
+}
+@media (prefers-contrast: more) {
+  :where(.ui-slider) { --ui-slider-off: color-mix(in srgb, var(--ui-ink) 60%, transparent); --ui-slider-edge: var(--ui-ink); --ui-slider-edge-width: 1.5px; --ui-slider-shade: transparent }
+  :where(.ui-slider-input)::-webkit-slider-thumb { box-shadow: 0 0 0 1.5px var(--ui-ink) }
+  :where(.ui-slider-input)::-moz-range-thumb { box-shadow: 0 0 0 1.5px var(--ui-ink) }
+}
+/* Forced colours: the line and the thumb are drawn in the colours of the system. */
+@media (forced-colors: active) {
+  :where(.ui-slider[data-vertical]) { --ui-slider-off: CanvasText }
+  :where(.ui-slider[data-vertical][data-disabled]) { --ui-slider-off: GrayText }
+  :where(.ui-slider) { --ui-slider-on: Highlight; --ui-slider-off: CanvasText; --ui-slider-disc: ButtonText; --ui-slider-edge: Canvas; --ui-slider-edge-width: 1px; --ui-slider-shade: transparent }
+  :where(.ui-slider-input) { forced-color-adjust: none }
+  :where(.ui-slider-input)::-webkit-slider-thumb { background: ButtonText; box-shadow: 0 0 0 1px Canvas }
+  :where(.ui-slider-input)::-moz-range-thumb { background: ButtonText; box-shadow: 0 0 0 1px Canvas }
+  :where(.ui-slider[data-disabled]) { opacity: 1; --ui-slider-on: GrayText; --ui-slider-off: GrayText }
+}
+/* Last, so that it wins over the thumbs above, which the variables of the modes repeat here.
+   A finger needs a thumb of 28 and takes it on 44 by 44. The thumb of the input is that large and draws the disc in its middle;
+   the input is 44 high and reaches as much further at both ends, so the disc and the line stay where they were. */
+@media (pointer: coarse) {
+  :where(.ui-slider) {
+    --ui-slider-thumb: 28px; --ui-slider-hit: max(44px, var(--ui-slider-thumb)); --ui-slider-bleed: calc((var(--ui-slider-hit) - var(--ui-slider-thumb)) / 2);
+  }
+  :where(.ui-slider-input) {
+    inline-size: calc(100% + 2 * var(--ui-slider-bleed)); block-size: var(--ui-slider-hit); margin-inline: calc(-1 * var(--ui-slider-bleed));
+  }
+  .ui-slider-input:focus-visible { outline-offset: calc(2px - var(--ui-slider-bleed)) } /* the ring keeps its width, and lies closer above and below */
+  :where(.ui-slider-input)::-webkit-slider-thumb { inline-size: var(--ui-slider-hit); block-size: var(--ui-slider-hit); border-radius: 0; box-shadow: none; background: var(--ui-slider-paint) }
+  :where(.ui-slider-input)::-moz-range-thumb { inline-size: var(--ui-slider-hit); block-size: var(--ui-slider-hit); border-radius: 0; box-shadow: none; background: var(--ui-slider-paint) }
+  :where(.ui-slider-input) {
+    --ui-slider-r: calc(var(--ui-slider-thumb) / 2);
+    --ui-slider-paint:
+      radial-gradient(circle at var(--ui-slider-at, 50%) 50%, var(--ui-slider-disc) calc(var(--ui-slider-r) - .25px), var(--ui-slider-edge) calc(var(--ui-slider-r) + .25px) calc(var(--ui-slider-r) + var(--ui-slider-edge-width) - .25px), transparent calc(var(--ui-slider-r) + var(--ui-slider-edge-width) + .25px)),
+      radial-gradient(circle at var(--ui-slider-at, 50%) calc(50% + 1px), var(--ui-slider-shade) calc(var(--ui-slider-r) - 1px), transparent calc(var(--ui-slider-r) + 1.5px));
+  }
+  /* Steps: the track of ui.css keeps its length, the thumb of 44 lies over it. The thumb of an input moves inside its track, so it
+     is shifted outwards, the more the nearer it is to an end: at both ends its disc stands where the disc of 28 stood. */
+  .ui-slider > .rp-range { inline-size: calc(100% + 2 * var(--ui-slider-bleed)); block-size: var(--ui-slider-hit); margin-inline: calc(-1 * var(--ui-slider-bleed)) }
+  .ui-slider > .rp-range:focus-visible { outline-offset: calc(-2px - var(--ui-slider-bleed)) }
+  .ui-slider > .rp-range::-webkit-slider-runnable-track { margin-inline: var(--ui-slider-bleed) }
+  .ui-slider > .rp-range::-moz-range-track { margin-inline: var(--ui-slider-bleed) }
+  .ui-slider > .rp-range::-webkit-slider-thumb { inline-size: var(--ui-slider-hit); block-size: var(--ui-slider-hit); margin-block-start: calc((24px - var(--ui-slider-hit)) / 2); border-radius: 0; box-shadow: none; background: var(--ui-slider-paint) }
+  .ui-slider > .rp-range::-moz-range-thumb { inline-size: var(--ui-slider-hit); block-size: var(--ui-slider-hit); border-radius: 0; box-shadow: none; background: var(--ui-slider-paint) }
+  .ui-slider > .rp-range::-webkit-slider-thumb { transform: translateX(calc((var(--rp-at) - .5) * 2 * var(--ui-slider-bleed))) }
+  .ui-slider > .rp-range::-moz-range-thumb { transform: translateX(calc((var(--rp-at) - .5) * 2 * var(--ui-slider-bleed))) }
+  .ui-slider > .rp-range:dir(rtl)::-webkit-slider-thumb { transform: translateX(calc((.5 - var(--rp-at)) * 2 * var(--ui-slider-bleed))) }
+  .ui-slider > .rp-range:dir(rtl)::-moz-range-thumb { transform: translateX(calc((.5 - var(--rp-at)) * 2 * var(--ui-slider-bleed))) }
+}
+/* Forced colours and a finger: the edge that ui.css puts around the step track goes to the track, as the input is larger. */
+@media (forced-colors: active) and (pointer: coarse) {
+  .ui-slider > .rp-range { border: 0 }
+  .ui-slider > .rp-range::-webkit-slider-runnable-track { outline: 1px solid ButtonText }
+  .ui-slider > .rp-range::-moz-range-track { outline: 1px solid ButtonText }
+}

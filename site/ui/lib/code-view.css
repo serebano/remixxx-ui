@@ -1,0 +1,29 @@
+/* Code view. The lines stand in a virtual list (virtual-list.css). */
+.ui-code-view {
+  --ui-code-row: 22px;
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  background: var(--rx-bg);
+  color: var(--ui-syntax-plain);
+  font: 400 12px/var(--ui-code-row) var(--ui-code);
+  tab-size: 4;
+}
+.ui-code-line { display: flex; box-sizing: border-box; min-block-size: var(--ui-code-row); padding-inline-end: 23.5px; white-space: pre }
+.ui-code-view[data-wrap] .ui-code-line { white-space: pre-wrap; overflow-wrap: anywhere }
+.ui-code-number {
+  position: sticky;
+  inset-inline-start: 0;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: max(45.2px, calc(var(--ui-code-digits) * 1ch + 30.875px));
+  padding-inline-end: 16.5px;
+  background: var(--rx-bg);
+  color: var(--ui-diff-number);
+  text-align: end;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ui-code-text { flex: 1; min-inline-size: 0 }
+.ui-code-view:not([data-wrap]) .ui-code-text { flex: none }
+.ui-code-line[data-marked], .ui-code-line[data-marked] > .ui-code-number { background: color-mix(in srgb, var(--ui-accent) 16%, var(--rx-bg)) }

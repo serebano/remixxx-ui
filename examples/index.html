@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Remixxx UI · Button example</title>
+  <link rel="stylesheet" href="../site/ui/lib/ui.css">
+</head>
+<body>
+  <main class="rx2"></main>
+  <script type="module">
+    import { button } from '../site/ui/lib/index.js'
+
+    const status = document.createElement('output')
+    document.querySelector('main').append(button('Continue', {
+      tone: 'primary',
+      onPress: () => { status.textContent = 'Ready' }
+    }), status)
+  </script>
+</body>
+</html>

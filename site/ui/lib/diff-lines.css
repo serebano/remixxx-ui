@@ -1,0 +1,46 @@
+/* The rows of a unified diff: a change bar, the line number, the text. Used by the thread and by the diff component. */
+.ui-diff-line {
+  display: flex;
+  box-sizing: border-box;
+  min-inline-size: 100%;
+  block-size: var(--ui-diff-row);
+  font: 400 12px/var(--ui-diff-row) var(--ui-code);
+  background: var(--rx-bg);
+  color: var(--ui-shell-ink);
+  white-space: pre;
+}
+.ui-diff-number {
+  position: sticky;
+  inset-inline-start: 0;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 52.5px;
+  padding-inline: 4px 6.5px;
+  border-inline-end: 2px solid var(--rx-bg);
+  background: var(--rx-bg);
+  color: var(--ui-diff-number);
+  text-align: end;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ui-diff-text { flex: 1 0 auto; padding-inline: 7.5px 11px }
+.ui-diff-line[data-kind=removed] > .ui-diff-text { background: var(--ui-diff-removed) }
+.ui-diff-line[data-kind=removed] > .ui-diff-number { --ui-diff-bar: var(--ui-remove); background: var(--ui-diff-removed-side); color: var(--ui-remove) }
+.ui-diff-line[data-kind=added] > .ui-diff-text { background: var(--ui-diff-added) }
+.ui-diff-line[data-kind=added] > .ui-diff-number { --ui-diff-bar: var(--ui-add); background: var(--ui-diff-added-side); color: var(--ui-add) }
+/* A border would leave seams between rows of a fractional height, a background does not. */
+.ui-diff-line:is([data-kind=removed], [data-kind=added]) > .ui-diff-number::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 4px; background: var(--ui-diff-bar) }
+/* In a virtual list a line reaches 1 px under the next one: the engine rounds each row for itself, which would leave a seam. */
+.ui-virtual-row > .ui-diff-line:not([data-kind=gap]) { block-size: calc(var(--ui-diff-row) + 1px); margin-block-end: -1px }
+.ui-virtual-list .ui-virtual-row:has(> .ui-diff-line) { overflow: visible; contain: layout style }
+/* Between two hunks. In a virtual list the row keeps the common height and the bar lies in its middle. */
+.ui-diff-line[data-kind=gap] { block-size: 4px; background: var(--ui-diff-gap) }
+.ui-virtual-row > .ui-diff-line[data-kind=gap] { margin-block: calc((var(--ui-diff-row) - 4px) / 2) }
+/* Long lines wrap instead of scrolling sideways: put data-wrap on the element that holds the rows. Not in a virtual list. */
+:is([data-wrap], .ui-review-side) > .ui-diff-line:not([data-kind=gap]) { block-size: auto; min-block-size: var(--ui-diff-row); min-inline-size: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+:is([data-wrap], .ui-review-side) > .ui-diff-line > .ui-diff-text { flex: 1 1 0; min-inline-size: 0 }
+/* More contrast asked for in the system settings: the numbers read as text. The change bar and the background still tell the kind. */
+@media (prefers-contrast: more) { .ui-diff-line > .ui-diff-number.ui-diff-number { color: var(--ui-ink) } }
+/* The spoken word stays with its line. In a virtual list the row holds it. */
+:not(.ui-virtual-row, .ui-review-side) > .ui-diff-line:is([data-kind=removed], [data-kind=added]) { position: relative }
+.ui-diff-said { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); user-select: none; -webkit-user-select: none }

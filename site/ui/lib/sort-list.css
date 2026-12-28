@@ -1,0 +1,45 @@
+/* Sort list: rows of 30, 31 apart, a round check of 13, the icon at 32 and the label at 56 from the start,
+   and a handle of 24 by 30 with six dots at the end. The head is 35 high with the name in grey and one action. */
+.ui-sort { position: relative; display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0; color: var(--ui-ink); font: var(--ui-row-text) }
+.ui-sort-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--ui-gap); box-sizing: border-box; block-size: 31px; padding-inline: 8px }
+.ui-sort-title { color: var(--ui-tertiary) }
+.ui-sort-done { min-block-size: 21px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--ui-blue); font: 430 14px/21px var(--ui-font); cursor: default }
+.ui-sort-done:hover { text-decoration: underline; text-underline-offset: 3px }
+.ui-sort-list { position: relative; display: flex; flex-direction: column; gap: 1px; min-block-size: 0; overflow: auto; overscroll-behavior: contain }
+.ui-sort-row { position: relative; display: flex; flex: none; align-items: stretch; min-block-size: max(30px, var(--ui-hit, 0px)); padding-inline-end: 4px; border-radius: 8px }
+.ui-sort-row:hover { background: var(--ui-faint) }
+.ui-sort-item { position: relative; display: flex; flex: 1; align-items: center; gap: 8px; min-inline-size: 0; padding-inline: 32px 8px }
+.ui-sort-label { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+/* The check box is the whole row up to the handle, so a press anywhere on it counts. */
+.ui-sort-check { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; border-radius: 8px }
+.ui-sort-check::before { content: ""; position: absolute; inset-block-start: calc(50% - 6.5px); inset-inline-start: 10px; box-sizing: border-box; inline-size: 13px; block-size: 13px; border: 1px solid var(--ui-tertiary); border-radius: 50% }
+.ui-sort-check:checked::before { border: 0; background: light-dark(var(--ui-blue), #63a8f8) }
+.ui-sort-check:checked::after { content: ""; position: absolute; inset-block-start: calc(50% - 4px); inset-inline-start: 14.75px; box-sizing: border-box; inline-size: 3.75px; block-size: 6.5px; border: solid light-dark(#fff, #1e1e1e); border-width: 0 1.25px 1.25px 0; transform: rotate(42deg) }
+.ui-sort-check:disabled ~ * { opacity: .4 }
+.ui-sort-check:focus-visible, .ui-sort-handle:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: -2px }
+.ui-sort-handle { position: relative; flex: none; inline-size: 24px; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ui-tertiary); cursor: grab; touch-action: none }
+/* Six dots in two columns, drawn here. */
+.ui-sort-handle::before { content: ""; position: absolute; inset: calc(50% - 5px) auto auto calc(50% - 3px); inline-size: 6px; block-size: 10px; background: radial-gradient(circle, currentColor 0 .8px, transparent 1.1px) 0 0 / 3px 3.4px }
+.ui-sort-row[data-dragging] { z-index: 1; background: var(--ui-raised); box-shadow: var(--ui-floating) }
+.ui-sort-row[data-dragging] .ui-sort-handle { cursor: grabbing }
+.ui-sort-list[data-sorting] { user-select: none; -webkit-user-select: none }
+.ui-sort-list[data-sorting] > .ui-sort-row:not([data-dragging]) { transition: transform var(--ui-motion-fast) var(--ui-ease) }
+.ui-sort-status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+/* Tiles of the page of a new tab: 88 high, the round check at 25.5 and 21.5, the handle of 28 at the end of its line. */
+.ui-sort[data-look=tiles] { font: 430 13px/18px var(--ui-font) }
+.ui-sort[data-look=tiles] > .ui-sort-head { block-size: auto; min-block-size: 28px; margin-block-end: 12px; padding: 0 }
+.ui-sort[data-look=tiles] .ui-sort-title { color: var(--ui-secondary); font: 500 13px/19px var(--ui-font) }
+.ui-sort[data-look=tiles] .ui-sort-done { min-block-size: 28px; padding-inline: 9px; color: var(--ui-secondary); font: 500 13px/18px var(--ui-font) }
+.ui-sort[data-look=tiles] > .ui-sort-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px }
+.ui-sort[data-look=tiles] .ui-sort-row { min-block-size: 88px; padding: 0; border-radius: 16px; background: color-mix(in srgb, var(--ui-ink) 5.2%, transparent) }
+.ui-sort[data-look=tiles] .ui-sort-row:hover { background: color-mix(in srgb, var(--ui-ink) 9%, transparent) }
+.ui-sort[data-look=tiles] .ui-sort-row[data-dragging] { background: var(--ui-raised) }
+.ui-sort[data-look=tiles] .ui-sort-item { align-items: flex-start; padding: 48.5px 24px 20px }
+.ui-sort[data-look=tiles] .ui-sort-check { border-radius: 16px }
+.ui-sort[data-look=tiles] .ui-sort-check::before { inset-block-start: 21.5px; inset-inline-start: 25.5px }
+.ui-sort[data-look=tiles] .ui-sort-check:checked::after { inset-block-start: 24px; inset-inline-start: 30.25px }
+.ui-sort[data-look=tiles] .ui-sort-handle { position: absolute; inset-block-start: 14px; inset-inline-end: 18px; inline-size: 28px; block-size: 28px }
+.ui-sort[data-look=tiles] .ui-sort-handle::before { inset: calc(50% - 7.25px) auto auto calc(50% - 5.5px); inline-size: 11px; block-size: 14.4px; background-image: radial-gradient(circle, currentColor 0 1.1px, transparent 1.4px); background-size: 5.5px 4.8px }
+@media (prefers-reduced-motion: reduce) { .ui-sort-list[data-sorting] > .ui-sort-row:not([data-dragging]) { transition: none } }
+@media (forced-colors: active) { .ui-sort-check:checked::before { background: Highlight; forced-color-adjust: none } .ui-sort-row[data-dragging] { outline: 1px solid CanvasText }
+  .ui-sort[data-look=tiles] .ui-sort-row { outline: 1px solid CanvasText; outline-offset: -1px } .ui-sort[data-look=tiles] .ui-sort-row[data-dragging] { outline: 2px solid Highlight } }

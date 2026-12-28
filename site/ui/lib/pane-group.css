@@ -1,0 +1,79 @@
+/* Pane group. It needs a size from its container: panes, separators and tab contents are placed inside it
+   with left, top, width and height, written by pane-group.js. Each pane is contained, so a separator
+   that moves lays out its two neighbours and nothing else. */
+.ui-pane-group {
+  /* The 1 px line of the reference, #2b2b2b on #181818. LINE in pane-group.js is the same pixel. */
+  --ui-pane-line: var(--ui-hairline, color-mix(in srgb, var(--ui-ink) 8.2%, transparent));
+  /* The reference takes a press within 16 px, centred on the line. */
+  --ui-pane-reach: -7.5px;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: clip;
+  contain: strict;
+  isolation: isolate;
+}
+.ui-pane, .ui-pane-sep, .ui-pane-panel, .ui-pane-drop { position: absolute; box-sizing: border-box }
+/* What a pane or a tab shows fills it. */
+.ui-pane, .ui-pane-panel { display: flex; flex-direction: column; overflow: hidden; contain: strict; outline: none }
+.ui-pane > *, .ui-pane-panel > * { flex: 1 1 auto; min-block-size: 0 }
+.ui-pane-panel { z-index: 1 }
+/* The bar of a pane stands closer to its edges than the one of a window. */
+.rx2 :is(.ui-pane, .ui-pane-panel) > .r-window-body > .r-toolbar:first-child { gap: var(--ui-bar-gap, 6px); padding-inline: 7px 8px }
+/* Capsules start one further in than a title button does. The condition weighs nothing, so a bar that starts with a name keeps its own start. */
+.rx2 :is(.ui-pane, .ui-pane-panel) > .r-window-body > .r-toolbar:first-child:where(:has(> :is(.r-button[data-tone=capsule], .rk-joined))) { padding-inline-start: 8px }
+/* Over a list of small sections the title starts where the names of the sections do. */
+.rx2 .ui-pane > .r-window-body > .r-toolbar:first-child:has(+ .r-nav-scroll > .r-nav-section[data-rows=small]) { padding-inline: 20px 10px }
+/* The title of such a summary is one size larger than the name of another bar. */
+.rx2 .ui-pane > .r-window-body > .r-toolbar:first-child:has(+ .r-nav-scroll > .r-nav-section[data-rows=small]) { font: 510 14px/18px var(--ui-font) }
+/* With such a summary at the end of the group, the bar of the thread next to it ends 6 before the line between them, not 8 as beside a pane with tabs. Left and right, as the group places its panes. */
+.rx2 .ui-pane-group:has(> .ui-pane[data-edge=end] > .r-window-body > .r-nav-scroll > .r-nav-section[data-rows=small]) > .ui-pane[data-edge=next] > .r-window-body > .r-toolbar:first-child:has(+ .ui-thread) { padding-right: 6px }
+/* The name of a document over its sheet has the weight of the text. */
+.rx2 :is(.ui-pane, .ui-pane-panel) > .r-window-body > .r-toolbar:first-child:has(+ .ui-markdown-view[data-look=chat]) { font-weight: 430 }
+/* A pressed button in the bar of a pane is round, as in a bar with tabs. Segments and what opens from the bar keep their own. */
+.rx2 .ui-pane > .r-window-body > .r-toolbar:first-child .r-button.r-only[aria-pressed=true]:not([data-tone=capsule], .r-segments *, [popover] *, dialog *) { border-radius: 50%; background: var(--ui-bar-pressed) }
+.ui-pane .ui-tab-row { padding-inline-start: 7px }
+/* The title of the pane: the first button, or the one after a group of window buttons. */
+.rx2 .ui-pane > .r-window-body > .r-toolbar:first-child > .r-button[aria-haspopup]:is(:first-child, .rk-group:first-child + *) { gap: 7px; padding-inline: 7px 8px; border-radius: 99px; font-weight: 510 }
+.rx2 .ui-pane > .r-window-body > .r-toolbar:first-child > .r-button[aria-haspopup]:first-child { margin-inline-start: .5px }
+.rx2 .ui-pane > .r-window-body > .r-toolbar:first-child > .r-button[aria-haspopup]:is(:first-child, .rk-group:first-child + *) > svg:last-child { width: 12px; height: 12px; transform: none }
+.ui-pane[data-collapsed], .ui-pane-panel[data-hidden] { visibility: hidden }
+/* F6 moves focus to a pane, Tab to a tab content. The ring is an outline, because what fills them would cover a shadow. */
+.ui-pane:focus-visible, .ui-pane-panel:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: -2px }
+
+.ui-pane-sep {
+  z-index: 2;
+  background: var(--ui-pane-line);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.ui-pane-sep::before { content: ""; position: absolute; inset: 0 var(--ui-pane-reach) }
+.ui-pane-sep[aria-orientation=horizontal] { cursor: row-resize }
+.ui-pane-sep[aria-orientation=horizontal]::before { inset: var(--ui-pane-reach) 0 }
+.ui-pane-sep:focus-visible { background: var(--ui-accent); box-shadow: 0 0 0 .5px var(--ui-accent) }
+
+/* While a separator is dragged nothing under the pointer answers, an embedded page included. */
+.ui-pane-group[data-dragging] { cursor: col-resize; user-select: none; -webkit-user-select: none }
+.ui-pane-group[data-dragging=y] { cursor: row-resize }
+.ui-pane-group[data-dragging] > :not(.ui-pane-sep) { pointer-events: none }
+
+/* Where a dragged item would land. It has the size of the group and moves with transform only. */
+.ui-pane-drop {
+  display: none;
+  inset: 0;
+  z-index: 3;
+  transform-origin: 0 0;
+  background: color-mix(in srgb, var(--ui-accent) 16%, transparent);
+  pointer-events: none;
+}
+.ui-pane-drop[data-on] { display: block }
+.ui-pane-drop[data-on=no] { background: color-mix(in srgb, var(--ui-ink) 8%, transparent) }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-pane-drop[data-on] { transition: transform var(--ui-motion-fast, .12s) var(--ui-ease, ease-out), opacity var(--ui-motion-fast, .12s) var(--ui-ease, ease-out) }
+  @starting-style { .ui-pane-drop[data-on] { opacity: 0 } }
+}

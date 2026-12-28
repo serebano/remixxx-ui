@@ -1,0 +1,247 @@
+/* Settings shell at 1x. The host supplies its current sidebar width. */
+.rx2 { --pf-line: var(--ui-hairline); --pf-muted: var(--ui-secondary); --pf-secondary: var(--ui-tertiary) }
+.rx2 .r-preferences {
+  display: grid;
+  grid-template-columns: var(--workspace-left,260px) minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+  position: relative;
+  height: 100%; width: 100%; min-height: 0; min-width: 0;
+  background: var(--rx-side); color: var(--ui-ink); font: var(--ui-text);
+}
+.rx2 .pf-side {
+  padding: 0 8px;
+  display: grid; grid-template-rows: auto auto minmax(0,1fr);
+  min-width: 0;
+}
+/* The first row is for the window buttons: drawn ones on a page that shows a window, or the room for the real ones. */
+.rx2 .pf-side:has(> .pf-lights) { grid-template-rows: 46px auto auto minmax(0,1fr) }
+.rx2 [data-window-controls] .pf-side:not(:has(> .pf-lights)) { padding-top: 46px }
+.rx2 .pf-lights { display: flex; align-items: center; gap: 9px; padding-left: 8px }
+.rx2 .pf-lights span {
+  border-radius: 50%; width: 14px; height: 14px; background: #ff6059;
+  box-shadow: inset 0 0 1px 1px #ffffff26, inset 0 0 0 .5px #0001;
+}
+.rx2 .pf-lights span:nth-child(2) { background: #ffbd44 }
+.rx2 .pf-lights span:nth-child(3) { background: #29c840 }
+.rx2 .pf-side > .r-nav svg { transform: rotate(180deg) }
+.rx2 .pf-side > .r-nav:hover { background: var(--ui-row-on) }
+.rx2 .pf-side .r-nav { font: var(--ui-text); min-height: var(--ui-row); line-height: 20px; white-space: normal; text-align: start }
+.rx2 .pf-search { position: relative; margin-top: 16px; display: flex; align-items: center }
+.rx2 .pf-search svg { position: absolute; left: 12px; color: var(--pf-muted); pointer-events: none }
+.rx2 .pf-search .r-field {
+  padding-inline: 36px 12px; height: var(--ui-field); background: transparent; border-radius: 999px;
+}
+.rx2 .pf-search .r-field::placeholder { color: var(--pf-secondary) }
+.rx2 .pf-nav { min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-bottom: 16px }
+.rx2 .pf-nav .r-nav { display: flex; margin-bottom: 1px }
+.rx2 .pf-group {
+  padding: 20px 8px 8px; line-height: 21px; font-weight: 510;
+  color: var(--pf-secondary);
+}
+.rx2 .pf-group:first-child { padding-top: 16px; padding-bottom: 9px }
+.rx2 .pf-avatar {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font: 510 9px/1 var(--ui-font); background: #1e8054; color: #fff;
+}
+.rx2 .pf-body {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  background: var(--rx-bg); box-shadow: 0 0 0 .5px var(--pf-line);
+  border-radius: var(--rx-radius); overflow: hidden; margin-block: 1px;
+}
+.rx2 .pf-mobile { display: none }
+.rx2 .pf-main {
+  flex: 1; min-height: 0; overflow: auto; container: pf / inline-size;
+  scrollbar-width: thin; scroll-padding-block: 100px 20px; padding-inline: 24px; color: var(--ui-ink);
+}
+.rx2 .pf-main:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+/* Measured on a 768 px column: the title at 112, the first block 32 under the header, 40 between blocks. */
+.rx2 .pf-content { --pf-top: 112px; --pf-row: 12px; --pf-gap: 24px; --pf-apart: 40px; max-width: 768px; margin: 0 auto; padding-block: var(--pf-top) 48px; overflow-wrap: anywhere }
+/* What scrolls ends 20 above the place of the title, so nothing passes under the controls of the window.
+   The hairline of the window stays visible above it, and so does the focus ring of the page. */
+.rx2 .pf-content::before {
+  content: ""; display: block; position: sticky; z-index: 1; inset-block-start: 0; box-sizing: border-box; block-size: var(--pf-top);
+  margin: calc(0px - var(--pf-top)) -8px 0; padding-block: .5px 20px; background: var(--rx-bg) content-box; pointer-events: none;
+}
+.rx2 .pf-main:focus-visible > .pf-content::before { padding-block-start: 2px }
+.rx2 :is(.pf-content, .pf-head-text) > h1, .rx2 :is(.pf-content, .pf-head-text) > h2 {
+  font: 400 24px/28px var(--ui-font); margin: 0; padding-bottom: .7969px;
+}
+.rx2 :is(.pf-content, .pf-head-text) > p { margin: 6px 0 0; color: var(--pf-muted); font: var(--ui-text) }
+.rx2 .pf-section { margin-top: var(--pf-apart); padding: 0; border: none; background: transparent }
+.rx2 .pf-content > :is(p, .pf-head) + * { margin-top: 32px }
+/* A heading takes 45 above the rule of its first row, with or without controls beside it. */
+.rx2 .pf-section h3, .rx2 :is(.pf-section, .pf-section-text) > h2, .rx2 :is(.pf-section, .pf-section-text) > h4,
+.rx2 .pf-content > :is(.pf-more, .r-details) > summary { font: 500 var(--rx-body)/21px var(--ui-font); margin: 0 }
+.rx2 .pf-section > h2, .rx2 .pf-section > h3, .rx2 .pf-section > h4 { margin-block: 8.7969px 15.2032px }
+.rx2 .pf-section:has(> :is(h2, h3, h4)) { display: flow-root }
+.rx2 .pf-content > :is(.pf-more, .r-details) > summary { padding: 8.5px 0 15.5px; border-bottom: 1px solid var(--pf-line) }
+.rx2 .pf-section kbd { font: var(--ui-mono); padding: 1px 6px; border-radius: 6px; background: var(--ui-faint) }
+.rx2 .pf-section pre { font: var(--ui-mono); overflow-x: auto }
+/* A long text such as a licence: it wraps, and stands in by 12 and, at its sides, by a quarter more. */
+.rx2 .pf-section > pre { margin: 0; padding: 12px 12.25px; white-space: pre-wrap; line-height: 19.5px }
+/* A row is its content with 12 above and below: 69.14 with one line of description, 52 with a button, 44 with a switch.
+   Title and description are lines of 18.57, 4 apart, with 2 above and below, so text and control share one centre.
+   WebKit cuts every size to 1/64 and draws the letters 15.31 high instead of 15. So the sizes of the text are whole 64ths, or rows
+   would drift apart down the page, and the title has a line of 18.31 with the rest under it, or it would stand an eighth lower.
+   No height is rounded here: the title of the page is 28.8 high, and each row lands on its own device pixel.
+   The rule of a row lies on the lower padding of the row above, so the first row of a page has none. */
+.rx2 .pf-content .r-setting { min-height: 0; padding: var(--pf-row) 0; gap: var(--pf-gap); flex-wrap: nowrap }
+.rx2 .pf-content .r-setting + .r-setting { margin-top: -1px; border-top-color: var(--pf-line) }
+.rx2 .pf-section > :is(h2, h3, h4) + .r-setting { border-top: 1px solid var(--pf-line) }
+/* The text column is 584 wide whatever stands beside it, unless the row is `wide`. */
+.rx2 .pf-content .r-setting-label { font: 500 var(--rx-label)/18.3125px var(--ui-font); letter-spacing: normal; max-width: 584px; margin-inline-end: auto }
+.rx2 .pf-content .r-setting[data-wide] > .r-setting-label { max-width: none }
+.rx2 .pf-content .r-setting-label:has(> small) { padding-block: 2px }
+.rx2 :where(.pf-content) .r-setting-label:not(:has(> small)) { padding-bottom: .2657px }
+.rx2 .pf-content .r-setting-label small {
+  font: var(--ui-control-text); line-height: 18.5782px; color: var(--pf-muted); margin: 4.25px 0 0;
+}
+/* The closer rows of the Appearance page: 8 above and below, 61.14 high, also with one line of text. */
+.rx2 :is(.pf-main, .pf-section)[data-rows=compact] .r-setting { --pf-row: 8px; min-height: 61.1407px }
+.rx2 :is(.pf-main, .pf-section)[data-rows=compact] .r-setting + .r-setting { min-height: 62.1407px }
+/* Times under the names of such rows stand in one column: every figure is as wide as the next. */
+.rx2 :is(.pf-main, .pf-section)[data-rows=compact] .r-setting-label small { font-variant-numeric: tabular-nums }
+.rx2 .pf-content .r-setting:has(.pf-modes) { --pf-row: 8px }
+.rx2 .pf-content .r-setting .r-select { flex: none }
+/* A link inside a sentence of the page. */
+.rx2 .pf-content :is(p, small) a { display: inline-block; color: var(--ui-send); text-decoration: none }
+/* Controls beside a setting or a heading, as measured: buttons 28 high with a corner of 10 and type of weight 430, fields 36 high
+   and filled, number fields 28. In a light theme a field is the page itself inside its edge. */
+.rx2 .pf-main { --pf-field: light-dark(var(--rx-bg), color-mix(in srgb, var(--ui-ink) 8.7%, transparent)); --pf-edge: color-mix(in srgb, var(--ui-ink) 15.5%, transparent) }
+.rx2 .pf-main .r-button:is([data-tone=neutral], [data-tone=solid], [data-tone=primary], [data-tone=danger]):where(:not(.rk-joined > *, .rk-joined > * > *)) {
+  min-height: max(28px, var(--ui-control)); padding: 0 9px; border-radius: 10px; font: 430 13px/18px var(--ui-font); letter-spacing: 0;
+}
+.rx2 .pf-main .r-button[data-tone=well] { font-weight: 430 }
+.rx2 .pf-main .r-button[data-tone=neutral]:where(:not(.rk-joined > *, .rk-joined > * > *)) { background: var(--ui-faint) }
+.rx2 .pf-main .r-button[data-tone=danger] { background: color-mix(in srgb, currentColor 16%, transparent); color: light-dark(var(--rx-danger), #fa423e) }
+.rx2 .pf-main :is(.pf-tools, .pf-control, .r-setting .r-cluster) > .r-only[data-tone=ghost]:not(:hover, :focus-visible) { color: var(--pf-secondary) }
+.rx2 :is(.pf-main, .pf-section)[data-rows=compact] .r-setting .r-button[data-tone=well] { border-radius: var(--ui-pill) }
+.rx2 .pf-main .r-segments { gap: 1px }
+.rx2 .pf-main .r-segments .r-button { padding-inline: 9.2px; font: var(--ui-control-text) }
+.rx2 .pf-main .r-field:not(.z), .rx2 .pf-main .rd-editor:not([data-plain]), .rx2 .pf-main .r-setting .ui-field-frame { background: var(--pf-field); border-color: var(--pf-edge) }
+.rx2 .pf-main .r-field:not(.z):hover, .rx2 .pf-main .rd-editor:not(.z):hover, .rx2 .pf-main .r-setting .ui-field-frame:hover { border-color: var(--ui-subtle) }
+.rx2 .pf-content .rd-editor:not([data-plain], [data-compact]) { padding: 8px 10px; font: 430 13px/18.57px var(--ui-font) }
+.rx2 .pf-content .rd-editor:not([data-plain]):focus { border-color: var(--ui-blue); outline: 1px solid var(--ui-blue); outline-offset: -1px }
+.rx2 .pf-content .r-setting .ui-field { --ui-field-h: 36px; --ui-field-r: 8px; --ui-field-pad: 10px }
+.rx2 .pf-content .r-setting .r-field:where(:not(select, textarea)) { height: max(36px, var(--ui-field)) }
+.rx2 .pf-content .r-setting .r-field:where(:not(select)) { padding-inline: 10px; border-radius: 8px }
+.rx2 .pf-content .r-setting .ui-field, .rx2 .pf-content .r-setting .r-field:where(:not(select)) { width: 224px }
+.rx2 .pf-content .r-setting .r-badge[data-tone=mono] { color: var(--pf-muted); margin-inline-end: 4px }
+.rx2 .pf-content .r-setting .r-select select, .rx2 .pf-color {
+  appearance: none;
+  box-sizing: border-box; border-radius: 99px; padding: 0 29px 0 12px;
+  background: transparent; border: 1px solid var(--pf-line);
+  height: 28px; font: var(--ui-small);
+}
+/* Measured in dark: a choice at rest has a fill of 3% ink (#1f1f1f) and an edge of 11% ink over the page (#313131), so the fill
+   stops inside the edge. The pills of the theme preset and accent keep no fill and the edge of a rule. Light is as it was. */
+.rx2 .pf-content .r-setting .r-select:where(:not(.pf-preset, .pf-accent)) select {
+  background-color: light-dark(#0000, color-mix(in srgb, var(--ui-ink) 3%, transparent)); background-clip: padding-box;
+  border-color: light-dark(var(--pf-line), color-mix(in srgb, var(--ui-ink) 11%, transparent));
+}
+.rx2 .pf-content .r-setting .r-select select:hover, .rx2 .pf-color:hover { background: var(--ui-faint) }
+.rx2 .pf-content .r-select svg { color: var(--pf-muted); right: 11px }
+.rx2 .pf-content .r-setting :is(.pf-preset,.pf-accent) select { padding-left: 28px }
+.rx2 .pf-content .r-setting .pf-preset select { width: 176px }
+.rx2 .pf-content .r-setting .pf-accent select { padding-left: 30px; padding-right: 24px }
+.rx2 .pf-content .r-setting .pf-accent select,
+.rx2 .pf-content .r-setting .pf-font select { min-width: 89px; field-sizing: content }
+/* The font choice keeps its own fill of light under the edge, and takes the dark one inside it. */
+.rx2 .pf-content .r-setting .pf-font select { background: linear-gradient(light-dark(#0000, color-mix(in srgb, var(--ui-ink) 3%, transparent)) 0 0) padding-box, light-dark(var(--ui-faint), #0000) }
+.rx2 .pf-accent svg { right: 9px }
+.rx2 .pf-actions { display: flex; align-items: center; gap: 8px; color: var(--ui-ink) }
+.rx2 .pf-actions .r-button { color: var(--pf-secondary) }
+.rx2 .pf-color {
+  display: flex; align-items: center; position: relative; gap: 8px; min-width: 95.5px; padding: 0 10px 0 8px;
+  flex: none; font-size: var(--rx-small); font-variant-numeric: tabular-nums;
+}
+.rx2 .pf-color input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.rx2 .pf-color:focus-within { outline: 2px solid var(--rx-link); outline-offset: 2px }
+.rx2 .pf-aa, .rx2 .pf-dot { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ui-stroke) }
+.rx2 .pf-dot { height: 14px; width: 14px }
+.rx2 .pf-aa, .rx2 .pf-accent .pf-dot { align-self: center; pointer-events: none; position: absolute; left: 12px }
+.rx2 .pf-accent .pf-dot { width: 12px; height: 12px }
+.rx2 .pf-aa {
+  left: 4px; display: grid; place-items: center; color: var(--rx-link);
+  font: 510 12px/1 var(--ui-font); height: 20px; width: 20px;
+}
+.rx2 .pf-modes { display: flex; gap: 16px; flex: none; max-width: 100% }
+.rx2 .pf-mode {
+  height: 60px; width: 80px; position: relative; overflow: hidden;
+  padding: 0; border-radius: 10px; background: transparent; border: 0;
+}
+.rx2 .pf-mode::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px light-dark(var(--ui-stroke), var(--ui-hairline)) }
+@media (prefers-contrast: more) { .rx2 .pf-mode::after { box-shadow: inset 0 0 0 2px var(--ui-stroke) } }
+.rx2 .pf-mode:hover::after { box-shadow: inset 0 0 0 2px var(--ui-strong-stroke) }
+.rx2 .pf-mode[aria-checked=true]::after { box-shadow: inset 0 0 0 2px var(--ui-blue) }
+.rx2 .pf-sample {
+  position: absolute; inset: 0; padding: 8px;
+  background: light-dark(#f4f4f4,#262626); color: light-dark(#222,#eee);
+}
+.rx2 .pf-sample-light { color-scheme: light }
+.rx2 .pf-sample-dark { color-scheme: dark }
+/* System: the left half of the light window, then the left half of the dark one. */
+.rx2 .pf-sample + .pf-sample { left: 50%; overflow: hidden }
+.rx2 .pf-window {
+  display: flex; border-radius: 4px; width: 64px; height: 44px;
+  box-shadow: 0 .5px 1px #0002, 0 5px 9px #0002, 0 0 0 .5px #8885;
+  background: light-dark(#fff,#0d0d0d);
+}
+.rx2 .pf-rail { display: grid; justify-items: center; padding-top: 3px; width: 12.5px; border-right: .5px solid #8884; border-radius: 4px 0 0 4px; background: light-dark(#f7f7f7,#3d3d3d); color: #939393 }
+.rx2 .pf-lines { flex: 1; display: flex; flex-direction: column; padding: 4px 4px 3px; gap: 2px }
+.rx2 .pf-lines span { height: 2px; background: light-dark(#e6e6e6,#555); border-radius: 99px }
+.rx2 .pf-lines span:first-child, .rx2 .pf-lines span:nth-child(5), .rx2 .pf-lines span:nth-child(6) { width: 60%; background: #66b4ff; align-self: flex-end }
+.rx2 .pf-lines span:first-child { margin-bottom: 2px }
+.rx2 .pf-lines span:nth-child(4) { width: 78%; margin-bottom: 2px }
+.rx2 .pf-lines span:nth-child(6) { width: 80% }
+.rx2 .pf-lines span:last-child { height: 7px; margin-top: auto; border: .5px solid #8885; background: transparent }
+.rx2 .pf-content > .pf-more, .rx2 .pf-content > .r-details { margin-top: var(--pf-apart); padding: 0; border: 0 }
+.rx2 .pf-content > :is(.pf-more, .r-details) > summary + .pf-section { margin-top: 0 }
+.rx2 .pf-content > :is(.pf-more, .r-details) > summary { display: flex; align-items: center; gap: 6px; min-height: 0; color: var(--pf-muted); list-style: none }
+/* The whole line opens the part, the focus ring stands around its words and the arrow. */
+.rx2 .pf-content > .r-details > summary > .r-details-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; border-radius: 8px }
+.rx2 .pf-content > .r-details > summary:has(> .r-details-name):focus-visible { outline: 0 }
+.rx2 .pf-content > .r-details > summary:focus-visible > .r-details-name { outline: 2px solid var(--rx-link) }
+.rx2 .pf-more > summary::-webkit-details-marker { display: none }
+.rx2 .pf-more[open] > summary svg { transform: rotate(90deg) }
+.rx2 .pf-status:not(:empty) {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  background: var(--ui-ink); color: var(--rx-bg); padding: 8px 16px; border-radius: 12px;
+}
+@container pf (max-width: 580px) {
+  .rx2 .pf-content { --pf-top: 32px; --pf-row: 14px; --pf-gap: 10px }
+  .rx2 .pf-content .r-setting { flex-wrap: wrap }
+  .rx2 .pf-content .r-setting-label { flex: 1 1 150px }
+  .rx2 .pf-modes { gap: 8px }
+  .rx2 .pf-actions { gap: 4px; flex-wrap: wrap }
+}
+@media (max-width: 768px) {
+  .rx2 .r-preferences { grid-template-columns: minmax(0,1fr) }
+  .rx2 .pf-side { display: none }
+  .rx2 .pf-mobile { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid var(--pf-line) }
+  /* The sidebar is hidden, so this row lies under the real window buttons: the same room as above the sidebar. */
+  .rx2 [data-window-controls] .pf-mobile { padding-top: 46px }
+  .rx2 .pf-mobile select { padding-right: 28px }
+  .rx2 .pf-main { padding-inline: 16px }
+  .rx2 .pf-content { --pf-top: 26px }
+}
+@media (max-height: 740px) {
+  .rx2 .pf-content { --pf-top: 32px }
+}
+@media (pointer: coarse) {
+  .rx2 .pf-content .r-setting .r-select select, .rx2 .pf-content .r-setting .rd-number:not(z), .rx2 .pf-color { height: 44px }
+}
+.rx2 .pf-content .rd-editor { display: block }
+/* Fields one below the other, outside a row. */
+.rx2 .pf-content > .ui-field { --ui-field-h: 38.57px; --ui-field-r: 10px; --ui-field-pad: 12px; gap: 8px; margin-top: 20px }
+.rx2 .pf-content > .ui-field > .ui-field-label { font-weight: 500 }
+.rx2 .pf-content > :not(.ui-field) + .ui-field { margin-top: var(--pf-apart) }
+/* A slider is a thin line that grows brighter, with a white thumb. */
+.rx2 .pf-content .rd-range-wrap { gap: 12px }
+.rx2 .pf-content .rd-range { width: 146px; height: max(20px, var(--ui-control)); appearance: none; border-radius: 4px; background: linear-gradient(to right, color-mix(in srgb, var(--ui-blue) 34%, transparent), var(--ui-blue)) center / 100% 2px no-repeat }
+.rx2 .pf-content .rd-range::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px #0003, 0 1px 2px #0003 }
+.rx2 .pf-content .rd-range::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px #0003, 0 1px 2px #0003 }
+.rx2 .pf-content .rd-range:dir(rtl) { background-image: linear-gradient(to left, color-mix(in srgb, var(--ui-blue) 34%, transparent), var(--ui-blue)) }
+.rx2 .pf-content .rd-readout { min-width: 34px; font: var(--ui-control-text); text-align: end }
+.rx2 .pf-content .r-setting .rd-number { width: 64px; height: 28px; padding-inline: 8px; appearance: textfield }
+.rx2 .pf-content .r-setting .rd-number::-webkit-inner-spin-button { appearance: none }

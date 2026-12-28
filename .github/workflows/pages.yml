@@ -1,0 +1,116 @@
+name: Web UI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.repository == 'serebano/remixxx-ui-web' && github.repository_id == '1515719491' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      manifest: ${{ steps.verify.outputs.manifest }}
+    concurrency:
+      group: web-check-${{ github.event.pull_request.number || github.sha }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+          package-manager-cache: false
+      - run: npm ci --prefix site/ui-checks --ignore-scripts --no-audit --no-fund
+      - name: Check an exact revision against its base
+        id: verify
+        env:
+          UI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          npm_config_offline: 'true'
+          npm_config_ignore_scripts: 'true'
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$UI_BASE_SHA" HEAD
+          npm test
+          npm run build
+          node scripts/pages.mjs
+          echo "manifest=$(sha256sum dist/manifest.json | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Upload checked site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+          name: pages-${{ github.sha }}-${{ github.run_id }}
+          retention-days: 1
+
+  deploy:
+    needs: check
+    if: github.repository == 'serebano/remixxx-ui-web' && github.repository_id == '1515719491' && github.event.repository.private == false && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.forced == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: web-pages-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Reject superseded main
+        run: |
+          curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/main" |
+            jq -e --arg sha "$GITHUB_SHA" '.object.type == "commit" and .object.sha == $sha'
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: pages-${{ github.sha }}-${{ github.run_id }}
+      - name: Check live revision and bytes
+        env:
+          EXPECTED: ${{ needs.check.outputs.manifest }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          node --input-type=module <<'JS'
+          import { createHash } from 'node:crypto'
+          import assert from 'node:assert/strict'
+          const base = process.env.PAGE_URL.replace(/\/?$/, '/')
+          assert(['https://serebano.github.io/remixxx-ui-web/', 'https://ui.remi.xxx/'].includes(base))
+          async function get(path, type) {
+            const response = await fetch(base + path + '?rev=' + process.env.GITHUB_SHA,
+              { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(30000) })
+            assert.equal(response.status, 200, path)
+            if (type) assert.match(response.headers.get('content-type') || '', type, path)
+            return Buffer.from(await response.arrayBuffer())
+          }
+          const sha = bytes => createHash('sha256').update(bytes).digest('hex')
+          const json = /^application\/json\b/i
+          const proof = JSON.parse(await get('provenance.json',json))
+          assert.equal(proof.commit, process.env.GITHUB_SHA)
+          assert.equal(proof.repository, process.env.GITHUB_REPOSITORY)
+          const raw = await get('manifest.json',json)
+          assert.equal(sha(raw), process.env.EXPECTED)
+          assert.equal(sha(raw), proof.manifestSHA256)
+          const files = JSON.parse(raw)
+          const html = /^text\/html\b/i
+          const text = /^text\/plain\b/i
+          const md = /^text\/(?:plain|markdown|x-markdown)\b/i
+          const checks = {
+            'index.html':html,'examples.html':html,'latest.json':json,'lib/package.json':json,
+            'llms.txt':text,'llm.txt':text,'llms-full.txt':text,'AGENTS.md':md,'agents.md':md,
+            'robots.txt':text,'sitemap.xml':/^(?:text|application)\/xml\b/i,'social.png':/^image\/png\b/i,
+            ['remixxx-ui-'+proof.version+'.tgz']:/^application\/(?:octet-stream|gzip|x-gzip|x-compressed|x-tar)\b/i
+          }
+          for (const [key,type] of Object.entries(checks)) {
+            assert.equal(sha(await get(key === 'index.html' ? '' : key,type)), files[key], key)
+          }
+          console.log('Verified', base, proof.commit, proof.manifestSHA256)
+          JS

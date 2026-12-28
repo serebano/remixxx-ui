@@ -1,0 +1,93 @@
+/* The bar over a tree: a flat search field, and buttons beside it. */
+.rx2 .r-window-body.r-window-body > .r-toolbar:first-child:has(+ .ui-tree) { gap: 4px; min-height: 0; padding: 8px 8px 1px; border: 0; box-shadow: none }
+/* The field and the buttons have one height, that of the rows: 28, and 44 on a touch screen. The rule for control bars in ui.css leaves this bar out. */
+.rx2 .r-toolbar:has(+ .ui-tree) { --ui-bar-h: max(28px, var(--ui-control)); --r-bar-pad: 0px }
+.rx2 .r-toolbar:has(+ .ui-tree) .rk-joined:not([popover] *) { --rk-h: var(--ui-bar-h) }
+.rx2 .r-toolbar:has(+ .ui-tree) > .r-search { flex: 1 1 var(--r-field-start, 0%); min-inline-size: 0; max-inline-size: none; gap: 4px; box-sizing: border-box; height: var(--ui-bar-h) }
+/* Beside a select or segments it keeps a least width, as in every toolbar. Icon buttons alone leave it the rest. */
+.rx2 .r-toolbar:has(+ .ui-tree):where(:has(> .r-select, > .r-segments, > .rk-path, > .rd-control-host:not(.r-search))) > .r-search { min-inline-size: var(--r-field-least, min(140px, max(88px, 30%))) }
+.rx2 .r-toolbar:has(+ .ui-tree) .r-field:not(textarea, [popover] *, .rk-joined *) { box-sizing: border-box; height: var(--ui-bar-h); padding-block: 0 }
+.rx2 .r-toolbar:has(+ .ui-tree) .r-button:not([popover] *, .rk-joined *, .r-search *) { flex: none; box-sizing: border-box; height: var(--ui-bar-h); min-height: 0 }
+.rx2 .r-toolbar:has(+ .ui-tree) .r-button.r-only:not([popover] *, .rk-joined *, .r-search *) { inline-size: var(--ui-bar-h); min-width: 0 }
+.rx2 .r-toolbar:has(+ .ui-tree) .r-button.r-only:not([popover] *, :hover, [aria-expanded=true], [aria-pressed=true]) { color: var(--ui-tertiary) }
+/* Tree. The rows stand in a virtual list (virtual-list.css), 28 high, one step of 8.75 per level. */
+.ui-tree {
+  --ui-tree-row: 28px;
+  --ui-tree-step: 8.75px;
+  --ui-tree-mark: light-dark(var(--ui-tertiary), #f4f4ff7d);
+  --ui-tree-changed: light-dark(#0a7aff0d, #188aff09);
+  position: relative;
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  padding-inline: 4px;
+  overflow: clip;
+  font: 400 13px/18px var(--ui-font);
+}
+.ui-tree .ui-virtual-row { border-radius: 6px }
+.ui-tree .ui-virtual-row:not([aria-selected=true]) { background: none }
+.ui-tree .ui-virtual-row[aria-selected=true] { background: color-mix(in srgb, var(--ui-ink) 5.2%, transparent) }
+.ui-tree-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: var(--ui-tree-row);
+  border-radius: 6px;
+  padding-inline: calc(7px + var(--ui-tree-step) * (var(--ui-tree-level) - 1)) 6px;
+  white-space: nowrap;
+}
+.ui-tree-cell[data-branch] { padding-inline-start: calc(3px + var(--ui-tree-step) * (var(--ui-tree-level) - 1)) }
+.ui-tree-arrow, .ui-tree-glyph { display: grid; place-items: center; flex: none; inline-size: 16px; block-size: 16px; color: var(--ui-tertiary) }
+.ui-tree-arrow > svg { color: var(--ui-tree-mark) }
+.ui-tree-arrow > svg { transform: translate(1px, .5px); transition: transform var(--ui-motion-fast) var(--ui-ease) }
+.ui-tree-arrow[data-open] > svg { transform: translateY(1.5px) rotate(90deg) }
+.ui-tree-arrow + .ui-tree-glyph { margin-inline-start: 2px }
+.ui-tree-text { display: grid; flex: 1; min-inline-size: 0; margin-inline-start: 4.75px }
+.ui-tree-arrow + .ui-tree-text { margin-inline-start: 5px }
+/* The first part gives way, the end of the name stays. */
+.ui-tree-label { display: flex; min-inline-size: 0; white-space: pre }
+.ui-tree-label > :first-child { overflow: clip; overflow-clip-margin: 2px; text-overflow: ellipsis; min-inline-size: 0 }
+.ui-tree-label > :first-child:not(:only-child) { flex: 0 1 auto }
+.ui-tree-label > :last-child:not(:only-child) { flex: none }
+.ui-tree-hint { overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 16px; color: var(--ui-secondary); padding-block-end: 4px }
+.ui-tree-meta { flex: none; margin-inline-start: 8px; color: var(--ui-secondary); font-size: 12px }
+/* A changed file: its name, its count and a box with the sign, on a trace of the accent. */
+.ui-tree .ui-virtual-row:not([aria-selected=true]) > .ui-tree-cell[data-change] { background: var(--ui-tree-changed) }
+.ui-tree-cell[data-change=added] { --ui-tree-change: var(--ui-add) }
+.ui-tree-cell[data-change=deleted] { --ui-tree-change: var(--ui-remove) }
+.ui-tree-cell[data-change=modified] { --ui-tree-change: var(--ui-warm) }
+.ui-tree-cell[data-change] .ui-tree-label, .ui-tree-cell[data-change] .ui-tree-meta, .ui-tree-change { color: var(--ui-tree-change) }
+.ui-tree-change {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-start: 8px;
+  border: 1px solid;
+  border-radius: 3.5px;
+  box-shadow: 0 0 0 .5px color-mix(in srgb, currentColor 50%, transparent);
+  background: linear-gradient(currentColor 0 0) center / 7px 1.25px no-repeat;
+}
+.ui-tree-cell[data-change=added] .ui-tree-change { background: linear-gradient(currentColor 0 0) center / 7px 1.25px no-repeat, linear-gradient(currentColor 0 0) center / 1.25px 7px no-repeat }
+.ui-tree-cell[data-change=modified] .ui-tree-change { background: radial-gradient(circle, currentColor 2px, #0000 2.5px) }
+.ui-tree-line { position: absolute; inset-block: 0; inset-inline-start: calc(10.5px + var(--ui-tree-step) * (var(--ui-tree-level) - 1)); inline-size: 1px; background: color-mix(in srgb, var(--ui-ink) 11%, transparent) }
+/* On a fine display the line has a soft edge of one device pixel on both sides. */
+@media (min-resolution: 2dppx) {
+  .ui-tree-line { margin-inline-start: -.5px; inline-size: 1.5px; --ui-tree-soft: color-mix(in srgb, var(--ui-ink) 5.8%, transparent); background: linear-gradient(90deg, var(--ui-tree-soft) .5px, color-mix(in srgb, var(--ui-ink) 11.4%, transparent) .5px 1px, var(--ui-tree-soft) 1px) }
+}
+.ui-tree-menu, .ui-tree-retry { flex: none; margin-inline: 4px -4px; border: 0; border-radius: 6px; background: none; color: var(--ui-secondary); font: inherit; cursor: default }
+.ui-tree-menu { display: grid; place-items: center; inline-size: 24px; block-size: 24px; padding: 0; opacity: 0 }
+.ui-tree-retry { padding: 2px 8px; color: var(--rx-link) }
+.ui-tree-cell[data-error] { color: var(--ui-secondary) }
+.ui-tree :is(.ui-virtual-row:is(:hover, :focus-visible, [data-active]:focus), .ui-tree-pin:hover) .ui-tree-menu { opacity: 1 }
+@media (hover: hover) {
+  .ui-tree :is(.ui-virtual-row:not([aria-selected=true]), .ui-tree-pin):hover > .ui-tree-cell { background: var(--ui-row-on) }
+  .ui-tree-menu:hover, .ui-tree-retry:hover { background: var(--ui-faint) }
+}
+@media (hover: none) { .ui-tree-menu { opacity: 1 } }
+.ui-tree-pins { position: absolute; z-index: 1; inset-block-start: 0; inset-inline: 4px; block-size: 0 }
+.ui-tree-pin { position: absolute; inset-inline: 0; inset-block-start: 0; background: var(--rx-bg) }
+.ui-tree-said { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (prefers-contrast: more) { .ui-tree { --ui-tree-mark: var(--ui-secondary) } }
+@media (prefers-reduced-motion: reduce) { .ui-tree-arrow > svg { transition: none } }

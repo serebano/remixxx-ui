@@ -1,0 +1,84 @@
+/* The markup that markdown.js renders. Used by the thread and by the Markdown view. */
+.ui-md { overflow-wrap: anywhere }
+.ui-md > * + *, .ui-md blockquote > * + * { margin-block-start: 14px }
+.ui-md p, .ui-md ul, .ui-md ol, .ui-md blockquote, .ui-md h3, .ui-md h4, .ui-md h5, .ui-md h6, .ui-md hr { margin-block-end: 0 }
+.ui-md > :first-child, .ui-md :is(li, blockquote) > :first-child, .ui-md li > .ui-md-check + * { margin-block-start: 0 }
+.ui-md li > * + * { margin-block-start: 4px }
+.ui-md h3, .ui-md h4, .ui-md h5, .ui-md h6 { font: 600 15.75px/24.5px var(--ui-font) }
+.ui-md h3 { font-size: 21px; line-height: 28px }
+.ui-md h4 { font-size: 17.5px }
+.ui-md > * + h3 { margin-block-start: 24px }
+.ui-md > :is(h3, h4, h5, h6) + * { margin-block-start: 3.5px }
+.ui-md > h3 + * { margin-block-start: 7px }
+.ui-md > :is(h3, h4, h5, h6) + .ui-md-table, .ui-md > :is(h3, h4, h5, h6) + .ui-table-wide { margin-block-start: 14px }
+.ui-md > p:first-child + ul, .ui-md > p:first-child + ol { margin-block-start: 4px }
+.ui-md > :is(ul, ol, .ui-md-table, .ui-table-wide) + p { margin-block-start: 7px }
+.ui-md strong { font-weight: 600 }
+.ui-md ul, .ui-md ol { padding-inline-start: 28px; list-style: none }
+.ui-md ol { padding-inline-start: 28px; list-style: decimal }
+/* The number stands outside of this padding, so it keeps its distance from the text. */
+.ui-md ol > li { padding-inline-start: 5px }
+.ui-md ol > li::marker { font-weight: 590 }
+.ui-md li { position: relative }
+.ui-md ul > li:not([data-task])::before {
+  content: "";
+  position: absolute;
+  inset: calc(.5lh - 2.25px) auto auto -18px;
+  inline-size: 4.5px;
+  block-size: 4.5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ui-md [data-loose] > li + li { margin-block-start: 8px }
+.ui-md-check {
+  position: absolute;
+  inset: calc(.5lh - 7px) auto auto -20px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1px solid var(--ui-tertiary);
+  border-radius: 4px;
+}
+.ui-md-check[aria-checked=true] { border-color: var(--ui-blue); background: var(--ui-blue); color: #fff }
+.ui-md blockquote { position: relative; margin-inline: 0; padding-inline-start: 21px; font-weight: 400 }
+.ui-md blockquote::before { content: ""; position: absolute; inset: 0 auto 0 0; inline-size: 3.5px; border-radius: 2px; background: color-mix(in srgb, var(--ui-ink) 16%, transparent); forced-color-adjust: none }
+.ui-md > * + blockquote { margin-block-start: 10.5px }
+.ui-md hr { block-size: 1px; margin-block: 16px 0; border: 0; background: var(--ui-hairline) }
+.ui-md :not(pre) > code { padding: 1px 6px; border-radius: 6px; background: var(--ui-chip); font: 400 .92em/22.75px var(--ui-code) }
+.ui-md a { color: var(--ui-link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; border-radius: 4px }
+.ui-md a[data-kind=file] { color: var(--ui-send); font-weight: 510; text-decoration: none }
+.ui-md a > .ui-thread-icon { margin-inline-end: 3px; vertical-align: -3px }
+/* A table wider than the column scrolls sideways and fades at its end while more columns follow. One that fits has no fade.
+   An engine without scroll timelines cannot tell the two apart, so there every table keeps a short fade.
+   --r-more is defined in ui.css: 1, and 0 at the end. */
+.ui-md-table { --ui-md-from: left; overflow-x: auto; mask-image: linear-gradient(to var(--ui-md-from), #0000, #000 16px) }
+.ui-md-table:dir(rtl) { --ui-md-from: right }
+@supports (animation-timeline: scroll()) {
+  .ui-md-table {
+    --r-more: 0;
+    mask-image: linear-gradient(to var(--ui-md-from), rgb(0 0 0 / calc(1 - var(--r-more))), #000 96px);
+    animation: r-more linear both;
+    /* The scroll position drives this, not time, so a rule that stops motion must not end it. */
+    animation-duration: auto !important;
+    animation-timeline: scroll(self inline);
+    animation-range: calc(100% - 16px) 100%;
+  }
+}
+/* A column is as wide as its longest cell, from 128 to 192. More text may take more: over 40 characters 256, over 100 384, over 150 576.
+   The columns share what is left. */
+.ui-md table { inline-size: 100%; border-spacing: 0; font-size: 12.25px; line-height: 22.75px; text-align: start }
+.ui-md th, .ui-md td { box-sizing: border-box; min-inline-size: 128px; max-inline-size: 192px; padding: 8.75px 21px 8.75px 0; border-block-end: 1px solid var(--ui-table-line); font-weight: inherit; text-align: start; vertical-align: top }
+.ui-md :is(th, td)[data-long] { max-inline-size: 256px }
+.ui-md :is(th, td)[data-long=more] { max-inline-size: 384px }
+.ui-md :is(th, td)[data-long=most] { max-inline-size: 576px }
+/* The table ends without a line, a little further from what follows. */
+.ui-md tbody > tr:last-child > td { padding-block-end: 20.875px; border-block-end: 0 }
+.ui-md th { padding-block: 2.8125px; border-color: var(--ui-table-head-line); font-weight: 600 }
+/* The look of a chat: links in colour without a line, files in the ink of the text with a dotted line. */
+[data-look=chat] .ui-md a { color: var(--ui-send); font-weight: 500; text-decoration: none }
+[data-look=chat] .ui-md a:not([data-kind=file]):hover { text-decoration: underline }
+[data-look=chat] .ui-md a[data-kind=file] { margin-inline-start: -.5px; padding-inline: 4px; color: inherit; font-weight: inherit; text-decoration: underline dotted 1px var(--ui-tertiary); text-underline-offset: 2px }
+[data-look=chat] .ui-md a[data-kind=file]:hover { text-decoration-color: currentColor }
+[data-look=chat] .ui-md a > .ui-thread-icon { inline-size: 14px; block-size: 14px; margin-inline-end: 4px; color: var(--ui-blue); vertical-align: -2px }

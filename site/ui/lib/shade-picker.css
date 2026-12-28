@@ -1,0 +1,26 @@
+/* Shade picker: an area of 200 by 164, a black band of 12 and a hue bar of 24, with thumbs of 28 (a ring of 2) that
+   stand on the value and may reach past the edge. The colour space does not turn around in right to left. Light, hover and
+   pressed: not measured. */
+:where(.ui-shade) { inline-size: 200px; max-inline-size: 100%; direction: ltr; -webkit-user-select: none; user-select: none; forced-color-adjust: none }
+:where(.ui-shade[data-disabled]) { opacity: .4 }
+:where(.ui-shade-area), :where(.ui-shade-hue) { position: relative; cursor: pointer; touch-action: none }
+:where(.ui-shade-area) {
+  block-size: 164px; margin-block-end: 12px; border-radius: 8px 8px 0 0; box-shadow: 0 12px 0 #000;
+  background: linear-gradient(to top, #000, #0000), linear-gradient(to right, #fff, #fff0), var(--ui-shade-hue);
+}
+:where(.ui-shade-hue) { block-size: 24px; border-radius: 0 0 8px 8px; background: linear-gradient(to right, #f00, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00) }
+:where(.ui-shade-area):focus-visible, :where(.ui-shade-hue):focus-visible { outline: 2px solid var(--ui-blue, #3983f7); outline-offset: 0 }
+:where(.ui-shade-thumb) {
+  position: absolute; z-index: 1; box-sizing: border-box; inline-size: 28px; block-size: 28px; margin: -14px 0 0 -14px;
+  border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 4px #0003; pointer-events: none;
+}
+:where(.ui-shade :focus > .ui-shade-thumb) { transform: scale(1.1) }
+:where(.ui-shade-area) > :where(.ui-shade-thumb) { z-index: 2 }
+/* In a popover: the card is the picker with 16 around it, 232 by 232. Load this sheet after ui.css. */
+.rs-card[data-plain]:where(:has(> .ui-shade)) { width: max-content; padding: 15px; border-radius: 12px; background: var(--ui-menu-solid, light-dark(#fff, #2d2d2d)) }
+@media (prefers-contrast: more) { :where(.ui-shade-thumb) { box-shadow: 0 0 0 1px #000 } :where(.ui-shade-area) { outline: 1px solid var(--ui-ink, CanvasText) } }
+@media (forced-colors: active) {
+  :where(.ui-shade-thumb) { border-color: CanvasText; box-shadow: 0 0 0 1px Canvas }
+  :where(.ui-shade-area), :where(.ui-shade-hue) { outline: 1px solid CanvasText }
+  :where(.ui-shade-area):focus-visible, :where(.ui-shade-hue):focus-visible { outline: 2px solid Highlight }
+}

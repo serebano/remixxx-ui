@@ -1,0 +1,332 @@
+/* Menu: dropdown, context menu and submenus. menu.js writes the place of each surface, once, when it opens.
+   Sizes and colours are the tokens of tokens.css. */
+.ui-menu-root {
+  position: fixed;
+  inset: 0 auto auto 0;
+  inline-size: 0;
+  block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: var(--ui-ink);
+  font: var(--ui-small);
+  letter-spacing: normal;
+  text-align: start;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The margin is the distance from the anchor and from a parent menu. --ui-menu-edge is the one from the edges of the area, never less than
+   the margin. menu.js reads both. */
+.ui-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  margin: var(--ui-menu-gap);
+  padding: var(--ui-menu-pad);
+  inline-size: max-content;
+  max-inline-size: min(var(--ui-menu-max, 360px), var(--ui-menu-room, 100vw) - 2 * var(--ui-menu-edge));
+  max-block-size: calc(100vh - 2 * var(--ui-menu-edge));
+  border-radius: var(--ui-menu-radius);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: var(--ui-menu-surface);
+  -webkit-backdrop-filter: var(--ui-solid-none, blur(var(--ui-menu-blur)));
+  backdrop-filter: var(--ui-solid-none, blur(var(--ui-menu-blur)));
+  box-shadow: var(--ui-menu-shadow);
+  outline: none;
+  /* A menu inside a dialog inherits none from it. */
+  pointer-events: auto;
+  /* It is there, readable and takes input in its first frame: only the last part of the fade is left. */
+  transition: opacity var(--ui-motion-fast) linear, transform var(--ui-motion-fast) var(--ui-ease);
+  @starting-style { opacity: .6; transform: scale(.98) }
+}
+/* A ground that shows nothing of the page, for one level. */
+.ui-menu[data-ground=solid] { --ui-menu-surface: var(--ui-menu-solid); --ui-solid-none: none }
+/* Its line is the fainter one of the other solid surfaces. With more contrast it stays as strong as that of every menu. */
+@media not (prefers-contrast: more) { .ui-menu[data-ground=solid] { --ui-menu-shadow: var(--ui-menu-solid-shadow) } }
+.ui-menu[data-search] { scroll-padding-block-start: calc(var(--ui-menu-item) + 2 * var(--ui-menu-pad) + 9px) }
+.ui-menu-root[data-closing] > .ui-menu { opacity: 0; transform: scale(.98); pointer-events: none }
+
+.ui-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-menu-item-gap);
+  box-sizing: border-box;
+  min-block-size: var(--ui-menu-item);
+  padding-inline: var(--ui-menu-item-pad);
+  border-radius: var(--ui-menu-item-radius);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-menu-item > svg, .ui-menu-mark { flex: none; color: var(--ui-menu-icon) }
+.ui-menu-mark { display: flex }
+/* The room of an icon on a row without one. */
+.ui-menu-room { flex: none; inline-size: 16px }
+.ui-menu-mark:is([data-mark=more], [data-mark=end]) { color: var(--ui-tertiary) }
+.ui-menu-root:dir(rtl) .ui-menu-mark[data-mark=more] { transform: scaleX(-1) }
+/* Positioned, so it also cuts the spoken words after a long label: they would make the menu scroll sideways. */
+.ui-menu-text { position: relative; flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-menu-text > small { display: block; font: var(--ui-detail); line-height: 14px; color: var(--ui-tertiary); white-space: normal; overflow-wrap: anywhere }
+.ui-menu-text > span { color: var(--ui-tertiary) }
+/* A colour in place of the icon: a dot of 8 with the label at 25, or a swatch of 12 with the label at 28. */
+.ui-menu-dot { flex: none; inline-size: 8px; block-size: 8px; margin-inline-end: 3px; border-radius: 50% }
+.ui-menu-dot[data-swatch] { inline-size: 12px; block-size: 12px; margin-inline-end: 2px }
+/* The state of what an item stands for. The colours stay on a marked item. */
+.ui-menu-sign { display: grid; flex: none; color: var(--ui-tertiary) }
+.ui-menu-sign[data-sign=error] { color: var(--rx-danger) }
+.ui-menu-sign[data-sign=asks] { color: var(--rx-warn) }
+.ui-menu-sign[data-sign=unread] { inline-size: 8px; block-size: 8px; margin-inline: 8px 4px; border-radius: 50%; background: var(--ui-blue) }
+/* Two lines: 42.56 high, also where an engine rounds a line down to whole pixels. Marks at both ends stand in the middle of the row. */
+.ui-menu-item[data-lines] { min-block-size: calc(var(--ui-menu-item) + 14px); padding-block: 5px }
+.ui-menu-item[data-lines] > .ui-menu-text { line-height: calc(var(--ui-menu-item) - 10px) }
+/* Descriptions of 12 in the stronger grey: rows of 46.56, and 30.56 without one. */
+.ui-menu-root[data-hints=medium] .ui-menu-item[data-lines] { min-block-size: calc(var(--ui-menu-item) + 18px) }
+.ui-menu-root[data-hints=medium] .ui-menu-item:not([data-lines]) { min-block-size: calc(var(--ui-menu-item) + 2px) }
+.ui-menu-root[data-hints=medium] .ui-menu-text > small { margin-block-start: 2px; line-height: 16px; color: var(--ui-secondary) }
+/* Descriptions in the size of the label, as the menus of a settings page have them: rows of 51. */
+.ui-menu-root[data-hints=body] .ui-menu-item[data-lines] { min-block-size: calc(2 * var(--ui-menu-item) - 6px) }
+.ui-menu-root[data-hints=body] .ui-menu-text > small { margin-block-start: 4px; font: inherit; color: var(--ui-secondary) }
+/* The same nearer to the label: rows of 49. */
+.ui-menu-root[data-hints=body-compact] .ui-menu-item[data-lines] { min-block-size: calc(2 * var(--ui-menu-item) - 8px) }
+.ui-menu-root[data-hints=body-compact] .ui-menu-text > small { margin-block-start: 2px; font: inherit; color: var(--ui-secondary) }
+/* Roomy rows of 54, as the menu that changes between two places of an app: the muted description of 12 one under the label. */
+.ui-menu-root[data-hints=large] .ui-menu-item[data-lines] { min-block-size: calc(var(--ui-menu-item) + 25.4286px) }
+.ui-menu-root[data-hints=large] .ui-menu-text > small { margin-block-start: 1px; line-height: 16px }
+/* Rows of 56 with 8 around them, 20 for the icon, 12 to the text and lines of 20 and 14, as a menu of a few choices that need a sentence each. */
+.ui-menu-root[data-hints=roomy] { --ui-menu-pad: 8px; --ui-menu-item-gap: 12px }
+.ui-menu-root[data-hints=roomy] .ui-menu-item[data-lines] { min-block-size: max(56px, calc(var(--ui-menu-item) + 26px)) }
+.ui-menu-root[data-hints=roomy] .ui-menu-item[data-lines] > svg:first-child { inline-size: 20px; block-size: 20px }
+.ui-menu-root[data-hints=roomy] .ui-menu-item[data-lines] > .ui-menu-text { line-height: 20px }
+/* Labels one weight heavier. What stands beside them keeps its own: after the sizes above, which inherit the font. */
+.ui-menu-root[data-labels=medium] .ui-menu-item > .ui-menu-text { font-weight: 500 }
+.ui-menu-root[data-labels=medium] .ui-menu-text > small, .ui-menu-root[data-labels=medium] .ui-menu-text > span { font-weight: 400 }
+/* A sample of type in its colours, on a disc of 24: rows of 34. */
+.ui-menu-preview {
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block: 5px;
+  margin-inline-end: 2px;
+  border: 1px solid var(--ui-strong-stroke);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+.ui-menu-keys, .ui-menu-detail { flex: none; color: var(--ui-tertiary); white-space: nowrap }
+/* One letter stands in the middle of the box a check mark or a chevron has. */
+.ui-menu-keys { min-inline-size: var(--ui-icon); text-align: center }
+/* The keys on a capsule of 16, as in a menu whose items are commands to learn. */
+.ui-menu-root[data-keys=capsule] .ui-menu-keys { padding-inline: 6px; border-radius: 8px; background: var(--ui-menu-on); color: var(--ui-secondary); font: var(--ui-detail); line-height: 16px }
+/* A check mark and a detail keep 6 from the longest label, keys and a chevron 14. */
+.ui-menu-text + .ui-menu-keys, .ui-menu-text + [data-mark=more], .ui-menu-text + [data-mark=end] { margin-inline-start: 8px }
+/* An item without its check mark keeps the room for it, so a menu is as wide whatever is chosen. */
+.ui-menu-item[aria-checked=false]:not([data-lines], [data-switch], [data-pin]) { padding-inline-end: calc(var(--ui-menu-item-pad) + var(--ui-menu-item-gap) + var(--ui-icon)) }
+/* Heavier labels keep 8.57 from the mark, as measured: 24.57 with the mark. :where() leaves the padding of a bar as it is. */
+:where(.ui-menu-root[data-labels=medium]) .ui-menu-item[aria-checked=false]:not([data-lines], [data-switch], [data-pin]) { padding-inline-end: calc(var(--ui-menu-item-pad) + 60px / 7 + var(--ui-icon)) }
+:where(.ui-menu-root[data-labels=medium]) .ui-menu-item:not([data-lines]) > [data-mark=check] { margin-inline-start: calc(60px / 7 - var(--ui-menu-item-gap)) }
+
+/* Or only the chosen item has that room: the menu is as wide as its longest row as it is shown. */
+:where(.ui-menu-root[data-marks=chosen]) .ui-menu-item[aria-checked=false]:not([data-lines], [data-switch], [data-pin]) { padding-inline-end: var(--ui-menu-item-pad) }
+
+.ui-menu-item[data-active], .ui-menu-item[aria-expanded=true] { background: var(--ui-menu-on) }
+.ui-menu-item:is([data-active], [aria-expanded=true]) > :where(svg):not(.z.z),
+.ui-menu-item:is([data-active], [aria-expanded=true]) > .ui-menu-mark[data-mark=check] { color: inherit }
+.ui-menu-item[data-tone=danger], .ui-menu-item[data-tone=danger] > svg { color: var(--ui-menu-danger) }
+.ui-menu-item[data-tone=danger][data-active] { background: var(--ui-menu-danger-on) }
+.ui-menu-item[data-tone=warning], .ui-menu-item[data-tone=warning] :where(svg):not(.z),
+.ui-menu-item[data-tone=warning] :where(small):not(.z), .ui-menu-item[data-tone=warning] .ui-menu-mark { color: var(--ui-warm) }
+/* Items that turn something on and off: rows of 40 with a switch at the end, 10 from the edge of the surface. */
+.ui-menu[data-switches] { --ui-menu-pad: 10px; --ui-menu-item-pad: 10px; --ui-menu-item-gap: 10px }
+.ui-menu[data-switches] .ui-menu-label { block-size: 36px; padding-block-start: 15px }
+.ui-menu-item[data-switch] { min-block-size: max(40px, var(--ui-menu-item)); padding-inline-end: 8px }
+.ui-menu-switch { flex: none; box-sizing: border-box; inline-size: 28px; block-size: 16px; padding: 2px; border-radius: 8px; background: var(--ui-stroke) }
+.ui-menu-switch::after { content: ""; display: block; inline-size: 12px; block-size: 12px; border-radius: 50%; background: white }
+[aria-checked=true] > .ui-menu-switch { background: var(--ui-send) }
+[aria-checked=true] > .ui-menu-switch::after { transform: translateX(12px) }
+.ui-menu-root:dir(rtl) [aria-checked=true] > .ui-menu-switch::after { transform: translateX(-12px) }
+[aria-disabled=true] > .ui-menu-switch { opacity: .6 }
+@media (prefers-reduced-motion: no-preference) { .ui-menu-switch::after { transition: transform var(--ui-motion-fast) var(--ui-ease) } }
+@media (forced-colors: active) {
+  .ui-menu-switch { border: 1px solid ButtonText; padding: 1px }
+  .ui-menu-switch::after { background: ButtonText }
+  [aria-checked=true] > .ui-menu-switch { background: Highlight }
+}
+/* What the menu is about, over a line. */
+.ui-menu-head { display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-block-size: 33px; padding-inline: 10px }
+.ui-menu-head > svg { flex: none; color: var(--ui-menu-icon) }
+/* A group title with a button at its end. */
+.ui-menu .ui-menu-label[data-end] { display: flex; align-items: center; block-size: 27px; padding: 0 6px 0 var(--ui-menu-item-pad); color: var(--ui-secondary) }
+.ui-menu[data-switches] .ui-menu-label[data-end] { block-size: 36px }
+/* A row with buttons of its own: a label, then less, the value and more in one frame, then a button that sets it back. */
+.ui-menu-line { display: flex; align-items: center; gap: 4px; min-block-size: max(31px, var(--ui-menu-item)); padding-inline: var(--ui-menu-item-pad) }
+.ui-menu-steps { display: flex; flex: none; box-sizing: border-box; block-size: 26px; border: 1px solid var(--ui-menu-on); border-radius: 8px; background: var(--ui-faint) }
+.ui-menu-value { box-sizing: border-box; min-inline-size: 44px; padding-inline: 2px; border-inline: 1px solid var(--ui-menu-on); line-height: 24px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap }
+.ui-menu-cell { flex: none; justify-content: center; inline-size: 24px; min-block-size: 0; block-size: 24px; padding: 0; border-radius: 7px }
+.ui-menu-cell > svg { color: var(--ui-tertiary) }
+.ui-menu-label > .ui-menu-cell { inline-size: 20px; block-size: 21px; border-radius: 6px }
+:is(.ui-menu-line, .ui-menu-label) .ui-menu-cell[aria-disabled=true] > svg { color: var(--ui-placeholder) }
+/* An item and its pin are one row with one fill. The pin that is marked itself has a fill of its own on it. Pinned, it is
+   filled; not pinned, it shows while its row is marked. */
+.ui-menu-pair { display: flex; align-items: center; border-radius: var(--ui-menu-item-radius) }
+.ui-menu-pair:has(> [data-active]) { background: var(--ui-menu-on) }
+/* These rows have the smaller type: 12 on a line of 16, 28 high, 1 apart. */
+.ui-menu-pair > .ui-menu-item:first-child { flex: 1 1 auto; min-inline-size: 0; min-block-size: calc(var(--ui-menu-item) - .5714px); padding-inline: 9px 8.5px; font: var(--ui-detail) }
+.ui-menu-pair + .ui-menu-pair { margin-block-start: 1px }
+.ui-menu-pair > .ui-menu-item:first-child[data-active] { background: none }
+.ui-menu-pair > .ui-menu-cell { inline-size: 28px; block-size: 28px; border-radius: var(--ui-menu-item-radius) }
+.ui-menu-pair > [aria-checked=true] > svg { fill: currentColor }
+.ui-menu-pair > .ui-menu-cell[aria-checked=false] > svg { opacity: 0 }
+.ui-menu-pair:has(> [data-active]) > .ui-menu-cell[aria-checked=false] > svg { opacity: 1 }
+@media (hover: none) { .ui-menu-pair > .ui-menu-cell[aria-checked=false] > svg { opacity: 1 } }
+@media (pointer: coarse) {
+  .ui-menu-steps { block-size: 42px }
+  .ui-menu-value { line-height: 40px }
+  .ui-menu-cell, .ui-menu-label > .ui-menu-cell, .ui-menu-pair > .ui-menu-cell { inline-size: 40px; block-size: 40px }
+  .ui-menu .ui-menu-label[data-end] { block-size: 40px }
+}
+/* A disabled item is reached with the keyboard only, and shows where the focus is with a weaker fill.
+   Inside a dialog its own rule for disabled controls would dim it and hide it from the pointer. */
+.ui-menu .ui-menu-item[aria-disabled=true] { opacity: 1; pointer-events: auto }
+.ui-menu-item[aria-disabled=true], .ui-menu-item[aria-disabled=true] > :where(svg):not(.z),
+.ui-menu-item[aria-disabled=true] > .ui-menu-mark, .ui-menu-item[aria-disabled=true] > .ui-menu-detail { color: var(--ui-tertiary) }
+.ui-menu-item[aria-disabled=true] > .ui-menu-keys { color: var(--ui-placeholder) }
+.ui-menu-item[aria-disabled=true][data-active] { background: var(--ui-faint) }
+
+.ui-menu-sep { block-size: 1px; margin: 4px var(--ui-menu-item-pad); background: var(--ui-menu-on) }
+.ui-menu-label {
+  box-sizing: border-box;
+  /* The edges of five captured menus with a title leave 26.29 to 26.35; the word stands half a point higher than in the middle of 6 and the row. */
+  block-size: 26.3125px;
+  padding: 5.5px var(--ui-menu-item-pad) 0;
+  line-height: 15px;
+  color: var(--ui-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A sentence among the items. It takes the width the items give the menu, and wraps there. */
+.ui-menu-about {
+  box-sizing: border-box;
+  inline-size: 0;
+  min-inline-size: 100%;
+  padding: 8px var(--ui-menu-item-pad);
+  line-height: 19px;
+  color: var(--ui-tertiary);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* The search field stays at the top while the list scrolls under it, so nothing may show through: it has the colour of the menu's glass over
+   the page, solid, not glass on glass. */
+.ui-menu-search > :where(svg) { margin-inline: 1px } /* a sign of 12 in the room of 14, so the words stand where they stood */
+.ui-menu-search {
+  position: sticky;
+  inset-block-start: calc(-1 * var(--ui-menu-pad));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-menu-item-gap);
+  box-sizing: border-box;
+  block-size: calc(var(--ui-menu-item) + var(--ui-menu-pad) + 9px);
+  margin: calc(-1 * var(--ui-menu-pad)) calc(-1 * var(--ui-menu-pad)) 0;
+  padding: var(--ui-menu-pad) calc(var(--ui-menu-pad) + var(--ui-menu-item-pad)) 9px;
+  background: linear-gradient(var(--ui-menu-on), var(--ui-menu-on)) calc(var(--ui-menu-pad) + var(--ui-menu-item-pad)) calc(100% - 4px) / calc(100% - 2 * (var(--ui-menu-pad) + var(--ui-menu-item-pad))) 1px no-repeat, var(--ui-menu-surface);
+  color: var(--ui-tertiary);
+}
+.ui-menu:where(:not([data-search=plain], [data-search=flush])) > .ui-menu-search,
+:where(.ui-dialog[data-surface=form]) .ui-picker > .ui-menu-search { -webkit-backdrop-filter: var(--ui-solid-none, blur(20px)); backdrop-filter: var(--ui-solid-none, blur(20px)) }
+/* As captured: the field of a picker on the page stands on the page's colour. In a menu and in a form dialog it is one more layer
+   of glass over the menu: a gradient over a solid ground is dithered there and falls a step short. */
+:where(.ui-picker[data-look=menu]) > .ui-menu-search { background: linear-gradient(var(--ui-menu-on), var(--ui-menu-on)) calc(var(--ui-menu-pad) + var(--ui-menu-item-pad)) calc(100% - 4px) / calc(100% - 2 * (var(--ui-menu-pad) + var(--ui-menu-item-pad))) 1px no-repeat, linear-gradient(var(--ui-menu-surface), var(--ui-menu-surface)), var(--rx-bg, Canvas) }
+:where(.ui-dialog[data-surface=form] .ui-picker[data-look=menu]) > .ui-menu-search { background: linear-gradient(var(--ui-menu-on), var(--ui-menu-on)) calc(var(--ui-menu-pad) + var(--ui-menu-item-pad)) calc(100% - 4px) / calc(100% - 2 * (var(--ui-menu-pad) + var(--ui-menu-item-pad))) 1px no-repeat, var(--ui-menu-surface) }
+/* Without the line the list begins 4 higher. */
+.ui-menu[data-search=plain] { scroll-padding-block-start: calc(var(--ui-menu-item) + 2 * var(--ui-menu-pad) + 5px) }
+[data-search=plain] > .ui-menu-search { block-size: calc(var(--ui-menu-item) + var(--ui-menu-pad) + 5px); padding-block-end: 5px; background: linear-gradient(var(--ui-menu-surface), var(--ui-menu-surface)), var(--rx-bg, Canvas) }
+/* Or right under the field, which is then as high as an item. */
+.ui-menu[data-search=flush] { scroll-padding-block-start: calc(var(--ui-menu-item) + 2 * var(--ui-menu-pad)) }
+[data-search=flush] > .ui-menu-search { block-size: calc(var(--ui-menu-item) + var(--ui-menu-pad)); padding-block-end: 0; background: linear-gradient(var(--ui-menu-surface), var(--ui-menu-surface)), var(--rx-bg, Canvas) }
+:where(.ui-dialog[data-surface=form] .ui-picker)[data-search=plain] > .ui-menu-search,
+:where(.ui-dialog[data-surface=form] .ui-picker)[data-search=flush] > .ui-menu-search { background: var(--ui-menu-surface) }
+.ui-menu-search > svg { flex: none }
+.ui-menu-search > .ui-menu-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: 19px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: var(--ui-ink);
+  font: inherit;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ui-menu-input::placeholder { color: var(--ui-tertiary); opacity: 1 }
+.ui-menu-note {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-menu-item-gap);
+  box-sizing: border-box;
+  min-block-size: var(--ui-menu-item);
+  padding-inline: var(--ui-menu-item-pad);
+  color: var(--ui-tertiary);
+}
+.ui-menu-spin {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 14px;
+  block-size: 14px;
+  margin: 1px;
+  border: 1.5px solid currentColor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: ui-menu-spin .8s linear infinite;
+}
+@keyframes ui-menu-spin { to { transform: rotate(1turn) } }
+.ui-menu-say { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; text-overflow: ellipsis }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-menu { transition: none }
+  .ui-menu-spin { animation-duration: 2.4s }
+}
+@media (prefers-contrast: more) {
+  .ui-menu { box-shadow: 0 0 0 1px var(--ui-ink) }
+  /* The fill that marks a row is soft by design: with more contrast a ring says it too. */
+  .ui-menu-item[data-active], .ui-menu-item[aria-expanded=true] { outline: 2px solid var(--rx-link); outline-offset: -2px }
+  .ui-menu-search > .ui-menu-input:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px }
+}
+@media (forced-colors: active) {
+  .ui-menu { border: 1px solid CanvasText }
+  /* The field's ground is a gradient, which forced colours leave: give it the system's colour. */
+  .ui-menu-search { --ui-menu-surface: Canvas }
+  .ui-menu-sign[data-sign=unread] { background: CanvasText }
+  .ui-menu-item[data-active], .ui-menu-item[aria-expanded=true] { outline: 2px solid Highlight; outline-offset: -2px }
+  .ui-menu-item[aria-disabled=true] { color: GrayText }
+}
+
+/* A bar: the items in one line on a capsule, each a round button of 36 with a character or a glyph, such as reactions to a
+   message. The label of an item is its name and its tooltip. It stands 9 from its anchor. */
+.ui-menu[data-layout=bar] { display: flex; margin: 9px; border-radius: 24px }
+.ui-menu[data-layout=bar] .ui-menu-group { display: flex }
+.ui-menu[data-layout=bar] .ui-menu-item { flex: none; justify-content: center; inline-size: 36px; min-block-size: 36px; padding: 0; border-radius: 50% }
+.ui-menu[data-layout=bar] .ui-menu-text { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
+.ui-menu[data-layout=bar] .ui-menu-sep { inline-size: 1px; block-size: auto; margin: 8px 4px }
+.ui-menu[data-layout=bar] .ui-menu-item > svg { color: var(--ui-tertiary) }
+.ui-menu-char { flex: none; font-size: 20px; line-height: 1 }
+/* Rows of 36, as a short menu of filters has them. */
+.ui-menu-root[data-rows=large] { --ui-menu-item: 36px }
+.ui-menu[data-layout=bar] .ui-menu-item[aria-checked=true] { background: var(--ui-menu-on) }
+.ui-menu[data-layout=bar] .ui-menu-mark { display: none }
+.ui-menu-root[data-rows=large] > .ui-menu { padding: 8px 10px }
+.ui-menu-root[data-rows=large] .ui-menu-sep { margin-block: 8px }
+.ui-menu-root[data-rows=large] .ui-menu-label { block-size: 27px }

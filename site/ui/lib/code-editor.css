@@ -1,0 +1,80 @@
+/* Code editor. The look of code-view.css: 22 px lines, numbers at the start. The box scrolls, the field in it is as large as the text,
+   and the drawn lines lie over the field with the same type, so each letter covers the one of the field. */
+.ui-code-editor {
+  --ui-code-row: 22px;
+  --ui-editor-gutter: max(45.2px, calc(var(--ui-code-digits, 2) * 1ch + 30.875px));
+  position: relative;
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background: var(--rx-bg);
+  color: var(--ui-syntax-plain);
+  font: 400 12px/var(--ui-code-row) var(--ui-code);
+  tab-size: 4;
+}
+.ui-editor-box { block-size: 100%; overflow: auto; overflow-anchor: none; scroll-padding-inline-start: var(--ui-editor-gutter); contain: strict }
+.ui-editor-sheet { position: relative; display: grid; justify-items: start; box-sizing: border-box; min-inline-size: 100%; min-block-size: 100% }
+.ui-editor-sheet > .ui-editor-field {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  padding-inline: var(--ui-editor-gutter) 24px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: inherit;
+  caret-color: var(--ui-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  tab-size: inherit;
+  white-space: pre;
+}
+.ui-code-editor[data-readonly] .ui-editor-field { caret-color: transparent }
+.ui-editor-sheet[data-drawn] > .ui-editor-field { -webkit-text-fill-color: transparent }
+.ui-editor-rows { position: absolute; inset-block-start: 0; inset-inline-start: var(--ui-editor-gutter); pointer-events: none; user-select: none; -webkit-user-select: none }
+.ui-editor-sheet:not([data-drawn]) > .ui-editor-rows { display: none }
+.ui-editor-row { position: absolute; block-size: var(--ui-code-row); white-space: pre }
+.ui-editor-row > span::before { content: attr(data-text) }
+.ui-editor-numbers {
+  position: sticky;
+  z-index: 1;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: var(--ui-editor-gutter);
+  padding-inline-end: 16.5px;
+  background: var(--rx-bg);
+  color: var(--ui-diff-number);
+  text-align: end;
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ui-editor-numbers::after { content: attr(data-text); position: relative; display: block; transform: translateY(var(--ui-editor-top)) }
+/* The marked line, under the letters: once over the whole width, once more on the ground of the numbers. */
+.ui-editor-sheet[data-marked]::before, .ui-editor-sheet[data-marked] > .ui-editor-numbers::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--ui-code-row);
+  transform: translateY(var(--ui-editor-mark));
+  background: color-mix(in srgb, var(--ui-accent) 16%, var(--rx-bg));
+}
+/* The caret shows where the keyboard is. Where there is none, or more contrast is asked for, a ring does. */
+.ui-code-editor::after { content: ""; position: absolute; z-index: 2; inset: 0; pointer-events: none }
+.ui-code-editor[data-readonly]:not([data-pressed]):has(.ui-editor-field:focus-visible)::after { box-shadow: inset 0 0 0 2px var(--ui-ring, var(--ui-accent)) }
+@media (prefers-contrast: more) {
+  .ui-code-editor:focus-within::after { box-shadow: inset 0 0 0 2px var(--ui-accent) }
+  .ui-code-editor { color: var(--ui-ink) }
+}
