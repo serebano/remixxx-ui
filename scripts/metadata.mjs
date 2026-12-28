@@ -22,7 +22,7 @@ const copy = {
 }
 
 export function metadata(root, { commit, repository }) {
-  assert.equal(repository, 'serebano/remixxx-ui-web')
+  assert.equal(repository, 'serebano/remixxx-ui')
   assert(/^[a-f0-9]{40}$/.test(commit) && !/^0+$/.test(commit))
   const pkg = JSON.parse(readFileSync(join(root, 'lib/package.json')))
   assert.equal(pkg.name, '@remixxx/ui')

@@ -1,6 +1,6 @@
 # Using Remixxx UI in a web project
 
-Use [the repository](https://github.com/serebano/remixxx-ui-web) and [the explorer](https://ui.remi.xxx/) for the same version. The public web library lives in `site/ui/lib`. Start with the [Quick Start](README.md#quick-start), [export index](API.md) and [component guide](site/ui/lib/README.md).
+Use [the repository](https://github.com/serebano/remixxx-ui) and [the explorer](https://ui.remi.xxx/) for the same version. The public web library lives in `site/ui/lib`. Start with the [Quick Start](README.md#quick-start), [export index](API.md) and [component guide](site/ui/lib/README.md).
 
 ## Integration checklist
 

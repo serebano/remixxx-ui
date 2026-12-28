@@ -50,7 +50,7 @@ test('the agent prompt is a single complete, offline-aware instruction', () => {
   assert.equal(body.match(/^```/gm)?.length, 2)
   const prompt = body.match(/^```text\n([^`]+)\n```$/m)?.[1]
   assert(prompt)
-  for (const phrase of ['https://github.com/serebano/remixxx-ui-web', 'https://ui.remi.xxx/', 'Quick Start',
+  for (const phrase of ['https://github.com/serebano/remixxx-ui', 'https://ui.remi.xxx/', 'Quick Start',
     'version', 'exports', 'offline', 'stack', 'CSS tokens', 'accessible names', 'keyboard',
     'Do not assume an npm registry release', 'build', 'tests', 'Summarize']) assert(prompt.includes(phrase), phrase)
   assert.doesNotMatch(prompt, /TODO|\{\{|___|<[^>]+>/)
