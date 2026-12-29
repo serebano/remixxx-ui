@@ -56,6 +56,7 @@ export const parts = [
   ['virtual-list', 'Virtual list', 'collections', 'Use virtualList for long or growing lists: only the rows in view exist. dataTable below builds every row, which suits short tables.'],
   ['wizard', 'Wizard', 'wizard', 'Steps with work that the host runs: progress, an error with Try again, and a step that can be left undone.'],
   ['pane-group', 'Pane group', 'workspace-kit', 'Use paneGroup for a layout of several panes that the host saves. splitter below is one handle for one size.'],
+  ['four-panes', 'Four panels', 'workspace-kit', 'Resize the four panels or try a width preset. Below 700 px one pane holds all four tabs. Drag a tab or press Option and an arrow key to reorder it. Auto uses the available width.', '2.77.0', 'pane-group'],
   ['dialog', 'Dialog with a footer', 'panels', 'Use this dialog for a footer, a busy state or a drawer. dialog(title, ...children) below stays for a title with content.'],
   ['confirm', 'Confirmation', 'panels controls', 'Use confirm to ask in a dialog before an action. typedConfirmation is a form inside the page and ignores upper and lower case.'],
   ['viewer', 'Viewer', 'panels', 'Use viewer for one picture or a wide table over the page, with zoom if the host wants it. A dialog is for text and fields.'],
@@ -113,6 +114,7 @@ export const parts = [
   ['slider', 'Slider', 'forms', "Use slider for one number on a track, with its value in words. look: 'steps' is the wide track for a few levels. rangeField is the older bare input, numberField a number to type.", '2.69.0'],
   ['range-slider', 'Range slider', 'forms', 'Use rangeSlider for a lowest and a highest number on one track, each thumb with its own name. For two dates use dateRange.', '2.69.0'],
   ['avatar', 'Avatar', 'collections chat', 'Use this avatar for a person or a thing in any size: a picture, or initials on a colour that stays with its key. avatar(initials, size, fill) of the main entry is the same disc with your own letters.', '2.69.0'],
+  ['brand-mark', 'Brand mark', 'icons', 'Use brandMark for an uncropped logo on a fixed square. Try a different background or remove the image to see the fallback.', '2.77.0'],
   ['file-drop', 'File drop', 'forms', 'Use this fileDrop where the host decides what happens with a file and nothing of it may show, such as a key. fileDrop of the components entry lists the chosen files.', '2.69.0'],
   ['duo-icon', 'Two-colour signs', 'icons', 'Use duoIcon for the signs whose second colour is their meaning: the red and green bars of a split diff, the dot on the sidebar and the dot on the eraser. icon draws every other sign in the colour of the text.'],
   ['labels', 'Words and language', 'guide', 'The built-in words of dialogs, confirmations and toasts. Set them once, before the first component is made.']

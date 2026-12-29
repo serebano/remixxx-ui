@@ -51,7 +51,7 @@ function make(self) {
   let made = new Map, rows = [], heads = [], waiting = new Set, twins = new Set, seen = {}, el = null, pin = null, told = null, goal = null
   // `jump`: the change the reader went to, until the reader scrolls. `ring`: the button with the focus ring in the header
   // of a file. `lost`: the row that gets the focus when the button that was pressed is gone, or -1 for the list.
-  let jump = null, ring = -1, rung = false, lost = null
+  let paused = false, jump = null, ring = -1, rung = false, lost = null
   const open = file => folds.get(file.id) ?? (start ? start.includes(file.id) : !file.folded)
   // Lines that were loaded belong to the file as it was: other totals mean another version of it.
   const version = file => file.id + ' ' + file.added + ' ' + file.removed
@@ -62,7 +62,7 @@ function make(self) {
     const split = p.view === 'split', ask = !!(p.onLoadLines && p.labels.hidden), old = made.get(key)
     const language = p.highlight ? file.language : languageOf(file.language, file.path)
     if (old && old.hunks === hunks && old.split === split && old.ask === ask && old.by === p.highlight && old.language === language && old.count === file.lineCount && !old.hidden.some(row => load.values.has(row.load))) return old
-    const out = [], changes = [], hidden = [], name = file.id + (split ? ' pair ' : ' line ')
+    const out = [], changes = [], lines = [], hidden = [], name = file.id + (split ? ' pair ' : ' line ')
     let before = 1, after = 1
     const push = (id, item) => out.push(split ? { key: name + id, kind: 'pair', pair: item, line: item?.[1]?.number ?? item?.[0]?.number, of: file.id } : { key: name + id, kind: 'line', row: item, line: item.number, of: file.id })
     function add(id, hunk) {
@@ -74,6 +74,13 @@ function make(self) {
         const changed = (split ? items[i][0] : items[i])?.kind !== 'context'
         if (changed && !was) changes.push(out.length)
         was = changed
+        // Keep one offset per contiguous run of new-file lines, even for very large changes.
+        const row = split ? items[i][1] : items[i]
+        if (row && row.kind !== 'removed') {
+          const run = lines[lines.length - 1]
+          if (run && row.number === run.end + 1 && row.number + run.offset === out.length) run.end++
+          else lines.push({ first: row.number, end: row.number, offset: out.length - row.number })
+        }
         push(id + i, items[i])
       }
       before = hunk.oldStart
@@ -102,7 +109,7 @@ function make(self) {
       add(i, { oldStart, newStart, lines })
     })
     if (file.lineCount && hunks.length) gap(0, file.lineCount)
-    const it = { hunks, split, ask, by: p.highlight, language, count: file.lineCount, rows: out, changes, hidden }
+    const it = { hunks, split, ask, by: p.highlight, language, count: file.lineCount, rows: out, changes, lines, hidden }
     made.set(key, it)
     return it
   }
@@ -130,6 +137,7 @@ function make(self) {
       else {
         const it = body(p, file, key, hunks)
         head.changes = it.changes
+        head.lines = it.lines
         for (const row of it.rows) out.push(row)
         for (const row of it.hidden) { byKey.set(row.load, row); if (asked.has(row.load) && !load.errors.has(row.load)) waiting.add(row.load) }
       }
@@ -203,7 +211,9 @@ function make(self) {
   // Runs before the scroll handler of the list: what the list scrolled itself is where the list says it is.
   function onUser() {
     const { s } = list
-    if (!jump || Math.abs(el.lastElementChild.scrollTop - s.top + s.shift) <= 1) return
+    if (Math.abs(el.lastElementChild.scrollTop - s.top + s.shift) <= 1) return
+    paused = true
+    if (!jump) return
     const i = heads.find(i => rows[i].file.id === jump.id)
     jump = null
     if (i !== undefined) list.handle.refresh(i)
@@ -218,7 +228,22 @@ function make(self) {
   // A button that goes away with its press hands the focus on, if it had it.
   const leave = (event, to) => { if (el.ownerDocument.activeElement === event.currentTarget) lost = to }
 
+  function revealLine(fileId, line, { resume = false } = {}) {
+    if (!el || !Number.isSafeInteger(line) || line < 1 || (paused && !resume)) return false
+    const i = heads.find(at => rows[at].file.id === fileId)
+    const lines = rows[i]?.lines
+    if (!lines) return false
+    const run = lines[last(lines, item => item.first <= line)]
+    if (!run || line > run.end) return false
+    paused = false
+    jump = null
+    goal = null
+    list.handle.scrollToIndex(i + 1 + line + run.offset, 'nearest')
+    return true
+  }
+
   const engine = {
+    handle: { revealLine },
     inner, load, sync, twins: () => twins, rows: () => rows, pin: () => pin = pinned(), change,
     toggle(i, fromPin) {
       const { file } = rows[i]
@@ -238,6 +263,7 @@ function make(self) {
     step(i, by) {
       const { file, changes } = rows[i], at = change(i) + by
       if (at < 0 || at >= changes.length) return
+      paused = true
       jump = { id: file.id, at }
       goal = i + 1 + changes[at]
       load.said = self.props.labels.change(at + 1, changes.length)
@@ -251,6 +277,8 @@ function make(self) {
     attach(root) {
       const stop = new AbortController, body = root.lastElementChild
       el = root
+      const pause = event => { if (event.type === 'touchmove' || event.deltaY) paused = true }
+      for (const type of ['wheel', 'touchmove']) body.addEventListener(type, pause, { signal: stop.signal, passive: true })
       body.addEventListener('scroll', onUser, { signal: stop.signal, passive: true })
       const detach = list.attach(body)
       for (const type of ['focusin', 'focusout']) body.addEventListener(type, onFocus, { signal: stop.signal })

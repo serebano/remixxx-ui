@@ -21,6 +21,25 @@ export interface PaneSplit {
 /** A tree: splits in both directions, nested to any depth. Plain data that the host saves as it is. */
 export type PaneLayout = Pane | PaneSplit
 
+export interface PaneReflowOptions {
+  /** Available inline size in CSS pixels. An unmeasured or hidden group keeps its normal layout. */
+  width: number
+  /** Below this width, render the shared tab strip in compactPane. */
+  compactBelow: number
+  compactPane: string
+  /** Opt in for a four-pane preset. At this width X(Y(a,b),Y(c,d)) becomes X(a,Y(c,X(d,b))). */
+  wideAt?: number
+}
+export interface PaneReflow {
+  mode: 'compact' | 'normal' | 'wide'
+  layout: PaneLayout
+  /** Map a resize back to the original tree. Stale shapes and compact updates leave the tree intact. */
+  restore(next: PaneLayout): PaneLayout
+}
+
+/** Project an immutable layout for paneGroup. The host supplies tab order, selection and breakpoints. */
+export function paneReflow(layout: PaneLayout, options: PaneReflowOptions): PaneReflow
+
 /** Settings of a pane. They are not part of the saved layout, so an old layout never overrides a changed setting. */
 export interface PaneLimits {
   /**

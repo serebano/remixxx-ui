@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.76.1",
-  "build": 154,
+  "version": "2.77.0",
+  "build": 155,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -94,6 +94,8 @@
     "./range-slider.css": "./range-slider.css",
     "./avatar": { "types": "./avatar.d.ts", "default": "./avatar.js" },
     "./avatar.css": "./avatar.css",
+    "./brand-mark": { "types": "./brand-mark.d.ts", "default": "./brand-mark.js" },
+    "./brand-mark.css": "./brand-mark.css",
     "./file-drop": { "types": "./file-drop.d.ts", "default": "./file-drop.js" },
     "./file-drop.css": "./file-drop.css",
     "./segment-bar": { "types": "./segment-bar.d.ts", "default": "./segment-bar.js" },

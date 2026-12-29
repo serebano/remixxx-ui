@@ -1,0 +1,32 @@
+/* BrandMark. The background belongs to the mark and stays the same in both themes. */
+:where(.ui-brand-mark) {
+  display: inline-grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  flex: none;
+  vertical-align: middle;
+  box-sizing: border-box;
+  inline-size: 42px;
+  block-size: 42px;
+  overflow: hidden;
+  border-radius: var(--ui-radius, 10px);
+  background-color: #fff;
+  color: var(--ui-blue);
+}
+:where(.ui-brand-mark[data-background=teal]) { background-color: rgb(5% 20% 21%); color: var(--ui-accent) }
+:where(.ui-brand-mark-image, .ui-brand-mark-fallback) { grid-area: 1 / 1 }
+:where(.ui-brand-mark-image) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  padding: 5px;
+  opacity: 0;
+}
+:where(.ui-brand-mark[data-padding="0"] > .ui-brand-mark-image) { padding: 0 }
+:where(.ui-brand-mark-fallback) { display: grid; place-items: center }
+:where(.ui-brand-mark-image[data-ready]) { opacity: 1 }
+:where(.ui-brand-mark-image[data-ready] + .ui-brand-mark-fallback) { visibility: hidden }
+@media (forced-colors: active) {
+  :where(.ui-brand-mark) { outline: 1px solid CanvasText; outline-offset: -1px; color: CanvasText }
+}

@@ -8,7 +8,7 @@
 import { badge, button, composer, emptyState, icon, iconButton, notice, panel, searchField, segmented, select, setting, toggle } from './lib/index.js'
 import { virtualList } from './lib/virtual-list.js'
 import { wizard } from './lib/wizard.js'
-import { paneGroup } from './lib/pane-group.js'
+import { paneGroup, paneReflow } from './lib/pane-group.js'
 import { dialog } from './lib/dialog.js'
 import { confirm } from './lib/confirm.js'
 import { viewer } from './lib/viewer.js'
@@ -55,6 +55,7 @@ import { slider } from './lib/slider.js'
 import { shadePicker } from './lib/shade-picker.js'
 import { rangeSlider } from './lib/range-slider.js'
 import { avatar } from './lib/avatar.js'
+import { brandMark } from './lib/brand-mark.js'
 import { fileDrop } from './lib/file-drop.js'
 import { duoIcon } from './lib/duo-icon.js'
 import { setLabels, labels } from './lib/labels.js'
@@ -331,6 +332,95 @@ export default function Workspace() {
 }`,
   },
 
+  'four-panes': {
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/pane-group': ['paneGroup', 'paneReflow'], '@remixxx/ui/tab-strip': ['tabStrip'] },
+    css: ['pane-group.css', 'tab-strip.css'],
+    run(root) {
+      const names = { draft: 'Draft', notes: 'Notes', preview: 'Preview', review: 'Review' }
+      const copy = { draft: 'Along the coast', notes: 'Check the date of the crossing.', preview: 'Chapter 1', review: 'Two changes' }
+      const column = (id, a, b) => ({ kind: 'split', id, axis: 'y', sizes: [0.6, 0.4],
+        children: [{ kind: 'pane', id: a }, { kind: 'pane', id: b }] })
+      let saved = { kind: 'split', id: 'pair', axis: 'x', sizes: [0.5, 0.5],
+        children: [column('left', 'draft', 'notes'), column('right', 'preview', 'review')] }
+      let order = Object.keys(names), selected = 'draft', width = 0
+      const frame = document.createElement('div')
+      frame.style.cssText = 'height: 360px; border: 1px solid var(--rx-border); border-radius: 8px; overflow: hidden'
+      const read = () => paneReflow(saved, { width: width || frame.clientWidth, compactBelow: 700, compactPane: 'all', wideAt: 1200 })
+      let view = read()
+      function show() {
+        const next = read()
+        if (view === next) return
+        view = next
+        group.update({ layout: view.layout })
+      }
+      const group = paneGroup({
+        label: 'Four panels', layout: view.layout, paneLabel: id => names[id] || 'All panels',
+        labels: { resize: name => 'Resize ' + name },
+        paneLimits: () => ({ min: { x: 80, y: 76 } }),
+        onLayoutChange(next) { saved = view.restore(next); show() },
+        renderPane(id) {
+          const all = id === 'all'
+          const tabs = () => (all ? order : [id]).map(id => ({ id, label: names[id] }))
+          const strip = tabStrip({
+            label: names[id] || 'All panels', labels: { more: 'More tabs' },
+            tabs: tabs(), selected: all ? selected : id,
+            onSelect(tab) { selected = tab; strip.update({ selected }) },
+            onReorder: all ? (tab, at) => {
+              order = order.filter(id => id !== tab)
+              order.splice(at, 0, tab)
+              strip.update({ tabs: tabs() })
+            } : undefined,
+          })
+          return strip
+        },
+        renderPanel(id) {
+          const text = document.createElement('p')
+          text.style.margin = '12px'
+          text.textContent = copy[id]
+          return text
+        },
+      })
+      frame.append(group)
+      const actions = document.createElement('div')
+      actions.style.cssText = 'display: flex; gap: 8px; flex-wrap: wrap'
+      for (const [name, size] of [['Auto', 0], ['Four panels', 960], ['Wide', 1280], ['Compact', 640]]) {
+        actions.append(button(name, { onPress() { width = size; show() } }))
+      }
+      root.append(actions, frame)
+      const observer = new ResizeObserver(show)
+      observer.observe(frame)
+      group.signal.addEventListener('abort', () => observer.disconnect(), { once: true })
+      show()
+    },
+    react: `import { useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/pane-group.css'
+import '@remixxx/ui/tab-strip.css'
+import { PaneGroup, TabStrip, paneReflow } from '@remixxx/ui/react-shell'
+import type { PaneLayout } from '@remixxx/ui/pane-group'
+
+const names = ['Draft', 'Notes', 'Preview', 'Review']
+const column = (id: string, a: string, b: string): PaneLayout => ({
+  kind: 'split', id, axis: 'y', sizes: [0.6, 0.4],
+  children: [{ kind: 'pane', id: a }, { kind: 'pane', id: b }],
+})
+
+export default function Four({ width = 960 }: { width?: number }) {
+  const [selected, select] = useState('Draft')
+  const [layout, save] = useState<PaneLayout>({ kind: 'split', id: 'pair', axis: 'x', sizes: [0.5, 0.5],
+    children: [column('left', 'Draft', 'Notes'), column('right', 'Preview', 'Review')] })
+  const view = paneReflow(layout, { width, compactBelow: 700, compactPane: 'all', wideAt: 1200 })
+  return <div className="rx2" style={{ height: 360 }}>
+    <PaneGroup label="Four panels" layout={view.layout}
+      labels={{ resize: name => 'Resize ' + name }} paneLabel={id => id}
+      onLayoutChange={next => save(view.restore(next))}
+      renderPane={id => <TabStrip label={id} labels={{ more: 'More tabs' }}
+        tabs={(id === 'all' ? names : [id]).map(id => ({ id, label: id }))}
+        selected={id === 'all' ? selected : id} onSelect={tab => select(tab)} />}
+      renderPanel={tab => <p>{tab}</p>} />
+  </div>
+}`,
+  },
   dialog: {
     uses: { '@remixxx/ui': ['button', 'panel', 'setting'], '@remixxx/ui/dialog': ['dialog'], '@remixxx/ui/form-field': ['formField'] },
     css: ['dialog.css', 'form-field.css'],
@@ -1329,7 +1419,7 @@ export default function Files() {
   },
 
   diff: {
-    uses: { '@remixxx/ui/diff': ['diff'] },
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/diff': ['diff'] },
     css: ['virtual-list.css', 'diff-lines.css', 'spinner.css', 'diff.css'],
     run(root) {
       const lines = (kind, ...texts) => texts.map(text => ({ kind, text }))
@@ -1361,7 +1451,19 @@ export default function Files() {
       const box = document.createElement('div')
       box.style.cssText = 'width: 100%; height: 280px'
       box.append(changes)
-      root.append(box)
+      const hint = document.createElement('p')
+      hint.setAttribute('role', 'status')
+      hint.textContent = 'Scroll to pause following, then choose Resume to follow again.'
+      const actions = document.createElement('div')
+      actions.style.cssText = 'display: flex; gap: 8px; flex-wrap: wrap'
+      function reveal(line, resume) {
+        hint.textContent = changes.revealLine('greet', line, { resume })
+          ? 'Following line ' + line + ' in greet.js.' : 'Following paused or file closed.'
+      }
+      actions.append(
+        button('Follow line 47', { onPress: () => reveal(47, false) }),
+        button('Resume at line 1', { onPress: () => reveal(1, true) }))
+      root.append(box, actions, hint)
     },
     react: `import { useState } from 'react'
 import '@remixxx/ui/ui.css'
@@ -3285,6 +3387,30 @@ export default function Author({ picture }: { picture?: string }) {
 }`,
   },
 
+  'brand-mark': {
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/brand-mark': ['brandMark'] },
+    css: ['brand-mark.css'],
+    run(root) {
+      const src = './aperture.svg'
+      const mark = brandMark({ src, label: 'Aperture' })
+      const controls = document.createElement('div')
+      controls.style.cssText = 'display: flex; gap: 8px; align-items: center; flex-wrap: wrap'
+      controls.append(mark,
+        button('White', { onPress: () => mark.update({ src, background: 'white', padding: 5 }) }),
+        button('Teal', { onPress: () => mark.update({ src, background: 'teal', padding: 0 }) }),
+        button('No image', { onPress: () => mark.update({ src: undefined }) }))
+      root.append(controls)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/brand-mark.css'
+import { BrandMark } from '@remixxx/ui/react-shell'
+
+export default function Logo({ src }: { src?: string }) {
+  return <div className="rx2">
+    <BrandMark src={src ?? ''} label="Aperture" background="teal" padding={0} />
+  </div>
+}`,
+  },
   'file-drop': {
     uses: { '@remixxx/ui/file-drop': ['fileDrop'] },
     css: ['file-drop.css'],

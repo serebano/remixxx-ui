@@ -398,3 +398,34 @@ test('pages of a pane: the new tab, the large search field and the empty page ar
   assert.equal(emptyState('Nothing open', 'Choose a file.', 'file', undefined, { size: 'page' }).dataset.size, 'page')
   assert.equal(emptyState('Nothing open', 'Choose a file.').dataset.size, undefined)
 })
+
+test('diff follows the new side, pauses on manual scroll and only resumes on request', async () => {
+  for (const view of ['unified', 'split']) {
+    const env = page()
+    const labels = { totals: String, added: 'added', removed: 'removed', newFile: 'new', deletedFile: 'deleted' }
+    const lines = Array.from({ length: 100 }, (_, i) => ({ kind: 'added', text: String(i) }))
+    const files = [{ id: 'a', path: 'a.js', added: 100, removed: 1, hunks: [
+      { oldStart: 1, newStart: 5, lines: [{ kind: 'removed', text: 'old' }, ...lines] },
+    ] }]
+    const el = diff({ label: 'Follow', view, labels, files })
+    await show(env, el, 200)
+    const box = list(el)
+    assert.equal(el.revealLine('a', 1), false)
+    assert.equal(el.revealLine('b', 104), false)
+    assert.equal(el.revealLine('a', 104), true)
+    await tick()
+    assert.ok(box.scrollTop > 0)
+    box.scrollTop = 0
+    press(box, 'scroll')
+    await tick()
+    assert.equal(el.revealLine('a', 104), false)
+    assert.equal(el.revealLine('a', 105, { resume: true }), false)
+    assert.equal(el.revealLine('a', 104), false)
+    assert.equal(box.scrollTop, 0)
+    assert.equal(el.revealLine('a', 104, { resume: true }), true)
+    await tick()
+    assert.ok(box.scrollTop > 0)
+    el.dispose()
+    assert.equal(el.revealLine('a', 5), false)
+  }
+})

@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { tinyDom } from './ui-checks/tiny-dom.mjs'
-import { definition, paneGroup } from './ui/lib/pane-group.js'
+import { definition, paneGroup, paneReflow } from './ui/lib/pane-group.js'
 import { panelId } from './ui/lib/tab-panel.js'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
@@ -764,4 +764,33 @@ test('a pane says whether it stands at the end of the group or next to that one,
   assert.deepEqual(edges(group), ['next', 'end', null], 'a hidden pane is at no edge')
   group.update({ layout: split('root', 'y', [.5, .5], pane('a'), pane('b')) }); await tick()
   assert.deepEqual(edges(group), [null, null, null], 'panes over each other have none')
+})
+
+test('Four panels change presentation without saving over the layout', () => {
+  const original = split('grid', 'x', [.4, .6],
+    split('left', 'y', [.6, .4], pane('a'), pane('b')),
+    split('right', 'y', [.7, .3], pane('c'), pane('d')))
+  const at = (width, layout = original) => paneReflow(layout, { width, compactBelow: 700, compactPane: 'one', wideAt: 1200 })
+  assert.equal(at(0).layout, original)
+  assert.equal(at(699).mode, 'compact')
+  assert.deepEqual(at(699).layout, pane('one'))
+  assert.equal(at(699).restore(pane('one')), original)
+  assert.equal(at(700).layout, original)
+  assert.equal(at(1199), at(700))
+  const wide = at(1200)
+  assert.equal(wide.mode, 'wide')
+  assert.equal(at(1500), wide)
+  assert.deepEqual(wide.layout, split('grid', 'x', [.4, .6], pane('a'),
+    split('right', 'y', [.7, .3], pane('c'), split('left', 'x', [.6, .4], pane('d'), pane('b')))))
+  const next = split('grid', 'x', [.5, .5], pane('a'),
+    split('right', 'y', [.4, .6], pane('c'), split('left', 'x', [.3, .7], pane('d'), pane('b'))))
+  const resized = wide.restore(next)
+  assert.deepEqual(resized, split('grid', 'x', [.5, .5],
+    split('left', 'y', [.3, .7], pane('a'), pane('b')),
+    split('right', 'y', [.4, .6], pane('c'), pane('d'))))
+  assert.deepEqual(at(1200, resized).layout, next)
+  assert.equal(at(700).restore(next), original)
+  assert.equal(wide.restore(original), original)
+  assert.equal(at(1200, three()).mode, 'normal')
+  assert.equal(paneReflow(original, { width: 1300, compactBelow: 700, compactPane: 'one' }).layout, original)
 })

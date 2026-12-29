@@ -681,3 +681,55 @@ function view(p, h, self) {
 /** The definition both forms are made from: `react(definition, React)` gives the component. */
 export const definition = { view, make }
 export const paneGroup = /* @__PURE__ */ dom(definition)
+
+// Projections follow the lifetime of the immutable layout. No resize writes to it.
+const projections = new WeakMap()
+function sameShape(a, b) {
+  if (!b || a.kind !== b.kind || a.id !== b.id) return false
+  return a.kind === 'pane' || (a.axis === b.axis && a.children.length === b.children.length &&
+    a.children.every((child, i) => sameShape(child, b.children[i])))
+}
+
+function wideLayout(root) {
+  const pair = (node, axis) => node.kind === 'split' && node.axis === axis && node.children.length === 2
+  if (!pair(root, 'x')) return
+  const [left, right] = root.children
+  if (!pair(left, 'y') || !pair(right, 'y')) return
+  const [a, b] = left.children, [c, d] = right.children
+  const leaves = [a, b, c, d]
+  if (leaves.some(pane => pane.kind !== 'pane' || pane.collapsed) || new Set(leaves.map(pane => pane.id)).size !== 4) return
+
+  // Two columns of two become a tall pane beside a row above two panes.
+  const bottom = { ...left, axis: 'x', children: [d, b] }
+  const layout = { ...root, children: [a, { ...right, children: [c, bottom] }] }
+  return {
+    mode: 'wide', layout,
+    restore(next) {
+      if (next === layout || !sameShape(layout, next)) return root
+      const [first, side] = next.children
+      const [third, row] = side.children
+      const [fourth, second] = row.children
+      return { ...next, children: [
+        { ...row, axis: left.axis, children: [first, second] },
+        { ...side, children: [third, fourth] },
+      ] }
+    },
+  }
+}
+
+/** Select a presentation without changing the host's saved layout or moving focus. */
+export function paneReflow(layout, { width, compactBelow, compactPane, wideAt }) {
+  let cache = projections.get(layout)
+  if (!cache) {
+    cache = { normal: { mode: 'normal', layout, restore: next => sameShape(layout, next) ? next : layout } }
+    projections.set(layout, cache)
+  }
+  if (!Number.isFinite(width) || width <= 0) return cache.normal
+  if (width < compactBelow) {
+    if (!cache.compact || cache.compact.layout.id !== compactPane)
+      cache.compact = { mode: 'compact', layout: { kind: 'pane', id: compactPane }, restore: () => layout }
+    return cache.compact
+  }
+  if (wideAt > 0 && width >= wideAt) return cache.wide ??= wideLayout(layout) ?? cache.normal
+  return cache.normal
+}

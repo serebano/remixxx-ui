@@ -19,6 +19,7 @@
  */
 import type { JSX, ReactNode, Ref } from 'react'
 import type { WizardOptions } from './wizard.js'
+export { paneReflow, type PaneReflow, type PaneReflowOptions } from './pane-group.js'
 import type { PaneGroupOptions } from './pane-group.js'
 import type { TabStripOptions } from './tab-strip.js'
 import type { MenuOptions } from './menu.js'
@@ -27,7 +28,7 @@ import type { VirtualListOptions, VirtualListHandle } from './virtual-list.js'
 import type { ColumnListHandle, ColumnListOptions, VirtualColumnListOptions } from './column-list.js'
 import type { LogListOptions, LogListHandle } from './log-list.js'
 import type { TreeOptions, TreeHandle } from './tree.js'
-import type { DiffOptions } from './diff.js'
+import type { DiffOptions, DiffHandle } from './diff.js'
 import type { MarkdownViewOptions } from './markdown-view.js'
 import type { ResourceCardOptions } from './resource-card.js'
 import type { CodeEditorOptions, CodeEditorHandle } from './code-editor.js'
@@ -62,7 +63,8 @@ export type ColumnListProps = Props<ColumnListOptions<ReactNode>, ColumnListElem
 export type VirtualColumnListProps = Props<VirtualColumnListOptions<ReactNode>, ColumnListElement>
 export type LogListProps = Props<LogListOptions, LogListElement>
 export type TreeProps = Props<TreeOptions, TreeElement>
-export type DiffProps = Props<DiffOptions>
+export type DiffElement = HTMLElement & DiffHandle
+export type DiffProps = Props<DiffOptions, DiffElement>
 export type MarkdownViewProps = Props<MarkdownViewOptions>
 export type ResourceCardProps = Props<ResourceCardOptions<ReactNode>>
 export type CodeEditorProps = Props<CodeEditorOptions, CodeEditorElement>
@@ -106,6 +108,10 @@ import type { AvatarOptions } from './avatar.js'
 export type AvatarProps = Props<AvatarOptions<ReactNode>, HTMLSpanElement>
 /** A picture, or initials on a disc whose colour comes from a key. */
 export declare function Avatar(props: AvatarProps): JSX.Element
+import type { BrandMarkOptions } from './brand-mark.js'
+export type BrandMarkProps = Props<BrandMarkOptions, HTMLSpanElement>
+/** A non-interactive square for a logo. Supply a label when the mark stands alone. */
+export declare function BrandMark(props: BrandMarkProps): JSX.Element
 export declare function ColumnList(props: ColumnListProps): JSX.Element
 export declare function VirtualColumnList(props: VirtualColumnListProps): JSX.Element
 export declare function LogList(props: LogListProps): JSX.Element

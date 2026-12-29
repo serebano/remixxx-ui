@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.76.1 · build 154 · 125 entry points
+Version 2.77.0 · build 155 · 127 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -94,6 +94,8 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/range-slider.css` | [range-slider.css](site/ui/lib/range-slider.css) | — |
 | `@remixxx/ui/avatar` | [avatar.js](site/ui/lib/avatar.js) | [avatar.d.ts](site/ui/lib/avatar.d.ts) |
 | `@remixxx/ui/avatar.css` | [avatar.css](site/ui/lib/avatar.css) | — |
+| `@remixxx/ui/brand-mark` | [brand-mark.js](site/ui/lib/brand-mark.js) | [brand-mark.d.ts](site/ui/lib/brand-mark.d.ts) |
+| `@remixxx/ui/brand-mark.css` | [brand-mark.css](site/ui/lib/brand-mark.css) | — |
 | `@remixxx/ui/file-drop` | [file-drop.js](site/ui/lib/file-drop.js) | [file-drop.d.ts](site/ui/lib/file-drop.d.ts) |
 | `@remixxx/ui/file-drop.css` | [file-drop.css](site/ui/lib/file-drop.css) | — |
 | `@remixxx/ui/segment-bar` | [segment-bar.js](site/ui/lib/segment-bar.js) | [segment-bar.d.ts](site/ui/lib/segment-bar.d.ts) |

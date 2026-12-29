@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.77.0",
+    "build": 155,
+    "date": "2026-12-29",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "icons",
+        "component": "BrandMark",
+        "summary": "Show a complete logo on a white or teal square. A kit icon takes its place until the image loads or if it is missing."
+      },
+      {
+        "kind": "new",
+        "page": "workspace-kit",
+        "component": "Four panels",
+        "summary": "Resize four panes, arrange them for a wide space or keep their tabs in one pane on a small screen. Return to the saved layout without losing the split sizes."
+      },
+      {
+        "kind": "updated",
+        "page": "workspace-kit",
+        "component": "Diff",
+        "summary": "Follow a line in the new file, pause when you scroll away and resume on request. The view keeps your keyboard focus."
+      }
+    ]
+  },
+  {
     "version": "2.76.1",
     "build": 154,
     "date": "2026-12-28",
