@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.80.0",
+    "build": 160,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "workspace-kit",
+        "component": "Code view",
+        "summary": "CodeView and codeView now report manual vertical scrolling through onManualScroll. Pause following when the reader drags the scrollbar. Calling revealLine or reflowing the file keeps following active."
+      }
+    ]
+  },
+  {
     "version": "2.79.2",
     "build": 159,
     "date": "2026-12-30",

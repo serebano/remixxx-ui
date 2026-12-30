@@ -1547,25 +1547,32 @@ export default function Editor({ text = 'first line\\nsecond line', onSave = () 
       const text = Array.from({ length: 2000 }, (_, i) => 'item ' + (i + 1) + ': ' + 'a sample of text '.repeat(i % 5 + 1)).join('\n')
       // The host brings its own colours, one line at a time: here the numbers and the first word.
       const highlight = line => ({ words: [...line.matchAll(/(^\w+)|(\d+)|[^\d]+/g)].map(([text, first, number]) => first ? { kind: 'keyword', text } : number ? { kind: 'value', text } : text) })
-      const file = codeView({ label: 'items.txt', documentId: 'items.txt', text, highlight })
+      const jump = button('Go to line 1200', { onPress() {
+        if (file.revealLine(1200)) jump.textContent = 'Go to line 1200'
+      } })
+      const file = codeView({ label: 'items.txt', documentId: 'items.txt', text, highlight,
+        onManualScroll() { jump.textContent = 'Return to line 1200' } })
       // The view scrolls by itself, so it needs a height.
       const box = document.createElement('div')
       box.style.cssText = 'width: 100%; height: 240px'
       box.append(file)
-      root.append(button('Go to line 1200', { onPress: () => file.revealLine(1200) }), box)
+      root.append(jump, box)
     },
-    react: `import { useRef } from 'react'
+    react: `import { useRef, useState } from 'react'
 import '@remixxx/ui/ui.css'
 import '@remixxx/ui/virtual-list.css'
 import '@remixxx/ui/code-view.css'
 import { CodeView } from '@remixxx/ui/react-shell'
 import type { CodeViewElement } from '@remixxx/ui/react-shell'
 
-export default function Reader({ text = 'first line\\nsecond line' }: { text?: string }) {
+export default function Reader({ text = 'first line\\nsecond line\\n' + 'sample line\\n'.repeat(80) }: { text?: string }) {
   const file = useRef<CodeViewElement>(null)
+  const [moved, setMoved] = useState(false)
   return <div className="rx2" style={{ height: 240 }}>
-    <button onClick={() => file.current?.revealLine(2)}>Go to line 2</button>
-    <CodeView ref={file} label="items.txt" documentId="items.txt" text={text} />
+    <button type="button" onClick={() => { if (file.current?.revealLine(2)) setMoved(false) }}>
+      {moved ? 'Return to line 2' : 'Go to line 2'}
+    </button>
+    <CodeView ref={file} label="items.txt" documentId="items.txt" text={text} onManualScroll={() => setMoved(true)} />
   </div>
 }`,
   },

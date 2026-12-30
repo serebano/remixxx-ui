@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.79.2",
-  "build": 159,
+  "version": "2.80.0",
+  "build": 160,
   "date": "2026-12-30",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.79.2.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.80.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
       "page": "workspace-kit",
-      "component": "TabStrip",
-      "summary": "Click a draggable tab to select it on release. Drag it without opening it, press Escape to cancel, or drop on the tab row to reorder. Pane edges remain available for drops."
+      "component": "Code view",
+      "summary": "CodeView and codeView now report manual vertical scrolling through onManualScroll. Pause following when the reader drags the scrollbar. Calling revealLine or reflowing the file keeps following active."
     }
   ]
 }

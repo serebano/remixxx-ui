@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.79.2 · build 159 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.80.0 · build 160 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.79.2.tgz
+npm install ./remixxx-ui-2.80.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -74,7 +74,7 @@ Entries with code:
 | `@remixxx/ui/tree` | `tree`: files in folders. It loads a branch when it is opened, marks changed files and keeps the open folders in view. |
 | `@remixxx/ui/diff` | `diff`: changed files in one list, in one column or side by side. Files fold, and their lines load when they come into view. Unchanged lines between the changes load on a press, a file can start folded with the reason, and the header of a file goes from change to change. Use `revealLine` on the element or React ref to follow a loaded line. |
 | `@remixxx/ui/code-editor` | `codeEditor`: a text file with line numbers, to edit, with the undo, selection and input methods of the system. Colours come from the host. |
-| `@remixxx/ui/code-view` | `codeView`: a text file with line numbers, to read and copy. The host's `highlight` colours it, as in the editor and the diff. |
+| `@remixxx/ui/code-view` | `codeView`: a text file with line numbers, to read and copy. The host's `highlight` colours it. Use `revealLine` to show a line and `onManualScroll` to pause following. |
 | `@remixxx/ui/terminal` | `terminal`: the surface of a process, with colors, full-screen programs, a bounded number of kept lines and a written way out for the keyboard. The host runs the process. |
 | `@remixxx/ui/resource-card` | `resourceCard`: one result to open, such as a file, a site or a page of the browser, with buttons at its end. |
 | `@remixxx/ui/markdown-view` | `markdownView`: a Markdown file as a page to read, with a button that copies its source. `look: 'chat'` sets it like an answer in a chat. |
@@ -238,6 +238,31 @@ After updating a diff, call `element.revealLine(fileId, line)` with a one-based 
 A manual scroll or change jump pauses following. Pass `{ resume: true }` only when the reader chooses to follow again.
 A missing, hidden or folded line returns false without starting a load. This method never moves focus.
 
+For a single file, call `codeView(...).revealLine(line)` or use the React `CodeView` ref.
+The number includes `firstLine`. A valid call marks the line and centres it without moving focus.
+Pass `onManualScroll` to pause automatic reveals when the reader moves vertically, including by dragging
+the scrollbar. The callback takes no arguments and can run repeatedly during a drag. An internal reveal,
+reflow, text update or document reset leaves the host's following state alone. A direct write to the
+inner list's scroll position looks like manual navigation, so use the public method for jumps.
+
+```js
+import { codeView } from '@remixxx/ui/code-view'
+
+let following = true
+const reader = codeView({
+  label: 'notes.txt', text: 'First line\nSecond line',
+  onManualScroll() { following = false },
+})
+function showChange(text, line) {
+  reader.update({ text })
+  // DOM updates commit in a microtask. Let the new lines arrive before revealing one.
+  queueMicrotask(() => { if (following) reader.revealLine(line) })
+}
+function resume(line) {
+  following = reader.revealLine(line)
+}
+```
+
 ## Sliders, avatars and files
 
 ```js
@@ -374,7 +399,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.79.2 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.80.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

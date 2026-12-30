@@ -73,7 +73,7 @@ export const parts = [
   ['tree', 'File tree', 'workspace-kit', 'Use tree for files in folders: it loads a folder when it is opened, marks changed files and keeps the open folders in view. treeView is a small tree that is there from the start.', '2.12.0'],
   ['diff', 'Diff of files', 'workspace-kit', 'Use diff for the changed files of a project, in one column or side by side. It can load the unchanged lines between the changes, keep a file folded with a reason and go from change to change. A diff inside a conversation is a part of the thread.', '2.12.0'],
   ['code-editor', 'Code editor', 'workspace-kit', 'Use codeEditor to change a text file. To read one use codeView, which wraps long lines. A field with a text area is for a note or a message.', '2.21.0'],
-  ['code-view', 'Code view', 'workspace-kit', 'Use codeView to read a text file of any length with its line numbers. It does not edit.', '2.12.0'],
+  ['code-view', 'Code view', 'workspace-kit', 'Read a file with line numbers. Use revealLine to show a line and onManualScroll to pause following when the reader scrolls.', '2.12.0'],
   ['terminal', 'Terminal', 'workspace-kit', 'Use terminal for a process the host runs: it draws the output with its colors and full-screen programs and reports the keys. logList is for lines a program wrote before.', '2.20.0'],
   ['resource-card', 'Resource card', 'chat collections', 'Use resourceCard for one result to open: a file, a site, a page of the browser. For many things to choose from use cardGrid.', '2.16.0'],
   ['markdown-view', 'Markdown view', 'workspace-kit', 'Use markdownView to read a Markdown file as a page. In a conversation the thread draws Markdown by itself.', '2.13.0'],

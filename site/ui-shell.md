@@ -402,11 +402,14 @@ host.on<{ path: string, text: string, line: number }>('files.open', file => {
 }, editor.signal)
 
 // To read a file, without an editor: long files too, only the lines in view exist.
-const reader = codeView({ label: 'notes.txt', documentId: 'notes.txt', text: 'one\ntwo\n' })
+let followFile = true
+const reader = codeView({ label: 'notes.txt', documentId: 'notes.txt', text: 'one\ntwo\n',
+  onManualScroll() { followFile = false } })
 host.on<{ path: string, text: string, line?: number }>('files.show', file => {
   reader.update({ label: file.path, documentId: file.path, text: file.text })
-  if (file.line !== undefined) reader.revealLine(file.line)
+  queueMicrotask(() => { if (followFile && file.line !== undefined) reader.revealLine(file.line) })
 }, reader.signal)
+host.on<{ line: number }>('files.follow', file => { followFile = reader.revealLine(file.line) }, reader.signal)
 
 const page = markdownView({
   label: 'readme.md', documentId: 'readme.md', text: '# Sample\n\nRead [the plan](plan.md).\n', labels: { copy: t('Copy Markdown'), copied: t('Copied') },
