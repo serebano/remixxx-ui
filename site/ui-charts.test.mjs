@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chart } from './ui/lib/components.js'
 import { chartDemos } from './ui/charts-examples.js'
+import { timeline } from './ui/lib/timeline.js'
 
 const header = { label:'Daily', headline:'2 tasks', note:'This week' }
 const line = { ...header, kind:'line', labels:['Mon','Tue'], values:[1,2] }
@@ -62,6 +63,33 @@ test('stages require valid time offsets, integer indices and positive durations'
   }
 })
 
+const schedule = {
+  label: 'Timeline', domain: [1, 13], empty: 'Nothing recorded', scale: '1 → 13 s',
+  legend: { phase: 'Phase', accent: 'Model', event: 'Event' },
+  formatTime: n => '+' + n + ' s', formatDuration: n => { assert.ok(n > 0); return n + ' s' },
+  rows: [
+    { label: 'Start', start: 1, end: 1 },
+    { label: 'Read context', start: 4, end: 7 },
+    { label: 'Run model', start: 5.5, end: 11.5, tone: 'accent' },
+    { label: 'First token', start: 7, end: 7 },
+    { label: 'End', start: 13, end: 13 },
+  ],
+}
+
+test('timeline rejects incomplete or invalid timing before touching the document', () => {
+  for (const domain of [undefined, [1], [1, 1], [4, 2], [0, Infinity], [NaN, 1], ['0', 13], [-1e308, 1e308]]) {
+    assert.throws(() => timeline({ ...schedule, domain }), /Invalid timeline domain/)
+  }
+  for (const changes of [{ start: 0 }, { start: NaN }, { end: 14 }, { end: 3 }, { end: null }, { end: undefined },
+    { end: Infinity }, { end: '5' }, { tone: 'red' }, { label: ' ' }]) {
+    assert.throws(() => timeline({ ...schedule, rows: [{ ...schedule.rows[1], ...changes }] }), /Invalid timeline/)
+  }
+  for (const changes of [{ label: '' }, { rows: new Array(1) }, { rows: null }, { formatTime: () => '' },
+    { formatDuration: () => undefined }, { rows: [], empty: ' ' }]) {
+    assert.throws(() => timeline({ ...schedule, ...changes }), /Invalid timeline/)
+  }
+})
+
 // Reading, tooltip, legend and empty data in both forms. The DOM is jsdom: colors, real sizes and the 320 px width need a browser.
 const here = fileURLToPath(new URL('.', import.meta.url))
 const deps = [process.env.UI_DEPS, join(here, 'node_modules'), resolve(here, '../node_modules')]
@@ -110,6 +138,81 @@ const $ = (el, selector) => el.querySelector(selector)
 const all = (el, selector) => [...el.querySelectorAll(selector)]
 const text = el => el?.getAttribute('aria-valuetext')
 const box = (el, width) => { el.getBoundingClientRect = () => ({ left: 0, top: 0, right: width, bottom: 100, width, height: 100 }) }
+
+inPage('timeline keeps overlap, order, edge events and a spoken category in DOM and React', async () => {
+  const dom = put(timeline(schedule)), view = await mount(ui.Timeline, schedule)
+  for (const el of [dom, view.host.firstChild]) {
+    assert.equal(el.localName, 'figure')
+    assert.equal(el.getAttribute('aria-label'), 'Timeline')
+    assert.equal($(el, 'ol').getAttribute('role'), 'list')
+    assert.equal($(el, 'button, a, [tabindex], [contenteditable]'), null)
+    const items = all(el, 'li')
+    assert.deepEqual(items.map(item => $(item, '.ui-timeline-label bdi').textContent), schedule.rows.map(row => row.label))
+    assert.deepEqual(items.map(item => $(item, '.ui-spoken').textContent), [', Event', ', Phase', ', Model', ', Event', ', Event'])
+    assert.deepEqual(all(el, '.ui-timeline-duration').map(node => node.textContent), ['(3 s)', '(6 s)'])
+    assert.deepEqual(all(el, '.ui-timeline-offset').map(node => node.textContent), ['+1 s', '+4 s', '+5.5 s', '+7 s', '+13 s'])
+    const bars = all(el, '.ui-timeline-bar[aria-hidden=true]')
+    assert.deepEqual(bars.map(node => node.style.getPropertyValue('--ui-timeline-start')), ['0%', '25%', '37.5%', '50%', '100%'])
+    assert.deepEqual(bars.map(node => node.style.getPropertyValue('--ui-timeline-length')), ['', '25%', '50%', '', ''])
+  }
+  const empty = { rows: [], domain: undefined }
+  dom.update(empty)
+  await view.render({ ...schedule, ...empty })
+  for (const el of [dom, view.host.firstChild]) {
+    assert.equal($(el, 'p').textContent, schedule.empty)
+    assert.equal($(el, 'ol, figcaption, small'), null)
+  }
+  dom.update(schedule)
+  await view.render(schedule)
+  for (const el of [dom, view.host.firstChild]) assert.equal(all(el, 'li').length, 5)
+  dom.dispose()
+  assert.ok(dom.signal.aborted)
+})
+
+inPage('timeline keeps a tiny interval distinct from an instant and treats RTL labels as text', async () => {
+  const label = 'تجربة <img> ' + 'x'.repeat(300)
+  const dom = put(timeline({ ...schedule, rows: [{ label, start: 12.999999, end: 13 }] }))
+  dom.dir = 'rtl'
+  const bar = $(dom, '.ui-timeline-bar')
+  assert.equal($(dom, 'img'), null)
+  assert.equal($(dom, '.ui-timeline-label bdi').textContent, label)
+  assert.equal($(dom, 'li').dataset.tone, 'phase')
+  assert.ok(parseFloat(bar.style.getPropertyValue('--ui-timeline-length')) > 0)
+  dom.update({ rows: [{ label, start: 13, end: 13 }] })
+  await Promise.resolve()
+  assert.equal($(dom, 'li').dataset.tone, 'event')
+  assert.equal($(dom, '.ui-timeline-bar').style.getPropertyValue('--ui-timeline-length'), '')
+  assert.equal($(dom, '.ui-timeline-duration'), null)
+  dom.dispose()
+})
+
+inPage('timeline sample switches width, appearance and empty state without replacing the figure', async () => {
+  const { partExamples } = await import('./ui/parts-examples.js')
+  const root = doc.querySelector('main')
+  partExamples.timeline.run(root)
+  const figure = $(root, 'figure')
+  const choose = (name, value) => {
+    const input = $(root, 'select[aria-label="' + name + '"]')
+    input.value = value
+    input.dispatchEvent(new w.Event('change', { bubbles: true }))
+  }
+  for (const width of ['540px', '340px', '100%']) {
+    choose('Width', width)
+    assert.equal(figure.style.maxInlineSize, width)
+  }
+  for (const theme of ['light', 'dark', 'light dark']) {
+    choose('Appearance', theme)
+    assert.equal(figure.style.colorScheme, theme)
+  }
+  assert.equal(all(figure, 'li').length, 8)
+  choose('Sample', 'empty')
+  await Promise.resolve()
+  assert.equal($(figure, 'p').textContent, 'No timeline recorded')
+  choose('Sample', 'rows')
+  await Promise.resolve()
+  assert.equal(all(figure, 'li').length, 8)
+  figure.dispose()
+})
 
 const reasons = { label: 'Reasons', labels: ['Read badly', 'Too close', 'A rule'], values: [5, 2, 1] }
 const hours = { label: 'Hours', rows: ['Mon', 'Tue'], columns: ['8:00', '9:00', '10:00'], matrix: [[0, 4, 8], [2, 0, 1]] }

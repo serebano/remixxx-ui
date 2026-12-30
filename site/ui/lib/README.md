@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.77.0 · build 155 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.79.0 · build 157 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.77.0.tgz
+npm install ./remixxx-ui-2.79.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -61,6 +61,7 @@ Entries with code:
 | `@remixxx/ui` | The DOM factories for buttons, fields, menus, the window, the sidebar, the composer, settings, tables, monitoring and icons. |
 | `@remixxx/ui/components` | 53 more DOM controls: inputs, surfaces, blocks, charts and agent components. |
 | `@remixxx/ui/react` | React components for controls, tables, charts, navigation and feedback. |
+| `@remixxx/ui/timeline` | `timeline` compares time ranges and point events. The React entry exports `Timeline`. |
 | `@remixxx/ui/react-controls` | The older name of the React entry. It exports the same components. |
 | `@remixxx/ui/virtual-list` | `virtualList`: a list that builds only the rows in view, with keyboard rows and selection. |
 | `@remixxx/ui/wizard` | `wizard`: steps with progress, an error with a retry, and steps that can be skipped. |
@@ -137,6 +138,7 @@ Styles:
 | `@remixxx/ui/tokens.css` | The tokens: colors, type, sizes, radii and motion. |
 | `@remixxx/ui/remixxx.css` | The Remixxx review stylesheet, for review pages only. |
 | `@remixxx/ui/dialog.css` | Dialog, drawer and confirmation. |
+| `@remixxx/ui/timeline.css` | Timeline styles for both DOM and React, loaded after `ui.css`. |
 | `@remixxx/ui/form-field.css`, `viewer.css`, `sort-list.css`, `card-grid.css`, `page.css`, `tooltip.css`, `menu.css`, `wizard.css`, `pane-group.css`, `tab-strip.css`, `virtual-list.css`, `thread.css`, `diff-lines.css`, `tree.css`, `diff.css`, `code-view.css`, `code-editor.css`, `terminal.css`, `markdown.css`, `markdown-view.css`, `resource-card.css`, `status-block.css`, `duo-icon.css`, `slider.css`, `range-slider.css`, `avatar.css`, `brand-mark.css`, `file-drop.css`, `progress.css`, `log-block.css`, `log-list.css`, `code-check.css`, `preview.css`, `segment-bar.css`, `shade-picker.css`, `symbol-picker.css`, `prompt-chips.css`, `date-range.css`, `time-picker.css`, `list-foot.css`, `step-list.css`, `action-bar.css`, `spinner.css`, `fact-list.css`, `column-list.css`, `review.css`, `search-picker.css`, `settings.css`, `directory.css` | One file for each of these entries. |
 | `@remixxx/ui/toast.css` | The toasts. `ui.css` already imports it. |
 | `@remixxx/ui/releases.js` | The release notes as data: `releases`, newest first. |
@@ -183,6 +185,35 @@ root.append(button('Delete the notes', {
 - Call `setLabels` before the first component is made to translate Close, Cancel and the other built-in words.
 - The virtual list, the virtual column list, the pane group and the wizard take their size from their container.
 - The wizard, column list, fact list, log list, item list, page, directory, site preview, settings page, data table and a window with `data-window-controls` take the width there is, also in a flex row or a centred container. A width you set wins. Write `inline-size: auto` on one with `flex: auto` beside something that may shrink, and in Safari 17 on one placed between `left` and `right`.
+
+## Timeline
+
+Import `@remixxx/ui/ui.css` once and `@remixxx/ui/timeline.css` with the chart. Use `timeline(options)` from `@remixxx/ui/timeline` or `Timeline` from `@remixxx/ui/react`. Both render the same named figure. Its ordered list exposes the start, label, category and duration as text. A point reads as an event. The figure adds no tab stops or keyboard shortcuts.
+
+```tsx
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/timeline.css'
+import { Timeline } from '@remixxx/ui/react'
+
+export function Example() {
+  return <div className="rx2">
+    <Timeline label="Timeline" empty="No events" domain={[0, 6]} scale="0 → 6 s"
+      formatTime={value => '+' + value + ' s'} formatDuration={value => value + ' s'}
+      legend={{ phase: 'Phase', accent: 'Model', event: 'Event' }}
+      rows={[
+        { label: 'Read context', start: 3, end: 6 },
+        { label: 'Run model', start: 4.5, end: 6, tone: 'accent' },
+        { label: 'First token', start: 6, end: 6 },
+      ]} />
+  </div>
+}
+```
+
+Use one unit for the domain and every row. Pass finite numbers with `min < max`, a finite span, and `min ≤ start ≤ end ≤ max`. Equal endpoints mark a known instant. Supply both endpoints explicitly. Keep records with unknown timing in the host table. Give the chart an empty array when no timed records are available. Only an empty array can omit the domain.
+
+`label` names the figure. `scale` defaults to the formatted endpoints. `formatTime` receives the start coordinate and `formatDuration` receives only positive lengths. Both default to string conversion. Supply localized, nonempty strings, including `empty` and the optional `legend`. The default names are Phase, Highlight and Event. The legend shows only categories in use. Intervals default to `phase` and can use `tone: 'accent'`. Events use their own marker.
+
+Rows stay in the order supplied. Replace the rows array on changes. In the DOM call `figure.update({ rows, domain })` and `figure.dispose()` on removal. React exports `TimelineProps` and `TimelineRow`. The [Monitoring example](https://ui.remi.xxx/#monitoring) uses synthetic data and lets you switch between adaptive, 540 px and 340 px widths.
 
 ## Four panels and following a diff
 
@@ -335,7 +366,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.76.1 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.79.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

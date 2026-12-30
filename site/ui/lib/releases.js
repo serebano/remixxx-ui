@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.79.0",
+    "build": 157,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "component": "Timeline",
+        "page": "monitoring",
+        "kind": "new",
+        "summary": "Compare overlapping intervals and point events on a shared time scale in web and React views. Each row exposes its start, category and duration as text."
+      }
+    ]
+  },
+  {
     "version": "2.77.0",
     "build": 155,
     "date": "2026-12-29",

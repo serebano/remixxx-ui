@@ -56,6 +56,7 @@ import { shadePicker } from './lib/shade-picker.js'
 import { rangeSlider } from './lib/range-slider.js'
 import { avatar } from './lib/avatar.js'
 import { brandMark } from './lib/brand-mark.js'
+import { timeline } from './lib/timeline.js'
 import { fileDrop } from './lib/file-drop.js'
 import { duoIcon } from './lib/duo-icon.js'
 import { setLabels, labels } from './lib/labels.js'
@@ -3226,6 +3227,64 @@ export default function Review({ send }: { send(verdict: ReviewVerdict): Promise
     <ConfirmDialog open={ask.open} title={ask.items.length === 1 ? 'Publish “' + ask.items[0]?.title + '”?' : 'Publish ' + ask.items.length + ' items?'} action="Publish" danger
       content={<div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{ask.items.map(item => <img key={item.id} src={item.picture?.src} alt={item.title} width={48} height={64} />)}</div>}
       onResult={yes => { setAsk({ ...ask, open: false }); ask.answer(yes) }} />
+  </div>
+}`,
+  },
+
+  timeline: {
+    uses: { '@remixxx/ui': ['select'], '@remixxx/ui/timeline': ['timeline'] },
+    css: ['timeline.css'],
+    run(root) {
+      // Synthetic seconds. Each row keeps its own start and end.
+      const rows = [
+        { label: 'Request received', start: 0, end: 0 },
+        { label: 'Queued', start: 0, end: 1.5 },
+        { label: 'Load writing model', start: 1.5, end: 4.5, tone: 'accent' },
+        { label: 'Read context', start: 3, end: 6 },
+        { label: 'Run writing model', start: 4.5, end: 10.5, tone: 'accent' },
+        { label: 'First token', start: 6, end: 6 },
+        { label: 'Stream response', start: 9, end: 12 },
+        { label: 'Response sent', start: 12, end: 12 },
+      ]
+      const figure = timeline({
+        label: 'Timeline', rows, domain: [0, 12], scale: '0 → 12 s', empty: 'No timeline recorded',
+        formatTime: time => '+' + time + ' s', formatDuration: duration => duration + ' s',
+        legend: { phase: 'Phase', accent: 'Model', event: 'Event' },
+      })
+      const controls = document.createElement('div')
+      Object.assign(controls.style, { display: 'flex', flexWrap: 'wrap', gap: 'var(--rx-gap)' })
+      const appearance = select('Appearance', [
+        { label: 'System', value: 'light dark' }, { label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' },
+      ], 'light dark', value => { figure.style.colorScheme = value })
+      const width = select('Width', [
+        { label: 'Adaptive', value: '100%' }, { label: '540 px', value: '540px' }, { label: '340 px', value: '340px' },
+      ], '100%', value => { figure.style.maxInlineSize = value })
+      const sample = select('Sample', [
+        { label: 'Overlapping intervals', value: 'rows' }, { label: 'No events', value: 'empty' },
+      ], 'rows', value => figure.update({ rows: value === 'rows' ? rows : [] }))
+      controls.append(appearance, width, sample)
+      figure.style.colorScheme = 'light dark'
+      root.append(controls, figure)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/timeline.css'
+import { Timeline } from '@remixxx/ui/react'
+
+export default function RequestTimeline() {
+  return <div className="rx2">
+    <Timeline label="Timeline" domain={[0, 12]} scale="0 → 12 s" empty="No timeline recorded"
+      formatTime={time => '+' + time + ' s'} formatDuration={duration => duration + ' s'}
+      legend={{ phase: 'Phase', accent: 'Model', event: 'Event' }}
+      rows={[
+        { label: 'Request received', start: 0, end: 0 },
+        { label: 'Queued', start: 0, end: 1.5 },
+        { label: 'Load writing model', start: 1.5, end: 4.5, tone: 'accent' },
+        { label: 'Read context', start: 3, end: 6 },
+        { label: 'Run writing model', start: 4.5, end: 10.5, tone: 'accent' },
+        { label: 'First token', start: 6, end: 6 },
+        { label: 'Stream response', start: 9, end: 12 },
+        { label: 'Response sent', start: 12, end: 12 },
+      ]} />
   </div>
 }`,
   },

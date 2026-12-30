@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.77.0 · build 155 · 127 entry points
+Version 2.79.0 · build 157 · 129 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -8,6 +8,8 @@ Use the import names in the first column. Follow the declaration links for props
 | --- | --- | --- |
 | `@remixxx/ui` | [index.js](site/ui/lib/index.js) | [index.d.ts](site/ui/lib/index.d.ts) |
 | `@remixxx/ui/components` | [components.js](site/ui/lib/components.js) | [components.d.ts](site/ui/lib/components.d.ts) |
+| `@remixxx/ui/timeline` | [timeline.js](site/ui/lib/timeline.js) | [timeline.d.ts](site/ui/lib/timeline.d.ts) |
+| `@remixxx/ui/timeline.css` | [timeline.css](site/ui/lib/timeline.css) | — |
 | `@remixxx/ui/react` | [react.js](site/ui/lib/react.js) | [react.d.ts](site/ui/lib/react.d.ts) |
 | `@remixxx/ui/react-controls` | [react-controls.js](site/ui/lib/react-controls.js) | [react-controls.d.ts](site/ui/lib/react-controls.d.ts) |
 | `@remixxx/ui/ui.css` | [ui.css](site/ui/lib/ui.css) | — |

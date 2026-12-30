@@ -6,6 +6,15 @@ import { anchorCard, pin } from '@remixxx/ui/preview'
 import { reviewDesk } from '@remixxx/ui/review'
 import { releases } from '@remixxx/ui/releases.js'
 import pkg from '@remixxx/ui/package.json'
+import { timeline } from '@remixxx/ui/timeline'
+import { Timeline, type TimelineProps } from '@remixxx/ui/react'
+import '@remixxx/ui/timeline.css'
+
+const sample = { label: 'Import', empty: 'No events', domain: [0, 2], rows: [{ label: 'Start', start: 0, end: 0 }] } as const satisfies TimelineProps
+timeline(sample).update({ rows: [], domain: undefined })
+const figure = <Timeline {...sample} />
+// @ts-expect-error An omitted end cannot be interpreted as a point.
+timeline({ ...sample, rows: [{ label: 'Start', start: 0 }] })
 
 const list = factList({ id: 'about', className: 'host', facts: [{ id: 'v', label: 'Version', value: releases[0]?.version ?? pkg.version }] })
 list.update({ className: undefined })

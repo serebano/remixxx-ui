@@ -8,6 +8,8 @@ import { type ButtonOptions, type IconName, type StatusTone } from "./index.js";
 import { react } from "./core.js";
 import type { PaginationOptions } from "./surfaces.js";
 import { definition as paginationDefinition } from "./pagination.js";
+import { definition as timelineDefinition, type TimelineOptions } from "./timeline.js";
+export type { TimelineRow } from "./timeline.js";
 import { searchBox } from "./search-box.js";
 import { keepSegment, showSegment } from "./segment-view.js";
 import { selectList } from "./select-list.js";
@@ -330,6 +332,10 @@ export type DataTableProps<T> = {
    */
   grid?: boolean;
 };
+
+export type TimelineProps = TimelineOptions & { ref?: Ref<HTMLElement> };
+/** A named, non-interactive timeline. Import @remixxx/ui/timeline.css with ui.css. */
+export const Timeline: (props: TimelineProps) => import("react").JSX.Element = /* @__PURE__ */ react(timelineDefinition, { createElement });
 
 /** Page numbers with buttons for the previous and the next page: `pagination()` for React. */
 export const Pagination: (props: PaginationOptions & { ref?: Ref<HTMLElement> }) => import("react").JSX.Element =
