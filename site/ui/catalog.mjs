@@ -77,7 +77,7 @@ export const parts = [
   ['terminal', 'Terminal', 'workspace-kit', 'Use terminal for a process the host runs: it draws the output with its colors and full-screen programs and reports the keys. logList is for lines a program wrote before.', '2.20.0'],
   ['resource-card', 'Resource card', 'chat collections', 'Use resourceCard for one result to open: a file, a site, a page of the browser. For many things to choose from use cardGrid.', '2.16.0'],
   ['markdown-view', 'Markdown view', 'workspace-kit', 'Use markdownView to read a Markdown file as a page. In a conversation the thread draws Markdown by itself.', '2.13.0'],
-  ['tab-strip', 'Tab strip', 'workspace-kit', 'Use this tabStrip for tabs that close, move and keep their content. tabStrip(label, tabs, value, onChange) from the components entry stays for a fixed set.'],
+  ['tab-strip', 'Tab strip', 'workspace-kit', 'Drag an unread tab to reorder it without opening it. Escape cancels the move and keeps the current draft. Use tabStrip from the components entry for a fixed set.'],
   ['status-block', 'Status block', 'feedback', 'Use statusBlock to say what happened, what is still fine and what comes next. notice below is one line.'],
   ['progress', 'Progress with Stop', 'monitoring', 'Use progress for a job with amounts, time left and Stop. progressBar below is the bare bar.'],
   ['log-block', 'Log', 'runs', 'Use logBlock for a log that opens on demand and can be long. logBox below draws every line.'],

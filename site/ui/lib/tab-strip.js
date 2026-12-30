@@ -19,6 +19,8 @@ import { idPart, panelId } from './tab-panel.js'
 const NONE = [], MORE = { more: 1 }, ADD = { add: 1 }
 // How far a press may move before it is a drag, in CSS pixels.
 const SLOP = 4
+const moved = d => Math.abs(d.x - d.x0) + Math.abs(d.y - d.y0) >= SLOP
+const contains = (box, x, y) => x >= box.left && x < box.right && y >= box.top && y < box.bottom
 /** The states a hidden tab shows on the button of the menu, the heaviest first. */
 const HEAVY = ['error', 'asks', 'unread']
 /** What a tab shows and says about its state: { state, label }, or undefined when there is nothing to say. */
@@ -205,15 +207,13 @@ function make(self) {
     // Taken while it glides: it stays under the pointer and does not jump to its place first.
     d.way = direction()
     const seen = item?.getAnimations?.().length ? along(item, d.way).left : null
-    if (!measure(d)) return void (drag = null)
+    if (!measure(d)) return endDrag(false)
     if (seen !== null) d.x0 -= d.way * (seen - d.rects[d.from].left)
     d.on = true
     d.kind = self.props.dragKind
     d.dx = 0
     d.inside = true
     el.setAttribute('data-dragging', '')
-    d.keys = new AbortController
-    el.ownerDocument.addEventListener('keydown', onEscape, { capture: true, signal: d.keys.signal })
     if (d.kind) send('ui-dragstart', d)
   }
   // Out of its row the tab is drawn a second time in the top layer, over the first: a pane cuts off what leaves it.
@@ -236,11 +236,14 @@ function make(self) {
   }
   // Where the tab is drawn, and the place it would take. Inside the row it keeps to the row and its neighbours make room.
   function track(d) {
-    const rects = d.rects, me = rects[d.from], band = d.band, x = d.way * d.x
+    const rects = d.rects, me = rects[d.from]
     let dx = d.way * (d.x - d.x0), dy = 0, to = d.from
-    d.inside = !d.kind || (d.y >= band.top - button && d.y <= band.bottom + button && x >= rects[0].left - button && x <= rects.at(-1).right + button)
-    if (!d.inside) dy = d.y - d.y0
-    else if (d.lo !== d.hi) {
+    // The bottom of the row is already the top edge of the pane.
+    d.inside = contains(d.band, d.x, d.y)
+    if (!d.inside) {
+      if (d.kind) dy = d.y - d.y0
+      else dx = 0
+    } else if (d.lo !== d.hi) {
       dx = Math.max(rects[d.lo].left - me.left, Math.min(rects[d.hi].right - me.right, dx))
       // A neighbour gives way when the edge of the dragged tab passes its middle.
       for (let i = d.from + 1; i <= d.hi && me.right + dx > (rects[i].left + rects[i].right) / 2; i++) to = i
@@ -248,7 +251,7 @@ function make(self) {
     }
     d.dx = dx
     if (d.inside) lower(d)
-    else if (!d.copy) lift(d)
+    else if (d.kind && !d.copy) lift(d)
     d.item.style.transform = 'translate(' + d.way * dx + 'px,' + dy + 'px)'
     if (d.copy) d.copy.style.transform = d.item.style.transform
     if (to === d.to) return
@@ -280,17 +283,26 @@ function make(self) {
   function endDrag(dropped) {
     const d = drag, p = self.props
     drag = null
-    if (!d?.on) return
+    if (!d) return
+    // Capture can redirect the compatibility click to another tab or its close button.
+    // This gesture already owns its release, including a cancelled release.
+    down = { gesture: true }
+    try { el.releasePointerCapture(d.pointer) } catch { /* not captured */ }
+    if (!d.on) {
+      if (dropped && !moved(d) && itemOf(d.id)) {
+        if (d.focus) focus(d.id)
+        if (d.id !== p.selected) p.onSelect(d.id)
+      }
+      return
+    }
     view.cancelAnimationFrame(frame)
     frame = 0
     track(d)
     lower(d)
-    d.keys.abort()
-    try { el.releasePointerCapture(d.pointer) } catch { /* not captured */ }
     el.removeAttribute('data-dragging')
     // A release in the row belongs to this strip. Anywhere else it is offered to the targets.
     if (d.kind) send('ui-dragend', d, dropped && !d.inside)
-    if (dropped && d.inside && d.to !== d.from) {
+    if (dropped && d.inside && d.to !== d.from && p.onReorder) {
       const others = d.ids.filter(id => id !== d.id), rest = p.tabs.filter(tab => tab.id !== d.id), next = others[d.to]
       const index = next !== undefined ? rest.findIndex(tab => tab.id === next) : rest.findIndex(tab => tab.id === others[d.to - 1]) + 1
       // The host's new order arrives with the next commit. The tab then glides from where it was let go.
@@ -316,14 +328,8 @@ function make(self) {
       home(d)
     })
   }
-  const onEscape = event => {
-    if (event.key !== 'Escape') return
-    event.preventDefault()
-    event.stopPropagation()
-    endDrag(false)
-  }
-
   function onDown(event) {
+    if (drag || event.isPrimary === false) return
     const at = hit(event.target), p = self.props
     moving = null
     down = chosen = null
@@ -336,14 +342,22 @@ function make(self) {
     if (at.kind === 'more') openMenu(!s.menu, false)
     else if (at.kind === 'add') p.onAdd?.(at.node)
     else if (at.kind === 'tab') {
-      if (at.id !== p.selected) p.onSelect(at.id)
       const tab = p.tabs.find(tab => tab.id === at.id)
-      if (tab && tab.draggable !== false && (p.onReorder || p.dragKind)) drag = { id: at.id, pointer: event.pointerId, x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, on: false }
+      if (!tab || tab.draggable === false || !(p.onReorder || p.dragKind)) {
+        if (tab && at.id !== p.selected) p.onSelect(at.id)
+        return
+      }
+      drag = { id: at.id, pointer: event.pointerId, x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, on: false }
       // From the press on, so a quick move out of the row is still ours.
-      if (drag && el) try { el.setPointerCapture(event.pointerId) } catch { /* a scripted press has no pointer to capture */ }
+      try { el.setPointerCapture(event.pointerId) } catch { /* a scripted press has no pointer to capture */ }
     }
   }
-  const onMouse = event => { const kind = hit(event.target)?.kind; if (kind === 'more' || kind === 'add') event.preventDefault() }
+  function onMouse(event) {
+    const kind = hit(event.target)?.kind
+    if (kind === 'more' || kind === 'add') event.preventDefault()
+    // Leave focus in the current draft until a press becomes a selection.
+    if (drag && event.button === 0) { drag.focus = true; event.preventDefault() }
+  }
   function onMove(event) {
     const d = drag
     if (!d || event.pointerId !== d.pointer) return
@@ -351,7 +365,7 @@ function make(self) {
     d.x = event.clientX
     d.y = event.clientY
     if (!d.on) {
-      if (Math.abs(d.x - d.x0) + Math.abs(d.y - d.y0) < SLOP) return
+      if (!moved(d)) return
       startDrag()
     }
     if (drag && !frame) frame = view.requestAnimationFrame(onFrame)
@@ -362,12 +376,13 @@ function make(self) {
     if (event.type === 'pointerup') { d.x = event.clientX; d.y = event.clientY }
     endDrag(event.type === 'pointerup')
   }
-  // A press already acted on pointer down. A click without one comes from the keyboard or from assistive technology.
+  // Presses already acted on down or release. A click without a press can still activate a control.
   function onClick(event) {
     const at = hit(event.target), was = down, p = self.props
     down = null
     if (!at || at.kind === 'menu') return
     if (event.type === 'auxclick') { if (event.button === 1 && at.kind === 'tab') close(at.id); return }
+    if (was?.gesture && event.pointerId !== -1) return
     if (at.kind === 'close') return close(at.id)
     const acted = was && was.kind === at.kind && was.id === at.id
     if (acted) return
@@ -389,6 +404,11 @@ function make(self) {
   // Which focus shows a ring. The engines guess differently when a script moves focus, as it does here with every arrow key
   // and after a close. So: none after a press in the strip, one after a key in the strip, and theirs to decide otherwise.
   function onType(event) {
+    if (drag && event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation()
+      return endDrag(false)
+    }
     if (event.metaKey || event.ctrlKey || event.key === 'Shift' || event.key === 'Alt') return
     if (hit(event.target)) el.setAttribute('data-focus', 'keys')
     else el.removeAttribute('data-focus')
@@ -430,15 +450,16 @@ function make(self) {
 
   // An item dragged from elsewhere, for example a tab of another strip. The rectangles are read at its start, and again when tabs come or go.
   function aim() {
-    const way = direction(), area = along(fit, way), band = rect(row())
-    over = { way, rects: [...list.children].map(item => along(item, way)), ids: s.shown.map(tab => tab.id), left: area.left, right: area.right, top: band.top, bottom: band.bottom, at: -1 }
+    const way = direction(), area = rect(fit), band = rect(row())
+    over = { way, rects: [...list.children].map(item => along(item, way)), ids: s.shown.map(tab => tab.id), left: way > 0 ? area.left : -area.right,
+      band: { ...band, left: Math.max(area.left, band.left), right: Math.min(area.right, band.right) }, at: -1 }
   }
   function onForeign(event) {
     const p = self.props, detail = event.detail
     if (event.target === el || !p.onDrop || !p.accepts?.includes(detail?.item?.kind)) return
     if (event.type === 'ui-dragstart') return aim()
     if (!over) return
-    const x = over.way * detail.at.x, y = detail.at.y, rects = over.rects, inside = !detail.home && x >= over.left && x <= over.right && y >= over.top && y <= over.bottom
+    const x = over.way * detail.at.x, rects = over.rects, inside = !detail.home && contains(over.band, detail.at.x, detail.at.y)
     let at = -1
     if (inside) { at = 0; for (const box of rects) if ((box.left + box.right) / 2 < x) at++ }
     const done = event.type === 'ui-dragend'
@@ -510,7 +531,8 @@ function make(self) {
       observer = new view.ResizeObserver(onResize)
       observer.observe(fit)
       return () => {
-        if (drag?.on) endDrag(false)
+        if (drag) endDrag(false)
+        down = null
         if (settle) { const d = settle; settle = null; home(d) }
         drag = over = null
         detach()

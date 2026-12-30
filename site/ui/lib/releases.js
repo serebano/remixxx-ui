@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.79.2",
+    "build": 159,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "workspace-kit",
+        "component": "TabStrip",
+        "summary": "Click a draggable tab to select it on release. Drag it without opening it, press Escape to cancel, or drop on the tab row to reorder. Pane edges remain available for drops."
+      }
+    ]
+  },
+  {
     "version": "2.79.1",
     "build": 158,
     "date": "2026-12-30",

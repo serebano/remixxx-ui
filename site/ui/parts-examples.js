@@ -1717,7 +1717,7 @@ export default function Reader({ onOpen = () => {} }: { onOpen?: (href: string) 
         renderPanel(id) {
           const page = document.createElement('textarea')
           page.setAttribute('aria-label', 'Text of ' + id)
-          page.value = 'What you type here stays when you change the tab.'
+          page.value = 'Type here, then drag another tab. Press Escape to cancel without opening it.'
           page.style.cssText = 'box-sizing: border-box; width: 100%; min-height: 96px; border: 0; padding: 12px; background: none; color: inherit; font: inherit; resize: none'
           return page
         },
@@ -1770,11 +1770,21 @@ import '@remixxx/ui/ui.css'
 import '@remixxx/ui/tab-strip.css'
 import { TabStrip } from '@remixxx/ui/react-shell'
 
-const labels = { more: 'More tabs', close: (tab: string) => 'Close ' + tab }
+const labels = {
+  more: 'More tabs', close: (tab: string) => 'Close ' + tab,
+  moved: (tab: string, position: number, count: number) => tab + ' moved to ' + position + ' of ' + count,
+}
 
 export default function Files() {
   const [tabs, setTabs] = useState([{ id: 'notes', label: 'Notes' }, { id: 'budget', label: 'Budget' }])
   const [selected, setSelected] = useState('notes')
+  const move = (id: string, index: number) => setTabs(items => {
+    const tab = items.find(item => item.id === id)
+    if (!tab) return items
+    const next = items.filter(item => item.id !== id)
+    next.splice(index, 0, tab)
+    return next
+  })
   const close = (id: string) => {
     const rest = tabs.filter(tab => tab.id !== id)
     setTabs(rest)
@@ -1782,7 +1792,8 @@ export default function Files() {
   }
   return <div className="rx2">
     <TabStrip label="Open files" tabs={tabs} selected={selected} labels={labels}
-      renderPanel={id => <p>The content of {id}</p>} onSelect={setSelected} onClose={close} />
+      renderPanel={id => <textarea aria-label={'Text of ' + id} defaultValue={'The content of ' + id} />}
+      onSelect={setSelected} onReorder={move} onClose={close} />
   </div>
 }`,
   },

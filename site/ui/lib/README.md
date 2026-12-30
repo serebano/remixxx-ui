@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.79.1 · build 158 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.79.2 · build 159 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.79.1.tgz
+npm install ./remixxx-ui-2.79.2.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -215,6 +215,14 @@ Use one unit for the domain and every row. Pass finite numbers with `min < max`,
 
 Rows stay in the order supplied. Replace the rows array on changes. In the DOM call `figure.update({ rows, domain })` and `figure.dispose()` on removal. React exports `TimelineProps` and `TimelineRow`. The [Monitoring example](https://ui.remi.xxx/#monitoring) uses synthetic data and lets you switch between adaptive, 540 px and 340 px widths.
 
+## Moving a tab
+
+Use `tabStrip` from `@remixxx/ui/tab-strip` or `TabStrip` from `@remixxx/ui/react-shell` with `@remixxx/ui/tab-strip.css`. Keep the selected ID, tab order, draft and read state in the host. A press on a draggable tab waits for release. A click on an inactive tab calls `onSelect(id)` once. A drag leaves selection unchanged. Escape, pointer cancellation and release outside all targets leave the tabs untouched.
+
+Reorder only in `onReorder(id, index)`. Insert at that index after removing the moved tab. The bottom edge of the tab row is available for a pane drop. With `dragKind`, a matching destination can accept the item and handle `onDrop`. The strip consumes the trailing click. Option and an arrow move the focused tab one place. Enter or Space activates it.
+
+In the [workspace example](https://ui.remi.xxx/#workspace-kit), type in Notes, drag an unread tab and press Escape. The draft and the unread mark remain. Click the unread tab to open it.
+
 ## Four panels and following a diff
 
 [Try Four panels and Diff](https://ui.remi.xxx/#workspace-kit) or [try BrandMark](https://ui.remi.xxx/#icons).
@@ -366,7 +374,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.79.1 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.79.2 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

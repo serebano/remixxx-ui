@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.79.1",
-  "build": 158,
+  "version": "2.79.2",
+  "build": 159,
   "date": "2026-12-30",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.79.1.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.79.2.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "component": "BrandMark",
-      "page": "icons",
       "kind": "updated",
-      "summary": "Split the image and fallback selectors so browsers can match each class directly. Both layers keep the same position and style priority."
+      "page": "workspace-kit",
+      "component": "TabStrip",
+      "summary": "Click a draggable tab to select it on release. Drag it without opening it, press Escape to cancel, or drop on the tab row to reorder. Pane edges remain available for drops."
     }
   ]
 }

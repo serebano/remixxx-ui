@@ -73,6 +73,7 @@ export type TerminalProps = Props<TerminalOptions, TerminalElement>
 
 export declare function Wizard(props: WizardProps): JSX.Element
 export declare function PaneGroup(props: PaneGroupProps): JSX.Element
+/** Dragging or cancelling leaves selection to the host. A click on a draggable tab selects on release. */
 export declare function TabStrip(props: TabStripProps): JSX.Element
 export declare function Menu(props: MenuProps): JSX.Element
 export declare function Thread(props: ThreadProps): JSX.Element

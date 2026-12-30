@@ -63,6 +63,10 @@ export interface TabStripOptions<Content> extends RootOptions {
   leading?: Content
   trailing?: Content
   labels: TabStripLabels
+  /**
+   * A draggable tab selects on pointer release without a drag. Moving it or cancelling
+   * the gesture never selects it. Keyboard and assistive clicks activate a tab directly.
+   */
   onSelect: ChangeHandler<string>
   /**
    * The user asked for the menu of a tab. `anchor` is the point of a right click, or the tab for the keyboard
@@ -79,7 +83,8 @@ export interface TabStripOptions<Content> extends RootOptions {
   onAdd?: (button: HTMLElement) => void
   /**
    * The user moved a tab inside this strip, by pointer or with Option and the arrow keys. `index` is
-   * the new position in `tabs` without the moved tab. Omit for a fixed order.
+   * the new position in `tabs` without the moved tab. Pointer moves commit only inside
+   * the tab row. Its bottom edge belongs to the pane. Omit for a fixed order.
    */
   onReorder?: (tab: string, index: number) => void
   /** Lets a tab be dragged out as a DragItem of this kind, with the tab's ID. */
