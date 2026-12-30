@@ -9,6 +9,19 @@ import pkg from '@remixxx/ui/package.json'
 import { timeline } from '@remixxx/ui/timeline'
 import { Timeline, type TimelineProps } from '@remixxx/ui/react'
 import '@remixxx/ui/timeline.css'
+import '@remixxx/ui/ui.css'
+import { statTile } from '@remixxx/ui'
+import { StatTile } from '@remixxx/ui/react'
+
+const tiles = document.createElement('div')
+tiles.className = 'mp-tiles'
+tiles.append(statTile('CPU load', '45%'))
+const macSummary = <div className="rx2"><div className="mp-stack">
+  <section className="mp-section">
+    <header><h2>Macs</h2><small>Online machines</small></header>
+    <div className="mp-tiles"><StatTile label="CPU load" value="45%" /></div>
+  </section>
+</div></div>
 
 const sample = { label: 'Import', empty: 'No events', domain: [0, 2], rows: [{ label: 'Start', start: 0, end: 0 }] } as const satisfies TimelineProps
 timeline(sample).update({ rows: [], domain: undefined })

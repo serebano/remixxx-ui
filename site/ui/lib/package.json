@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.80.0",
-  "build": 160,
+  "version": "2.81.0",
+  "build": 161,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -13,6 +13,7 @@
     "./react": { "types": "./react.d.ts", "default": "./react.js" },
     "./react-controls": { "types": "./react-controls.d.ts", "default": "./react-controls.js" },
     "./ui.css": "./ui.css",
+    "./stat-layout.css": "./stat-layout.css",
     "./tokens.css": "./tokens.css",
     "./remixxx.css": "./remixxx.css",
     "./wizard": { "types": "./wizard.d.ts", "default": "./wizard.js" },

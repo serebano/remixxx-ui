@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.81.0",
+    "build": 161,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Statistics layout",
+        "summary": "Group StatTile figures in a responsive stack with headings and notes. The Macs example shows four resource readings and eight work statistics in both DOM and React."
+      }
+    ]
+  },
+  {
     "version": "2.80.0",
     "build": 160,
     "date": "2026-12-30",

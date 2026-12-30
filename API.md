@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.80.0 · build 160 · 129 entry points
+Version 2.81.0 · build 161 · 130 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -13,6 +13,7 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/react` | [react.js](site/ui/lib/react.js) | [react.d.ts](site/ui/lib/react.d.ts) |
 | `@remixxx/ui/react-controls` | [react-controls.js](site/ui/lib/react-controls.js) | [react-controls.d.ts](site/ui/lib/react-controls.d.ts) |
 | `@remixxx/ui/ui.css` | [ui.css](site/ui/lib/ui.css) | — |
+| `@remixxx/ui/stat-layout.css` | [stat-layout.css](site/ui/lib/stat-layout.css) | — |
 | `@remixxx/ui/tokens.css` | [tokens.css](site/ui/lib/tokens.css) | — |
 | `@remixxx/ui/remixxx.css` | [remixxx.css](site/ui/lib/remixxx.css) | — |
 | `@remixxx/ui/wizard` | [wizard.js](site/ui/lib/wizard.js) | [wizard.d.ts](site/ui/lib/wizard.d.ts) |

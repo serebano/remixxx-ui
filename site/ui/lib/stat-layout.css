@@ -1,0 +1,6 @@
+.rx2 .mp-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--ui-pad) * 1.25); align-content: start; min-inline-size: 0 }
+.rx2 .mp-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-gap); min-inline-size: 0 }
+.rx2 .mp-section > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--ui-pad); min-block-size: 24px }
+.rx2 .mp-section h2 { margin: 0; font: var(--ui-label); font-size: var(--rx-body) }
+.rx2 .mp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: var(--ui-gap) }
+.rx2 .mp-tiles .rd-tile { gap: 4px }

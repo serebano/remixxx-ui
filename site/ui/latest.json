@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.80.0",
-  "build": 160,
+  "version": "2.81.0",
+  "build": 161,
   "date": "2026-12-30",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.80.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.81.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "updated",
-      "page": "workspace-kit",
-      "component": "Code view",
-      "summary": "CodeView and codeView now report manual vertical scrolling through onManualScroll. Pause following when the reader drags the scrollbar. Calling revealLine or reflowing the file keeps following active."
+      "kind": "new",
+      "page": "monitoring",
+      "component": "Statistics layout",
+      "summary": "Group StatTile figures in a responsive stack with headings and notes. The Macs example shows four resource readings and eight work statistics in both DOM and React."
     }
   ]
 }

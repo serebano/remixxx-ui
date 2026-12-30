@@ -5,7 +5,7 @@
 // `uses` and then the body of `run`, unchanged. So a body uses nothing but those imports, the DOM
 // and `root`, the element of the page that carries the class rx2. The React samples are text: this
 // site ships no React. `site/ui-parts.test.mjs` compiles and renders them on a server.
-import { badge, button, composer, emptyState, icon, iconButton, notice, panel, searchField, segmented, select, setting, toggle } from './lib/index.js'
+import { badge, button, composer, emptyState, icon, iconButton, notice, panel, searchField, segmented, select, setting, statTile, toggle } from './lib/index.js'
 import { virtualList } from './lib/virtual-list.js'
 import { wizard } from './lib/wizard.js'
 import { paneGroup, paneReflow } from './lib/pane-group.js'
@@ -3245,6 +3245,66 @@ export default function Review({ send }: { send(verdict: ReviewVerdict): Promise
     <ConfirmDialog open={ask.open} title={ask.items.length === 1 ? 'Publish “' + ask.items[0]?.title + '”?' : 'Publish ' + ask.items.length + ' items?'} action="Publish" danger
       content={<div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{ask.items.map(item => <img key={item.id} src={item.picture?.src} alt={item.title} width={48} height={64} />)}</div>}
       onResult={yes => { setAsk({ ...ask, open: false }); ask.answer(yes) }} />
+  </div>
+}`,
+  },
+
+  'stat-layout': {
+    uses: { '@remixxx/ui': ['select', 'statTile'] },
+    css: [],
+    run(root) {
+      const stack = document.createElement('div')
+      stack.className = 'mp-stack'
+      function summary(title, note, labels, values) {
+        const section = document.createElement('section'), header = document.createElement('header')
+        const heading = document.createElement('h2'), hint = document.createElement('small')
+        const tiles = document.createElement('div')
+        section.className = 'mp-section'
+        heading.textContent = title
+        hint.textContent = note
+        header.append(heading, hint)
+        tiles.className = 'mp-tiles'
+        tiles.append(...labels.map((label, i) => statTile(label, values[i] ?? '—')))
+        section.append(header, tiles)
+        return section
+      }
+      function show(mode) {
+        const missing = mode === 'missing', quiet = mode === 'quiet'
+        const load = missing ? [] : ['3 of 3', '45%', '44%', '21.3 GB']
+        const work = missing ? [] : quiet ? ['0', '0', '0', '0', null, null, '0', '0 s'] : ['266', '260', '3', '3', '98.9%', '3.2 s', '40', '10m 57s']
+        stack.replaceChildren(
+          summary('Macs', missing ? 'No readings' : 'Online machines', ['Macs online', 'CPU load', 'Memory', 'GPU (Metal)'], load),
+          summary('Mac Studio · Work', missing ? 'Unavailable' : 'Last 24 hours',
+            ['Requests', 'Served', 'Failed', 'Canceled', 'Success', 'Avg', 'Images', 'GPU time'], work))
+      }
+      root.append(select('Sample data', [
+        { label: 'Sample readings', value: 'sample' }, { label: 'No work', value: 'quiet' }, { label: 'Unavailable', value: 'missing' },
+      ], 'sample', show), stack)
+      show('sample')
+    },
+    react: `import '@remixxx/ui/ui.css'
+import { StatTile } from '@remixxx/ui/react'
+
+function Summary({ title, note, items }: { title: string, note: string, items: [string, string | null][] }) {
+  return <section className="mp-section">
+    <header><h2>{title}</h2><small>{note}</small></header>
+    <div className="mp-tiles">
+      {items.map(([label, value]) => <StatTile key={label} label={label} value={value ?? '—'} />)}
+    </div>
+  </section>
+}
+
+export default function MacSummary() {
+  return <div className="rx2">
+    <div className="mp-stack">
+      <Summary title="Macs" note="Online machines" items={[
+        ['Macs online', '3 of 3'], ['CPU load', '45%'], ['Memory', '44%'], ['GPU (Metal)', '21.3 GB'],
+      ]}/>
+      <Summary title="Mac Studio · Work" note="Last 24 hours" items={[
+        ['Requests', '266'], ['Served', '260'], ['Failed', '3'], ['Canceled', '3'],
+        ['Success', '98.9%'], ['Avg', '3.2 s'], ['Images', '40'], ['GPU time', '10m 57s'],
+      ]}/>
+    </div>
   </div>
 }`,
   },

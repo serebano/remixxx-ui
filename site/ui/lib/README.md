@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.80.0 · build 160 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.81.0 · build 161 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.80.0.tgz
+npm install ./remixxx-ui-2.81.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -135,6 +135,7 @@ Styles:
 | Entry | What it holds |
 |---|---|
 | `@remixxx/ui/ui.css` | The styles of the main entry, the components entry, the React entry and the toasts. It imports `tokens.css`. |
+| `@remixxx/ui/stat-layout.css` | Responsive statistics for DOM and React. Already included in `ui.css`. |
 | `@remixxx/ui/tokens.css` | The tokens: colors, type, sizes, radii and motion. |
 | `@remixxx/ui/remixxx.css` | The Remixxx review stylesheet, for review pages only. |
 | `@remixxx/ui/dialog.css` | Dialog, drawer and confirmation. |
@@ -185,6 +186,21 @@ root.append(button('Delete the notes', {
 - Call `setLabels` before the first component is made to translate Close, Cancel and the other built-in words.
 - The virtual list, the virtual column list, the pane group and the wizard take their size from their container.
 - The wizard, column list, fact list, log list, item list, page, directory, site preview, settings page, data table and a window with `data-window-controls` take the width there is, also in a flex row or a centred container. A width you set wins. Write `inline-size: auto` on one with `flex: auto` beside something that may shrink, and in Safari 17 on one placed between `left` and `right`.
+
+## Statistics layout
+
+Import `@remixxx/ui/ui.css` once. In an `rx2` container, use these classes on ordinary HTML elements in both DOM and React.
+The optional individual stylesheet `@remixxx/ui/stat-layout.css` contains just these layout rules for hosts that already supply the kit base and tile styles.
+
+| Class | Structure |
+| --- | --- |
+| `mp-stack` | One column of sections, spaced by 1.25 times the standard padding. |
+| `mp-section` | A direct `header` with an `h2` and an optional note, followed by the content. The note wraps when needed. |
+| `mp-tiles` | Direct children from `statTile` in `@remixxx/ui` or `StatTile` in `@remixxx/ui/react`. Columns fit automatically with a minimum of 132 px, or the whole width if narrower. |
+
+The [Monitoring example](https://ui.remi.xxx/#monitoring) groups four figures for Model → Engine → Macs and eight for a selected Mac.
+The host supplies the labels, values, permissions and time window. Keep zero distinct from an unavailable reading.
+When access ends, remove the data. A layout never fetches or retains readings.
 
 ## Timeline
 
@@ -399,7 +415,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.80.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.81.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
