@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.79.0",
-  "build": 157,
+  "version": "2.79.1",
+  "build": 158,
   "date": "2026-12-30",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.79.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.79.1.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "component": "Timeline",
-      "page": "monitoring",
-      "kind": "new",
-      "summary": "Compare overlapping intervals and point events on a shared time scale in web and React views. Each row exposes its start, category and duration as text."
+      "component": "BrandMark",
+      "page": "icons",
+      "kind": "updated",
+      "summary": "Split the image and fallback selectors so browsers can match each class directly. Both layers keep the same position and style priority."
     }
   ]
 }

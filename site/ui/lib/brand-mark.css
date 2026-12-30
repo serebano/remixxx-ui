@@ -14,7 +14,7 @@
   color: var(--ui-blue);
 }
 :where(.ui-brand-mark[data-background=teal]) { background-color: rgb(5% 20% 21%); color: var(--ui-accent) }
-:where(.ui-brand-mark-image, .ui-brand-mark-fallback) { grid-area: 1 / 1 }
+:where(.ui-brand-mark-image), :where(.ui-brand-mark-fallback) { grid-area: 1 / 1 }
 :where(.ui-brand-mark-image) {
   box-sizing: border-box;
   inline-size: 100%;

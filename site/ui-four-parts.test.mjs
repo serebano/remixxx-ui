@@ -1,4 +1,4 @@
-// Slider, range slider, avatar and file drop, without a browser: node --test site/ui-four-parts.test.mjs
+// Sliders, avatars, brand marks and file drop, without a browser: node --test site/ui-four-parts.test.mjs
 // The DOM is jsdom, found as in ui-status.test.mjs. jsdom has no layout, no drag and no file chooser: events are made by hand.
 // Real layout, the engines, colours, real keys, touch and speech are checked in a browser before a release.
 import test from 'node:test'
@@ -35,7 +35,7 @@ if (deps) {
   createRoot = need('react-dom/client').createRoot
   server = need('react-dom/server')
   lib = {}
-  for (const name of ['index', 'slider', 'range-slider', 'avatar', 'file-drop', 'form-field', 'react-shell', 'react-dialogs']) lib[name] = await import(pathToFileURL(join(temp, 'lib', name + '.js')).href)
+  for (const name of ['index', 'slider', 'range-slider', 'avatar', 'brand-mark', 'file-drop', 'form-field', 'react-shell', 'react-dialogs']) lib[name] = await import(pathToFileURL(join(temp, 'lib', name + '.js')).href)
   test.after(() => { rmSync(temp, { recursive: true, force: true }); w.close() })
 }
 const root = () => doc.querySelector('main')
@@ -168,6 +168,47 @@ test('avatar: initials, a colour that stays with its key, a picture that leaves 
   assert.deepEqual([$(keyed, 'img') === picture, $(keyed, 'img').hidden, keyed.style.getPropertyValue('--ui-avatar-fill'), keyed.hasAttribute('data-keyed'), keyed.firstChild.data], [false, false, '#345', false, 'M'])
   // The older form of the main entry is as it was.
   assert.equal(lib.index.avatar('EF', 20).outerHTML, '<span class="r-avatar" style="--ui-avatar: 20px;" data-component="Avatar">EF</span>')
+})
+
+test('BrandMark shares a grid cell with its fallback and ignores late events in DOM and React', { skip }, async () => {
+  const initial = { src: 'first.svg', label: 'Sample mark', background: 'teal', padding: 0 }
+  const dom = put(lib['brand-mark'].brandMark(initial))
+  const react = props => h(lib['react-shell'].BrandMark, props)
+  const mounted = await mount(react(initial))
+  const style = doc.head.appendChild(doc.createElement('style'))
+  style.textContent = css('brand-mark.css')
+  try {
+    for (const [mark, update] of [
+      [dom, async props => { dom.update(props); await tick() }],
+      [mounted.host.firstChild, props => mounted.render(react(props))],
+    ]) {
+      const image = $(mark, 'img')
+      const fallback = $(mark, '.ui-brand-mark-fallback')
+      assert.equal(mark.getAttribute('aria-label'), 'Sample mark')
+      assert.equal(mark.getAttribute('role'), 'img')
+      assert.equal(image.alt, '')
+      assert.equal($(mark, '[tabindex]'), null)
+      for (const layer of [image, fallback]) assert.equal(getComputedStyle(layer).gridArea, '1 / 1')
+      image.dispatchEvent(new w.Event('load'))
+      assert.equal(getComputedStyle(fallback).visibility, 'hidden')
+      await update({ ...initial, src: 'next.svg' })
+      const next = $(mark, 'img')
+      assert.notEqual(next, image)
+      image.dispatchEvent(new w.Event('load'))
+      assert.equal(next.hasAttribute('data-ready'), false)
+      assert.notEqual(getComputedStyle($(mark, '.ui-brand-mark-fallback')).visibility, 'hidden')
+      next.dispatchEvent(new w.Event('load'))
+      assert.equal(next.hasAttribute('data-ready'), true)
+      next.dispatchEvent(new w.Event('error'))
+      assert.equal(next.hasAttribute('data-ready'), false)
+      assert.notEqual(getComputedStyle($(mark, '.ui-brand-mark-fallback')).visibility, 'hidden')
+      await update({ src: undefined, label: undefined })
+      assert.equal($(mark, 'img'), null)
+      assert.ok($(mark, '.ui-brand-mark-fallback'))
+      assert.equal(mark.getAttribute('aria-hidden'), 'true')
+      assert.equal(mark.hasAttribute('role'), false)
+    }
+  } finally { style.remove() }
 })
 
 test('file drop: files by a drop, a paste and the button reach the host, and nothing of them is drawn', { skip }, async () => {

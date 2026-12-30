@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.79.1",
+    "build": 158,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "component": "BrandMark",
+        "page": "icons",
+        "kind": "updated",
+        "summary": "Split the image and fallback selectors so browsers can match each class directly. Both layers keep the same position and style priority."
+      }
+    ]
+  },
+  {
     "version": "2.79.0",
     "build": 157,
     "date": "2026-12-30",
