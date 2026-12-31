@@ -219,7 +219,8 @@ export interface SidebarOptions {
 /** The sidebar of a window, or a second one inside the page: see `place`. */
 export function sidebar(...children: Child[]): HTMLElement
 export function sidebar(options: SidebarOptions, ...children: Child[]): HTMLElement
-/** The full content surface, including its title bar. Set data-docked next to a visible sidebar. */
+/** The full content surface, including its title bar. Set data-docked next to a visible sidebar. A docked body has a fine line on all four
+    sides; `data-line="none"` on it leaves the line out, and the room kept for it, where the window of the host has none. */
 export function windowBody(...children: Child[]): HTMLElement
 /** A bar. When it starts with a name (words, or a heading or strong element) and has capsules or a joined group, it is the bar over a document: the name stands over the text and the bar has no line. In your own markup, set `data-named` for that. */
 /**

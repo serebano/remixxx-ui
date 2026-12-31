@@ -140,6 +140,9 @@ test('the React forms give the same markup, and the styles keep the rose for thi
   const ui = read('ui.css')
   assert.ok(ui.includes('.rx2 .r-window-body[data-docked]:has(.ui-welcome) { --r-dock-line: 0px; border-radius: 0 }'))
   assert.ok(ui.includes('.rx2 .r-window-body[data-docked]:has(.ui-welcome)::after { border: 0 }'))
+  // A host without a line around its page: one attribute, heavier than the rule of dense screens, and no room kept.
+  assert.ok(ui.includes('.rx2 .r-window-body[data-docked][data-line=none] { --r-dock-line: 0px }'))
+  assert.ok(ui.includes('.rx2 .r-window-body[data-docked][data-line=none]::after { border: 0 }'))
   // It comes after the rule of dense screens in weight, not in place: one more condition than `.r-window-body[data-docked]`.
   assert.ok(ui.indexOf(':has(.ui-welcome) { --r-dock-line: 0px') > 0 && /\.rx2 \.r-window-body\[data-docked\] \{ --r-dock-line: \.5px \}/.test(ui))
   // Outside the welcome screen the chosen card and the main action have the accent of the app, not the rose.
