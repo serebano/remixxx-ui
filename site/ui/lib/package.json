@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.111.0",
-  "build": 191,
+  "version": "2.112.0",
+  "build": 192,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
