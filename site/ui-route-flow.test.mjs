@@ -94,5 +94,5 @@ test('RouteFlow: the React form draws the same parts, and the styles are the flo
   assert.match(css, /\.ui-routes-rows \{[^}]*gap: 12px/)
   assert.match(css, /\.ui-route-main \{[^}]*block-size: 54px; padding-inline: 12px; border-radius: 11px; background: var\(--rx-side\); box-shadow: inset 0 0 0 1px var\(--ui-route-tint\)/)
   assert.match(css, /\.ui-route-joint \{[^}]*inline-size: 48px; block-size: 10px;[^}]*var\(--ui-route-tint\) 24%/)
-  assert.match(css, /\.ui-route-value \{[^}]*inline-size: 148px; block-size: 54px; padding-inline: 12px; border-radius: 11px; background: var\(--rx-field\)/)
+  assert.match(css, /\.ui-route-value \{[^}]*inline-size: 148px; block-size: 54px; padding-inline: 12px; border-radius: 11px \}/)
 })

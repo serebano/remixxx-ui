@@ -38,6 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { noticeStrip } from './lib/notice-strip.js'
 import { routeFlow } from './lib/route-flow.js'
 import { insightCard } from './lib/insight-card.js'
 import { metricTiles } from './lib/metric-tiles.js'
@@ -2733,6 +2734,40 @@ export default function Routing() {
   return <div className="rx2">
     <RouteFlow label="Task routing" source={{ title: 'Model', detail: '1 routes' }} onSelect={id => console.log(id)} routes={[
       { id: 'settings', title: 'settings', detail: 'Engine', amount: '4 calls', weight: 4, value: '0.03 s median' },
+    ]} />
+  </div>
+}`,
+  },
+
+  'notice-strip': {
+    uses: { '@remixxx/ui/notice-strip': ['noticeStrip'] },
+    css: ['notice-strip.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Press a part to open it.'
+      let parts = [
+        { id: 'autopilot', text: 'Autopilot does not answer', tone: 'error' },
+        { id: 'budget', text: 'Budget used up', tone: 'warn' },
+        { id: 'index', text: 'Indexing 34 of 50 files', tone: 'busy' },
+      ]
+      // A part that was looked at goes. With none left the strip is hidden.
+      const strip = noticeStrip({ label: 'Needs a look', parts, onOpen(id) {
+        parts = parts.filter(part => part.id !== id)
+        said.textContent = 'Opened ' + id + '. ' + (parts.length ? parts.length + ' left.' : 'All is well: the strip is hidden.')
+        strip.update({ parts })
+      } })
+      root.append(strip, said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/notice-strip.css'
+import { NoticeStrip } from '@remixxx/ui/react-status'
+
+export default function Notices() {
+  return <div className="rx2">
+    <NoticeStrip label="Needs a look" onOpen={id => console.log(id)} parts={[
+      { id: 'autopilot', text: 'Autopilot does not answer', tone: 'error' },
+      { id: 'budget', text: 'Budget used up', tone: 'warn' },
     ]} />
   </div>
 }`,

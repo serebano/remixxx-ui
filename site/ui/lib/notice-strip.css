@@ -1,0 +1,13 @@
+/* Notice strip: one line of small buttons on the page colour with a hairline under it. A part that does not fit goes to a second
+   line that is not shown. The sign of a part has the colour of its tone; the words of a warning and of an error have it too. */
+.ui-notice-strip { display: flex; flex-wrap: wrap; flex: none; gap: 0 var(--ui-unit); box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: calc(var(--ui-control) + var(--ui-unit) * 2); padding: var(--ui-unit) var(--ui-gap); overflow: hidden; border-block-end: .5px solid var(--rx-rule); background: var(--rx-bg); color: var(--rx-muted); font: var(--ui-detail) }
+.ui-notice-strip[hidden] { display: none }
+.ui-notice-part { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; flex: none; max-inline-size: 100%; min-block-size: var(--ui-control); padding-inline: 8px; border-radius: 8px; color: inherit; font: inherit; white-space: nowrap; cursor: default }
+.ui-notice-part:hover { background: var(--rx-hover) }
+.ui-notice-part:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+.ui-notice-part > svg { flex: none; color: var(--rx-muted) }
+.ui-notice-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis }
+.ui-notice-part[data-tone=busy] > svg { color: var(--rx-link) }
+.ui-notice-part[data-tone=warn] { color: var(--rx-warn) }
+.ui-notice-part[data-tone=warn] > svg { color: var(--rx-warning) }
+.ui-notice-part[data-tone=error], .ui-notice-part[data-tone=error] > svg { color: var(--rx-danger) }

@@ -23,6 +23,6 @@
 .ui-route-title, .ui-route-detail, .ui-route-value-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .ui-route-amount { flex: none }
 .ui-route-joint { flex: none; inline-size: 48px; block-size: 10px; background: color-mix(in srgb, var(--ui-route-tint) 24%, transparent) }
-.ui-route-value { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; box-sizing: border-box; inline-size: 148px; block-size: 54px; padding-inline: 12px; border-radius: 11px; background: var(--rx-field) }
+.ui-route-value { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; box-sizing: border-box; inline-size: 148px; block-size: 54px; padding-inline: 12px; border-radius: 11px }
 .ui-route-value > svg { flex: none; color: var(--rx-muted) }
 .ui-route-value-text { min-inline-size: 0 }

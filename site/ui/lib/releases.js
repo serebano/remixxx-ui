@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.96.0",
+    "build": 176,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "Window bar",
+        "summary": "The signs beside the window buttons of macOS are drawn as high as a window button, on their line. The sign that hides the sidebar stands a step of 28 after the last window button, at 99; back and forward stand at the far edge of the sidebar and follow it, and beside that sign when the sidebar is hidden. In full screen the row starts at the edge of the content."
+      },
+      {
+        "kind": "new",
+        "page": "feedback",
+        "component": "Notice strip",
+        "summary": "One line under the bar of a window for what needs a look, with a sign in the colour of each tone. It is hidden while all is well."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Machine footer and route flow",
+        "summary": "The machine footer keeps its place at the foot of a sidebar with a hairline over it. The value of a route stands on the card itself."
+      }
+    ]
+  },
+  {
     "version": "2.95.0",
     "build": 175,
     "date": "2026-12-31",
