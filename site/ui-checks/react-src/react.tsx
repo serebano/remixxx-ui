@@ -322,6 +322,8 @@ export interface Column<T> {
 export type DataTableProps<T> = {
   rows: readonly T[]; columns: readonly Column<T>[]; rowId(row: T): string; label: string; noun: string;
   sort?: Sort | null; onSortChange?(sort: Sort): void; onRowAction?(row: T): void;
+  /** What a press on a row does, as its tooltip and its description for a screen reader: 'Open the full request record'. With onRowAction. */
+  rowActionLabel?: string | ((row: T) => string);
   selected?: ReadonlySet<string>; onSelectedChange?(ids: Set<string>): void;
   total: number; page: number; totalPages: number; onPageChange(page: number): void;
   toolbar?: ReactNode; bulk?: ReactNode; empty: ReactNode; pending?: boolean;
@@ -420,7 +422,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
             {c.sortable && p.onSortChange ? <button type="button" className="r-button" data-tone="ghost" onClick={() => toggle(c.id)}>{c.header}</button> : c.header}
           </th>)}
         </tr></thead>
-        <tbody ref={keys.body} role={role("rowgroup")} onKeyDown={grid ? keys.onKeyDown : undefined}>{rows.map((row, i) => <tr key={ids[i]} role={role("row")} tabIndex={p.onRowAction && !grid ? 0 : undefined} data-row-action={p.onRowAction && grid ? "" : undefined}
+        <tbody ref={keys.body} role={role("rowgroup")} onKeyDown={grid ? keys.onKeyDown : undefined}>{rows.map((row, i) => <tr key={ids[i]} role={role("row")} tabIndex={p.onRowAction && !grid ? 0 : undefined} data-row-action={p.onRowAction && grid ? "" : undefined} title={p.onRowAction && p.rowActionLabel ? (typeof p.rowActionLabel === "function" ? p.rowActionLabel(row) : p.rowActionLabel) : undefined} aria-description={p.onRowAction && p.rowActionLabel ? (typeof p.rowActionLabel === "function" ? p.rowActionLabel(row) : p.rowActionLabel) : undefined}
           aria-selected={selectable ? selected?.has(ids[i]) : undefined}
           onClick={e => {
             if (!p.onRowAction || e.defaultPrevented || !(e.target instanceof Element) || !e.currentTarget.contains(e.target)) return;
@@ -462,21 +464,23 @@ export function Badge({ tone = "neutral", glyph, dot, title, children }: {
   </span>;
 }
 
-export function Button({ tone, size = "small", shape, glyph, after, widest, className = "", children, ...props }:
-  ComponentPropsWithRef<"button"> & Pick<ButtonOptions, "tone" | "size" | "shape" | "glyph" | "widest"> & {
+export function Button({ tone, size = "small", shape, glyph, after, widest, wrap, className = "", children, ...props }:
+  ComponentPropsWithRef<"button"> & Pick<ButtonOptions, "tone" | "size" | "shape" | "glyph" | "widest" | "wrap"> & {
     /** A sign after the words, as `after` of button(): the name of a sign, drawn at 14, or an element of yours. */
     after?: IconName | ReactElement;
   }) {
   // The same element and marks as button() makes, so the rules of ui.css for a sign after the words hold here too.
   const named = typeof after === "string" && after.length > 0;
-  return <button type="button" {...props} className={"r-button " + className} data-arrow={glyph === "chevronDown" && /(^| )r-only( |$)/.test(className) ? "" : undefined} data-component="Button" data-tone={tone} data-size={size} data-shape={shape === "box" ? shape : undefined} data-after={named ? "" : undefined}>
+  return <button type="button" {...props} className={"r-button " + className} data-arrow={glyph === "chevronDown" && /(^| )r-only( |$)/.test(className) ? "" : undefined} data-component="Button" data-wrap={wrap ? (wrap === "ellipsis" ? "ellipsis" : "lines") : undefined} data-tone={tone} data-size={size} data-shape={shape === "box" ? shape : undefined} data-after={named ? "" : undefined}>
     {glyph && <Icon name={glyph as IconName} />}{widest ? <span className="r-button-room" data-room={[widest].flat().join("\n")}>{children}</span> : children}
     {named ? <svg {...glyphAttrs(14)} data-chevron={after === "chevronDown" ? "" : undefined}><path d={iconPath(after)} style={iconFill(after)} /></svg> : after || null}
   </button>;
 }
 
-export function EmptyState({ title, hint = "", glyph, className, size }: {
+export function EmptyState({ title, hint = "", glyph, className, size, actions }: {
   title: string; hint?: string; glyph: IconName; className?: string;
+  /** Buttons under the words, in the middle: 'Try again', 'Open Settings'. One or several; they wrap. */
+  actions?: ReactNode;
   /** `page` fills a window body and stands in its middle. `large` is the first page of a feature. */
   size?: 'large' | 'page';
 }) {
@@ -484,6 +488,7 @@ export function EmptyState({ title, hint = "", glyph, className, size }: {
     <Glyph name={glyph} size={size ? 32 : 18} />
     <strong className="rd-title">{title}</strong>
     <small>{hint}</small>
+    {actions ? <div className="rd-empty-actions">{actions}</div> : null}
   </div>;
 }
 

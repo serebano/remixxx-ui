@@ -106,7 +106,8 @@ export function progressRow(label, value, hint) {
 
 /** `size: 'large'`: the first page of a feature, in the middle of its place, with the mark on a tile and the buttons one under the other. `size: 'page'`: a quiet page, in the middle of a window body. */
 export function emptyState(label, message, glyph = 'folderOpen', action, { size } = {}) {
-  const el = element('div', 'rd-empty', icon(glyph, size ? 32 : 18), title(label), detail(message), action)
+  // Several buttons stand in one row under the words, in the middle. One is as it was.
+  const el = element('div', 'rd-empty', icon(glyph, size ? 32 : 18), title(label), detail(message), Array.isArray(action) ? element('div', 'rd-empty-actions', ...action) : action)
   if (size) el.dataset.size = size
   return part('EmptyState', el)
 }

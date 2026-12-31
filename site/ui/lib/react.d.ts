@@ -101,6 +101,8 @@ export type DataTableProps<T> = {
     sort?: Sort | null;
     onSortChange?(sort: Sort): void;
     onRowAction?(row: T): void;
+    /** What a press on a row does, as its tooltip and its description for a screen reader: 'Open the full request record'. With onRowAction. */
+    rowActionLabel?: string | ((row: T) => string);
     selected?: ReadonlySet<string>;
     onSelectedChange?(ids: Set<string>): void;
     total: number;
@@ -145,15 +147,17 @@ export declare function Badge({ tone, glyph, dot, title, children }: {
     title?: string;
     children: ReactNode;
 }): import("react").JSX.Element;
-export declare function Button({ tone, size, shape, glyph, after, widest, className, children, ...props }: ComponentPropsWithRef<"button"> & Pick<ButtonOptions, "tone" | "size" | "shape" | "glyph" | "widest"> & {
+export declare function Button({ tone, size, shape, glyph, after, widest, wrap, className, children, ...props }: ComponentPropsWithRef<"button"> & Pick<ButtonOptions, "tone" | "size" | "shape" | "glyph" | "widest" | "wrap"> & {
     /** A sign after the words, as `after` of button(): the name of a sign, drawn at 14, or an element of yours. */
     after?: IconName | ReactElement;
 }): import("react").JSX.Element;
-export declare function EmptyState({ title, hint, glyph, className, size }: {
+export declare function EmptyState({ title, hint, glyph, className, size, actions }: {
     title: string;
     hint?: string;
     glyph: IconName;
     className?: string;
+    /** Buttons under the words, in the middle: 'Try again', 'Open Settings'. One or several; they wrap. */
+    actions?: ReactNode;
     /** `page` fills a window body and stands in its middle. `large` is the first page of a feature. */
     size?: 'large' | 'page';
 }): import("react").JSX.Element;

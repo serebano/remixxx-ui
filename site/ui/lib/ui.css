@@ -357,6 +357,23 @@ html[data-rx-shell="true"][data-rx-docked]::after {
 .rx2 .r-nav[data-parts=lines] { padding-block: var(--r-row-pad, 4px) }
 .rx2 .r-nav-detail, .rx2 .r-nav-after { color: var(--ui-tertiary); font: var(--ui-detail) }
 .rx2 .r-nav-after { display: inline-flex; flex: none; margin-inline-start: auto }
+/* Under the material of macOS: a host that draws its window on it says so on the root element with data-vibrancy, and the window
+   has no fill of its own. A reader who asked for less transparency (data-transparency="reduced") keeps the fill. */
+:root[data-vibrancy]:not([data-transparency=reduced]) .rx2 .r-window { background: transparent }
+/* Options that a page would else write itself. A button whose long words go to further lines, or stay on one line with an ellipsis. */
+.rx2 .r-button[data-wrap=lines] { block-size: auto; min-block-size: var(--ui-control); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; text-align: start }
+:where(.rx2 .r-button[data-wrap=ellipsis]) { display: inline-block }
+.rx2 .r-button[data-wrap=ellipsis] { min-inline-size: 0; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--ui-control); vertical-align: middle }
+:where(.rx2 .r-button[data-wrap=ellipsis] > svg) { display: inline-block }
+.rx2 .r-button[data-wrap=ellipsis] > svg { vertical-align: -3px; margin-inline-end: 6px }
+.rx2 .r-badge[data-wrap=none] { white-space: nowrap }
+/* What stands at the end of a row in the colour of a state. */
+.rx2 .r-nav[data-tone=ok] > .r-nav-after { color: var(--rx-ok) }
+.rx2 .r-nav[data-tone=warn] > .r-nav-after { color: var(--rx-warn) }
+.rx2 .r-nav[data-tone=error] > .r-nav-after { color: var(--rx-danger) }
+/* The hairline under a bar, asked for or left out. */
+.rx2 .r-toolbar[data-divider=on] { border-block-end: .5px solid var(--rx-rule) }
+.rx2 .r-toolbar[data-divider=off] { border-block-end: 0 }
 /* A row without an icon lines up with the text of its neighbours, in the library's own lists only: elsewhere an app decides. */
 .rx2 :is(.r-nav-list, .r-nav-item) > .r-nav[data-bare] { padding-inline-start: var(--r-row-bare, 32px) }
 .rx2 .r-nav[data-end] { padding-inline-end: 36px }

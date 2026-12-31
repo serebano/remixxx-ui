@@ -70,6 +70,11 @@ export interface ButtonOptions extends IconButtonOptions {
   avatar?: string
   /** Accessible name when it differs from the visible text. */
   label?: string
+  /**
+   * true: long words go to further lines, and the button grows with them. 'ellipsis': one line, cut with an ellipsis where the place is
+   * narrower, never wider than its place. @default one line, as wide as its words
+   */
+  wrap?: boolean | 'ellipsis'
   only?: boolean
   onPress?: PressHandler
 }
@@ -141,7 +146,8 @@ export function checkbox(name: string, checked?: boolean, onChange?: ChangeHandl
 
 export type StatusTone = 'success' | 'warning' | 'error'
 /** `dot`: no box, but a dot in the color of the tone before the text, for a state beside a control. @default false */
-export function badge(text: string, tone?: 'neutral' | StatusTone, options?: { dot?: boolean }): HTMLSpanElement
+/** `wrap: false` keeps the words of the badge on one line. */
+export function badge(text: string, tone?: 'neutral' | StatusTone, options?: { dot?: boolean, wrap?: boolean }): HTMLSpanElement
 /** `plain`: a box of text without the icon, tinted by its tone, with the text in the ink colour. */
 export interface NoticeOptions {
   plain?: boolean
@@ -176,6 +182,8 @@ export interface NavRowOptions {
   quiet?: boolean
   /** The row stands on the fill of a chosen row without being the current page, as the way back out of a settings list. @default false */
   filled?: boolean
+  /** The colour of what stands at the end of the row, such as a state in words: green, yellow or red. The words say the state too. */
+  tone?: 'ok' | 'warn' | 'error'
 }
 /**
  * One button laid out as a flex row. `glyph` is an icon name, or a node such as an avatar. Apps may append their own
@@ -210,6 +218,11 @@ export function sidebar(options: SidebarOptions, ...children: Child[]): HTMLElem
 /** The full content surface, including its title bar. Set data-docked next to a visible sidebar. */
 export function windowBody(...children: Child[]): HTMLElement
 /** A bar. When it starts with a name (words, or a heading or strong element) and has capsules or a joined group, it is the bar over a document: the name stands over the text and the bar has no line. In your own markup, set `data-named` for that. */
+/**
+ * Options, when given, come before the children: `divider: true` draws a hairline under the bar where its place draws none,
+ * `divider: false` leaves it out where its place draws one.
+ */
+export function toolbar(options: { divider?: boolean }, ...children: Child[]): HTMLElement
 export function toolbar(...children: Child[]): HTMLElement
 /** Controls in one bar, as above a table: search field, selects, dates, segments and buttons get one height, corner and edge.
     `size` is small (28), normal (32) or large (36); `--ui-bar-control` on the bar sets any other. In React: `<div className="r-controls" role="group" aria-label="…">`.
