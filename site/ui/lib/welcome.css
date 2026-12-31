@@ -1,5 +1,6 @@
 @import "./spinner.css";
 @import "./command-line.css";
+@import "./action-bar.css";
 /* Welcome: a brand panel and a narrow column. The panel is dark in both themes, as a picture; the column follows the theme.
    The rose of the panel is also the accent of this screen, for its main button, its chosen card and its error: nowhere else. */
 .ui-welcome { --ui-welcome-rose: #ff3661; --ui-welcome-mint: #57d69c; --ui-welcome-on: #fff; --ui-welcome-quiet: #bab8c4;
@@ -10,11 +11,13 @@
 [dir=rtl] .ui-welcome-brand { box-shadow: inset 1px 0 0 rgb(255 255 255 / .1) }
 .ui-welcome-ribbon { position: absolute; inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 47%; overflow: visible; pointer-events: none }
 .ui-welcome-ribbon path { fill: none; stroke-width: .85; vector-effect: non-scaling-stroke }
-.ui-welcome-brand-inner { position: relative; box-sizing: border-box; padding: min(108px, 11vh) 11.4% 0 }
+/* The panel starts at least 52 from the top, also in a low window: the row of the window buttons of macOS is 45 high. */
+.ui-welcome-brand-inner { position: relative; box-sizing: border-box; padding: clamp(52px, 11vh, 108px) 11.4% 0 }
 .ui-welcome-mark { display: flex; align-items: center; gap: 9px; font: 590 19px/24px var(--ui-font); letter-spacing: -.65px }
 .ui-welcome-mark > img { flex: none; inline-size: 34px; block-size: 34px; object-fit: contain }
 .ui-welcome-title { margin: 50px 0 0; font: 700 48px/1.12 var(--ui-font); letter-spacing: -1.8px }
-.ui-welcome-line { display: block; white-space: nowrap }
+/* A line of the title goes to a second row where the panel is narrower than its words: it is never cut. */
+.ui-welcome-line { display: block; overflow-wrap: anywhere; text-wrap: balance }
 /* The letter without its own dot, and a rose dot where that one stood. */
 .ui-welcome-dotted { position: relative }
 .ui-welcome-dotted::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-start: .19em; inline-size: .19em; block-size: .19em; margin-inline-start: -.095em; border-radius: 50%; background: var(--ui-welcome-rose) }
@@ -28,7 +31,7 @@
 .ui-welcome-step[data-state=current] { color: var(--ui-welcome-on) }
 .ui-welcome-step[data-state=current] > .ui-welcome-step-mark { background: var(--ui-welcome-rose); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-welcome-rose) 15%, transparent) }
 .ui-welcome-step[data-state=done] > .ui-welcome-step-mark { color: var(--ui-welcome-mint) }
-.ui-welcome-foot { position: absolute; inset-inline: 11.4%; inset-block-end: 26px; color: var(--ui-welcome-quiet); font: 400 12px/16px var(--ui-font) }
+.ui-welcome-foot { position: absolute; inset-inline: 11.4%; inset-block-end: 26px; color: var(--ui-welcome-quiet); font: 400 12px/16px var(--ui-font); text-shadow: 0 0 6px #111014, 0 0 2px #111014 }
 .ui-welcome-main { display: flex; flex-direction: column; flex: 1 1 0; min-inline-size: 0; overflow: auto }
 .ui-welcome-corner { display: flex; align-items: center; justify-content: flex-end; flex: none; box-sizing: border-box; block-size: 58px; padding-inline: 22px }
 .ui-welcome-corner-button { all: unset; display: inline-flex; align-items: center; gap: 6px; padding: 8px; border-radius: 8px; color: var(--rx-muted); font: 400 13px/16px var(--ui-font); white-space: nowrap; cursor: default }
@@ -52,7 +55,14 @@
 .ui-check[data-state=busy] .ui-check-mark { color: var(--rx-link) }
 .ui-check-name { flex: none; max-inline-size: 60%; font-weight: 590; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .ui-check-detail { flex: 1 1 0; min-inline-size: 0; color: var(--rx-muted); font: 400 13px/18px var(--ui-font); text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.ui-check-command { margin-block-start: 9px }
+.ui-check-command, .ui-check-content { margin-block-start: 9px }
+/* A state in a word at the end of the row, in its tone, and the small buttons of the row after it. */
+.ui-check-pill { flex: none; padding: 1px 7px; border-radius: 6px; background: color-mix(in srgb, currentColor 12%, transparent); color: var(--rx-muted); font: 510 11px/16px var(--ui-font); white-space: nowrap }
+.ui-check-pill[data-tone=ok] { color: var(--rx-ok) }
+.ui-check-pill[data-tone=warn] { color: var(--rx-warn) }
+.ui-check-pill[data-tone=error] { color: var(--rx-danger) }
+.ui-check-pill[data-tone=busy] { color: var(--rx-link) }
+.ui-check-row > .ui-action { flex: none }
 /* Cards to choose one of: a sign on a square, a title and a line, and the mark of a radio button at the far end. */
 .ui-choices { display: grid; gap: 12px }
 .ui-choice { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; min-inline-size: 0; min-block-size: 85px; padding: 12px 20px; border-radius: 14px; background: color-mix(in srgb, var(--rx-text) 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rx-text) 14%, transparent); color: var(--rx-text); cursor: default }
@@ -83,6 +93,10 @@
   .ui-welcome { flex-direction: column; overflow: auto }
   .ui-welcome-brand { inline-size: 100%; box-shadow: inset 0 -1px 0 rgb(255 255 255 / .1) }
   .ui-welcome-brand-inner { padding: 20px 24px }
+  /* Under the window buttons of macOS, at any width under 720 down to the narrowest window: a strip as high as their row stays at the
+     top while the screen scrolls, in the colour of the band, so neither the name nor anything scrolled passes under the buttons. */
+  .ui-welcome[data-window-controls]::before, .r-window[data-window-controls] .ui-welcome::before { content: ""; position: sticky; inset-block-start: 0; z-index: 2; flex: none; block-size: 46px; background: #1a141c }
+  .ui-welcome[data-window-controls] .ui-welcome-brand-inner, .r-window[data-window-controls] .ui-welcome-brand-inner { padding-block-start: 6px }
   .ui-welcome-title { margin-block-start: 14px; font-size: 28px; letter-spacing: -.8px }
   .ui-welcome-line { display: inline; white-space: normal }
   .ui-welcome-line + .ui-welcome-line::before { content: " " }

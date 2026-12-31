@@ -339,8 +339,9 @@ export function tabStrip(label, items, selected, onChange) {
   return part('TabStrip', root)
 }
 
-export function breadcrumbs(label, items, onSelect) {
+export function breadcrumbs(label, items, onSelect, { inset = false } = {}) {
   const nav = named(element('nav', 'rd-crumbs'), label)
+  if (inset) nav.dataset.inset = ''
   items.forEach((item, i) => {
     if (i > 0) nav.append(icon('chevronRight', 12))
     // A step with an address is a link, so it can be opened in another place; a plain press still goes to the host.

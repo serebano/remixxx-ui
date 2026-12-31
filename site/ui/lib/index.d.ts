@@ -146,8 +146,8 @@ export function checkbox(name: string, checked?: boolean, onChange?: ChangeHandl
 
 export type StatusTone = 'success' | 'warning' | 'error'
 /** `dot`: no box, but a dot in the color of the tone before the text, for a state beside a control. @default false */
-/** `wrap: false` keeps the words of the badge on one line. */
-export function badge(text: string, tone?: 'neutral' | StatusTone, options?: { dot?: boolean, wrap?: boolean }): HTMLSpanElement
+/** `wrap: false` keeps the words of the badge on one line. `wrap: 'lines'` lets them go to further lines where a place sets one line. */
+export function badge(text: string, tone?: 'neutral' | StatusTone, options?: { dot?: boolean, wrap?: boolean | 'lines' }): HTMLSpanElement
 /** `plain`: a box of text without the icon, tinted by its tone, with the text in the ink colour. */
 export interface NoticeOptions {
   plain?: boolean
@@ -184,6 +184,8 @@ export interface NavRowOptions {
   filled?: boolean
   /** The colour of what stands at the end of the row, such as a state in words: green, yellow or red. The words say the state too. */
   tone?: 'ok' | 'warn' | 'error'
+  /** Long words of the row go to further lines, and the row grows with them. @default one line, cut with an ellipsis */
+  wrap?: boolean
 }
 /**
  * One button laid out as a flex row. `glyph` is an icon name, or a node such as an avatar. Apps may append their own

@@ -86,6 +86,20 @@ test('the welcome parts: two zones with steps, a list of checks, cards as radio 
     checks.update({ items: [{ id: 'hub', name: 'Local Hub', state: 'busy', command: 'sample install hub' }] })
     await tick()
     assert.deepEqual([checks.children.length, checks.querySelector('.ui-command') === line, checks.firstChild.dataset.state], [1, true, 'busy'])
+    // A row carries its own actions, a state in a word, its step while it works, and what the host puts under it.
+    const pressed = [], log = document.createElement('pre')
+    log.textContent = 'failed at step 2'
+    const rows = checkList({ label: 'Parts', onAction: (...args) => pressed.push(args), items: [
+      { id: 'engine', name: 'Engine', state: 'error', detail: 'v1', pill: { text: 'Broken', tone: 'error' }, actions: [{ id: 'repair', label: 'Repair' }, { id: 'log', label: 'Hide log', name: 'Hide the log of Engine', action: 'setup.log' }, { id: 'c', label: 'C' }, { id: 'd', label: 'D' }], content: log },
+      { id: 'hub', name: 'Hub', state: 'busy', detail: 'Optional', step: 'Step 2 of 4 · Download…' }] })
+    document.querySelector('main').append(rows)
+    const [engine, hub] = rows.children, buttons = [...engine.querySelectorAll('.ui-check-row > button.ui-action')]
+    assert.deepEqual([engine.querySelector('.ui-check-pill').textContent, engine.querySelector('.ui-check-pill').dataset.tone, buttons.map(el => [el.textContent, el.dataset.tone, el.dataset.size, el.getAttribute('aria-label')]), engine.querySelector('.ui-check-content').firstChild],
+      ['Broken', 'error', [['Repair', 'primary', 'small', null], ['Hide log', 'outline', 'small', 'Hide the log of Engine'], ['C', 'outline', 'small', null]], log])
+    for (const button of buttons.slice(0, 2)) button.click()
+    assert.deepEqual(pressed, [['engine', 'repair'], ['engine', 'log', { action: 'setup.log', args: undefined }]])
+    assert.deepEqual([hub.querySelector('.ui-check-detail').textContent, hub.querySelector('.ui-check-detail').getAttribute('role'), hub.querySelector('.ui-check-content')], ['Step 2 of 4 · Download…', 'status', null])
+    rows.dispose()
     for (const part of [view, checks]) part.dispose()
   } finally {
     globalThis.document = old.document
@@ -110,6 +124,24 @@ test('the React forms give the same markup, and the styles keep the rose for thi
   assert.match(css, /\.ui-welcome-step-mark \{[^}]*inline-size: 28px; block-size: 28px/)
   assert.match(css, /\.ui-choice \{[^}]*min-block-size: 85px; padding: 12px 20px; border-radius: 14px/)
   assert.match(css, /\.ui-welcome-primary \{[^}]*min-block-size: 48px;[^}]*border-radius: 11px; background: var\(--ui-welcome-rose, var\(--rx-action\)\); color: #fff; font: 590 15px\/20px/)
+  // At any width a long line of the title goes to a second row and is never cut; narrower than 720, under the window buttons of macOS,
+  // the band starts below their row.
+  assert.ok(css.includes('.ui-welcome-line { display: block; overflow-wrap: anywhere; text-wrap: balance }'))
+  const [wide, narrow] = css.split('@media (max-width: 719.98px)')
+  for (const rule of wide.split('\n').filter(line => /^\.ui-welcome-(line|title)/.test(line))) assert.doesNotMatch(rule, /white-space: nowrap|text-overflow|overflow: hidden/)
+  assert.ok(narrow.includes('.ui-welcome[data-window-controls]::before, .r-window[data-window-controls] .ui-welcome::before { content: ""; position: sticky; inset-block-start: 0; z-index: 2; flex: none; block-size: 46px; background: #1a141c }'))
+  assert.ok(narrow.includes('.ui-welcome[data-window-controls] .ui-welcome-brand-inner, .r-window[data-window-controls] .ui-welcome-brand-inner { padding-block-start: 6px }'))
+  // The narrow form holds for every width under 720, so at 640, at 390 and at the narrowest window: there is no second, narrower rule that undoes it.
+  assert.equal(css.split('@media (max-width:').length, 2)
+  // Wide, 1320: the panel starts at least 52 from the top however low the window is, under a row of window buttons that is 45 high.
+  assert.ok(wide.includes('.ui-welcome-brand-inner { position: relative; box-sizing: border-box; padding: clamp(52px, 11vh, 108px) 11.4% 0 }'))
+  assert.match(server.renderToStaticMarkup(h(WelcomeLayout, { title: 'A Hub for your Macs and sites', windowControls: true })), /^<div class="ui-welcome" data-window-controls="">/)
+  // The line around a docked window body has the colour of the page's theme: around a welcome screen there is none, at any width.
+  const ui = read('ui.css')
+  assert.ok(ui.includes('.rx2 .r-window-body[data-docked]:has(.ui-welcome) { --r-dock-line: 0px; border-radius: 0 }'))
+  assert.ok(ui.includes('.rx2 .r-window-body[data-docked]:has(.ui-welcome)::after { border: 0 }'))
+  // It comes after the rule of dense screens in weight, not in place: one more condition than `.r-window-body[data-docked]`.
+  assert.ok(ui.indexOf(':has(.ui-welcome) { --r-dock-line: 0px') > 0 && /\.rx2 \.r-window-body\[data-docked\] \{ --r-dock-line: \.5px \}/.test(ui))
   // Outside the welcome screen the chosen card and the main action have the accent of the app, not the rose.
   assert.equal(css.split('#ff3661').length, 2)
   assert.match(css, /@media \(max-width: 719\.98px\) \{\s*\.ui-welcome \{ flex-direction: column; overflow: auto \}/)
