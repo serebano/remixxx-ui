@@ -250,14 +250,15 @@ body.rx2 { margin: 0 }
 /* A toggle that is on, such as a filter of the list: a disc in the accent colour. Measured in dark: #339cff on #202b3b,
    which is 13% of #2e83ff over the sidebar. Light has no reference: the darker blue gives the icon a contrast of 4.2 on its disc. */
 .rx2 .r-sidebar > .r-toolbar .r-button.r-only[aria-pressed=true] { border-radius: 50%; background: color-mix(in srgb, #2e83ff 13%, transparent); color: light-dark(var(--ui-blue), var(--ui-accent)) }
-/* The row beside the window buttons of macOS, in one place. Those buttons are 14 wide and 23 apart, the first 18 from the edge of the
-   window, on a line 22.5 from its top: their last centre is at 71. The signs of this row continue it: a step of 28 from centre to
-   centre, so the first stands at 99, then 127 and 155, on the same line. A sign is drawn at 22, where the frame of the sidebar sign
-   is 13.75 high, as high as a window button; all signs of the row have this size and so the same line width.
-   --ui-window-controls is where the box of the first sign starts, the same with the sidebar open and hidden: Show sidebar stands
-   where Hide sidebar stood. In full screen macOS hides its buttons: data-window-controls="hidden" starts the row at the edge of the content. */
-.rx2 .r-window[data-window-controls] { --ui-window-last: 71px; --ui-window-step: 28px; --ui-window-line: 22.5px; --ui-window-sign: 22px; --ui-window-controls: calc(var(--ui-window-last) + var(--ui-window-step) / 2) }
-.rx2 .r-window[data-window-controls=hidden] { --ui-window-controls: var(--ui-side-inset) }
+/* The row beside the window buttons of macOS, in one place, as the macOS app has it. Those buttons are 14 wide and 23 apart, the first 18
+   from the edge of the window, on a line 22.5 from its top: their last centre is at 71. The sign that hides the sidebar stands 33 after
+   it, at 104. A sign has a box of 28 and is drawn at 20, where the frame of the sidebar sign is 13.75 high with its line, as a window
+   button; all signs of the row have this size and so the same line width. Back and forward stand at the far edge of the sidebar, 39
+   from centre to centre. --ui-window-controls is where the box of the first sign starts, the same with the sidebar open and hidden: Show
+   sidebar stands where Hide sidebar stood. In full screen macOS hides its buttons: data-window-controls="hidden" starts the row where
+   the words of the sidebar start. */
+.rx2 .r-window[data-window-controls] { --ui-window-last: 71px; --ui-window-gap: 33px; --ui-window-step: 28px; --ui-window-apart: 11px; --ui-window-line: 22.5px; --ui-window-sign: 20px; --ui-window-controls: calc(var(--ui-window-last) + var(--ui-window-gap) - var(--ui-window-step) / 2) }
+.rx2 .r-window[data-window-controls=hidden] { --ui-window-controls: calc(var(--ui-side-inset) + 4px) }
 .rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child { padding-inline-start: calc(var(--ui-window-controls) - var(--ui-side-inset)); margin-bottom: -1px }
 .rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child { gap: 0; box-sizing: border-box; block-size: calc(var(--ui-window-line) * 2); min-block-size: 0; padding-block: 0; align-items: center }
 /* Each sign has a box of one step, so the centres are a step apart without a gap. What follows the signs keeps the gap of a bar. */
@@ -267,6 +268,8 @@ body.rx2 { margin: 0 }
    edge of the sidebar: they follow that edge when the sidebar gets another width. With the sidebar hidden all of them stand together
    in the bar of the body, before its title. */
 .rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child > .r-button.r-only:first-child + .r-button.r-only { margin-inline-start: auto }
+/* The last two signs, back and forward, are 39 apart from centre to centre, in the sidebar and in the bar of the body. */
+.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child > .r-button.r-only + .r-button.r-only + .r-button.r-only, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > .r-button.r-only:first-child + .r-button.r-only + .r-button.r-only { margin-inline-start: var(--ui-window-apart) }
 /* A sign that cannot be pressed now, as Forward with nowhere to go, stays readable. */
 .rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child > .r-button.r-only:disabled, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > .r-button.r-only:disabled { opacity: 1; color: var(--rx-dim) }
 .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > :not(.r-only) { margin-inline-start: 8px }

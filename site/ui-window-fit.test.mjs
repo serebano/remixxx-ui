@@ -24,7 +24,7 @@ test('the measures are those of the macOS app', () => {
   assert.match(ui, /\.rx2 \.r-nav-section\[data-spacing=label\] > h3 \{ margin-bottom: 1px \}/)
   assert.match(ui, /\.rx2 \.r-nav-section\[data-spacing=label\] \.r-nav-title \{ color: var\(--rx-muted\); font: 510 12px\/16px var\(--ui-font\) \}/)
   assert.match(ui, /\.rx2 \.r-segments\[data-tone=accent\] \{ gap: 0; padding: 2px; border-radius: 8px; background: var\(--rx-panel\)/)
-  assert.match(settings, /\.rx2 \.pf-main\[data-spacing=window\] > \.pf-content \{ --pf-top: 46px; --pf-apart: 14px; max-width: 760px/)
+  assert.match(settings, /\.rx2 \.pf-main\[data-spacing=window\] > \.pf-content \{ --pf-top: 18px; --pf-apart: 14px; max-width: 760px/)
   assert.match(settings, /\.rx2 \.pf-main\[data-spacing=window\] \.pf-head-text > p \{ max-width: 500px; margin-top: 4px; color: var\(--rx-muted\); font: 400 13px\/16px/)
   assert.match(react, /\.rx2 \.rd-page-header h1 \{ margin:0; font:400 22px\/27px var\(--ui-font\) \}/)
   assert.match(react, /\.rx2 \.rd-page-header p \{ margin:3px 0 0; max-width:42rem; font:400 10px\/13px var\(--ui-font\); color:var\(--rx-muted\) \}/)
@@ -34,7 +34,7 @@ test('the measures are those of the macOS app', () => {
 })
 
 test('a part with a line of its own has one contour by keys, and a dialog opened with the pointer has no ring', () => {
-  assert.match(read('route-flow.css'), /\.ui-route:focus-visible \{ outline: 2px solid var\(--ui-ring, var\(--rx-link\)\); outline-offset: -2px; border-radius: 11px \}/)
+  assert.match(read('route-flow.css'), /\.ui-route:focus-visible \{ outline: none \}\n:root:not\(\[data-ui-input=pointer\]\) \.ui-route:focus-visible > \.ui-route-main \{ box-shadow: inset 0 0 0 2px var\(--ui-ring, var\(--rx-link\)\) \}/)
   assert.match(read('metric-tiles.css'), /\.ui-metric:focus-visible \{ outline: 2px solid var\(--ui-ring, var\(--rx-link\)\); outline-offset: -2px \}/)
   assert.match(read('search-button.css'), /\.ui-search-button:focus-visible \{[^}]*outline-offset: -2px \}/)
   const dialog = read('dialog.js')

@@ -17,7 +17,13 @@ test('chart: a title header with the point at its end, a set height and no data 
   const old = { document: globalThis.document, Option: globalThis.Option, window: globalThis.window }
   try {
     Object.assign(globalThis, { document: window.document, Option: window.Option, window })
-    const { chart } = await import('./ui/lib/charts.js')
+    const { chart, sparseLines } = await import('./ui/lib/charts.js')
+    // The same for samples at their own times: a name as header with the chosen sample at its end, and no table.
+    const points = [{ x: 1, y: 0.03 }, { x: 2, y: 0.04 }], series = [{ label: 'Latency', points: points.map(p => [p.x, p.y]) }]
+    const plainSparse = sparseLines('Interval', series, 'Waiting')
+    assert.deepEqual([plainSparse.hasAttribute('data-header'), plainSparse.querySelector('.rc-details') !== null], [false, true])
+    const sparse = sparseLines('Interval', series, 'Waiting', { title: 'Latency · hourly', table: false, height: 180, digits: 2, legend: false, left: { unit: ' s' }, formatX: x => x + ':12' })
+    assert.deepEqual([sparse.dataset.header, sparse.querySelector('.rc-details'), sparse.querySelector('.rc-title').textContent, sparse.querySelector('.rc-at').textContent], ['title', null, 'Latency · hourly', '2:12 · 0.04 s'])
     // As it was: the headline over the note, a frame by the width, and the table behind 'View data'.
     const plain = chart(spec)
     assert.deepEqual([plain.hasAttribute('data-header'), plain.style.getPropertyValue('--rc-frame-h'), plain.querySelector('.rc-details').hidden,

@@ -67,6 +67,10 @@ export interface SparseAxis {
 }
 export interface SparseOptions {
   height?: number
+  /** The name of the chart as a one-line header: it stands at the start and the chosen sample at the far end ('9:12 · 0.04 s'). The readout under the plot is not shown then. */
+  title?: string
+  /** false: without the 'View data' disclosure and its table, where the page shows the same figures elsewhere. The cursor still reads each sample by keys. Default: true. */
+  table?: boolean
   legend?: boolean
   /** Fractional digits in the sample readout, from 0 to 12. Defaults to 4. */
   digits?: number

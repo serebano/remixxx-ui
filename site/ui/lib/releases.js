@@ -1,5 +1,42 @@
 export const releases = [
   {
+    "version": "2.98.0",
+    "build": 178,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "wizard",
+        "component": "Welcome",
+        "summary": "The first screen of an app in two zones: a brand panel with a title, numbered steps and a ribbon, and a narrow column for the step. With it: a list of checks with commands to copy, cards to choose one of as radio buttons, and a wide main action with its error and a second action."
+      },
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "Window bar",
+        "summary": "Measured in the window and set to the macOS app: the sign that hides the sidebar at 104, drawn at 20 so that it is as high as a window button, back and forward 39 apart at the far edge of the sidebar, and in full screen the row starts where the words of the sidebar start."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Route flow",
+        "summary": "By keys the line of a route's card becomes the focus ring, so there is never a second contour around it."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Settings page and numbers",
+        "summary": "The settings page of a window starts 28 higher, as measured against the macOS app: the title 18 under the bar. A number in a settings card is a compact box without the arrows of the browser."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Sparse lines",
+        "summary": "sparseLines takes a title for a one-line header with the chosen sample at its far end, and can leave out the View data disclosure, as chart does."
+      }
+    ]
+  },
+  {
     "version": "2.97.0",
     "build": 177,
     "date": "2026-12-31",

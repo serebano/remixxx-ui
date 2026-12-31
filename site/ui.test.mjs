@@ -133,7 +133,7 @@ test('space for the window buttons is stated by the window shell, never by a sid
   // No sidebar reserves anything on its own.
   for (const line of css.split('\n').filter(line => line.includes('--ui-window-'))) assert.ok(line.includes('data-window-controls') || !line.startsWith('.rx2'), line)
   assert.match(css, /\.rx2 \.r-window\[data-window-controls\] \{ container-type: inline-size \}/)
-  assert.match(read('lib/tokens.css'), /--ui-window-controls: 85px;/)
+  assert.match(read('lib/tokens.css'), /--ui-window-controls: 90px;/)
   assert.match(read('lib/index.d.ts'), /data-window-controls/)
 })
 test('text position is set once, in a rule that older engines skip whole', () => {

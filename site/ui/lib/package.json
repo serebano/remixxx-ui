@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.97.0",
-  "build": 177,
+  "version": "2.98.0",
+  "build": 178,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -105,6 +105,8 @@
     "./route-flow.css": "./route-flow.css",
     "./notice-strip": { "types": "./notice-strip.d.ts", "default": "./notice-strip.js" },
     "./notice-strip.css": "./notice-strip.css",
+    "./welcome": { "types": "./welcome.d.ts", "default": "./welcome.js" },
+    "./welcome.css": "./welcome.css",
     "./code-check": { "types": "./code-check.d.ts", "default": "./code-check.js" },
     "./code-check.css": "./code-check.css",
     "./slider": { "types": "./slider.d.ts", "default": "./slider.js" },

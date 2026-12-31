@@ -10,6 +10,7 @@ import { definition as metricTilesPart } from "./metric-tiles.js";
 import { definition as insightCardPart } from "./insight-card.js";
 import { definition as routeFlowPart } from "./route-flow.js";
 import { definition as noticeStripPart } from "./notice-strip.js";
+import { actionsDefinition, checksDefinition, choicesDefinition, definition as welcomeLayoutPart } from "./welcome.js";
 import { definition as factList } from "./fact-list.js";
 import { definition as listFoot } from "./list-foot.js";
 import { view as logView, make as makeLog } from "./log-block.js";
@@ -42,4 +43,9 @@ export const MetricTiles = /* @__PURE__ */ react(metricTilesPart, React);
 export const InsightCard = /* @__PURE__ */ react(insightCardPart, React);
 export const RouteFlow = /* @__PURE__ */ react(routeFlowPart, React);
 export const NoticeStrip = /* @__PURE__ */ react(noticeStripPart, React);
+export const WelcomeLayout = /* @__PURE__ */ react(welcomeLayoutPart, React);
 export const CodeCheck = /* @__PURE__ */ react(codeCheck, React);
+export const ChoiceCards = /* @__PURE__ */ react(choicesDefinition, React);
+export const WelcomeActions = /* @__PURE__ */ react(actionsDefinition, React);
+// A command of a check is a CommandLine, copied through onCopy of the list, unless the caller draws its own.
+export const CheckList = /* @__PURE__ */ react({ view: (p, h, self) => checksDefinition.view({ ...p, command: p.command || (item => h(CommandLine, { label: item.commandLabel || item.name, text: item.command, source: item.id, copyName: item.copyName, onCopy: p.onCopy })) }, h, self) }, React);
