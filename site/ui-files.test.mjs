@@ -606,3 +606,101 @@ test('diff follows the new side, pauses on manual scroll and only resumes on req
     assert.equal(el.revealLine('a', 5), false)
   }
 })
+
+test('code view: text added at the end grows the last line and adds lines, and touches no line above', async () => {
+  const env = page(), asked = []
+  const highlight = (line, language, state) => {
+    asked.push(line)
+    const inside = state === true || line.startsWith('/*')
+    return { words: inside ? [{ kind: 'comment', text: line }] : [line], state: inside && !line.endsWith('*/') }
+  }
+  const el = codeView({ label: 'a.js', documentId: 'a', text: 'one\n/* a', language: 'js', highlight })
+  await show(env, el)
+  const texts = () => all(el, 'ui-code-text').map(line => line.textContent)
+  const kinds = () => all(el, 'ui-code-text').map(line => line.children.map(word => word.getAttribute('data-code')).join())
+  assert.deepEqual(texts(), ['one', '/* a'])
+  const first = rows(el)[0]
+  // Nothing: no render and no question to the highlighter.
+  asked.length = 0
+  el.append(''); el.append(null); await tick()
+  assert.deepEqual([texts(), asked], [['one', '/* a'], []])
+  // A few letters: only the last line is asked again, with what the line before it knew.
+  el.append('b'); await tick()
+  assert.deepEqual([texts(), asked.includes('one'), asked.includes('/* ab')], [['one', '/* ab'], false, true])
+  // Several pieces in one task are one change; a line end closes the line, and the colours go on in the next one.
+  asked.length = 0
+  el.append('c\nd'); el.append(' */\r'); el.append('\nlast'); await tick()
+  assert.deepEqual([texts(), kinds(), asked.includes('one')], [['one', '/* abc', 'd */', 'last'], ['', 'comment', 'comment', ''], false])
+  assert.equal(rows(el)[0], first, 'the first row is the same element')
+  // A line end at the very end is no empty line; the next piece starts a new one.
+  el.append('\n'); await tick()
+  assert.equal(texts().length, 4)
+  el.append('x'); await tick()
+  assert.deepEqual(texts().slice(-2), ['last', 'x'])
+  // The whole text as the pieces made it is no other document: nothing is asked again.
+  asked.length = 0
+  el.update({ text: 'one\n/* abc\nd */\r\nlast\nx' }); await tick()
+  assert.deepEqual([texts().length, asked.includes('one')], [5, false])
+  // Another whole text puts the document in that state, and pieces go on from there.
+  el.update({ text: 'new' }); el.append('er\nend'); await tick()
+  assert.deepEqual(texts(), ['newer', 'end'])
+  // An empty document takes its first piece.
+  el.update({ text: '', documentId: 'b' }); await tick()
+  el.append('a\nb'); await tick()
+  assert.deepEqual(texts(), ['a', 'b'])
+  el.dispose()
+})
+
+test('code view: 200 KB written a few letters at a time asks the highlighter only for the last line', async () => {
+  const env = page()
+  let asked = 0
+  const highlight = line => { asked++; return { words: [line], state: undefined } }
+  const el = codeView({ label: 'big.js', documentId: 'big', text: ('const a = 1 // line\n').repeat(10000), language: 'js', highlight, follow: 'end' })
+  await show(env, el, 220)
+  el.revealEnd(); await tick(); await tick()
+  for (let i = 0; i < 400 && asked < 10000; i++) await new Promise(done => setTimeout(done, 5))
+  const box = list(el)
+  asked = 0
+  const start = performance.now()
+  for (let i = 0; i < 200; i++) { el.append(i % 20 === 19 ? ' end\n' : 'abc'); await tick() }
+  const each = (performance.now() - start) / 200, questions = asked
+  let worst = 0
+  for (let i = 0; i < 40; i++) { const from = performance.now(); el.append('xyz'); await tick(); worst = Math.max(worst, performance.now() - from) }
+  assert.ok(worst < 50, 'the slowest piece took ' + worst.toFixed(1) + ' ms')
+  // 200 pieces, 10 of them with a new line: far fewer questions than one pass over 3,200 lines, and far under a frame each.
+  // 200 pieces, 10 of them with a new line: one question for the last line of each piece and one for each new line, not a pass over
+  // 10,000 lines; and far under a frame each.
+  assert.ok(questions <= 220, 'asked ' + questions + ' lines for 200 pieces')
+  assert.ok(each < 50, 'a piece took ' + each.toFixed(1) + ' ms')
+  assert.ok(box.scrollTop >= 0)
+  el.dispose()
+})
+
+test('code view: with follow the view stays at the end while text is added, and stays where the reader put it', async () => {
+  const env = page(), calls = []
+  const el = codeView({ label: 'a.txt', documentId: 'a', text: 'line\n'.repeat(300), follow: 'end', onManualScroll: () => calls.push('pause') })
+  await show(env, el, 220)
+  const box = list(el), scroll = () => press(box, 'scroll')
+  box.clientHeight = 220
+  el.revealEnd(); await tick(); await tick()
+  const end = box.scrollTop
+  assert.ok(end > 6000 && !all(el, 'ui-code-line').some(line => line.hasAttribute('data-marked')), 'at the last line, without a mark')
+  // Lines are added: the view goes down with them, and that is no move of the reader.
+  el.append('more\n'.repeat(10)); await tick(); await tick()
+  assert.ok(box.scrollTop >= end + 10 * 22 - 1, 'followed to ' + box.scrollTop)
+  assert.deepEqual(calls, [])
+  // The reader moves up: the view stays there while text goes on arriving.
+  box.scrollTop = 1000; scroll(); await tick()
+  assert.deepEqual(calls, ['pause'])
+  el.append('later\n'.repeat(10)); await tick(); await tick()
+  assert.equal(box.scrollTop, 1000)
+  // Back at the end it follows again.
+  el.revealEnd(); await tick(); await tick()
+  // The browser says that the view moved; that is the move of the view, not of the reader.
+  scroll(); await tick()
+  const again = box.scrollTop
+  el.append('last\n'.repeat(5)); await tick(); await tick()
+  assert.ok(again > 1000 && box.scrollTop >= again + 5 * 22 - 1, 'from ' + again + ' to ' + box.scrollTop)
+  assert.deepEqual(calls, ['pause'])
+  el.dispose()
+})

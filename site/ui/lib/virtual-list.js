@@ -386,7 +386,8 @@ function make(self) {
     // at the top of the scroll area, before the rows. `attach` takes the parent of the rows where it is not the first child.
     change(index, removed, added, stay) { edit(index, removed, added, stay); s.passed = s.n; s.activeProp = NaN },
     to(top) { s.top = Math.max(0, top); settle() },
-    forget: () => cache.clear(),
+    // With an index only that row is asked again.
+    forget: index => { index === undefined ? cache.clear() : cache.delete(self.props.rowKey(index)) },
     attach(root, body = root.firstElementChild) {
       const stop = new AbortController, options = { signal: stop.signal }, quiet = { signal: stop.signal, passive: true }, view = root.ownerDocument.defaultView
       el = root
