@@ -180,10 +180,40 @@ test('the mark alone stands at the top of the panel, sized with the window, and 
   // Narrow: 40 high, under the strip of 46 that keeps the window buttons free; it starts 6 under the strip.
   assert.ok(narrow.includes('.ui-welcome-mark[data-form=mark] > img { block-size: 40px }'))
   assert.ok(narrow.includes('block-size: 46px; background: #1a141c }'))
-  // The foot: its notes stand 14 apart on an opaque ground, so they are read over the lines of the ribbon.
-  assert.match(wide, /\.ui-welcome-foot \{[^}]*display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px;[^}]*padding: 6px 10px; border-radius: 9px; background: #17121a; color: var\(--ui-welcome-quiet\)/)
+  // The foot: its notes stand 14 apart and start on the edge of the title (11.4%), with no ground, radius or line of their own: nothing
+  // looks like a box. The words are read because the lines of the ribbon fade out towards the foot, gone under the words (46).
+  const foot = /\.ui-welcome-foot \{([^}]*)\}/.exec(wide)[1]
+  assert.match(foot, /inset-inline: 11\.4%; inset-block-end: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; color: var\(--ui-welcome-quiet\)/)
+  assert.ok(!/background|border-radius|box-shadow|border:|outline|padding/.test(foot))
+  assert.ok(!wide.includes('mask-image'))
 })
 
 test('a row of buttons in a dialog goes on to a second row', () => {
   assert.ok(readFileSync(new URL('./ui/lib/ui.css', import.meta.url), 'utf8').includes('.rx2 .r-dialog .r-toolbar { flex-wrap: wrap; row-gap: 6px }'))
+})
+
+test('the lines of the ribbon fade out towards a foot, inside the drawing, and are whole without one', { skip }, async () => {
+  const { JSDOM } = need('jsdom')
+  const { window } = new JSDOM('<main class="rx2"></main>', { pretendToBeVisual: true })
+  const old = { document: globalThis.document }
+  try {
+    globalThis.document = window.document
+    const { welcomeLayout } = await load('welcome')
+    const plain = welcomeLayout({ brand: { name: 'Sample' }, title: 'Welcome', content: [] })
+    const noted = welcomeLayout({ brand: { name: 'Sample' }, title: 'Welcome', content: [], footer: ['No engine on this Mac', 'Sample 1.0'] })
+    document.querySelector('main').append(plain, noted)
+    const svg = view => view.querySelector('.ui-welcome-ribbon')
+    assert.deepEqual([svg(plain).hasAttribute('data-fade'), svg(plain).querySelector('mask'), svg(plain).querySelector('g').getAttribute('mask'), svg(plain).querySelectorAll('g > path').length], [false, null, null, 64])
+    const mask = svg(noted).querySelector('mask'), fade = svg(noted).querySelector('linearGradient[id$="-fade"]')
+    assert.deepEqual([svg(noted).hasAttribute('data-fade'), svg(noted).querySelector('g').getAttribute('mask'), svg(noted).querySelectorAll('g > path').length], [true, 'url(#' + mask.id + ')', 64])
+    // In the units of the drawing, 235 high: whole down to 145, gone from 199, so the lowest 36 are empty under the notes. The mask is
+    // larger than the box, so a line that leaves the box is not cut.
+    assert.deepEqual([fade.getAttribute('gradientUnits'), fade.getAttribute('y1'), fade.getAttribute('y2'), mask.getAttribute('maskUnits'), mask.getAttribute('y'), mask.getAttribute('height')], ['userSpaceOnUse', '145', '199', 'userSpaceOnUse', '-300', '900'])
+    assert.equal(mask.firstChild.getAttribute('fill'), 'url(#' + fade.id + ')')
+    // Two screens on one page have masks of their own.
+    assert.notEqual(svg(plain).querySelector('linearGradient').id, svg(noted).querySelector('linearGradient').id)
+    assert.deepEqual([...noted.querySelector('.ui-welcome-foot').childNodes].map(node => node.textContent), ['No engine on this Mac', 'Sample 1.0'])
+  } finally {
+    globalThis.document = old.document
+  }
 })

@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.104.0",
+    "build": 184,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "controls",
+        "component": "Share slider",
+        "summary": "shareSlider: how much of a Mac other Macs may use, with the level in large digits, the name of its zone, a track of three zones with a tick at the recommended level and a button that takes it, and a line that says what happens to the value. onChange while it moves, onCommit at the release; Escape gives the level back."
+      },
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Resource cards",
+        "summary": "resourceCards: a card for each resource with a bar of the part in use, the part for other Macs and the limit as a mark, a legend, and the jobs that fit, each with a mark that is also said in words."
+      },
+      {
+        "kind": "updated",
+        "page": "wizard",
+        "component": "Welcome layout",
+        "summary": "The notes at the foot of the panel have no ground of their own and start on the edge of the title. Where a panel has a foot the lines of the ribbon fade out towards it, inside the drawing, so nothing looks like a box and the glow of the panel stays whole."
+      }
+    ]
+  },
+  {
     "version": "2.103.0",
     "build": 183,
     "date": "2026-12-31",

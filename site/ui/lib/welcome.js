@@ -17,11 +17,18 @@ const RIBBON = Array.from({ length: 64 }, (_, n) => {
   return ['M-20 ' + r(175 - 105 * t) + 'C115 ' + r(117 - 150 * t) + ' 224 ' + r(40 + 308 * t) + ' 358 ' + r(130 + 37 * t) + 'C492 ' + r(220 - 234 * t) + ' 492 ' + r(132 - 220 * t) + ' 563 ' + r(87 + 71 * t), r(0.34 + 0.39 * t)]
 })
 
-function ribbon(h, id) {
-  return h('svg', { key: ' ribbon', className: 'ui-welcome-ribbon', viewBox: '0 0 500 235', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' },
-    h('defs', null, h('linearGradient', { id, x1: '0', y1: '0', x2: '1', y2: '0' },
-      h('stop', { offset: '0', stopColor: '#ff3661' }), h('stop', { offset: '.5', stopColor: '#ff5287' }), h('stop', { offset: '1', stopColor: '#800080' }))),
-    RIBBON.map(([d, opacity], n) => h('path', { key: n, d, stroke: 'url(#' + id + ')', strokeOpacity: String(opacity) })))
+// With `fade` the lines go out towards the foot of the panel, gone under its notes: a mask inside the drawing, in its own units (the
+// lowest 36 of 235 are empty, whole from 90 up), so lines that leave the box are not cut and the ground of the panel is not covered.
+function ribbon(h, id, fade) {
+  const lines = RIBBON.map(([d, opacity], n) => h('path', { key: n, d, stroke: 'url(#' + id + ')', strokeOpacity: String(opacity) }))
+  return h('svg', { key: ' ribbon', className: 'ui-welcome-ribbon', viewBox: '0 0 500 235', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false', 'data-fade': fade ? '' : undefined },
+    h('defs', null, h('linearGradient', { key: 'c', id, x1: '0', y1: '0', x2: '1', y2: '0' },
+      h('stop', { offset: '0', stopColor: '#ff3661' }), h('stop', { offset: '.5', stopColor: '#ff5287' }), h('stop', { offset: '1', stopColor: '#800080' })),
+    fade ? h('linearGradient', { key: 'f', id: id + '-fade', gradientUnits: 'userSpaceOnUse', x1: '0', y1: '145', x2: '0', y2: '199' },
+      h('stop', { offset: '0', stopColor: '#fff' }), h('stop', { offset: '.6', stopColor: '#555' }), h('stop', { offset: '1', stopColor: '#000' })) : null,
+    fade ? h('mask', { key: 'm', id: id + '-mask', maskUnits: 'userSpaceOnUse', x: '-100', y: '-300', width: '800', height: '900' },
+      h('rect', { x: '-100', y: '-300', width: '800', height: '900', fill: 'url(#' + id + '-fade)' })) : null),
+    h('g', { key: 'g', mask: fade ? 'url(#' + id + '-mask)' : undefined }, lines))
 }
 
 // The title, with the dot of one letter in rose: that letter is drawn without its dot, and a rose dot stands in its place.
@@ -42,7 +49,7 @@ function layoutView(p, h, self) {
   const id = (self?.id || p.id || 'ui-welcome').replace(/[^\w-]/g, '') + '-ribbon'
   return h('div', { ref: rootRef(p, self), id: p.id, className: cls('ui-welcome', p), 'data-window-controls': p.windowControls ? '' : undefined, onKeyDown: held },
     h('aside', { key: 'b', className: 'ui-welcome-brand', 'aria-label': p.brand?.name },
-      ribbon(h, id),
+      ribbon(h, id, list(p.footer).length > 0),
       h('div', { key: 'i', className: 'ui-welcome-brand-inner' },
         // The mark alone, large: the name is not written but stays said, as the name of the picture.
         p.brand?.form === 'mark' && p.brand.mark ? h('div', { key: 'm', className: 'ui-welcome-mark', 'data-form': 'mark' }, h('img', { src: p.brand.mark, alt: p.brand.name, draggable: 'false' }))

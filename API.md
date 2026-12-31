@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.103.0 · build 183 · 152 entry points
+Version 2.104.0 · build 184 · 156 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -109,6 +109,10 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/welcome.css` | [welcome.css](site/ui/lib/welcome.css) | — |
 | `@remixxx/ui/action-card` | [action-card.js](site/ui/lib/action-card.js) | [action-card.d.ts](site/ui/lib/action-card.d.ts) |
 | `@remixxx/ui/action-card.css` | [action-card.css](site/ui/lib/action-card.css) | — |
+| `@remixxx/ui/share-slider` | [share-slider.js](site/ui/lib/share-slider.js) | [share-slider.d.ts](site/ui/lib/share-slider.d.ts) |
+| `@remixxx/ui/share-slider.css` | [share-slider.css](site/ui/lib/share-slider.css) | — |
+| `@remixxx/ui/resource-cards` | [resource-cards.js](site/ui/lib/resource-cards.js) | [resource-cards.d.ts](site/ui/lib/resource-cards.d.ts) |
+| `@remixxx/ui/resource-cards.css` | [resource-cards.css](site/ui/lib/resource-cards.css) | — |
 | `@remixxx/ui/code-check` | [code-check.js](site/ui/lib/code-check.js) | [code-check.d.ts](site/ui/lib/code-check.d.ts) |
 | `@remixxx/ui/code-check.css` | [code-check.css](site/ui/lib/code-check.css) | — |
 | `@remixxx/ui/slider` | [slider.js](site/ui/lib/slider.js) | [slider.d.ts](site/ui/lib/slider.d.ts) |
