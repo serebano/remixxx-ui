@@ -2536,6 +2536,7 @@ export default function Join() {
   return <div className="rx2">
     <CommandLine label="Command for the other device" text="sample join --code 7F3A" source="join"
       onCopy={text => navigator.clipboard.writeText(text)} />
+    <p>Build <CommandLine label="Build number" text="204" source="build" look="plain" copyName="Copy the build number" /></p>
   </div>
 }`,
   },
