@@ -1,5 +1,6 @@
 // A key held down is one press. The Enter or Space that opened a dialog, a menu or a list is often still down when the
 import './focus-ring.js'
+import './rest.js'
 // focus lands on a button in it, and its repeats would press that button. Here, once for every part: a press acts only on
 // the element it began on, until the key is let go. Every module that moves the focus imports this file.
 const watched = new WeakSet

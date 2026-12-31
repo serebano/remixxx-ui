@@ -44,7 +44,9 @@ function layoutView(p, h, self) {
     h('aside', { key: 'b', className: 'ui-welcome-brand', 'aria-label': p.brand?.name },
       ribbon(h, id),
       h('div', { key: 'i', className: 'ui-welcome-brand-inner' },
-        p.brand ? h('div', { key: 'm', className: 'ui-welcome-mark' }, p.brand.mark ? h('img', { src: p.brand.mark, alt: '', width: '34', height: '34' }) : null, h('span', null, p.brand.name)) : null,
+        // The mark alone, large: the name is not written but stays said, as the name of the picture.
+        p.brand?.form === 'mark' && p.brand.mark ? h('div', { key: 'm', className: 'ui-welcome-mark', 'data-form': 'mark' }, h('img', { src: p.brand.mark, alt: p.brand.name, draggable: 'false' }))
+          : p.brand ? h('div', { key: 'm', className: 'ui-welcome-mark' }, p.brand.mark ? h('img', { src: p.brand.mark, alt: '', width: '34', height: '34' }) : null, h('span', null, p.brand.name)) : null,
         h('h1', { key: 't', className: 'ui-welcome-title', 'aria-label': String(p.title).replace(/\n/g, ' ') }, h('span', { 'aria-hidden': 'true' }, title(h, p.title, p.dot))),
         p.subtitle ? h('p', { key: 's', className: 'ui-welcome-subtitle' }, p.subtitle) : null,
         steps.length ? h('ol', { key: 'l', className: 'ui-welcome-steps', 'aria-label': p.stepsLabel || 'Steps' }, steps.map((step, i) => {

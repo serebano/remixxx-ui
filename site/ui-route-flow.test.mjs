@@ -38,7 +38,7 @@ test('routeFlow draws a curve and a row per route, and a row opens its route', {
     const opened = []
     const view = routeFlow({ label: 'Task routing', source: { title: 'Model', detail: '3 routes' }, routes, onSelect: (...args) => opened.push(args) })
     document.querySelector('main').append(view)
-    assert.deepEqual([view.className, view.getAttribute('role'), view.getAttribute('aria-label'), view.hasAttribute('data-still')], ['ui-routes', 'group', 'Task routing', false])
+    assert.deepEqual([view.className, view.getAttribute('role'), view.getAttribute('aria-label'), view.hasAttribute('data-run')], ['ui-routes', 'group', 'Task routing', false])
     assert.deepEqual([...view.querySelector('.ui-routes-source').children].map(el => [el.tagName, el.textContent]), [['STRONG', 'Model'], ['SPAN', '3 routes']])
     // Three rows of 54, 12 apart: 186 high. Each curve leaves the middle and ends at the middle of its row.
     const svg = view.querySelector('svg.ui-routes-lines')
@@ -68,8 +68,8 @@ test('routeFlow draws a curve and a row per route, and a row opens its route', {
     // One route, at rest.
     view.update({ routes: routes.slice(0, 1), still: true })
     await tick()
-    assert.deepEqual([view.hasAttribute('data-still'), svg.getAttribute('height'), svg.querySelectorAll('g').length, svg.querySelector('.ui-routes-dash').getAttribute('d'), view.querySelector('[data-route=settings]')],
-      [true, '54', 1, 'M0 27C44 27 56 27 100 27', rows[0]])
+    assert.deepEqual([view.hasAttribute('data-run'), svg.getAttribute('height'), svg.querySelectorAll('g').length, svg.querySelector('.ui-routes-dash').getAttribute('d'), view.querySelector('[data-route=settings]')],
+      [false, '54', 1, 'M0 27C44 27 56 27 100 27', rows[0]])
     view.dispose()
   } finally {
     globalThis.document = old.document
@@ -90,9 +90,63 @@ test('RouteFlow: the React form draws the same parts, and the styles are the flo
   assert.match(css, /\.ui-routes-source \{[^}]*inline-size: 150px; padding: 14px; border-radius: 14px; background: var\(--rx-selected\)/)
   assert.match(css, /\.ui-routes-band \{ stroke-opacity: \.2 \}/)
   assert.match(css, /\.ui-routes-dash \{ stroke-width: 2; stroke-dasharray: 3 11 \}/)
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.ui-routes:not\(\[data-still\]\) \.ui-routes-dash \{ animation: ui-routes-run 1s linear infinite \}/)
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.ui-routes\[data-run\] \.ui-routes-dash \{ animation: ui-routes-run 1s linear infinite \}/)
   assert.match(css, /\.ui-routes-rows \{[^}]*gap: 12px/)
   assert.match(css, /\.ui-route-main \{[^}]*block-size: 54px; padding-inline: 12px; border-radius: 11px; background: var\(--rx-side\); box-shadow: inset 0 0 0 1px var\(--ui-route-tint\)/)
   assert.match(css, /\.ui-route-joint \{[^}]*inline-size: 48px; block-size: 10px;[^}]*var\(--ui-route-tint\) 24%/)
   assert.match(css, /\.ui-route-value \{[^}]*inline-size: 148px; block-size: 54px; padding-inline: 12px; border-radius: 11px \}/)
+})
+
+test('the dashes of a route flow stand still at rest and run only for a few seconds after work arrives', { skip }, async () => {
+  const { JSDOM } = need('jsdom')
+  const { window } = new JSDOM('<main class="rx2"></main>', { pretendToBeVisual: true })
+  const old = { document: globalThis.document }
+  const wait = ms => new Promise(done => setTimeout(done, ms))
+  try {
+    globalThis.document = window.document
+    const { routeFlow } = await load('route-flow')
+    const view = routeFlow({ label: 'Task routing', source: { title: 'Model' }, routes, rest: 60 })
+    document.querySelector('main').append(view)
+    const run = () => view.hasAttribute('data-run')
+    await tick()
+    // At rest, and with the same data sent again and again: nothing moves.
+    assert.equal(run(), false)
+    view.update({ routes: routes.map(route => ({ ...route })) })
+    await tick()
+    assert.equal(run(), false)
+    // Work arrives: the dashes run, and stop by themselves after the rest time though the host still says active.
+    view.update({ active: true, pulse: 1 })
+    await tick(); await tick()
+    assert.equal(run(), true)
+    await wait(140)
+    assert.equal(run(), false)
+    // The same pulse sent again is no arrival; a new one is.
+    view.update({ active: true, pulse: 1, routes: routes.map(route => ({ ...route })) })
+    await tick(); await tick()
+    assert.equal(run(), false)
+    view.update({ pulse: 2 })
+    await tick(); await tick()
+    assert.equal(run(), true)
+    // `still` and the end of the traffic stop them at once.
+    view.update({ still: true })
+    await tick(); await tick()
+    assert.equal(run(), false)
+    view.update({ still: false, pulse: 3 })
+    await tick(); await tick()
+    assert.equal(run(), true)
+    view.update({ active: false })
+    await tick(); await tick()
+    assert.equal(run(), false)
+    // Without a pulse a changed amount is the arrival; the same amounts are not.
+    view.update({ active: true, pulse: undefined, routes: routes.map((route, n) => n ? route : { ...route, amount: '5 calls' }) })
+    await tick(); await tick()
+    assert.equal(run(), true)
+    await wait(140)
+    view.update({ routes: routes.map((route, n) => n ? route : { ...route, amount: '5 calls' }) })
+    await tick(); await tick()
+    assert.equal(run(), false)
+    view.dispose()
+  } finally {
+    globalThis.document = old.document
+  }
 })

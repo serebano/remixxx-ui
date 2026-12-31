@@ -147,3 +147,43 @@ test('the React forms give the same markup, and the styles keep the rose for thi
   assert.match(css, /@media \(max-width: 719\.98px\) \{\s*\.ui-welcome \{ flex-direction: column; overflow: auto \}/)
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{ \.ui-choice, \.ui-welcome-primary \{ transition:/)
 })
+
+test('the mark alone stands at the top of the panel, sized with the window, and the name stays said', { skip }, async () => {
+  const { JSDOM } = need('jsdom')
+  const { window } = new JSDOM('<main class="rx2"></main>', { pretendToBeVisual: true })
+  const old = { document: globalThis.document }
+  try {
+    globalThis.document = window.document
+    const { welcomeLayout } = await load('welcome')
+    const { remixxxMark } = await load('welcome-mark')
+    // The official mark: a picture in the file itself, 102 by 74, cut to its drawing.
+    assert.match(remixxxMark, /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/)
+    const png = Buffer.from(remixxxMark.split(',')[1], 'base64')
+    assert.deepEqual([png.subarray(1, 4).toString(), png.readUInt32BE(16), png.readUInt32BE(20)], ['PNG', 102, 74])
+    const view = welcomeLayout({ brand: { name: 'Sample', mark: remixxxMark, form: 'mark' }, title: 'Welcome', content: [] })
+    document.querySelector('main').append(view)
+    const mark = view.querySelector('.ui-welcome-mark')
+    assert.deepEqual([mark.getAttribute('data-form'), mark.children.length, mark.firstChild.tagName, mark.firstChild.getAttribute('alt'), mark.firstChild.hasAttribute('width'), mark.textContent],
+      ['mark', 1, 'IMG', 'Sample', false, ''])
+    assert.equal(view.querySelector('.ui-welcome-brand').getAttribute('aria-label'), 'Sample')
+    // Without `form` nothing changes: the small mark beside the written name.
+    view.update({ brand: { name: 'Sample', mark: remixxxMark } })
+    await new Promise(done => setTimeout(done))
+    const small = view.querySelector('.ui-welcome-mark')
+    assert.deepEqual([small.hasAttribute('data-form'), small.firstChild.getAttribute('alt'), small.firstChild.getAttribute('width'), small.textContent], [false, '', '34', 'Sample'])
+    view.dispose?.()
+  } finally {
+    globalThis.document = old.document
+  }
+  const css = readFileSync(new URL('./ui/lib/welcome.css', import.meta.url), 'utf8'), [wide, narrow] = css.split('@media (max-width:')
+  assert.ok(wide.includes('.ui-welcome-mark[data-form=mark] > img { inline-size: auto; block-size: clamp(44px, 7vh, 72px); user-select: none; -webkit-user-select: none }'))
+  // Narrow: 40 high, under the strip of 46 that keeps the window buttons free; it starts 6 under the strip.
+  assert.ok(narrow.includes('.ui-welcome-mark[data-form=mark] > img { block-size: 40px }'))
+  assert.ok(narrow.includes('block-size: 46px; background: #1a141c }'))
+  // The foot: its notes stand 14 apart on an opaque ground, so they are read over the lines of the ribbon.
+  assert.match(wide, /\.ui-welcome-foot \{[^}]*display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px;[^}]*padding: 6px 10px; border-radius: 9px; background: #17121a; color: var\(--ui-welcome-quiet\)/)
+})
+
+test('a row of buttons in a dialog goes on to a second row', () => {
+  assert.ok(readFileSync(new URL('./ui/lib/ui.css', import.meta.url), 'utf8').includes('.rx2 .r-dialog .r-toolbar { flex-wrap: wrap; row-gap: 6px }'))
+})

@@ -31,7 +31,16 @@ export interface RouteFlowOptions extends RootOptions {
   routes: readonly Route[]
   /** A route was pressed: show what is behind it. */
   onSelect?: (id: string, typed?: TypedAction) => void
-  /** The dashes rest: for a page that is not in front or has lost its data. @default false */
+  /**
+   * true while work really arrives. Only then the dashes run, and only for a few seconds after each arrival: without it, as at
+   * rest, they stand still and the part costs nothing. @default false
+   */
+  active?: boolean
+  /** Something new arrived: any value that changes with each arrival, as a count of calls or the time of the last one. Without it a changed amount or value of a route counts as an arrival. */
+  pulse?: number | string
+  /** How long the dashes run after an arrival, in milliseconds. @default 6000 */
+  rest?: number
+  /** The dashes stand still whatever else is said. @default false */
   still?: boolean
 }
 
@@ -43,6 +52,7 @@ export interface RouteFlowOptions extends RootOptions {
  * its colour and a value box of 148 with a chevron. Dashes run along the curves. The part keeps a width of 605 and
  * scrolls sideways in a narrower place.
  * Spoken: a group named by `label`; each row is a button. The curves are decoration and are silent.
- * Motion: the dashes rest under prefers-reduced-motion and with `still`.
+ * Motion: the dashes stand still by default. They run only with `active`, for a few seconds after each arrival, while the part is in
+ * view and the page is not hidden; never under prefers-reduced-motion.
  */
 export function routeFlow(options: RouteFlowOptions): Control<RouteFlowOptions>

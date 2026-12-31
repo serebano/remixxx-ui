@@ -6,7 +6,12 @@ export type Slot<Content> = Content | readonly Content[]
 
 export interface WelcomeLayoutOptions<Content> extends RootOptions {
   /** The name of the app beside its mark, and the accessible name of the panel. `mark` is the address of a picture of 34. */
-  brand?: { name: string, mark?: string }
+  /**
+   * The name of the app and the address of its mark. With `form: 'mark'` the mark stands alone at the top of the panel, between 44 and
+   * 72 high with the window (40 in a narrow one), its start edge on the edge of the title; the name is not written and stays said.
+   * `remixxxMark` of `@remixxx/ui/welcome-mark` is the Remixxx mark for this panel. @default form 'name'
+   */
+  brand?: { name: string, mark?: string, form?: 'name' | 'mark' }
   /** The title of the panel; a line break starts a new line: 'Welcome to\nRemixxx'. */
   title: string
   /** One letter of the title whose dot is drawn in rose: 'i'. Its last place in the title is taken. */

@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.101.0 · build 181 · 150 entry points
+Version 2.102.0 · build 182 · 152 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -117,6 +117,8 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/range-slider.css` | [range-slider.css](site/ui/lib/range-slider.css) | — |
 | `@remixxx/ui/avatar` | [avatar.js](site/ui/lib/avatar.js) | [avatar.d.ts](site/ui/lib/avatar.d.ts) |
 | `@remixxx/ui/avatar.css` | [avatar.css](site/ui/lib/avatar.css) | — |
+| `@remixxx/ui/rest` | [rest.js](site/ui/lib/rest.js) | [rest.d.ts](site/ui/lib/rest.d.ts) |
+| `@remixxx/ui/welcome-mark` | [welcome-mark.js](site/ui/lib/welcome-mark.js) | [welcome-mark.d.ts](site/ui/lib/welcome-mark.d.ts) |
 | `@remixxx/ui/brand-mark` | [brand-mark.js](site/ui/lib/brand-mark.js) | [brand-mark.d.ts](site/ui/lib/brand-mark.d.ts) |
 | `@remixxx/ui/brand-mark.css` | [brand-mark.css](site/ui/lib/brand-mark.css) | — |
 | `@remixxx/ui/file-drop` | [file-drop.js](site/ui/lib/file-drop.js) | [file-drop.d.ts](site/ui/lib/file-drop.d.ts) |

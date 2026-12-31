@@ -15,6 +15,8 @@
 .ui-welcome-brand-inner { position: relative; box-sizing: border-box; padding: clamp(52px, 11vh, 108px) 11.4% 0 }
 .ui-welcome-mark { display: flex; align-items: center; gap: 9px; font: 590 19px/24px var(--ui-font); letter-spacing: -.65px }
 .ui-welcome-mark > img { flex: none; inline-size: 34px; block-size: 34px; object-fit: contain }
+/* The mark alone: between 44 and 72 high with the window, as wide as its drawing, its start edge on the edge of the title. */
+.ui-welcome-mark[data-form=mark] > img { inline-size: auto; block-size: clamp(44px, 7vh, 72px); user-select: none; -webkit-user-select: none }
 .ui-welcome-title { margin: 50px 0 0; font: 700 48px/1.12 var(--ui-font); letter-spacing: -1.8px }
 /* A line of the title goes to a second row where the panel is narrower than its words: it is never cut. */
 .ui-welcome-line { display: block; overflow-wrap: anywhere; text-wrap: balance }
@@ -31,7 +33,8 @@
 .ui-welcome-step[data-state=current] { color: var(--ui-welcome-on) }
 .ui-welcome-step[data-state=current] > .ui-welcome-step-mark { background: var(--ui-welcome-rose); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-welcome-rose) 15%, transparent) }
 .ui-welcome-step[data-state=done] > .ui-welcome-step-mark { color: var(--ui-welcome-mint) }
-.ui-welcome-foot { position: absolute; inset-inline: 11.4%; inset-block-end: 26px; color: var(--ui-welcome-quiet); font: 400 12px/16px var(--ui-font); text-shadow: 0 0 6px #111014, 0 0 2px #111014 }
+/* The foot: its notes stand apart, 14 between two, on a ground of their own, so they are read over the lines of the ribbon. */
+.ui-welcome-foot { position: absolute; inset-inline-start: calc(11.4% - 10px); inset-block-end: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; box-sizing: border-box; max-inline-size: calc(77.2% + 20px); padding: 6px 10px; border-radius: 9px; background: #17121a; color: var(--ui-welcome-quiet); font: 400 12px/16px var(--ui-font) }
 .ui-welcome-main { display: flex; flex-direction: column; flex: 1 1 0; min-inline-size: 0; overflow: auto }
 .ui-welcome-corner { display: flex; align-items: center; justify-content: flex-end; flex: none; box-sizing: border-box; block-size: 58px; padding-inline: 22px }
 .ui-welcome-corner-button { all: unset; display: inline-flex; align-items: center; gap: 6px; padding: 8px; border-radius: 8px; color: var(--rx-muted); font: 400 13px/16px var(--ui-font); white-space: nowrap; cursor: default }
@@ -93,6 +96,7 @@
   .ui-welcome { flex-direction: column; overflow: auto }
   .ui-welcome-brand { inline-size: 100%; box-shadow: inset 0 -1px 0 rgb(255 255 255 / .1) }
   .ui-welcome-brand-inner { padding: 20px 24px }
+  .ui-welcome-mark[data-form=mark] > img { block-size: 40px }
   /* Under the window buttons of macOS, at any width under 720 down to the narrowest window: a strip as high as their row stays at the
      top while the screen scrolls, in the colour of the band, so neither the name nor anything scrolled passes under the buttons. */
   .ui-welcome[data-window-controls]::before, .r-window[data-window-controls] .ui-welcome::before { content: ""; position: sticky; inset-block-start: 0; z-index: 2; flex: none; block-size: 46px; background: #1a141c }

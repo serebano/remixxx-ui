@@ -12,6 +12,8 @@
 @import "./stat-layout.css";
 
 .rx2 :where(*) { box-sizing: border-box }
+/* Rest, in one place (rest.js says when the page is hidden): while nobody can see the page no animation of the library runs. */
+:root[data-ui-rest] *, :root[data-ui-rest] *::before, :root[data-ui-rest] *::after { animation-play-state: paused !important }
 /* The focus ring, in one place (focus-ring.js says how the last thing was done). After a press of the pointer no part draws a
    ring, also when the focus comes back to what opened a dialog, a menu or a panel. Fields a person types into keep theirs. */
 :root[data-ui-input=pointer] :focus-visible:not(textarea):not(select):not([contenteditable]):not(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit])) { outline-color: transparent !important }
@@ -1161,6 +1163,8 @@ html[data-rx-shell="true"][data-rx-docked]::after {
   border: 0; border-radius: 16px; max-height: calc(100dvh - 40px);
 }
 .rx2 .r-dialog::backdrop { background: #0000002e }
+/* A row of buttons in a dialog that has no room goes on to a second row: no button is cut at the edge of the dialog. */
+.rx2 .r-dialog .r-toolbar { flex-wrap: wrap; row-gap: 6px }
 .rx2 .r-dialog-head { font: var(--ui-section); margin-bottom: 12px }
 @media (prefers-reduced-motion: no-preference) {
   .rx2 .r-switch::after { transition: transform .14s ease }

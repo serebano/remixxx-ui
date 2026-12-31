@@ -1,5 +1,36 @@
 export const releases = [
   {
+    "version": "2.102.0",
+    "build": 182,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Route flow",
+        "summary": "The dashes stand still by default. They run only while the host says active, for a few seconds after each new pulse, while the part is in view; a page at rest costs nothing. active, pulse and rest are new; still keeps its meaning."
+      },
+      {
+        "kind": "new",
+        "page": "guide",
+        "component": "Rest",
+        "summary": "One rule for motion: nothing runs without an end at rest. rest.js pauses every animation of the library while the page is hidden, restAfter of @remixxx/ui/rest runs decoration only for a while after an arrival, and a test lists every endless animation with its state and reason; an undeclared one fails the suite."
+      },
+      {
+        "kind": "updated",
+        "page": "wizard",
+        "component": "Welcome layout",
+        "summary": "brand takes form: 'mark': the mark stands alone at the top of the panel, between 44 and 72 high with the window and 40 in a narrow one, on the edge of the title, with the name said and not written. remixxxMark of @remixxx/ui/welcome-mark is the Remixxx mark, cut to its drawing. The notes at the foot stand 14 apart on a ground of their own."
+      },
+      {
+        "kind": "updated",
+        "page": "menus",
+        "component": "Dialog",
+        "summary": "A row of buttons in a dialog goes on to a second row where it has no room; no button is cut at the edge of the dialog."
+      }
+    ]
+  },
+  {
     "version": "2.101.0",
     "build": 181,
     "date": "2026-12-31",

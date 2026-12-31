@@ -9,9 +9,10 @@
 .ui-routes-lines path { fill: none; stroke: currentColor }
 .ui-routes-band { stroke-opacity: .2 }
 .ui-routes-dash { stroke-width: 2; stroke-dasharray: 3 11 }
-/* The dashes run along the curve, one pattern in a second. They rest for a reader who asks for less motion and where the host says the page is not in front. */
+/* The dashes stand still. They run along the curve, one pattern in a second, only while the part says data-run: the host said there is
+   traffic, the part is in view and something arrived within the last seconds. Never for a reader who asks for less motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .ui-routes:not([data-still]) .ui-routes-dash { animation: ui-routes-run 1s linear infinite }
+  .ui-routes[data-run] .ui-routes-dash { animation: ui-routes-run 1s linear infinite }
 }
 @keyframes ui-routes-run { to { stroke-dashoffset: -14 } }
 .ui-routes-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; flex: 1 1 0; min-inline-size: 0 }
