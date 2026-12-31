@@ -10,6 +10,10 @@ export interface ConfirmOptions<Content> {
   content?: Content
   /** Text of the button that confirms. Name the action: 'Remove', never 'OK'. */
   action: string
+  /** The action cannot be pressed now, as while what is chosen in `content` cannot be done. Cancel still leaves. @default false */
+  disabled?: boolean
+  /** Why it cannot be pressed, in a line above the buttons, linked to the action button. Shown only with `disabled`. */
+  why?: string
   /** The action cannot be undone or destroys something. The button has the danger tone. @default false */
   danger?: boolean
   /**
@@ -34,7 +38,15 @@ export interface ConfirmOptions<Content> {
 }
 
 /** The DOM form also takes a signal: aborting it closes the confirmation with false, for a view that goes away. */
-export type ConfirmRequest = ConfirmOptions<DomContent> & { signal?: AbortSignal }
+/** What a host may change while the confirmation is open. A value left out stays as it is. After the end it does nothing. */
+export interface ConfirmState { action?: string, disabled?: boolean, why?: string, content?: DomContent }
+export interface ConfirmHandle { update(state: ConfirmState): void }
+/**
+ * `onReady` gives the handle once, before the confirmation is shown: for an action that says what is chosen in `content`
+ * ('Take 3 Posts Along', then 'Go On Without Posts'). The button stays the same element, at the same end of the footer, and
+ * keeps the focus when its text changes.
+ */
+export type ConfirmRequest = ConfirmOptions<DomContent> & { signal?: AbortSignal, onReady?: (handle: ConfirmHandle) => void }
 
 /**
  * Asks before an action, and resolves when it is decided: true when the user confirmed and `run`, if

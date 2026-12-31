@@ -1752,3 +1752,32 @@ test('a dialog in the middle is centred by the grid alone, so its edges stay on 
   for (const [, selector, body] of rules.matchAll(/([^{}]*\.ui-dialog-panel)\s*\{([^{}]*)/g)) assert.doesNotMatch(body, /(^|[;\s])translate:/, selector.trim())
   assert.doesNotMatch(rules, /--ui-dialog-pixel/)
 })
+
+test('confirm: the host changes the action and locks it with a reason while it is open', { skip }, async () => {
+  const { confirm } = lib.confirm
+  const box = () => doc.querySelector('.ui-confirm[open]'), action = () => box().querySelector('.ui-confirm-action'), why = () => box().querySelector('.ui-confirm-why')
+  let handle
+  const result = confirm({ title: 'Take the posts along?', action: 'Take 3 Posts Along', focus: 'action', onReady: api => { handle = api } })
+  const button = action()
+  assert.equal(typeof handle.update, 'function')
+  assert.deepEqual([button.textContent, button.getAttribute('aria-disabled'), why().textContent, doc.activeElement === button], ['Take 3 Posts Along', null, '', true])
+  // Another text: the same element, still focused, still the last one of the footer.
+  handle.update({ action: 'Go On Without Posts' })
+  await new Promise(done => setTimeout(done))
+  assert.deepEqual([action() === button, button.textContent, doc.activeElement === button, button.parentNode.lastElementChild === button], [true, 'Go On Without Posts', true, true])
+  // Locked with a reason: a press does nothing, the reason is linked, Cancel still works.
+  handle.update({ action: 'Take 9 Posts Along', disabled: true, why: 'The ticked posts do not fit.' })
+  await new Promise(done => setTimeout(done))
+  assert.deepEqual([button.textContent, button.getAttribute('aria-disabled'), why().textContent, button.getAttribute('aria-describedby') === why().id, doc.activeElement === button],
+    ['Take 9 Posts Along', 'true', 'The ticked posts do not fit.', true, true])
+  button.click()
+  await new Promise(done => setTimeout(done))
+  assert.ok(box(), 'a locked action does not confirm')
+  handle.update({ disabled: false })
+  await new Promise(done => setTimeout(done))
+  assert.deepEqual([button.getAttribute('aria-disabled'), why().textContent, button.textContent], [null, '', 'Take 9 Posts Along'])
+  button.click()
+  assert.equal(await result, true)
+  handle.update({ action: 'Too late' })
+  assert.match(readFileSync(new URL('./ui/lib/dialog.css', import.meta.url), 'utf8'), /\.ui-confirm-why:empty \{ display: none \}/)
+})

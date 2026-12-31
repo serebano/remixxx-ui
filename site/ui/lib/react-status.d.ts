@@ -17,6 +17,7 @@ import type { CheckListOptions, ChoiceCardsOptions, WelcomeActionsOptions, Welco
 import type { ActionCardOptions } from './action-card.js'
 import type { ShareSliderOptions } from './share-slider.js'
 import type { ResourceCardsOptions } from './resource-cards.js'
+import type { PickListOptions } from './pick-list.js'
 import type { AnnotationBarOptions, AnnotationButtonOptions, AnnotationEditorOptions, AnnotationGripOptions, AnnotationInspectorOptions, AnnotationReviewOptions } from './annotation.js'
 import type { FactListOptions } from './fact-list.js'
 import type { ListFootOptions } from './list-foot.js'
@@ -53,6 +54,8 @@ export type WelcomeLayoutProps = Props<WelcomeLayoutOptions<ReactNode>>
 export type ActionCardProps = Props<ActionCardOptions>
 export type ShareSliderProps = Props<ShareSliderOptions>
 export type ResourceCardsProps = Props<ResourceCardsOptions>
+export type PickListProps = Props<PickListOptions>
+export declare function PickList(props: PickListProps): JSX.Element
 export type AnnotationBarProps = Props<AnnotationBarOptions<ReactNode>>
 export type AnnotationButtonProps = Props<AnnotationButtonOptions>
 export type AnnotationEditorProps = Props<AnnotationEditorOptions<ReactNode>>

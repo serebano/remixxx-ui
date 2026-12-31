@@ -536,6 +536,8 @@ button:where(.ui-dialog[data-surface=form] > .ui-dialog-panel :is(.r-panel, .r-p
 .ui-confirm-input:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 0 }
 .ui-confirm-error { color: var(--rx-danger); overflow-wrap: anywhere }
 .ui-confirm-error:empty { display: none }
+.ui-confirm-why { color: var(--ui-subtle); overflow-wrap: anywhere }
+.ui-confirm-why:empty { display: none }
 .ui-confirm-status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
 .ui-confirm-action[data-busy] { opacity: 1; position: relative; color: transparent }
 .ui-confirm-action[data-busy]::after {
