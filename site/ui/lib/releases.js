@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.107.0",
+    "build": 187,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "workspace-kit",
+        "component": "WindowBody",
+        "summary": "A docked window body leaves out its fine line, and the room kept for it, where it says data-line=\"none\": for a host whose window has no line around the page."
+      }
+    ]
+  },
+  {
     "version": "2.106.0",
     "build": 186,
     "date": "2026-12-31",
