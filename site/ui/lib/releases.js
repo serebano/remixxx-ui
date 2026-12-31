@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.100.0",
+    "build": 180,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "menus",
+        "component": "Action card",
+        "summary": "A small card tied to the button that opened it: a title, a message, then rows to press with their signs, or the steps of what runs with a bar, the time and Stop. A press outside and Escape close it, and the focus goes back to the button."
+      },
+      {
+        "kind": "updated",
+        "page": "panels",
+        "component": "Dialog",
+        "summary": "A plain dialog closes on a press outside it only when the press also began there, so a drag that selects text and ends outside loses nothing."
+      }
+    ]
+  },
+  {
     "version": "2.99.0",
     "build": 179,
     "date": "2026-12-31",

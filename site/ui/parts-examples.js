@@ -38,6 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { actionCard } from './lib/action-card.js'
 import { checkList, choiceCards, welcomeActions, welcomeLayout } from './lib/welcome.js'
 import { noticeStrip } from './lib/notice-strip.js'
 import { routeFlow } from './lib/route-flow.js'
@@ -2823,6 +2824,45 @@ export default function Welcome() {
         ]} />
         <WelcomeActions primary={{ label: 'Check required tools', onPress: () => console.log(hub) }} secondary={{ label: 'Continue without a Hub' }} />
       </>} />
+  </div>
+}`,
+  },
+
+  'action-card': {
+    uses: { '@remixxx/ui/action-card': ['actionCard'] },
+    css: ['action-card.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Press the button.'
+      const open = document.createElement('button')
+      open.type = 'button'
+      open.className = 'r-button'
+      open.dataset.tone = 'outline'
+      open.textContent = 'Site online'
+      let card = null, working = false
+      const close = () => { card?.dispose(); card?.remove(); card = null }
+      const options = () => working
+        ? { anchor: open, title: 'Putting the new version online', steps: [{ id: 'pack', text: 'Packed', state: 'done' }, { id: 'send', text: 'Sending', state: 'running' }], progress: 0.4, time: '0:12', stop: { label: 'Stop', onPress() { working = false; close(); said.textContent = 'Stopped.' } }, onClose: close }
+        : { anchor: open, title: 'sample.example', message: 'Online since this morning.', actions: [
+            { id: 'open', label: 'Open', glyph: 'globe' }, { id: 'copy', label: 'Copy address', glyph: 'copy' },
+            { id: 'ship', label: 'Put the new version online…', glyph: 'upload' }, { id: 'offline', label: 'Take offline…', glyph: 'pause', tone: 'danger' }],
+          onAction(id) { said.textContent = 'Pressed ' + id + '.'; if (id === 'ship') { working = true; card.update(options()) } else close() }, onClose: close }
+      open.onclick = () => { if (card) return close(); card = actionCard(options()); root.append(card) }
+      root.append(open, said)
+    },
+    react: `import { useRef, useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/action-card.css'
+import { ActionCard } from '@remixxx/ui/react-status'
+
+export default function Online() {
+  const button = useRef<HTMLButtonElement>(null), [open, setOpen] = useState(false)
+  return <div className="rx2">
+    <button ref={button} type="button" className="r-button" data-tone="outline" onClick={() => setOpen(!open)}>Site online</button>
+    {open && button.current && <ActionCard anchor={button.current} title="sample.example" message="Online since this morning."
+      actions={[{ id: 'open', label: 'Open', glyph: 'globe' }, { id: 'offline', label: 'Take offline…', glyph: 'pause', tone: 'danger' }]}
+      onAction={() => setOpen(false)} onClose={() => setOpen(false)} />}
   </div>
 }`,
   },

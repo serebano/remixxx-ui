@@ -1,0 +1,26 @@
+@import "./spinner.css";
+/* Action card: 285 wide, tied to its button, over everything else of the page. A title, a message that can be selected (red for an
+   error), a hairline, then rows to press, each with its sign. While something runs: its steps, a bar, the time and Stop. */
+.ui-action-card { position: fixed; z-index: 1000; box-sizing: border-box; inline-size: 285px; max-inline-size: calc(100vw - 16px); padding: 12px; border-radius: 12px; background: var(--rx-bg); box-shadow: 0 0 0 .5px var(--rx-border), 0 10px 30px rgb(0 0 0 / .28); color: var(--rx-text); font: 400 13px/18px var(--ui-font); outline: none }
+.ui-action-card-title { margin: 0; font: 590 13px/18px var(--ui-font) }
+.ui-action-card-message { margin: 3px 0 0; color: var(--rx-muted); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text }
+.ui-action-card-message[data-tone=error] { color: var(--rx-danger) }
+.ui-action-card-message[data-tone=warn] { color: var(--rx-warn) }
+.ui-action-card-actions, .ui-action-card-work { display: grid; grid-template-columns: minmax(0, 1fr); margin-block-start: 10px; padding-block-start: 6px; border-block-start: .5px solid var(--rx-rule) }
+.ui-action-card-action { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-block-size: 28px; margin-inline: -6px; padding-inline: 6px; border-radius: 7px; color: var(--rx-text); font: inherit; cursor: default }
+.ui-action-card-action:not(:disabled):hover { background: var(--rx-hover) }
+.ui-action-card-action:disabled { color: var(--rx-dim) }
+.ui-action-card-action > svg, .ui-action-card-gap { flex: none; inline-size: 16px; color: var(--rx-muted) }
+.ui-action-card-action[data-tone=danger], .ui-action-card-action[data-tone=danger] > svg { color: var(--rx-danger) }
+.ui-action-card-action:focus-visible, .ui-action-card-stop:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+.ui-action-card-work { gap: 8px; padding-block-start: 10px }
+.ui-action-card-steps { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none }
+.ui-action-card-step { display: flex; align-items: center; gap: 8px; color: var(--rx-muted) }
+.ui-action-card-step[data-state=running] { color: var(--rx-text) }
+.ui-action-card-mark { display: grid; place-items: center; flex: none; inline-size: 16px; block-size: 16px }
+.ui-action-card-step[data-state=done] > .ui-action-card-mark { color: var(--rx-green) }
+.ui-action-card-progress { block-size: 5px; border-radius: 3px; background: linear-gradient(to right, var(--rx-action) calc(var(--ui-action-card-share) * 100%), color-mix(in srgb, var(--rx-action) 20%, transparent) 0) }
+[dir=rtl] .ui-action-card-progress { background: linear-gradient(to left, var(--rx-action) calc(var(--ui-action-card-share) * 100%), color-mix(in srgb, var(--rx-action) 20%, transparent) 0) }
+.ui-action-card-time { margin: 0; color: var(--rx-muted); font: 400 12px/16px var(--ui-font); font-variant-numeric: tabular-nums }
+.ui-action-card-stop { all: unset; box-sizing: border-box; justify-self: start; min-block-size: 24px; padding: 0 9px; border-radius: 8px; background: var(--rx-panel); box-shadow: inset 0 0 0 .5px var(--rx-selected); color: var(--rx-text); font: 510 12px/24px var(--ui-font); cursor: default }
+.ui-action-card-stop[aria-disabled=true] { opacity: .45 }
