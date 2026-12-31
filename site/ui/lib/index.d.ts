@@ -232,6 +232,7 @@ export function controlBar(name: string, children: (Child | { control: HTMLEleme
 /** In a dialog, `data-outline` gives an open frame that keeps the height `--ui-panel-h` while its content loads. An icon button as the last child stands in its lower corner. */
 export function panel(...children: Child[]): HTMLElement
 export function setting(name: string, control: Node, hint?: string): HTMLDivElement
+/** A press outside the dialog closes it, as Escape does. Set the attribute `data-keep` on the returned element for a dialog that only its buttons close. */
 export function dialog(title: string, ...children: Child[]): HTMLDialogElement
 export function disclosure(title: string | Node, content: string | Node, open?: boolean): HTMLDetailsElement
 

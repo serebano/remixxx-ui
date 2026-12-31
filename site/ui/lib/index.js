@@ -441,6 +441,12 @@ export function notice(text, tone = 'info', { plain = false, title, actions = []
 export function dialog(title, ...children) {
   const close = iconButton('Close', 'close', () => el.close())
   const el = label(make('dialog', 'r-dialog', make('div', 'r-dialog-head', title, close), ...children), title)
+  // A press outside the dialog, on what lies behind it, closes it, as Escape does. data-keep on the dialog leaves that to its buttons.
+  el.addEventListener('click', event => {
+    if (event.target !== el || el.hasAttribute('data-keep')) return
+    const box = el.getBoundingClientRect()
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) el.close()
+  })
   return part(hosted(el), 'Dialog')
 }
 // Native popovers provide light dismissal and Escape without a global click handler.

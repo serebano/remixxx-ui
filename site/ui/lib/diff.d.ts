@@ -92,6 +92,13 @@ export interface DiffLabels extends DiffTextLabels {
   /** Text of the row that stands for unchanged lines, for example '1,184 unchanged lines'. Needed with onLoadLines. */
   hidden?: (count: number) => string
   /**
+   * Name of the switch in the header of a file that shows the whole file: 'Whole file'. With it, onLoadLines and `hidden`, a file
+   * whose lineCount is known has the switch. `wholeOn` and `wholeOff` are its tooltips: 'Show the whole file', 'Show only the changes'.
+   */
+  whole?: string
+  wholeOn?: string
+  wholeOff?: string
+  /**
    * Text of the place among the changes of a file, for example 'Change 2 of 3'. With it, a file with two changes or more has
    * the text and two buttons in its header, which go to the change before and after. A narrow header leaves out the text.
    * Lines without an unchanged one between them are one change.
@@ -130,6 +137,14 @@ export interface DiffOptions extends RootOptions {
    * rest, an empty one takes the row away. A rejection shows its message and Retry. The lines are kept as those of onLoad are.
    */
   onLoadLines?: (file: string, range: DiffRange, signal: AbortSignal) => Promise<readonly string[]>
+  /**
+   * true: every file shows all of its lines, the unchanged ones loaded through onLoadLines at once, with the changes marked; no row
+   * of unchanged lines is left. false: only the changes, as without it. A reader can set one file differently with the switch of
+   * labels.whole; turning it off hides the lines again without forgetting them. @default false
+   */
+  whole?: boolean
+  /** The reader turned the whole file on or off for one file. */
+  onWholeChange?: (file: string, whole: boolean) => void
   /**
    * Colours one line, as in the code editor: `state` is what the line before it on the same side returned, undefined at the start of
    * each hunk. Give the same function each time. Lines of more than 5,000 characters are not passed. Without it recognised languages use the built-in colours.

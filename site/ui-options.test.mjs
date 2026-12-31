@@ -32,6 +32,19 @@ test('options that replace rules of a page: wrapping buttons, one-line badges, a
     assert.deepEqual([button('Save').hasAttribute('data-wrap'), button('A long name', { wrap: true }).dataset.wrap, button('A long name', { wrap: 'ellipsis' }).dataset.wrap], [false, 'lines', 'ellipsis'])
     assert.deepEqual([badge('New').hasAttribute('data-wrap'), badge('Not connected', 'neutral', { wrap: false }).dataset.wrap], [false, 'none'])
     assert.deepEqual([navRow('Engine', null, false, null, { end: 'Ready' }).hasAttribute('data-tone'), navRow('Engine', null, false, null, { end: 'Offline', tone: 'error' }).dataset.tone], [false, 'error'])
+    // A press on what lies behind a dialog closes it; a press inside it, or with data-keep, does not.
+    const { dialog } = await load('index')
+    const sheet = dialog('Details', 'Text'), closed = []
+    sheet.close = () => closed.push('closed')
+    sheet.getBoundingClientRect = () => ({ left: 100, right: 300, top: 100, bottom: 200 })
+    document.body.append(sheet)
+    const click = (target, x, y) => target.dispatchEvent(new window.MouseEvent('click', { bubbles: true, clientX: x, clientY: y }))
+    click(sheet, 150, 150); click(sheet.firstChild, 20, 20)
+    assert.deepEqual(closed, [])
+    click(sheet, 20, 20)
+    sheet.setAttribute('data-keep', '')
+    click(sheet, 20, 20)
+    assert.deepEqual(closed, ['closed'])
     const plain = toolbar('Files'), lined = toolbar({ divider: true }, 'Files'), bare = toolbar({ divider: false }, button('Open'))
     assert.deepEqual([plain.hasAttribute('data-divider'), lined.dataset.divider, bare.dataset.divider, lined.textContent, lined.hasAttribute('data-named'), bare.children.length], [false, 'on', 'off', 'Files', true, 1])
   } finally {
