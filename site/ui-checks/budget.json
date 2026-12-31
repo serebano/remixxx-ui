@@ -93,6 +93,8 @@
     "./command-line.css": 938,
     "./status-strip": 2806,
     "./status-strip.css": 706,
+    "./search-button": 8864,
+    "./search-button.css": 437,
     "./code-check": 2403,
     "./code-check.css": 527,
     "./slider": 3074,

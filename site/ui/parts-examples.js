@@ -40,6 +40,7 @@ import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
 import { commandLine } from './lib/command-line.js'
 import { statusStrip } from './lib/status-strip.js'
+import { searchButton } from './lib/search-button.js'
 import { listFoot } from './lib/list-foot.js'
 import { logList } from './lib/log-list.js'
 import { codeCheck } from './lib/code-check.js'
@@ -2580,6 +2581,31 @@ export default function Status() {
       { id: 'jobs', title: 'Jobs', detail: 'New jobs paused', tone: 'caution' },
       { id: 'memory', title: 'Memory', detail: '26.8 of 48 GB', fraction: 0.56, end: true },
     ]} />
+  </div>
+}`,
+  },
+
+  'search-button': {
+    uses: { '@remixxx/ui/search-button': ['searchButton'] },
+    css: ['search-button.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'The search is closed.'
+      const bar = document.createElement('div')
+      bar.style.cssText = 'display: flex; align-items: center; gap: 8px'
+      // The host opens its own search here, a spotlight or a palette.
+      const open = () => { said.textContent = 'The host opens its search.' }
+      bar.append(searchButton({ keys: 'Meta+K', onPress: open }), searchButton({ label: 'Search settings', shortcut: '', compact: true, onPress: open }))
+      root.append(bar, said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/search-button.css'
+import { SearchButton } from '@remixxx/ui/react-status'
+
+export default function Bar() {
+  return <div className="rx2">
+    <SearchButton keys="Meta+K" onPress={() => console.log('open the search')} />
   </div>
 }`,
   },

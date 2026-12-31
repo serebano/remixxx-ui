@@ -13,6 +13,7 @@ import type { FactListOptions } from './fact-list.js'
 import type { ListFootOptions } from './list-foot.js'
 import type { LogBlockHandle, LogBlockOptions } from './log-block.js'
 import type { ProgressOptions } from './progress.js'
+import type { SearchButtonOptions } from './search-button.js'
 import type { SpinnerOptions } from './spinner.js'
 import type { StatusBlockHandle, StatusBlockOptions } from './status-block.js'
 import type { StatusStripOptions } from './status-strip.js'
@@ -32,6 +33,7 @@ export type FactListProps = Props<FactListOptions<ReactNode>>
 export type ListFootProps = Props<ListFootOptions>
 export type CommandLineProps = Props<CommandLineOptions>
 export type StatusStripProps = Props<StatusStripOptions>
+export type SearchButtonProps = Props<SearchButtonOptions, HTMLButtonElement>
 export type CodeCheckProps = Props<CodeCheckOptions<ReactNode>>
 
 export declare function StatusBlock(props: StatusBlockProps): JSX.Element
@@ -45,3 +47,4 @@ export declare function ListFoot(props: ListFootProps): JSX.Element
 export declare function CodeCheck(props: CodeCheckProps): JSX.Element
 export declare function CommandLine(props: CommandLineProps): JSX.Element
 export declare function StatusStrip(props: StatusStripProps): JSX.Element
+export declare function SearchButton(props: SearchButtonProps): JSX.Element

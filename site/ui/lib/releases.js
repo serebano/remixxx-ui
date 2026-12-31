@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.86.0",
+    "build": 166,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "navigation",
+        "component": "Search button",
+        "summary": "The look of a search field in the bar of a window, with its words and its key. A press opens the search of the host, and a compact form shows the sign alone."
+      }
+    ]
+  },
+  {
     "version": "2.85.0",
     "build": 165,
     "date": "2026-12-31",

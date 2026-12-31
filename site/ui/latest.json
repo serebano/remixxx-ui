@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.85.0",
-  "build": 165,
+  "version": "2.86.0",
+  "build": 166,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.85.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.86.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "updated",
-      "page": "guide",
-      "component": "Colour tokens",
-      "summary": "The shared colours match the macOS app in light and dark: green, caution, links, the main button and hairlines. Every ink for words keeps a contrast of 4.5 on the page, the sidebar and panels."
+      "kind": "new",
+      "page": "navigation",
+      "component": "Search button",
+      "summary": "The look of a search field in the bar of a window, with its words and its key. A press opens the search of the host, and a compact form shows the sign alone."
     }
   ]
 }
