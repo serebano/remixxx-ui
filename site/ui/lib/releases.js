@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.82.0",
+    "build": 162,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "runs",
+        "component": "Activity list",
+        "summary": "An entry can have small buttons at the end of its row, such as a red one that retires or revokes. Rows without buttons are unchanged."
+      }
+    ]
+  },
+  {
     "version": "2.81.0",
     "build": 161,
     "date": "2026-12-30",

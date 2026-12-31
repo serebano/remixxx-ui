@@ -141,7 +141,7 @@ export const examples = {
   WorkspacePicker: "ui.workspacePicker('Workspace', [{ label: 'Studio', value: 'studio' }, { label: 'Model', value: 'model' }], 'studio', console.log)",
   Keycap: "ui.keycap('⌘ K')",
   AvatarButton: "ui.avatarButton('Profile', 'RS', () => console.log('Profile'))",
-  ActivityList: "ui.activityList('Events', [{ title: 'Build finished', time: '11:20', glyph: 'circleCheck' }])",
+  ActivityList: "ui.activityList('Events', [{ title: 'Build finished', time: '11:20', glyph: 'circleCheck' }, { title: 'Studio enrolled', detail: 'Sample Mac', glyph: 'monitor', actions: [{ label: 'Retire…', danger: true, onPress: () => console.log('Retire') }] }])",
   JobCard: "ui.jobCard('Build', { status: 'Running', progress: 42, tone: 'active' })",
   ReviewPicture: "ui.reviewPicture('Brand mark', () => Object.assign(new Image(), { src: './aperture.svg' }))",
   ReviewThumb: "ui.reviewThumb('Brand thumbnail', () => Object.assign(new Image(), { src: './aperture.svg' }))",
