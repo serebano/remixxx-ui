@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.92.0",
+    "build": 172,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Settings card",
+        "summary": "In React the settings card has the measures of the macOS app: a field-coloured card with a hairline, a header of 38, rows with 13 at the sides, small buttons of 24, value boxes as wide as their words and blue links at the end of a row."
+      },
+      {
+        "kind": "updated",
+        "page": "buttons",
+        "component": "Segments",
+        "summary": "Segments and page tabs can show the chosen one in the colour of the main button."
+      },
+      {
+        "kind": "new",
+        "page": "guide",
+        "component": "Romanian documentation",
+        "summary": "README.ro.md describes every page of the explorer and every part in Romanian."
+      }
+    ]
+  },
+  {
     "version": "2.91.0",
     "build": 171,
     "date": "2026-12-31",

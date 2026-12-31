@@ -162,6 +162,9 @@
 .rx2 .r-segments [data-separated] { position: relative; margin-inline-start: 15px }
 .rx2 .r-segments [data-separated]::before { content: ""; position: absolute; inset: calc(50% - 8px) auto auto -9px; inline-size: 1px; block-size: 16px; background: var(--ui-stroke) }
 .rx2 .r-segments [aria-pressed=true], .rx2 .r-segments [aria-selected=true], .rx2 .r-segments .rr-choice { color: var(--ui-ink); background: var(--ui-segment); box-shadow: none }
+/* Accent: the chosen one has the fill of the main button, as the segmented control of macOS in a window in front. */
+.rx2 .r-segments[data-tone=accent] > [aria-pressed=true], .rx2 .r-segments[data-tone=accent] > [aria-selected=true] { color: #fff; background: var(--rx-action) }
+.rx2 .r-segments[data-tone=accent] > :is([aria-pressed=true], [aria-selected=true]) svg { color: inherit }
 .rx2 .r-switch {
   appearance: none; border: 0; padding: 2px; width: 32px; height: 20px; flex: none;
   border-radius: var(--ui-pill); background: var(--ui-stroke); margin: 0;

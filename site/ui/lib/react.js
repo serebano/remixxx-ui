@@ -136,7 +136,7 @@ function walk(event) {
 }
 // The buttons of PageTabs and Segments, with the markup of segmented(). Each keeps its element by its value.
 // The focus stays in the bar when its button leaves. With `follow` it goes along with the choice.
-function Bar({ label, items, value, onPress, panel, follow, root }) {
+function Bar({ label, items, value, onPress, panel, follow, root, tone }) {
     const own = useRef(null), bar = root ?? own;
     const active = items.findIndex(item => item.value === value), stop = Math.max(0, active);
     const inside = !!bar.current?.contains(bar.current.ownerDocument.activeElement);
@@ -152,10 +152,10 @@ function Bar({ label, items, value, onPress, panel, follow, root }) {
     const names = items.map(item => item.label).join("\n");
     useLayoutEffect(() => keepSegment(bar.current), []);
     useLayoutEffect(() => showSegment(bar.current), [value, names]);
-    return _jsx("div", { ref: bar, className: "r-segments", role: panel ? "tablist" : "group", "aria-label": label, "data-component": "Segmented", onKeyDown: walk, children: items.map((item, i) => _jsxs("button", { type: "button", className: item.only ? "r-button r-only" : "r-button", "aria-label": item.only ? item.label : undefined, title: item.only ? item.label : undefined, "data-component": "Button", "data-tone": "ghost", "data-size": "normal", tabIndex: i === stop ? 0 : -1, onClick: () => onPress(item.value), ...(panel ? { role: "tab", id: ui.tabPanel(panel, item.value)["aria-labelledby"], "aria-controls": panel, "aria-selected": i === active } : { "aria-pressed": i === active }), children: [item.glyph && _jsx(Glyph, { name: item.glyph, size: 16 }), item.only ? null : item.label] }, item.value)) });
+    return _jsx("div", { ref: bar, className: "r-segments", role: panel ? "tablist" : "group", "aria-label": label, "data-component": "Segmented", "data-tone": tone, onKeyDown: walk, children: items.map((item, i) => _jsxs("button", { type: "button", className: item.only ? "r-button r-only" : "r-button", "aria-label": item.only ? item.label : undefined, title: item.only ? item.label : undefined, "data-component": "Button", "data-tone": "ghost", "data-size": "normal", tabIndex: i === stop ? 0 : -1, onClick: () => onPress(item.value), ...(panel ? { role: "tab", id: ui.tabPanel(panel, item.value)["aria-labelledby"], "aria-controls": panel, "aria-selected": i === active } : { "aria-pressed": i === active }), children: [item.glyph && _jsx(Glyph, { name: item.glyph, size: 16 }), item.only ? null : item.label] }, item.value)) });
 }
 /** `panel`: the ID of the element the tabs change. Spread `tabPanel(id, value)` of `@remixxx/ui` on it. */
-export function PageTabs({ label, value, options, onChange, panel, look }) {
+export function PageTabs({ label, value, options, onChange, panel, look, tone }) {
     const items = useMemo(() => choices(options), [options]);
     const [shown, show] = useChoice(value, items);
     const root = useRef(null), bar = useRef(null);
@@ -185,12 +185,13 @@ export function PageTabs({ label, value, options, onChange, panel, look }) {
         observer.observe(tabs);
         return () => observer.disconnect();
     }, []);
-    return _jsx("span", { className: "rd-control-host", children: _jsxs("div", { ref: root, className: "rd-page-tabs", "data-component": "PageTabs", "data-look": look, children: [_jsx(Bar, { root: bar, label: label, items: items, value: shown, onPress: choose, panel: panel, follow: true }), _jsx(Picker, { label: label, items: items, value: shown, onChange: input => choose(input.value) })] }) });
+    return _jsx("span", { className: "rd-control-host", children: _jsxs("div", { ref: root, className: "rd-page-tabs", "data-component": "PageTabs", "data-look": look, children: [_jsx(Bar, { root: bar, label: label, items: items, value: shown, onPress: choose, panel: panel, tone: tone, follow: true }), _jsx(Picker, { label: label, items: items, value: shown, onChange: input => choose(input.value) })] }) });
 }
-export function Segments({ label, value, options, onChange }) {
+/** `tone: 'accent'`: the chosen segment has the fill of the main button. */
+export function Segments({ label, value, options, onChange, tone }) {
     const items = useMemo(() => choices(options), [options]);
     const [shown, show] = useChoice(value, items);
-    return _jsx("span", { className: "rd-control-host", children: _jsx(Bar, { label: label, items: items, value: shown, onPress: next => { show(next); onChange(next); } }) });
+    return _jsx("span", { className: "rd-control-host", children: _jsx(Bar, { label: label, items: items, value: shown, tone: tone, onPress: next => { show(next); onChange(next); } }) });
 }
 // Text on screen is the reader's until the next render, which brings the value of the host. A caret stays where the text stays.
 function useText(value) {

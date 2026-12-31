@@ -1,34 +1,28 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.91.0",
-  "build": 171,
+  "version": "2.92.0",
+  "build": 172,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.91.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.92.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "settings",
-      "component": "Number and range fields",
-      "summary": "A number field can show its unit after the number in the same box, and a range can show it in its readout, as 25 s and 100%."
-    },
-    {
-      "kind": "updated",
       "page": "controls",
+      "component": "Settings card",
+      "summary": "In React the settings card has the measures of the macOS app: a field-coloured card with a hairline, a header of 38, rows with 13 at the sides, small buttons of 24, value boxes as wide as their words and blue links at the end of a row."
+    },
+    {
+      "kind": "updated",
+      "page": "buttons",
       "component": "Segments",
-      "summary": "In React a segment can show its icon alone and keep its name and tooltip."
+      "summary": "Segments and page tabs can show the chosen one in the colour of the main button."
     },
     {
-      "kind": "updated",
-      "page": "settings",
-      "component": "Setting row",
-      "summary": "In React the action of a stacked row stands on the line of its title, at the far end."
-    },
-    {
-      "kind": "updated",
-      "page": "navigation",
-      "component": "Navigation section",
-      "summary": "A section can show its chevron while open, pointing down."
+      "kind": "new",
+      "page": "guide",
+      "component": "Romanian documentation",
+      "summary": "README.ro.md describes every page of the explorer and every part in Romanian."
     }
   ]
 }

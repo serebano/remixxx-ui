@@ -97,7 +97,9 @@ export interface MenuItem<Value = string> extends Choice<Value> {
 }
 
 export function segmented<const Value>(
-  name: string, items: readonly Segment<Value>[], value: Value, onChange?: ChangeHandler<Value>
+  name: string, items: readonly Segment<Value>[], value: Value, onChange?: ChangeHandler<Value>,
+  /** `tone: 'accent'`: the chosen segment has the fill of the main button and white words, as the period of a page of figures. */
+  options?: { tone?: 'accent' }
 ): HTMLDivElement
 
 /** Returns a span containing the native select and its chevron. */

@@ -45,12 +45,17 @@ export declare function FilterSelect({ label, value, options, all, onChange, ali
     fit?: boolean;
 }): import("react").JSX.Element;
 /** `panel`: the ID of the element the tabs change. Spread `tabPanel(id, value)` of `@remixxx/ui` on it. */
-export declare function PageTabs({ label, value, options, onChange, panel, look }: Options<Tab> & {
+export declare function PageTabs({ label, value, options, onChange, panel, look, tone }: Options<Tab> & {
+    /** 'accent': the chosen tab has the fill of the main button, as the period of a page of figures. */
+    tone?: 'accent';
     panel?: string;
     /** 'pills': free pills of 32 in the middle of the line. */
     look?: 'pills';
 }): import("react").JSX.Element;
-export declare function Segments({ label, value, options, onChange }: Options<Tab>): import("react").JSX.Element;
+/** `tone: 'accent'`: the chosen segment has the fill of the main button. */
+export declare function Segments({ label, value, options, onChange, tone }: Options<Tab> & {
+    tone?: 'accent';
+}): import("react").JSX.Element;
 type SearchProps = {
     label: string;
     value: string;

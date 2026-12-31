@@ -160,8 +160,8 @@ function walk(event: KeyboardEvent<HTMLDivElement>) {
 
 // The buttons of PageTabs and Segments, with the markup of segmented(). Each keeps its element by its value.
 // The focus stays in the bar when its button leaves. With `follow` it goes along with the choice.
-function Bar({ label, items, value, onPress, panel, follow, root }: {
-  label: string; items: Items; value: string; onPress(value: string): void; panel?: string; follow?: boolean; root?: RefObject<HTMLDivElement | null>;
+function Bar({ label, items, value, onPress, panel, follow, root, tone }: {
+  label: string; items: Items; value: string; onPress(value: string): void; panel?: string; follow?: boolean; root?: RefObject<HTMLDivElement | null>; tone?: 'accent';
 }) {
   const own = useRef<HTMLDivElement>(null), bar = root ?? own;
   const active = items.findIndex(item => item.value === value), stop = Math.max(0, active);
@@ -176,7 +176,7 @@ function Bar({ label, items, value, onPress, panel, follow, root }: {
   const names = items.map(item => item.label).join("\n");
   useLayoutEffect(() => keepSegment(bar.current!), []);
   useLayoutEffect(() => showSegment(bar.current!), [value, names]);
-  return <div ref={bar} className="r-segments" role={panel ? "tablist" : "group"} aria-label={label} data-component="Segmented" onKeyDown={walk}>
+  return <div ref={bar} className="r-segments" role={panel ? "tablist" : "group"} aria-label={label} data-component="Segmented" data-tone={tone} onKeyDown={walk}>
     {items.map((item, i) => <button key={item.value} type="button" className={item.only ? "r-button r-only" : "r-button"} aria-label={item.only ? item.label : undefined} title={item.only ? item.label : undefined} data-component="Button" data-tone="ghost" data-size="normal"
       tabIndex={i === stop ? 0 : -1} onClick={() => onPress(item.value)}
       {...(panel ? { role: "tab", id: ui.tabPanel(panel, item.value)["aria-labelledby"], "aria-controls": panel, "aria-selected": i === active } : { "aria-pressed": i === active })}>
@@ -185,7 +185,9 @@ function Bar({ label, items, value, onPress, panel, follow, root }: {
 }
 
 /** `panel`: the ID of the element the tabs change. Spread `tabPanel(id, value)` of `@remixxx/ui` on it. */
-export function PageTabs({ label, value, options, onChange, panel, look }: Options<Tab> & {
+export function PageTabs({ label, value, options, onChange, panel, look, tone }: Options<Tab> & {
+  /** 'accent': the chosen tab has the fill of the main button, as the period of a page of figures. */
+  tone?: 'accent';
   panel?: string;
   /** 'pills': free pills of 32 in the middle of the line. */
   look?: 'pills';
@@ -215,15 +217,16 @@ export function PageTabs({ label, value, options, onChange, panel, look }: Optio
     return () => observer.disconnect();
   }, []);
   return <span className="rd-control-host"><div ref={root} className="rd-page-tabs" data-component="PageTabs" data-look={look}>
-    <Bar root={bar} label={label} items={items} value={shown} onPress={choose} panel={panel} follow />
+    <Bar root={bar} label={label} items={items} value={shown} onPress={choose} panel={panel} tone={tone} follow />
     <Picker label={label} items={items} value={shown} onChange={input => choose(input.value)} />
   </div></span>;
 }
 
-export function Segments({ label, value, options, onChange }: Options<Tab>) {
+/** `tone: 'accent'`: the chosen segment has the fill of the main button. */
+export function Segments({ label, value, options, onChange, tone }: Options<Tab> & { tone?: 'accent' }) {
   const items = useMemo(() => choices(options), [options]);
   const [shown, show] = useChoice(value, items);
-  return <span className="rd-control-host"><Bar label={label} items={items} value={shown} onPress={next => { show(next); onChange(next); }} /></span>;
+  return <span className="rd-control-host"><Bar label={label} items={items} value={shown} tone={tone} onPress={next => { show(next); onChange(next); }} /></span>;
 }
 
 // Text on screen is the reader's until the next render, which brings the value of the host. A caret stays where the text stays.

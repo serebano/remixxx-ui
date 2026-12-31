@@ -70,8 +70,9 @@ export function iconButton(text, glyph, onPress, options) {
   }
   return el
 }
-export function segmented(name, items, value, onChange) {
+export function segmented(name, items, value, onChange, { tone } = {}) {
   const group = label(make('div', 'r-segments'), name)
+  if (tone === 'accent') group.dataset.tone = 'accent'
   group.setAttribute('role', 'group')
   for (const item of items) {
     const el = button(item.label, {

@@ -66,6 +66,31 @@
 .rx2 .rd-setting-chip bdi, .rx2 .rd-settings:where([data-react-settings]) .rd-setting-reset { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .rx2 .rd-settings:where([data-react-settings]) .rd-setting-reset { max-width: min(220px,100%); display: block }
 .rx2 .rd-settings:where([data-react-settings]) .rd-setting-hidden { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+/* The card as the macOS app draws it: on the field colour with a hairline and a corner of 12, a header of 38, rows of at least 38 with 13 at the
+   sides and a hairline above each. A title in 13 and one quiet line in 12 under it. */
+.rx2 .r-panel.rd-settings[data-react-settings] { padding: 0; border: 0; border-radius: 12px; background: var(--rx-field); box-shadow: inset 0 0 0 .5px var(--rx-rule) }
+.rx2 .r-panel.rd-settings[data-react-settings] > .rd-title { box-sizing: border-box; min-block-size: 38px; padding: 0 13px; gap: 8px; align-items: center }
+.rx2 .r-panel.rd-settings[data-react-settings] > .rd-title > h2, .rx2 .r-panel.rd-settings[data-react-settings] > .rd-title > h3 { color: var(--rx-text); font: 510 14px/18px var(--ui-font) }
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting { box-sizing: border-box; min-block-size: 38px; padding: 8px 13px; gap: 10px; border-block-start: .5px solid var(--rx-rule) }
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting-label { color: var(--rx-text); font: 510 13px/16px var(--ui-font) }
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting-label > small { margin-block-start: 2px; color: var(--rx-muted); font: 400 12px/15px var(--ui-font) }
+.rx2 .r-panel.rd-settings[data-react-settings] > .rd-setting-note { padding-inline: 13px }
+/* 'Default' is quiet words in 12 at the end of the row, at least 48 wide; 'Reset to …' is the same place in the ink of the page. */
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting .rd-setting-reset { flex: none; min-inline-size: 48px; min-block-size: 0; padding: 0; background: none; box-shadow: none; color: var(--rx-text); font: 400 12px/16px var(--ui-font); text-align: end }
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting .rd-setting-reset:disabled { color: var(--rx-dim); opacity: 1 }
+/* The small button of the header and of a setting: 24 high on the control colour with a hairline. */
+.rx2 .r-panel.rd-settings[data-react-settings] .rd-title .r-button,
+.rx2 .r-panel.rd-settings[data-react-settings] .rd-setting-action:not(.z) { min-block-size: 24px; block-size: 24px; padding: 0 9px; border-radius: 8px; background: var(--rx-panel); box-shadow: inset 0 0 0 .5px var(--rx-selected); color: var(--rx-text); font: 510 12px/16px var(--ui-font) }
+.rx2 .r-panel.rd-settings[data-react-settings] .rd-title .r-button:disabled,
+.rx2 .r-panel.rd-settings[data-react-settings] .rd-setting-action:not(.z):disabled { opacity: .45 }
+/* The box of a value, a menu or a number: 26 high, as wide as its words and at least 46. */
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting .r-select:not([data-width=own]) { inline-size: auto; min-inline-size: 46px; max-inline-size: 100% }
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting .r-select:not([data-width=own]) > select.r-field { inline-size: auto; field-sizing: content; block-size: 26px; border-radius: 8px; background-color: var(--rx-panel); box-shadow: inset 0 0 0 .5px var(--rx-selected); font: 400 12.5px/18px var(--ui-font) }
+/* A link at the end of a row is in the link colour, without a line under it. */
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting > .r-button[data-tone=inline] { flex: none; color: var(--rx-link); font: 400 12.5px/16px var(--ui-font); text-decoration: none }
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting > .r-button[data-tone=inline]:hover { text-decoration: underline }
+/* A text of several lines under its title takes the whole width of the card. */
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting[data-stack] textarea.r-field { box-sizing: border-box; inline-size: 100%; max-inline-size: none }
 
 /* React Table. Limit the row and cell rules to this table's own sections. */
 .rx2 .rx-table-scroll { position: relative; min-width: 0; max-width: 100%; overflow-x: auto }
