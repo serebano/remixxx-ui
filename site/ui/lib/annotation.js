@@ -1,6 +1,6 @@
 // Annotation: the floating controls for marking a page that is shown beside them. A round button, a grip that moves a
-// control by keys or by dragging, an inspector of six style values, an editor for the note of one element, and the bar of
-// the whole session. Five definitions on core.js. The host owns every value and every effect. Styles are in annotation.css.
+// control by keys or by dragging, an inspector of six style values, an editor for the note of one element, the bar of
+// the whole session, and the review of what is about to happen. Six definitions on core.js. The host owns every value and every effect. Styles are in annotation.css.
 import { dom } from './core.js'
 import { held } from './held-key.js'
 import { glyph } from './glyph.js'
@@ -152,14 +152,72 @@ function barView(p, h, self) {
     act('close', 'close', words.close || 'Close Annotate'))
 }
 
+// The review: what is about to happen, in words, with what it concerns, before anything is written, sent or removed. The host shows it in
+// a dialog and owns the kind, the texts of the notes, the lines of the change and every effect.
+const REVIEW = {
+  discard: ['Discard unsaved changes?', 'Discard', 'The open draft will be discarded. Saved annotations stay with the project.', true],
+  clear: ['Delete all annotations?', 'Delete all', 'All saved annotations and their temporary styles will be removed.', true],
+  remove: ['Delete annotation?', 'Delete', 'This note and its temporary style will be removed.', true],
+  retarget: ['Use the new element?', 'Use element', 'The original element is no longer available. Move the draft to this selection? Any previous screenshot will be removed.'],
+  styles: ['Keep this style change', 'Review CSS…', 'Save a note for Chat or review a local CSS change. Nothing has been written or sent.'],
+  apply: ['Apply local style?', 'Apply', 'Only the stylesheet below will change. You can undo the edit from Preview.'],
+  send: ['Send annotations to Chat?', 'Send', 'Review the notes and any screenshots for this project before sending.'],
+}
+/** The lines of a change between two texts that differ in one place: the lines around it, the old ones marked '-' and the new ones '+'. */
+export function changeLines(before, after, context = 3) {
+  const a = String(before ?? '').split('\n'), b = String(after ?? '').split('\n')
+  let start = 0, end = 0
+  while (start < a.length && start < b.length && a[start] === b[start]) start++
+  while (end < a.length - start && end < b.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) end++
+  if (start === a.length && start === b.length) return []
+  const plain = text => ({ text })
+  return [...a.slice(Math.max(0, start - context), start).map(plain), ...a.slice(start, a.length - end).map(text => ({ mark: '-', text })),
+    ...b.slice(start, b.length - end).map(text => ({ mark: '+', text })), ...a.slice(a.length - end, a.length - end + context).map(plain)]
+}
+function reviewView(p, h, self) {
+  const words = p.labels || {}, kind = REVIEW[p.kind] ? p.kind : 'discard', [title, action, detail, destructive] = REVIEW[kind], busy = p.busy === true
+  const id = (p.id || 'ui-annotate-review') + '-title'
+  const press = name => event => { if (!busy && !(event?.detail > 1)) p.onAction?.(name) }
+  const summary = (note, key) => h('div', { key, className: 'ui-annotate-note' },
+    h('code', { key: 's', className: 'ui-annotate-target' }, note.short),
+    note.change ? h('span', { key: 'c', className: 'ui-annotate-change' }, note.change) : null,
+    FIELDS.map(([name, field]) => note.edits?.[name] == null || note.edits[name] === '' ? null
+      : h('span', { key: name, className: 'ui-annotate-edit' }, (words[name] || field) + ' → ' + note.edits[name] + (name === 'fontSize' ? ' px' : ''))),
+    note.picture ? h('img', { key: 'p', className: 'ui-annotate-shot', src: note.picture, alt: words.screenshot || 'Attached screenshot' }) : null)
+  const plan = p.plan
+  return h('div', { ref: rootRef(p, self), id: p.id, className: cls('ui-annotate-review', p), 'data-kind': kind, role: 'group', 'aria-labelledby': id, 'aria-busy': busy ? 'true' : undefined },
+    h('h2', { key: 't', id, className: 'ui-annotate-review-title' }, words[kind + 'Title'] || title),
+    p.project ? h('span', { key: 'p', className: 'ui-annotate-review-project', title: p.project }, p.project) : null,
+    h('p', { key: 'd', className: 'ui-annotate-review-detail' }, words[kind + 'Detail'] || detail),
+    kind === 'retarget' && p.target ? h('code', { key: 'g', className: 'ui-annotate-target', 'data-lines': '3' }, p.target) : null,
+    kind === 'styles' && p.note ? summary(p.note, 'n') : null,
+    kind === 'apply' && plan ? h('figure', { key: 'f', className: 'ui-annotate-plan' },
+      h('figcaption', { key: 'c' }, plan.path),
+      h('pre', { key: 'l', tabIndex: 0, 'aria-label': (words.changeIn || 'Change in') + ' ' + plan.path },
+        (plan.lines || changeLines(plan.before, plan.after)).map((line, i) => h('span', { key: i, 'data-mark': line.mark === '+' ? 'add' : line.mark === '-' ? 'remove' : undefined },
+          (line.mark === '+' || line.mark === '-' ? line.mark : ' ') + ' ' + line.text + '\n')))) : null,
+    kind === 'send' && p.notes?.length ? h('ol', { key: 'o', className: 'ui-annotate-notes', tabIndex: 0, 'aria-label': words.notes || 'Notes to send' },
+      p.notes.map((note, i) => h('li', { key: note.id ?? i }, h('span', { key: 'n', className: 'ui-annotate-pin', 'aria-hidden': 'true' }, String(i + 1)), summary(note, 's')))) : null,
+    p.message ? h('p', { key: 'm', className: 'ui-annotate-review-message', role: 'alert' }, p.message) : null,
+    h('div', { key: 'a', className: 'ui-annotate-review-actions' },
+      busy ? h('span', { key: 'w', className: 'ui-annotate-working', role: 'status', 'aria-label': words.working || 'Working' }, spin(h, 14)) : null,
+      h('span', { key: 's', className: 'ui-annotate-review-space' }),
+      h('button', { key: 'cancel', type: 'button', className: 'r-button', tabIndex: 0, disabled: busy, onClick: press('cancel') }, words.cancel || 'Cancel'),
+      kind === 'styles' ? h('button', { key: 'save', type: 'button', className: 'r-button', tabIndex: 0, disabled: busy, onClick: press('save') }, words.save || 'Save note') : null,
+      h('button', { key: 'confirm', type: 'button', className: 'r-button', 'data-tone': destructive ? 'danger' : 'primary', 'data-kind': destructive ? 'destructive' : undefined, tabIndex: 0, disabled: busy, onClick: press('confirm') },
+        words[kind + 'Action'] || action)))
+}
+
 export const buttonDefinition = { view: buttonView }
 export const gripDefinition = { view: gripView, make: gripMake }
 export const inspectorDefinition = { view: inspectorView }
 export const editorDefinition = { view: editorView }
 export const barDefinition = { view: barView }
+export const reviewDefinition = { view: reviewView }
 export const definition = barDefinition
 export const annotationButton = /* @__PURE__ */ dom(buttonDefinition)
 export const annotationGrip = /* @__PURE__ */ dom(gripDefinition)
 export const annotationInspector = /* @__PURE__ */ dom(inspectorDefinition)
 export const annotationEditor = /* @__PURE__ */ dom(editorDefinition)
 export const annotationBar = /* @__PURE__ */ dom(barDefinition)
+export const annotationReview = /* @__PURE__ */ dom(reviewDefinition)

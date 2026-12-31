@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.108.0 · build 188 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.109.0 · build 189 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.108.0.tgz
+npm install ./remixxx-ui-2.109.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -107,7 +107,7 @@ Entries with code:
 | `@remixxx/ui/action-card` | `actionCard`: a small card tied to the button that opened it: a title, a message, then rows to press with their signs, or the steps of what runs with a bar, the time and Stop. A press outside and Escape close it, and the focus goes back to the button. |
 | `@remixxx/ui/share-slider` | `shareSlider`: how much of this Mac other Macs may use: the level in large digits with the name of its zone, a track of three zones with a tick at the recommended level and a button that takes it, and a line that says what happens to the value. `onChange` while it moves, `onCommit` at the release. |
 | `@remixxx/ui/resource-cards` | `resourceCards`: what a Mac has and what it leaves to others: a card for each resource with a bar of the part in use, the part for other Macs and the limit as a mark, a legend, and the jobs that fit, each with a mark that is also said in words. |
-| `@remixxx/ui/annotation` | `annotationBar`: `annotationBar`, `annotationEditor`, `annotationInspector`, `annotationGrip` and `annotationButton`: the floating controls for marking a page shown beside them. A bar for the session (select, hide, compare, undo, delete all, Send, Close), an editor for the note of one element with dictation, an inspector of six style values, a grip that moves a control by keys or by dragging, and a round button with a sign. The host owns every value and every effect. |
+| `@remixxx/ui/annotation` | `annotationBar`: `annotationBar`, `annotationEditor`, `annotationInspector`, `annotationGrip`, `annotationButton` and `annotationReview`: the floating controls for marking a page shown beside them. A bar for the session (select, hide, compare, undo, delete all, Send, Close), an editor for the note of one element with dictation, an inspector of six style values, a grip that moves a control by keys or by dragging, and a round button with a sign. The host owns every value and every effect. |
 | `@remixxx/ui/code-check` | `codeCheck`: a few large characters to compare with those on another device, selected as one word and spoken one by one, with a slot for the two answers. |
 | `@remixxx/ui/segment-bar` | `segmentBar`: one choice among icons, or among words with a sign and a count. Each segment speaks its value. `fill: true` makes equal parts in a filled track, `pill: true` a floating pill of icons for the tools of a surface. |
 | `@remixxx/ui/shade-picker` | `shadePicker`: any colour from an area and a hue bar, each a slider for keys, pointer and touch. It stands in a popover of the host. |
@@ -444,7 +444,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.108.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.109.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

@@ -62,3 +62,28 @@
 /* In a narrow place the host says compact: the words go, the padding is 5. */
 .ui-annotate-bar[data-compact] { padding-inline: 5px }
 .ui-annotate-bar[data-compact] > .ui-annotate-bar-title { display: none }
+/* The review: one column of 390, or 520 where it shows the lines of a change. It stands in a dialog of the host. */
+.ui-annotate-review { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; inline-size: 390px; max-inline-size: 100%; padding: 20px; color: var(--rx-text); font: 400 13px/18px var(--ui-font); overflow-wrap: anywhere }
+.ui-annotate-review[data-kind=apply] { inline-size: 520px }
+.ui-annotate-review-title { margin: 0; font: 600 15px/20px var(--ui-font) }
+.ui-annotate-review-project { overflow: hidden; color: var(--ui-subtle); text-overflow: ellipsis; white-space: nowrap }
+.ui-annotate-review-detail, .ui-annotate-review-message { margin: 0 }
+.ui-annotate-review-message { color: var(--rx-danger); user-select: text }
+.ui-annotate-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.ui-annotate-review-space { flex: 1 }
+.ui-annotate-note { display: flex; flex-direction: column; gap: 3px; min-inline-size: 0 }
+.ui-annotate-target { display: -webkit-box; overflow: hidden; font: 400 12px/16px var(--ui-code); -webkit-box-orient: vertical; -webkit-line-clamp: 2 }
+.ui-annotate-target[data-lines="3"] { -webkit-line-clamp: 3 }
+.ui-annotate-edit { color: var(--ui-subtle); font: 400 12px/16px var(--ui-font) }
+.ui-annotate-shot { align-self: start; max-inline-size: 100%; max-block-size: 100px; object-fit: contain }
+.ui-annotate-notes { display: flex; flex-direction: column; gap: 10px; max-block-size: 320px; margin: 0; padding: 0; overflow-y: auto; list-style: none }
+.ui-annotate-notes > li { display: flex; align-items: flex-start; gap: 8px }
+.ui-annotate-pin { flex: none; display: grid; place-items: center; inline-size: 18px; block-size: 18px; border-radius: 50%; background: var(--rx-action); color: #fff; font: 600 11px/1 var(--ui-font) }
+.ui-annotate-plan { margin: 0; border-radius: 8px; box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--rx-text) 14%, transparent); overflow: hidden }
+.ui-annotate-plan > figcaption { padding: 6px 10px; color: var(--ui-subtle); font: 400 12px/16px var(--ui-code); border-block-end: .5px solid color-mix(in srgb, var(--rx-text) 14%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-annotate-plan > pre { max-block-size: 250px; margin: 0; padding: 6px 0; overflow: auto; font: 400 12px/18px var(--ui-code); user-select: text }
+.ui-annotate-plan > pre > span { display: block; inline-size: max-content; min-inline-size: 100%; box-sizing: border-box; padding-inline: 10px; white-space: pre }
+.ui-annotate-plan [data-mark=add] { background: color-mix(in srgb, var(--rx-ok) 16%, transparent) }
+.ui-annotate-plan [data-mark=remove] { background: color-mix(in srgb, var(--rx-danger) 16%, transparent) }
+.ui-annotate-notes:focus-visible, .ui-annotate-plan > pre:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+@media (forced-colors: active) { .ui-annotate-plan [data-mark=add] { border-inline-start: 3px solid Highlight } .ui-annotate-plan [data-mark=remove] { border-inline-start: 3px dashed CanvasText } }

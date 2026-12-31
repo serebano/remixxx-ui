@@ -213,3 +213,61 @@ test('annotationBar is a toolbar that names each state and sends each press to t
   assert.match(css, /\.ui-annotate-bar\[data-compact\] > \.ui-annotate-bar-title \{ display: none \}/)
   assert.match(css, /\.ui-annotate-send \{[^}]*block-size: 28px;[^}]*border-radius: 9px; background: var\(--rx-action\); color: #fff/)
 })
+
+test('annotationReview asks before each effect, with what it concerns, and sends the answer to the host', { skip }, async () => {
+  const env = await page()
+  try {
+    const { annotationReview } = await load('annotation')
+    const heard = []
+    const texts = view => [...view.querySelectorAll('button')].map(b => b.textContent)
+    const make = options => { const view = annotationReview({ project: 'Sample site', onAction: id => heard.push(id), ...options }); env.main.append(view); return view }
+    // Each kind has its title and its main button; three of them are destructive.
+    const kinds = { discard: ['Discard unsaved changes?', 'Discard', true], clear: ['Delete all annotations?', 'Delete all', true], remove: ['Delete annotation?', 'Delete', true],
+      retarget: ['Use the new element?', 'Use element', false], styles: ['Keep this style change', 'Review CSS…', false], apply: ['Apply local style?', 'Apply', false], send: ['Send annotations to Chat?', 'Send', false] }
+    for (const [kind, [title, action, red]] of Object.entries(kinds)) {
+      const view = make({ kind }), main = view.querySelector('.ui-annotate-review-actions > button:last-child')
+      assert.deepEqual([view.getAttribute('role'), view.querySelector('h2').textContent, view.getAttribute('aria-labelledby'), main.textContent, main.dataset.tone, view.querySelector('.ui-annotate-review-project').textContent],
+        ['group', title, view.querySelector('h2').id, action, red ? 'danger' : 'primary', 'Sample site'], kind)
+      assert.deepEqual(texts(view), kind === 'styles' ? ['Cancel', 'Save note', action] : ['Cancel', action], kind)
+      view.remove()
+    }
+    // A style change: the element, the words and the changed values, with px after a size.
+    const styles = make({ kind: 'styles', note: { short: 'h1.hero', change: 'Make it blue', edits: { color: '#0B57D0', fontSize: '18', opacity: '' } } })
+    assert.deepEqual([...styles.querySelectorAll('.ui-annotate-note > *')].map(n => n.textContent), ['h1.hero', 'Make it blue', 'Text colour → #0B57D0', 'Size → 18 px'])
+    for (const b of styles.querySelectorAll('button')) b.click()
+    assert.deepEqual(heard.splice(0), ['cancel', 'save', 'confirm'])
+    // The lines of the change, each with its mark, under the path of the one stylesheet.
+    const apply = make({ kind: 'apply', plan: { path: 'styles/site.css', lines: [{ text: 'h1 {' }, { mark: '-', text: '  color: red;' }, { mark: '+', text: '  color: blue;' }, { text: '}' }] } })
+    assert.equal(apply.dataset.kind, 'apply')
+    assert.equal(apply.querySelector('figcaption').textContent, 'styles/site.css')
+    assert.deepEqual([...apply.querySelectorAll('pre > span')].map(s => [s.dataset.mark, s.textContent]), [[undefined, '  h1 {\n'], ['remove', '-   color: red;\n'], ['add', '+   color: blue;\n'], [undefined, '  }\n']])
+    assert.equal(apply.querySelector('pre').getAttribute('aria-label'), 'Change in styles/site.css')
+    // The two texts of the stylesheet, as the host answers a review: only the place where they differ, with lines around it.
+    const { changeLines } = await load('annotation')
+    const sheet = color => ['a {}', 'b {}', 'c {}', 'd {}', 'h1 {', '  color: ' + color + ';', '}', 'e {}', 'f {}', 'g {}', 'i {}'].join('\n')
+    assert.deepEqual(changeLines(sheet('red'), sheet('blue')).map(l => (l.mark || ' ') + l.text),
+      [' c {}', ' d {}', ' h1 {', '-  color: red;', '+  color: blue;', ' }', ' e {}', ' f {}'])
+    assert.deepEqual(changeLines('a', 'a'), [])
+    assert.deepEqual(changeLines('a\nb', 'a\nx\nb', 1), [{ text: 'a' }, { mark: '+', text: 'x' }, { text: 'b' }])
+    const texts2 = make({ kind: 'apply', plan: { path: 'site.css', before: sheet('red'), after: sheet('blue') } })
+    assert.deepEqual([...texts2.querySelectorAll('pre > span[data-mark]')].map(s => s.textContent), ['-   color: red;\n', '+   color: blue;\n'])
+    // The notes to send are numbered, with their screenshots named.
+    const send = make({ kind: 'send', notes: [{ id: 'a', short: 'h1' , change: 'Bigger' }, { id: 'b', short: 'p.lead', picture: 'data:image/png;base64,AAAA' }] })
+    assert.deepEqual([...send.querySelectorAll('.ui-annotate-pin')].map(n => n.textContent), ['1', '2'])
+    assert.equal(send.querySelector('img').alt, 'Attached screenshot')
+    // While it works the buttons are locked and nothing is heard; a refusal is an alert.
+    const busy = make({ kind: 'remove', busy: true, message: 'The file changed meanwhile.' })
+    assert.deepEqual([busy.getAttribute('aria-busy'), [...busy.querySelectorAll('button')].every(b => b.disabled), busy.querySelector('[role=alert]').textContent, !!busy.querySelector('[role=status]')],
+      ['true', true, 'The file changed meanwhile.', true])
+    for (const b of busy.querySelectorAll('button')) b.click()
+    assert.deepEqual(heard, [])
+    assert.equal(make({ kind: 'retarget', target: 'section > h2.title' }).querySelector('code').dataset.lines, '3')
+    assert.equal(make({ kind: 'discard', labels: { discardAction: 'Throw away', cancel: 'Keep' } }).querySelector('button').textContent, 'Keep')
+  } finally { env.close() }
+  const css = read('annotation.css')
+  assert.match(css, /\.ui-annotate-review \{[^}]*inline-size: 390px; max-inline-size: 100%; padding: 20px/)
+  assert.match(css, /\.ui-annotate-review\[data-kind=apply\] \{ inline-size: 520px \}/)
+  assert.match(css, /\.ui-annotate-plan > pre \{ max-block-size: 250px/)
+  assert.match(css, /\.ui-annotate-notes \{[^}]*max-block-size: 320px/)
+  assert.doesNotMatch(css.slice(css.indexOf('.ui-annotate-review')), /animation|transition/)
+})

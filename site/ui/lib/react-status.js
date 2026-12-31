@@ -14,7 +14,7 @@ import { actionsDefinition, checksDefinition, choicesDefinition, definition as w
 import { definition as actionCardPart } from "./action-card.js";
 import { definition as shareSliderPart } from "./share-slider.js";
 import { definition as resourceCardsPart } from "./resource-cards.js";
-import { definition as annotationBarPart, buttonDefinition as annotationButtonPart, editorDefinition as annotationEditorPart, gripDefinition as annotationGripPart, inspectorDefinition as annotationInspectorPart } from "./annotation.js";
+import { definition as annotationBarPart, buttonDefinition as annotationButtonPart, editorDefinition as annotationEditorPart, gripDefinition as annotationGripPart, inspectorDefinition as annotationInspectorPart, reviewDefinition as annotationReviewPart } from "./annotation.js";
 import { definition as factList } from "./fact-list.js";
 import { definition as listFoot } from "./list-foot.js";
 import { view as logView, make as makeLog } from "./log-block.js";
@@ -54,6 +54,7 @@ export const ResourceCards = /* @__PURE__ */ react(resourceCardsPart, React);
 export const AnnotationBar = /* @__PURE__ */ react(annotationBarPart, React);
 export const AnnotationButton = /* @__PURE__ */ react(annotationButtonPart, React);
 export const AnnotationEditor = /* @__PURE__ */ react(annotationEditorPart, React);
+export const AnnotationReview = /* @__PURE__ */ react(annotationReviewPart, React);
 export const AnnotationGrip = /* @__PURE__ */ react(annotationGripPart, React);
 export const AnnotationInspector = /* @__PURE__ */ react(annotationInspectorPart, React);
 export const CodeCheck = /* @__PURE__ */ react(codeCheck, React);

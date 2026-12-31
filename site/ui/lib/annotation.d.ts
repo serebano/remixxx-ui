@@ -126,10 +126,46 @@ export function annotationInspector(options: AnnotationInspectorOptions<DomConte
  */
 export function annotationEditor(options: AnnotationEditorOptions<DomContent>): Control<AnnotationEditorOptions<DomContent>>
 /** The bar of a session: select or pause, hide, compare with the original, undo, delete all, Send and Close. A toolbar. */
+/** One note as the review shows it: the element in short, the words of the note, the changed values and a screenshot. */
+export interface AnnotationReviewNote {
+  id?: string
+  short: string
+  change?: string
+  edits?: Partial<Record<AnnotationProperty, string>>
+  /** The address of the screenshot, such as a data or blob address. */
+  picture?: string
+}
+export interface AnnotationChangeLine { mark?: '+' | '-' | ' ', text: string }
+/** The lines of a change between two texts that differ in one place, with `context` unchanged lines around it. @default 3 */
+export function changeLines(before: string, after: string, context?: number): AnnotationChangeLine[]
+export type AnnotationReviewKind = 'discard' | 'clear' | 'remove' | 'retarget' | 'styles' | 'apply' | 'send'
+export type AnnotationReviewAction = 'cancel' | 'save' | 'confirm'
+/**
+ * What is about to happen, before anything is written, sent or removed. `kind` gives the title, the sentence and the name of the main
+ * button; discard, clear and remove have a red one. `styles` shows `note` and a second button, Save note. `apply` is wider and shows
+ * `plan`: the path of the one stylesheet and the lines of the change, each marked '+', '-' or ' '. `send` shows `notes`, numbered.
+ * `retarget` shows `target`. `busy` locks the buttons and shows a spinner. The host puts it in a dialog and closes it.
+ * `labels` replaces any text: `cancel`, `save`, and per kind `<kind>Title`, `<kind>Detail`, `<kind>Action`.
+ */
+export interface AnnotationReviewOptions extends RootOptions {
+  kind: AnnotationReviewKind
+  project?: string
+  message?: string
+  busy?: boolean
+  target?: string
+  note?: AnnotationReviewNote
+  notes?: readonly AnnotationReviewNote[]
+  /** The lines as they are, or the two texts of the stylesheet: the review then shows the place where they differ, with three lines around it. */
+  plan?: { path: string, lines?: readonly AnnotationChangeLine[], before?: string, after?: string }
+  onAction?: (action: AnnotationReviewAction) => void
+  labels?: Record<string, string>
+}
 export function annotationBar(options: AnnotationBarOptions<DomContent>): Control<AnnotationBarOptions<DomContent>>
 export const buttonDefinition: Definition<AnnotationButtonOptions>
 export const gripDefinition: Definition<AnnotationGripOptions>
 export const inspectorDefinition: Definition<AnnotationInspectorOptions<unknown>>
 export const editorDefinition: Definition<AnnotationEditorOptions<unknown>>
+export function annotationReview(options: AnnotationReviewOptions): Control<AnnotationReviewOptions>
+export const reviewDefinition: Definition<AnnotationReviewOptions>
 export const barDefinition: Definition<AnnotationBarOptions<unknown>>
 export const definition: Definition<AnnotationBarOptions<unknown>>

@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.109.0",
+    "build": 189,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "workspace-kit",
+        "component": "Annotation",
+        "summary": "annotationReview (AnnotationReview in React) is the question before anything is written, sent or removed: discard, delete one or all, use a new element, keep a style change with Save note, apply a local style with the lines of the change (given as lines, or as the two texts of the stylesheet, which changeLines compares), and send the numbered notes to Chat. The host shows it in a dialog and hears cancel, save or confirm."
+      }
+    ]
+  },
+  {
     "version": "2.108.0",
     "build": 188,
     "date": "2026-12-31",

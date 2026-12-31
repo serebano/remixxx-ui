@@ -17,7 +17,7 @@ import type { CheckListOptions, ChoiceCardsOptions, WelcomeActionsOptions, Welco
 import type { ActionCardOptions } from './action-card.js'
 import type { ShareSliderOptions } from './share-slider.js'
 import type { ResourceCardsOptions } from './resource-cards.js'
-import type { AnnotationBarOptions, AnnotationButtonOptions, AnnotationEditorOptions, AnnotationGripOptions, AnnotationInspectorOptions } from './annotation.js'
+import type { AnnotationBarOptions, AnnotationButtonOptions, AnnotationEditorOptions, AnnotationGripOptions, AnnotationInspectorOptions, AnnotationReviewOptions } from './annotation.js'
 import type { FactListOptions } from './fact-list.js'
 import type { ListFootOptions } from './list-foot.js'
 import type { LogBlockHandle, LogBlockOptions } from './log-block.js'
@@ -56,6 +56,7 @@ export type ResourceCardsProps = Props<ResourceCardsOptions>
 export type AnnotationBarProps = Props<AnnotationBarOptions<ReactNode>>
 export type AnnotationButtonProps = Props<AnnotationButtonOptions>
 export type AnnotationEditorProps = Props<AnnotationEditorOptions<ReactNode>>
+export type AnnotationReviewProps = Props<AnnotationReviewOptions>
 export type AnnotationGripProps = Props<AnnotationGripOptions>
 export type AnnotationInspectorProps = Props<AnnotationInspectorOptions<ReactNode>>
 export type CodeCheckProps = Props<CodeCheckOptions<ReactNode>>
@@ -72,6 +73,7 @@ export declare function CodeCheck(props: CodeCheckProps): JSX.Element
 export declare function AnnotationBar(props: AnnotationBarProps): JSX.Element
 export declare function AnnotationButton(props: AnnotationButtonProps): JSX.Element
 export declare function AnnotationEditor(props: AnnotationEditorProps): JSX.Element
+export declare function AnnotationReview(props: AnnotationReviewProps): JSX.Element
 export declare function AnnotationGrip(props: AnnotationGripProps): JSX.Element
 export declare function AnnotationInspector(props: AnnotationInspectorProps): JSX.Element
 export declare function ResourceCards(props: ResourceCardsProps): JSX.Element
