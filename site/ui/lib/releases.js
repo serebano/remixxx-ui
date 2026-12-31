@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.88.0",
+    "build": 168,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Metric tiles",
+        "summary": "A few figures of a page as tiles, one of them chosen for the graph under them. Each tile is a button with a coloured dot, its name, the figure and a quiet note."
+      }
+    ]
+  },
+  {
     "version": "2.87.0",
     "build": 167,
     "date": "2026-12-31",

@@ -1,0 +1,16 @@
+/* Metric tiles: four in a row, two where the part is narrower than 620. Each is a button with a coloured dot and its
+   name, the figure in 27 and a quiet note. The chosen one has the tint of the meter colour and its line. */
+.ui-metrics { container-type: inline-size; inline-size: 100%; min-inline-size: 0 }
+.ui-metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px }
+@container (width < 620px) { .ui-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.ui-metric { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-inline-size: 0; padding: 13px; border-radius: 13px; background: var(--rx-field); box-shadow: inset 0 0 0 1px transparent; color: var(--rx-text); font: 400 14px/18px var(--ui-font); font-variant-numeric: tabular-nums; cursor: default; --ui-metric-tint: var(--rx-ram) }
+.ui-metric[data-tint=gpu] { --ui-metric-tint: var(--rx-gpu) }
+.ui-metric[data-tint=cpu] { --ui-metric-tint: var(--rx-cpu) }
+.ui-metric[data-tint=orange] { --ui-metric-tint: var(--rx-orange) }
+.ui-metric[aria-pressed=true] { background: color-mix(in srgb, var(--rx-ram) 10%, transparent); box-shadow: inset 0 0 0 1px var(--rx-ram) }
+.ui-metric:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px }
+.ui-metric-title { display: flex; align-items: center; gap: 6px; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ui-metric-dot { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--ui-metric-tint) }
+.ui-metric-value { font: 510 27px/32px var(--ui-font); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ui-metric-note { color: var(--rx-muted); font: 400 10px/13px var(--ui-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+@media (prefers-reduced-motion: no-preference) { .ui-metric { transition: background-color .2s ease-in-out, box-shadow .2s ease-in-out } }

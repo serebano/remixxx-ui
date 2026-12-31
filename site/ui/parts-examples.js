@@ -38,6 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { metricTiles } from './lib/metric-tiles.js'
 import { commandLine } from './lib/command-line.js'
 import { statusStrip } from './lib/status-strip.js'
 import { searchButton } from './lib/search-button.js'
@@ -2644,6 +2645,39 @@ export default function Sidebar() {
     <MachineFooter name="Sample MacBook Pro" tone="ok" connection="Engine online. Connected to the Hub." defaultExpanded
       meters={[{ id: 'ram', label: 'RAM', fraction: 0.56, reading: '26.8 / 48 GB' }]}
       sharing={{ level, greenMax: 50, yellowMax: 80, summary: 'Sharing' }} onShare={setLevel} />
+  </div>
+}`,
+  },
+
+  'metric-tiles': {
+    uses: { '@remixxx/ui/metric-tiles': ['metricTiles'] },
+    css: ['metric-tiles.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      const items = [
+        { id: 'requests', title: 'Requests', value: '4', note: 'Engine · retained log' },
+        { id: 'spend', title: 'API spend', value: '—', note: '0 dated responses', tint: 'gpu' },
+        { id: 'success', title: 'Success', value: '100.0%', note: '0 failed', tint: 'cpu' },
+        { id: 'latency', title: 'Latency', value: '0.04 s', note: '95th percentile', tint: 'orange' },
+      ]
+      const show = id => { said.textContent = 'The graph shows ' + items.find(item => item.id === id).title + '.' }
+      const tiles = metricTiles({ label: 'Metrics', items, selected: 'requests', onSelect(id) { tiles.update({ selected: id }); show(id) } })
+      show('requests')
+      root.append(tiles, said)
+    },
+    react: `import { useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/metric-tiles.css'
+import { MetricTiles } from '@remixxx/ui/react-status'
+
+export default function Metrics() {
+  const [metric, setMetric] = useState('requests')
+  return <div className="rx2">
+    <MetricTiles label="Metrics" selected={metric} onSelect={setMetric} items={[
+      { id: 'requests', title: 'Requests', value: '4', note: 'Engine · retained log' },
+      { id: 'latency', title: 'Latency', value: '0.04 s', note: '95th percentile', tint: 'orange' },
+    ]} />
   </div>
 }`,
   },

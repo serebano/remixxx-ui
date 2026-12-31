@@ -1,4 +1,4 @@
-/* Remixxx UI 2.87.0 • build 167. Load the reviewed base before component roles. */
+/* Remixxx UI 2.88.0 • build 168. Load the reviewed base before component roles. */
 @import "./base.css" layer(remixxx-base);
 
 .rx2 {
@@ -234,7 +234,7 @@
  --rx-warn:light-dark(#7a5600,#f6ba23);--rx-danger:light-dark(#b42f29,#ff807b);
  --rx-dim:light-dark(#6b6b6b,#909090);--rx-nav:light-dark(#353535,#d4d4d4);--rx-rule:light-dark(#e7e7e7,#2b2b2b);
  --rx-green:light-dark(#137a52,#36cb72);--rx-warning:light-dark(#c58a00,#f6ba23);--rx-share-stop:light-dark(#c74545,#fa605c);
- --rx-ram:light-dark(#1766c8,#549fff);--rx-cpu:light-dark(#7749c8,#b08bff);--rx-gpu:light-dark(#007f78,#38c8be);
+ --rx-ram:light-dark(#1766c8,#549fff);--rx-cpu:light-dark(#7749c8,#b08bff);--rx-gpu:light-dark(#007f78,#38c8be);--rx-orange:light-dark(#ff9500,#ff9f0a);
  --rx-tint:color-mix(in srgb,var(--rx-link) 12%,var(--rx-bg));
  --ui-ring:light-dark(var(--rx-link),#3983f7);
 }

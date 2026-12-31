@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.87.0",
-  "build": 167,
+  "version": "2.88.0",
+  "build": 168,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -97,6 +97,8 @@
     "./search-button.css": "./search-button.css",
     "./machine-footer": { "types": "./machine-footer.d.ts", "default": "./machine-footer.js" },
     "./machine-footer.css": "./machine-footer.css",
+    "./metric-tiles": { "types": "./metric-tiles.d.ts", "default": "./metric-tiles.js" },
+    "./metric-tiles.css": "./metric-tiles.css",
     "./code-check": { "types": "./code-check.d.ts", "default": "./code-check.js" },
     "./code-check.css": "./code-check.css",
     "./slider": { "types": "./slider.d.ts", "default": "./slider.js" },

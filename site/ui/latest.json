@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.87.0",
-  "build": 167,
+  "version": "2.88.0",
+  "build": 168,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.87.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.88.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "new",
       "page": "monitoring",
-      "component": "Machine footer",
-      "summary": "This Mac at the foot of a sidebar: a row with its state and name that opens its meters, and a slider in green, yellow and red for how much of the Mac is shared. Nothing is saved until the release."
+      "component": "Metric tiles",
+      "summary": "A few figures of a page as tiles, one of them chosen for the graph under them. Each tile is a button with a coloured dot, its name, the figure and a quiet note."
     }
   ]
 }
