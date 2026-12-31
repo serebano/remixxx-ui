@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.99.0",
-  "build": 179,
+  "version": "2.100.0",
+  "build": 180,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -107,6 +107,8 @@
     "./notice-strip.css": "./notice-strip.css",
     "./welcome": { "types": "./welcome.d.ts", "default": "./welcome.js" },
     "./welcome.css": "./welcome.css",
+    "./action-card": { "types": "./action-card.d.ts", "default": "./action-card.js" },
+    "./action-card.css": "./action-card.css",
     "./code-check": { "types": "./code-check.d.ts", "default": "./code-check.js" },
     "./code-check.css": "./code-check.css",
     "./slider": { "types": "./slider.d.ts", "default": "./slider.js" },

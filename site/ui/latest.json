@@ -1,28 +1,22 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.99.0",
-  "build": 179,
+  "version": "2.100.0",
+  "build": 180,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.99.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.100.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "updated",
-      "page": "code",
-      "component": "Diff",
-      "summary": "A diff can show whole files: every unchanged line is loaded at once with the changes marked, and a switch in the header of a file turns it on and off."
-    },
-    {
-      "kind": "updated",
-      "page": "runs",
-      "component": "Empty state",
-      "summary": "A button under the words of an empty state keeps its height in a tall place."
+      "kind": "new",
+      "page": "menus",
+      "component": "Action card",
+      "summary": "A small card tied to the button that opened it: a title, a message, then rows to press with their signs, or the steps of what runs with a bar, the time and Stop. A press outside and Escape close it, and the focus goes back to the button."
     },
     {
       "kind": "updated",
       "page": "panels",
       "component": "Dialog",
-      "summary": "A press outside a plain dialog closes it, as Escape does. data-keep leaves closing to its buttons."
+      "summary": "A plain dialog closes on a press outside it only when the press also began there, so a drag that selects text and ends outside loses nothing."
     }
   ]
 }

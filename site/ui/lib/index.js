@@ -442,10 +442,14 @@ export function dialog(title, ...children) {
   const close = iconButton('Close', 'close', () => el.close())
   const el = label(make('dialog', 'r-dialog', make('div', 'r-dialog-head', title, close), ...children), title)
   // A press outside the dialog, on what lies behind it, closes it, as Escape does. data-keep on the dialog leaves that to its buttons.
+  // The press must also begin there: a drag that selects text inside and ends outside is no wish to close, and would lose what was typed.
+  const beyond = event => { const box = el.getBoundingClientRect(); return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom }
+  let began = false
+  el.addEventListener('pointerdown', event => { began = event.target === el && beyond(event) })
   el.addEventListener('click', event => {
-    if (event.target !== el || el.hasAttribute('data-keep')) return
-    const box = el.getBoundingClientRect()
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) el.close()
+    const from = began
+    began = false
+    if (from && event.target === el && !el.hasAttribute('data-keep') && beyond(event)) el.close()
   })
   return part(hosted(el), 'Dialog')
 }

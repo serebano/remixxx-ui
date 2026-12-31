@@ -34,10 +34,10 @@ With Node.js and npm, run this at the root of a checkout. It creates the archive
 npm pack ./site/ui/lib
 ```
 
-Move the resulting `.tgz` into your project's root. For version 2.99.0, run the following command there. Use the filename printed by `npm pack` for other versions.
+Move the resulting `.tgz` into your project's root. For version 2.100.0, run the following command there. Use the filename printed by `npm pack` for other versions.
 
 ```sh
-npm install ./remixxx-ui-2.99.0.tgz
+npm install ./remixxx-ui-2.100.0.tgz
 ```
 
 With a bundler, import the CSS once and mount a control inside an `rx2` container. This JavaScript expects a `<main>` element on the page.

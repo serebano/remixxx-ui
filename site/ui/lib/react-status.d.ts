@@ -14,6 +14,7 @@ import type { InsightCardOptions } from './insight-card.js'
 import type { RouteFlowOptions } from './route-flow.js'
 import type { NoticeStripOptions } from './notice-strip.js'
 import type { CheckListOptions, ChoiceCardsOptions, WelcomeActionsOptions, WelcomeLayoutOptions } from './welcome.js'
+import type { ActionCardOptions } from './action-card.js'
 import type { FactListOptions } from './fact-list.js'
 import type { ListFootOptions } from './list-foot.js'
 import type { LogBlockHandle, LogBlockOptions } from './log-block.js'
@@ -46,6 +47,7 @@ export type InsightCardProps = Props<InsightCardOptions<ReactNode>>
 export type RouteFlowProps = Props<RouteFlowOptions>
 export type NoticeStripProps = Props<NoticeStripOptions>
 export type WelcomeLayoutProps = Props<WelcomeLayoutOptions<ReactNode>>
+export type ActionCardProps = Props<ActionCardOptions>
 export type CodeCheckProps = Props<CodeCheckOptions<ReactNode>>
 
 export declare function StatusBlock(props: StatusBlockProps): JSX.Element
@@ -57,6 +59,7 @@ export declare function Spinner(props: SpinnerProps): JSX.Element
 export declare function FactList(props: FactListProps): JSX.Element
 export declare function ListFoot(props: ListFootProps): JSX.Element
 export declare function CodeCheck(props: CodeCheckProps): JSX.Element
+export declare function ActionCard(props: ActionCardProps): JSX.Element
 export declare function WelcomeLayout(props: WelcomeLayoutProps): JSX.Element
 export type CheckListProps = Props<CheckListOptions<ReactNode>, HTMLUListElement>
 export type ChoiceCardsProps = Props<ChoiceCardsOptions>
