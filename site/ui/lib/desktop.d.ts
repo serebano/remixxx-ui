@@ -89,7 +89,14 @@ export function logBox(label: string, lines: readonly string[]): HTMLDivElement
 export function jobCard(name: string, options: {status: string, tone?: Tone, progress?: number, hint?: string, action?: Node}): HTMLDivElement
 export function reviewCard<const T>(name: string, summary: string, actions: readonly (Choice<T> & Pick<ButtonOptions,'tone' | 'disabled'>)[], onSelect: ChangeHandler<T>): HTMLDivElement
 export function settingsCard(name: string, ...rows: Child[]): HTMLElement
-export interface NumericOptions { value: number, min: number, max: number, step?: number, onChange?: ChangeHandler<number> }
+export interface NumericOptions {
+  value: number, min: number, max: number, step?: number, onChange?: ChangeHandler<number>
+  /**
+   * The unit of the value: 's', '%'. A number field shows it after the number in the same box and adds it to its name
+   * ('Timeout, s'). A range shows it in its readout and says it as its value: '100%', '25 s'.
+   */
+  unit?: string
+}
 export interface NumberOptions extends NumericOptions {
   /**
    * The value has a fraction. The field shows it with the decimal sign of the app (the language of labels.d.ts),
@@ -99,6 +106,8 @@ export interface NumberOptions extends NumericOptions {
    */
   decimal?: boolean
 }
+/** With `unit` the element is the box of the field and its unit, and `input` on it is the field. */
+export function numberField(label: string, options: NumberOptions & { unit: string }): HTMLSpanElement & { input: HTMLInputElement }
 export function numberField(label: string, options: NumberOptions): HTMLInputElement
 /** `readout: false`: without the number after it. */
 export function rangeField(label: string, options: NumericOptions & { readout?: boolean }): HTMLDivElement

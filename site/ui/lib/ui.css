@@ -549,6 +549,9 @@ html[data-rx-shell="true"][data-rx-docked]::after {
 .rx2 .r-nav-section[data-collapsed] > h3 > button > .r-nav-count { display: inline; margin-inline-start: 6px }
 .rx2 .r-nav-section[data-collapsed] > h3 { margin-bottom: 4px }
 .rx2 .r-nav-section[data-collapsed] > h3 > button > svg { display: inline; margin-inline-start: 4px; vertical-align: -2px; color: var(--ui-mark) }
+/* On request the open section has it too, turned down. */
+.rx2 .r-nav-section[data-chevron=always]:not([data-collapsed]) > h3 > button > svg { display: inline; margin-inline-start: 4px; vertical-align: -2px; color: var(--ui-mark); rotate: 90deg }
+[dir=rtl] .rx2 .r-nav-section[data-chevron=always]:not([data-collapsed]) > h3 > button > svg, .rx2[dir=rtl] .r-nav-section[data-chevron=always]:not([data-collapsed]) > h3 > button > svg { rotate: -90deg }
 /* The mark sits after the title button, its centre 18 px before the end of the row the titles share. */
 .rx2 .r-nav-section[data-collapsed] > h3:has(> .r-dot) { display: flex; align-items: center; gap: 18px }
 .rx2 .r-nav-section[data-collapsed] > h3 > .r-dot { display: block; flex: none }

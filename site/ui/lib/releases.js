@@ -1,5 +1,36 @@
 export const releases = [
   {
+    "version": "2.91.0",
+    "build": 171,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "settings",
+        "component": "Number and range fields",
+        "summary": "A number field can show its unit after the number in the same box, and a range can show it in its readout, as 25 s and 100%."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Segments",
+        "summary": "In React a segment can show its icon alone and keep its name and tooltip."
+      },
+      {
+        "kind": "updated",
+        "page": "settings",
+        "component": "Setting row",
+        "summary": "In React the action of a stacked row stands on the line of its title, at the far end."
+      },
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "Navigation section",
+        "summary": "A section can show its chevron while open, pointing down."
+      }
+    ]
+  },
+  {
     "version": "2.90.0",
     "build": 170,
     "date": "2026-12-31",

@@ -290,6 +290,8 @@ export interface NavSectionOptions {
   collapsible?: boolean
   /** Start folded. */
   collapsed?: boolean
+  /** 'always': the open section has a chevron after its title too, pointing down. @default 'folded', a chevron on the folded section only */
+  chevron?: 'folded' | 'always'
   /** The name of a mark shown at the end of the title while the section is folded, such as "Unread". */
   unread?: string
   /** A number after the title while the section is folded. true counts the rows given. */

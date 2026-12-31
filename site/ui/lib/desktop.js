@@ -429,18 +429,22 @@ export function settingsCard(name, ...rows) {
   return part('SettingsCard', card)
 }
 
-function numeric(label, type, { value, min, max, step = 1, onChange, readout = true }) {
+function numeric(label, type, { value, min, max, step = 1, onChange, readout = true, unit = '' }) {
   if (![min, max, step, value].every(Number.isFinite) || min > max || value < min || value > max || step <= 0) {
     throw new RangeError('Expected finite values within bounds and a positive step')
   }
   const input = named(element('input', type === 'range' ? 'rd-range' : 'r-field rd-number'), label)
   Object.assign(input, { type, min, max, step, value, required: type === 'number' })
-  const current = element('span', 'rd-readout', input.value)
+  // The unit of a range joins the number it shows: '100%'. A unit of letters stands apart: '25 s'.
+  const shown = () => input.value + (type === 'range' && unit ? (/^\p{L}/u.test(unit) ? ' ' : '') + unit : '')
+  const current = element('span', 'rd-readout', shown())
+  if (type === 'range' && unit) input.setAttribute('aria-valuetext', shown())
   let previous = input.valueAsNumber
   input.oninput = () => {
     if (!input.validity.valid || !Number.isFinite(input.valueAsNumber)) return
     previous = input.valueAsNumber
-    current.textContent = input.value
+    current.textContent = shown()
+    if (type === 'range' && unit) input.setAttribute('aria-valuetext', shown())
     onChange?.(previous)
   }
   input.onblur = () => { if (!input.validity.valid) input.value = previous }
@@ -484,8 +488,16 @@ function decimal(label, input, { value, min, max, step = 1, onChange }) {
   return input
 }
 export function numberField(label, options) {
-  const input = numeric(label, 'number', options)
-  return part('NumberField', options.decimal ? decimal(label, input, options) : input)
+  const input = numeric(label, 'number', options), field = options.decimal ? decimal(label, input, options) : input
+  if (!options.unit) return part('NumberField', field)
+  // With a unit the field and its unit share one box, and the unit is part of what the field is called.
+  const unit = element('span', 'rd-unit', options.unit)
+  unit.setAttribute('aria-hidden', 'true')
+  named(field, label + ', ' + options.unit)
+  const box = element('span', 'rd-number-unit', field, unit)
+  box.input = field
+  box.addEventListener('click', event => { if (event.target === box || event.target === unit) field.focus() })
+  return part('NumberField', box)
 }
 export function rangeField(label, options) { return part('RangeField', numeric(label, 'range', options)) }
 
