@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.93.0",
+    "build": 173,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "guide",
+        "component": "Pictures of the pages",
+        "summary": "A picture of each of the 24 pages of the explorer, taken from the published 2.92.0 in the dark theme, with a record of their digests in captures.json."
+      }
+    ]
+  },
+  {
     "version": "2.92.0",
     "build": 172,
     "date": "2026-12-31",

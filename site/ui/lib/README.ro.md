@@ -9,7 +9,7 @@ Biblioteca folosește elemente DOM native, module ES, declarații TypeScript și
 Rulează `npm pack ./site/ui/lib` în rădăcina depozitului sau descarcă arhiva corespunzătoare din exploratorul de componente. Instalează în proiectul tău fișierul rezultat.
 
 ```sh
-npm install ./remixxx-ui-2.92.0.tgz
+npm install ./remixxx-ui-2.93.0.tgz
 ```
 
 Importă foaia de stil o singură dată. Pune fiecare ecran într-un element cu clasa `rx2`. Apoi importă după nume ceea ce folosești.
