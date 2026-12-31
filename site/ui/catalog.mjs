@@ -101,6 +101,7 @@ export const parts = [
   ['machine-footer', 'Machine footer', 'monitoring', 'Use machineFooter at the foot of a sidebar for the Mac the app runs on: its state, its meters and how much of it is shared. meterBar and slider are the bare parts.', '2.87.0'],
   ['metric-tiles', 'Metric tiles', 'monitoring', 'Use metricTiles for the few figures of a page when one of them is chosen and a graph under them shows it. statTile is a figure that is only read.', '2.88.0'],
   ['insight-card', 'Insight card', 'feedback', 'Use insightCard for the one finding of a page that deserves a picture and a single button. callout and notice are for a message inside the flow of a page.', '2.89.0'],
+  ['route-flow', 'Route flow', 'monitoring', 'Use routeFlow to show where the work of one source goes, with a row that opens each route. funnel compares steps in order, barList compares shares.', '2.90.0'],
   ['fact-list', 'Fact list', 'runs', 'Use factList for rows of a label, a value and a small action. dataTable is for several values in a row.'],
   ['column-list', 'Column list', 'collections', 'Use columnList for things with several values each whose rows open, fold, hold buttons or can be chosen, and virtualColumnList for thousands of them. dataTable below shows and sorts plain values.', '2.16.0'],
   ['search-picker', 'Search picker', 'navigation', 'Use searchPicker inside a pop-up to choose among more things than a list can hold: it filters as you type and keeps commands under the rows. select and workspacePicker are for a short, fixed list.', '2.15.0'],

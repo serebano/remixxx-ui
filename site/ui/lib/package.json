@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.89.0",
-  "build": 169,
+  "version": "2.90.0",
+  "build": 170,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -101,6 +101,8 @@
     "./metric-tiles.css": "./metric-tiles.css",
     "./insight-card": { "types": "./insight-card.d.ts", "default": "./insight-card.js" },
     "./insight-card.css": "./insight-card.css",
+    "./route-flow": { "types": "./route-flow.d.ts", "default": "./route-flow.js" },
+    "./route-flow.css": "./route-flow.css",
     "./code-check": { "types": "./code-check.d.ts", "default": "./code-check.js" },
     "./code-check.css": "./code-check.css",
     "./slider": { "types": "./slider.d.ts", "default": "./slider.js" },

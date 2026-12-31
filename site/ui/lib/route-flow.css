@@ -1,0 +1,27 @@
+/* Route flow: the source box of 150, curves of 100 and the rows, each 54 high and 12 apart. It keeps a width of 605
+   and scrolls sideways where its place is narrower. */
+.ui-routes { inline-size: 100%; min-inline-size: 0; overflow-x: auto; color: var(--rx-text); font: 400 14px/18px var(--ui-font); font-variant-numeric: tabular-nums }
+.ui-routes-flow { display: flex; align-items: center; box-sizing: border-box; min-inline-size: 605px }
+.ui-routes-source { display: grid; gap: 6px; flex: none; box-sizing: border-box; inline-size: 150px; padding: 14px; border-radius: 14px; background: var(--rx-selected) }
+.ui-routes-source-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-weight: 510 }
+.ui-routes-source-detail, .ui-route-detail { color: var(--rx-muted); font: 400 10px/13px var(--ui-font) }
+.ui-routes-lines { flex: none; display: block; overflow: visible }
+.ui-routes-lines path { fill: none; stroke: currentColor }
+.ui-routes-band { stroke-opacity: .2 }
+.ui-routes-dash { stroke-width: 2; stroke-dasharray: 3 11 }
+/* The dashes run along the curve, one pattern in a second. They rest for a reader who asks for less motion and where the host says the page is not in front. */
+@media (prefers-reduced-motion: no-preference) {
+  .ui-routes:not([data-still]) .ui-routes-dash { animation: ui-routes-run 1s linear infinite }
+}
+@keyframes ui-routes-run { to { stroke-dashoffset: -14 } }
+.ui-routes-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; flex: 1 1 0; min-inline-size: 0 }
+.ui-route { all: unset; box-sizing: border-box; display: flex; align-items: center; min-inline-size: 0; block-size: 54px; color: inherit; font: inherit; cursor: default }
+.ui-route:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px; border-radius: 11px }
+.ui-route-main { display: flex; align-items: center; gap: 8px; flex: 1 1 0; box-sizing: border-box; min-inline-size: 0; block-size: 54px; padding-inline: 12px; border-radius: 11px; background: var(--rx-side); box-shadow: inset 0 0 0 1px var(--ui-route-tint) }
+.ui-route-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; flex: 1 1 0; min-inline-size: 0 }
+.ui-route-title, .ui-route-detail, .ui-route-value-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ui-route-amount { flex: none }
+.ui-route-joint { flex: none; inline-size: 48px; block-size: 10px; background: color-mix(in srgb, var(--ui-route-tint) 24%, transparent) }
+.ui-route-value { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none; box-sizing: border-box; inline-size: 148px; block-size: 54px; padding-inline: 12px; border-radius: 11px; background: var(--rx-field) }
+.ui-route-value > svg { flex: none; color: var(--rx-muted) }
+.ui-route-value-text { min-inline-size: 0 }

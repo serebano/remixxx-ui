@@ -38,6 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { routeFlow } from './lib/route-flow.js'
 import { insightCard } from './lib/insight-card.js'
 import { metricTiles } from './lib/metric-tiles.js'
 import { commandLine } from './lib/command-line.js'
@@ -2706,6 +2707,33 @@ export default function Insight() {
   return <div className="rx2">
     <InsightCard label="Routing insight" kicker="Routing insight · 24h" headline="Settings · 4 calls" caption="0 remote responses · 0 unpriced"
       action={{ label: 'Compare routes →', name: 'Compare routes', onPress: () => console.log('compare') }} />
+  </div>
+}`,
+  },
+
+  'route-flow': {
+    uses: { '@remixxx/ui/route-flow': ['routeFlow'] },
+    css: ['route-flow.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Select a task to inspect.'
+      const routes = [
+        { id: 'settings', title: 'settings', detail: 'Engine', amount: '4 calls', weight: 4, value: '0.03 s median' },
+        { id: 'titles', title: 'titles', detail: 'Local model', amount: '2 calls', weight: 2, value: '1.20 s median' },
+        { id: 'chat', title: 'chat', detail: 'Remote API', amount: '1 call', weight: 1, value: '0.80 s median' },
+      ]
+      root.append(routeFlow({ label: 'Task routing', source: { title: 'Model', detail: '3 routes' }, routes, onSelect(id) { said.textContent = 'The host opens ' + id + '.' } }), said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/route-flow.css'
+import { RouteFlow } from '@remixxx/ui/react-status'
+
+export default function Routing() {
+  return <div className="rx2">
+    <RouteFlow label="Task routing" source={{ title: 'Model', detail: '1 routes' }} onSelect={id => console.log(id)} routes={[
+      { id: 'settings', title: 'settings', detail: 'Engine', amount: '4 calls', weight: 4, value: '0.03 s median' },
+    ]} />
   </div>
 }`,
   },

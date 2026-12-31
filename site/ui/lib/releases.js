@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.90.0",
+    "build": 170,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Route flow",
+        "summary": "Where the work of one source goes: a source box, a curve to each route as wide as its share, and a row per route with its amount and what comes out. The dashes rest under reduced motion."
+      }
+    ]
+  },
+  {
     "version": "2.89.0",
     "build": 169,
     "date": "2026-12-31",

@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.89.0",
-  "build": 169,
+  "version": "2.90.0",
+  "build": 170,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.89.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.90.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "new",
-      "page": "feedback",
-      "component": "Insight card",
-      "summary": "One finding of a page on a dark picture card: a cyan line, the headline, a line of detail and a single white button. Navy in the light and the dark theme."
+      "page": "monitoring",
+      "component": "Route flow",
+      "summary": "Where the work of one source goes: a source box, a curve to each route as wide as its share, and a row per route with its amount and what comes out. The dashes rest under reduced motion."
     }
   ]
 }
