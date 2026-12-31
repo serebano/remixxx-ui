@@ -373,8 +373,15 @@ export function avatarButton(label, initials, onPress) {
 
 export function activityList(label, entries) {
   const list = named(element('ol', 'rd-activity'), label)
-  for (const { title: text, detail: note, time, glyph = 'clock' } of entries) {
-    list.append(element('li', '', icon(glyph), stack(title(text), note && detail(note)), time && detail(time)))
+  for (const { title: text, detail: note, time, glyph = 'clock', actions } of entries) {
+    const row = element('li', '', icon(glyph), stack(title(text), note && detail(note)), time && detail(time))
+    // Buttons of the entry stand at the end of its row. A row without them is as it was.
+    if (actions?.length) {
+      list.dataset.actions = row.dataset.actions = ''
+      row.append(element('span', 'rd-activity-actions', ...actions.map(a => button(a.label, {
+        size: 'small', tone: a.danger ? 'danger' : 'outline', disabled: a.disabled === true, label: a.name, onPress: a.onPress }))))
+    }
+    list.append(row)
   }
   return part('ActivityList', list)
 }

@@ -15,7 +15,7 @@
 /* A query container has no width of its own, so a flex row, a centred column or a centred grid would leave it at nothing.
    These parts take the width there is, less their margins. A width from the host always wins: the rule weighs nothing. */
 :where(.ui-wizard), :where(.ui-columns), :where(.ui-facts), :where(.ui-log-list), :where(.ui-items), :where(.ui-page), :where(.ui-dir-page), :where(.ui-desk),
-:where(.ui-preview), :where(.pf-main), :where(.rd-data.r-panel), :where(.r-window[data-window-controls]) { inline-size: -webkit-fill-available }
+:where(.ui-preview), :where(.pf-main), :where(.rd-data.r-panel), :where(.r-window[data-window-controls]), :where(.rd-activity[data-actions]) { inline-size: -webkit-fill-available }
 .rx2 :where(button), .rx2 :where(select), .rx2 :where(input), .rx2 :where(textarea), .rx2 :where(summary), .rx2 :where(a) {
   font: inherit;
   color: inherit;

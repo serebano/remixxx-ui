@@ -60,7 +60,30 @@ export function breadcrumbs<const T>(label: string, items: readonly (Choice<T> &
 export function workspacePicker<const T extends string>(label: string, items: readonly Choice<T>[], selected: T, onChange?: ChangeHandler<T>): HTMLLabelElement
 export function keycap(text: string): HTMLElement
 export function avatarButton(label: string, initials: string, onPress?: PressHandler): HTMLButtonElement
-export function activityList(label: string, entries: readonly {title: string, detail?: string, time?: string, glyph?: IconName}[]): HTMLOListElement
+export interface ActivityAction {
+  label: string
+  /** Accessible name where the label alone does not say what it acts on: 'Retire the enrollment of Studio Mac' for 'Retire enrollment…'. */
+  name?: string
+  /** Red, for an action that removes or revokes. The host confirms it. @default false */
+  danger?: boolean
+  /** Stays in the Tab order of the browser's disabled buttons: it cannot be pressed or focused. @default false */
+  disabled?: boolean
+  onPress?: PressHandler
+}
+export interface ActivityEntry {
+  title: string
+  detail?: string
+  time?: string
+  /** @default 'clock' */
+  glyph?: IconName
+  /** Small buttons at the end of the row, each a Tab stop, in this order. In a list narrower than 420 px they stand under the text. */
+  actions?: readonly ActivityAction[]
+}
+/**
+ * Events in order, as an ordered list: a sign, a title with an optional detail, and a time. An entry with
+ * `actions` has its buttons at the end of its row. Entries without them are drawn as in a list with none.
+ */
+export function activityList(label: string, entries: readonly ActivityEntry[]): HTMLOListElement
 export function logViewport(label: string): HTMLPreElement
 export function logBox(label: string, lines: readonly string[]): HTMLDivElement
 export function jobCard(name: string, options: {status: string, tone?: Tone, progress?: number, hint?: string, action?: Node}): HTMLDivElement

@@ -133,6 +133,14 @@
 .rx2 .rd-activity li + li { border-top: 1px solid var(--ui-stroke) }
 .rx2 .rd-activity .rd-stack { gap: 3px }
 .rx2 .rd-activity svg { color: var(--ui-subtle) }
+/* Buttons of an entry: a fourth column at the end of the row. They do not make a row of one line higher, and stand under the text where it is narrow. */
+.rx2 .rd-activity[data-actions] { container-type: inline-size }
+.rx2 .rd-activity li[data-actions] { grid-template-columns: 16px minmax(0,1fr) auto auto }
+.rx2 .rd-activity-actions { grid-column: 4; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-block: -2px }
+.rx2 .rd-activity-actions svg { color: inherit }
+@container (width < 420px) {
+  .rx2 .rd-activity-actions { grid-column: 2 / -1; justify-content: flex-start; margin-block: 0 }
+}
 .rx2 .rd-log { margin: 0; border-radius: 10px; background: var(--rx-field); padding: 12px; font: var(--ui-mono); white-space: pre-wrap; overflow: auto; max-height: 260px; min-height: 72px }
 .rx2 .rd-card { padding: var(--ui-pad); gap: 12px; background: var(--rx-side); border-radius: var(--rx-radius) }
 .rx2 .rd-card > button { justify-self: start }

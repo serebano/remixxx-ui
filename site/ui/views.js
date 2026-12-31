@@ -521,6 +521,8 @@ export function gallery(ctx, page) {
       const selection = note('0 selected')
       const loadMark = () => Object.assign(new Image(128, 128), { src: './aperture.svg' })
       selection.setAttribute('role', 'status')
+      const access = note('Nothing was pressed.')
+      access.setAttribute('role', 'status')
       const job = div('rd-demo-job')
       const update = running => job.replaceChildren(ui.jobCard('Index project files', {
         status: running ? 'Running' : 'Paused', progress: 68, tone: running ? 'active' : 'warning',
@@ -536,6 +538,13 @@ export function gallery(ctx, page) {
           { title: 'Index started', detail: '50 files found', time: '09:13', glyph: 'activity' },
           { title: 'Review requested', detail: 'One file changed', time: '09:14', glyph: 'inbox' }
         ])),
+        group('Access history', ui.activityList('Access history', [
+          { title: 'Studio enrolled', detail: 'Sample Mac', time: '12 May', glyph: 'monitor', actions: [
+            { label: 'Retire…', name: 'Retire the enrollment of Sample Mac', danger: true, onPress: () => { access.textContent = 'Retire was pressed. Nothing was changed.' } }] },
+          { title: 'Website joined', detail: 'example.com', time: '14 May', glyph: 'globe', actions: [
+            { label: 'Revoke…', name: 'Revoke the login of example.com', danger: true, disabled: true }] },
+          { title: 'Hub created', time: '10 May' }
+        ]), access),
         group('Review queue', ui.reviewList('Proposed changes', [
           { label: 'README.md', value: 'readme', detail: 'Setup instructions', status: 'Ready', tone: 'success' },
           { label: 'palette.py', value: 'palette', detail: 'New colors', status: 'Draft' }
