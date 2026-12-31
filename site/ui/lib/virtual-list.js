@@ -173,6 +173,15 @@ function make(self) {
 
   function onScroll(event) {
     const y = el.scrollTop
+    // A private reader of this list can distinguish a drag of the scrollbar from our own writes.
+    // Compare physical pixels before translating a tall list. A shorter document or a taller
+    // viewport can clamp the old position to the new end without input from the reader.
+    let manual = false
+    if (self.onManualScroll && y !== put - s.shift) {
+      const end = Math.max(0, el.scrollHeight - el.clientHeight)
+      const clamp = value => Math.min(end, Math.max(0, value))
+      manual = Math.abs(clamp(y) - clamp(put - s.shift)) > .01
+    }
     let top = y, draw = false
     if (tall()) {
       const far = s.total - s.view, room = cap - s.view, by = y - s.top + s.shift
@@ -188,12 +197,13 @@ function make(self) {
         draw = true
       }
     }
-    if (Math.abs(top - s.top) > 1) goal = null
+    if (manual || Math.abs(top - s.top) > 1) goal = null
     // The height the list has now may not be reported yet. A list that follows its end leaves it only when it is moved
     // up from where it was put, not when it became lower or got rows.
     atEnd = top + Math.max(s.view, el.clientHeight - s.head) >= s.total - 1 || (atEnd && self.props.followEnd && top >= Math.min(s.top, put) - 1)
     s.top = put = top
     if (place() || write || draw) self.render()
+    if (manual) self.onManualScroll()
   }
   function onResize(entries) {
     const p = self.props, cover = H && p.lead?.(indexAt(s.top)), anchor = H ? indexAt(cover ? s.top + cover + p.rowHeight / 2 : s.top) : 0

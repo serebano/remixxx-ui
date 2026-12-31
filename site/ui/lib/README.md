@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.76.1 · build 154 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.81.0 · build 161 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.76.1.tgz
+npm install ./remixxx-ui-2.81.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -61,19 +61,20 @@ Entries with code:
 | `@remixxx/ui` | The DOM factories for buttons, fields, menus, the window, the sidebar, the composer, settings, tables, monitoring and icons. |
 | `@remixxx/ui/components` | 53 more DOM controls: inputs, surfaces, blocks, charts and agent components. |
 | `@remixxx/ui/react` | React components for controls, tables, charts, navigation and feedback. |
+| `@remixxx/ui/timeline` | `timeline` compares time ranges and point events. The React entry exports `Timeline`. |
 | `@remixxx/ui/react-controls` | The older name of the React entry. It exports the same components. |
 | `@remixxx/ui/virtual-list` | `virtualList`: a list that builds only the rows in view, with keyboard rows and selection. |
 | `@remixxx/ui/wizard` | `wizard`: steps with progress, an error with a retry, and steps that can be skipped. |
 | `@remixxx/ui/nav` | `navEmpty` and `navMore`: the text of an empty list in the sidebar, and its Show more row. |
-| `@remixxx/ui/pane-group` | `paneGroup`: panes that resize and fold away, from a layout the host saves. |
+| `@remixxx/ui/pane-group` | `paneGroup`: panes that resize and fold away, from a layout the host saves. `paneReflow` projects a saved layout at the current width. |
 | `@remixxx/ui/tab-strip` | `tabStrip`: tabs that can be closed, moved and dropped on another pane. Tabs that do not fit go into a menu. A tab can show that it works, failed, asks or has something unread, also in that menu, and a right click or Shift+F10 can open a menu of yours for it. |
 | `@remixxx/ui/thread` | `thread`: a conversation that streams, with Markdown, code, commands, tool calls, diffs, changed files and pictures. It folds finished work, asks for older messages and keeps its place while they arrive. With `look: 'messages'` it is a conversation between people: bubbles on both sides that fit their text, the time between them (`separator`), the buttons of a message beside its bubble, and a `head` that stays over the messages. |
 | `@remixxx/ui/markdown` | `parse`, `render` and `linkKind`: the Markdown of the thread. HTML in the text stays text. |
 | `@remixxx/ui/diff-lines` | `diffRows` and `diffLine`: the rows of a unified diff. |
 | `@remixxx/ui/tree` | `tree`: files in folders. It loads a branch when it is opened, marks changed files and keeps the open folders in view. |
-| `@remixxx/ui/diff` | `diff`: changed files in one list, in one column or side by side. Files fold, and their lines load when they come into view. Unchanged lines between the changes load on a press, a file can start folded with the reason, and the header of a file goes from change to change. |
+| `@remixxx/ui/diff` | `diff`: changed files in one list, in one column or side by side. Files fold, and their lines load when they come into view. Unchanged lines between the changes load on a press, a file can start folded with the reason, and the header of a file goes from change to change. Use `revealLine` on the element or React ref to follow a loaded line. |
 | `@remixxx/ui/code-editor` | `codeEditor`: a text file with line numbers, to edit, with the undo, selection and input methods of the system. Colours come from the host. |
-| `@remixxx/ui/code-view` | `codeView`: a text file with line numbers, to read and copy. The host's `highlight` colours it, as in the editor and the diff. |
+| `@remixxx/ui/code-view` | `codeView`: a text file with line numbers, to read and copy. The host's `highlight` colours it. Use `revealLine` to show a line and `onManualScroll` to pause following. |
 | `@remixxx/ui/terminal` | `terminal`: the surface of a process, with colors, full-screen programs, a bounded number of kept lines and a written way out for the keyboard. The host runs the process. |
 | `@remixxx/ui/resource-card` | `resourceCard`: one result to open, such as a file, a site or a page of the browser, with buttons at its end. |
 | `@remixxx/ui/markdown-view` | `markdownView`: a Markdown file as a page to read, with a button that copies its source. `look: 'chat'` sets it like an answer in a chat. |
@@ -107,6 +108,7 @@ Entries with code:
 | `@remixxx/ui/slider` | `slider`: one number on a track, as a native range input, with its value in words after it. `look: 'steps'` is the wide track with a dot per step, for a few levels. |
 | `@remixxx/ui/range-slider` | `rangeSlider`: a lowest and a highest number on one track. Each thumb has its name, its keys and its value in a form. |
 | `@remixxx/ui/avatar` | `avatar`: a picture, an `icon`, or initials on a disc whose colour comes from a key, in any size. The `avatar(initials, size, fill)` of `@remixxx/ui` stays. |
+| `@remixxx/ui/brand-mark` | `brandMark` fits a logo inside a 42 px square. Pass `src` and a `fallback` icon. Use `label` when the mark stands alone. |
 | `@remixxx/ui/file-drop` | `fileDrop`: a place that takes files by a drop, a paste or its button and hands them to the host. It never shows what it received and says in words why a file is refused. The `fileDrop` of `@remixxx/ui/components` lists the chosen files. |
 | `@remixxx/ui/step-list` | `stepList`: steps with a mark, a color and a spoken word for their state. |
 | `@remixxx/ui/action-bar` | `actionBar`: the buttons at the lower edge of a page, with the reason why the main one is locked. |
@@ -117,7 +119,7 @@ Entries with code:
 | `@remixxx/ui/settings` | `settingsPage`, `settingsHeader`, `settingsSection`, `settingsRow`, `settingsText`, `settingsTable`, `settingsSplit`, `settingsIntro`, `settingsUsage`, `settingsGroup` and `settingsOutput`: a page of settings with slots for buttons, tabs, a bar that stays in view, icons and warnings, a framed table, rows beside a picture, a text with its button beside a picture, a bar that shows what takes how much or how much of a limit is left, rows that open under a heading and the answer of a command. `settingsRow` takes `controlBelow` for a second control under the first, each with a spoken name, `result` for what a check gave, `state` for a dot before the description with a word for screen readers, and `wide` for a long description. `settingsSection` takes `rows: 'apart'` for rows without rules and `small` for a heading that belongs to the part above, `settingsUsage` takes `details` for a list of amounts that opens. `settingsText` with `tone: 'loading'` stands in a section while its rows are fetched. |
 | `@remixxx/ui/directory` | `directoryPage`, `directoryHead`, `directorySection`, `directoryList` and `directoryPrompts`: a page of things to browse and open, such as plugins or templates, and the page of one entry. |
 | `@remixxx/ui/labels` | `setLabels`, `labels`, `setLocale` and `locale`: the built-in words of the library and its language tag. |
-| `@remixxx/ui/react-shell` | The React forms `VirtualList`, `ColumnList`, `VirtualColumnList`, `Wizard`, `PaneGroup`, `TabStrip`, `Menu`, `Thread`, `Tree`, `Diff`, `CodeView`, `CodeEditor`, `Terminal`, `MarkdownView`, `ResourceCard`, `NavEmpty`, `NavMore`, `ProgressButton`, `DuoIcon`, `ProfileHead`, `Avatar`, `SymbolPicker`, `PreviewFrame`, `Pin`, `AnchorCard`, `SegmentBar`, `ShadePicker` and `PromptChips`. |
+| `@remixxx/ui/react-shell` | The React forms `VirtualList`, `ColumnList`, `VirtualColumnList`, `Wizard`, `PaneGroup`, `TabStrip`, `Menu`, `Thread`, `Tree`, `Diff`, `CodeView`, `CodeEditor`, `Terminal`, `MarkdownView`, `ResourceCard`, `NavEmpty`, `NavMore`, `ProgressButton`, `DuoIcon`, `ProfileHead`, `Avatar`, `BrandMark`, `SymbolPicker`, `PreviewFrame`, `Pin`, `AnchorCard`, `SegmentBar`, `ShadePicker` and `PromptChips`. |
 | `@remixxx/ui/react-dialogs` | The React forms `Dialog`, `ConfirmDialog`, `FormField`, `Viewer`, `SortList`, `CardGrid`, `DateRange`, `TimePicker`, `Slider`, `RangeSlider`, `FileDrop`, `Toaster` and `Tooltip`, and the same `toast`. |
 | `@remixxx/ui/react-status` | The React forms `StatusBlock`, `Progress`, `LogBlock`, `StepList`, `ActionBar`, `Spinner`, `FactList` and `CodeCheck`. |
 | `@remixxx/ui/react-settings` | The React forms `SettingsPage`, `SettingsHeader`, `SettingsSection`, `SettingsRow`, `SettingsText`, `SettingsTable`, `SettingsSplit`, `SettingsIntro`, `SettingsUsage`, `SettingsGroup` and `SettingsOutput`, and `Page`, `PageSection` and `ItemList`. |
@@ -133,10 +135,12 @@ Styles:
 | Entry | What it holds |
 |---|---|
 | `@remixxx/ui/ui.css` | The styles of the main entry, the components entry, the React entry and the toasts. It imports `tokens.css`. |
+| `@remixxx/ui/stat-layout.css` | Responsive statistics for DOM and React. Already included in `ui.css`. |
 | `@remixxx/ui/tokens.css` | The tokens: colors, type, sizes, radii and motion. |
 | `@remixxx/ui/remixxx.css` | The Remixxx review stylesheet, for review pages only. |
 | `@remixxx/ui/dialog.css` | Dialog, drawer and confirmation. |
-| `@remixxx/ui/form-field.css`, `viewer.css`, `sort-list.css`, `card-grid.css`, `page.css`, `tooltip.css`, `menu.css`, `wizard.css`, `pane-group.css`, `tab-strip.css`, `virtual-list.css`, `thread.css`, `diff-lines.css`, `tree.css`, `diff.css`, `code-view.css`, `code-editor.css`, `terminal.css`, `markdown.css`, `markdown-view.css`, `resource-card.css`, `status-block.css`, `duo-icon.css`, `slider.css`, `range-slider.css`, `avatar.css`, `file-drop.css`, `progress.css`, `log-block.css`, `log-list.css`, `code-check.css`, `preview.css`, `segment-bar.css`, `shade-picker.css`, `symbol-picker.css`, `prompt-chips.css`, `date-range.css`, `time-picker.css`, `list-foot.css`, `step-list.css`, `action-bar.css`, `spinner.css`, `fact-list.css`, `column-list.css`, `review.css`, `search-picker.css`, `settings.css`, `directory.css` | One file for each of these entries. |
+| `@remixxx/ui/timeline.css` | Timeline styles for both DOM and React, loaded after `ui.css`. |
+| `@remixxx/ui/form-field.css`, `viewer.css`, `sort-list.css`, `card-grid.css`, `page.css`, `tooltip.css`, `menu.css`, `wizard.css`, `pane-group.css`, `tab-strip.css`, `virtual-list.css`, `thread.css`, `diff-lines.css`, `tree.css`, `diff.css`, `code-view.css`, `code-editor.css`, `terminal.css`, `markdown.css`, `markdown-view.css`, `resource-card.css`, `status-block.css`, `duo-icon.css`, `slider.css`, `range-slider.css`, `avatar.css`, `brand-mark.css`, `file-drop.css`, `progress.css`, `log-block.css`, `log-list.css`, `code-check.css`, `preview.css`, `segment-bar.css`, `shade-picker.css`, `symbol-picker.css`, `prompt-chips.css`, `date-range.css`, `time-picker.css`, `list-foot.css`, `step-list.css`, `action-bar.css`, `spinner.css`, `fact-list.css`, `column-list.css`, `review.css`, `search-picker.css`, `settings.css`, `directory.css` | One file for each of these entries. |
 | `@remixxx/ui/toast.css` | The toasts. `ui.css` already imports it. |
 | `@remixxx/ui/releases.js` | The release notes as data: `releases`, newest first. |
 | `@remixxx/ui/package.json` | The version and build of the installed package. |
@@ -182,6 +186,98 @@ root.append(button('Delete the notes', {
 - Call `setLabels` before the first component is made to translate Close, Cancel and the other built-in words.
 - The virtual list, the virtual column list, the pane group and the wizard take their size from their container.
 - The wizard, column list, fact list, log list, item list, page, directory, site preview, settings page, data table and a window with `data-window-controls` take the width there is, also in a flex row or a centred container. A width you set wins. Write `inline-size: auto` on one with `flex: auto` beside something that may shrink, and in Safari 17 on one placed between `left` and `right`.
+
+## Statistics layout
+
+Import `@remixxx/ui/ui.css` once. In an `rx2` container, use these classes on ordinary HTML elements in both DOM and React.
+The optional individual stylesheet `@remixxx/ui/stat-layout.css` contains just these layout rules for hosts that already supply the kit base and tile styles.
+
+| Class | Structure |
+| --- | --- |
+| `mp-stack` | One column of sections, spaced by 1.25 times the standard padding. |
+| `mp-section` | A direct `header` with an `h2` and an optional note, followed by the content. The note wraps when needed. |
+| `mp-tiles` | Direct children from `statTile` in `@remixxx/ui` or `StatTile` in `@remixxx/ui/react`. Columns fit automatically with a minimum of 132 px, or the whole width if narrower. |
+
+The [Monitoring example](https://ui.remi.xxx/#monitoring) groups four figures for Model → Engine → Macs and eight for a selected Mac.
+The host supplies the labels, values, permissions and time window. Keep zero distinct from an unavailable reading.
+When access ends, remove the data. A layout never fetches or retains readings.
+
+## Timeline
+
+Import `@remixxx/ui/ui.css` once and `@remixxx/ui/timeline.css` with the chart. Use `timeline(options)` from `@remixxx/ui/timeline` or `Timeline` from `@remixxx/ui/react`. Both render the same named figure. Its ordered list exposes the start, label, category and duration as text. A point reads as an event. The figure adds no tab stops or keyboard shortcuts.
+
+```tsx
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/timeline.css'
+import { Timeline } from '@remixxx/ui/react'
+
+export function Example() {
+  return <div className="rx2">
+    <Timeline label="Timeline" empty="No events" domain={[0, 6]} scale="0 → 6 s"
+      formatTime={value => '+' + value + ' s'} formatDuration={value => value + ' s'}
+      legend={{ phase: 'Phase', accent: 'Model', event: 'Event' }}
+      rows={[
+        { label: 'Read context', start: 3, end: 6 },
+        { label: 'Run model', start: 4.5, end: 6, tone: 'accent' },
+        { label: 'First token', start: 6, end: 6 },
+      ]} />
+  </div>
+}
+```
+
+Use one unit for the domain and every row. Pass finite numbers with `min < max`, a finite span, and `min ≤ start ≤ end ≤ max`. Equal endpoints mark a known instant. Supply both endpoints explicitly. Keep records with unknown timing in the host table. Give the chart an empty array when no timed records are available. Only an empty array can omit the domain.
+
+`label` names the figure. `scale` defaults to the formatted endpoints. `formatTime` receives the start coordinate and `formatDuration` receives only positive lengths. Both default to string conversion. Supply localized, nonempty strings, including `empty` and the optional `legend`. The default names are Phase, Highlight and Event. The legend shows only categories in use. Intervals default to `phase` and can use `tone: 'accent'`. Events use their own marker.
+
+Rows stay in the order supplied. Replace the rows array on changes. In the DOM call `figure.update({ rows, domain })` and `figure.dispose()` on removal. React exports `TimelineProps` and `TimelineRow`. The [Monitoring example](https://ui.remi.xxx/#monitoring) uses synthetic data and lets you switch between adaptive, 540 px and 340 px widths.
+
+## Moving a tab
+
+Use `tabStrip` from `@remixxx/ui/tab-strip` or `TabStrip` from `@remixxx/ui/react-shell` with `@remixxx/ui/tab-strip.css`. Keep the selected ID, tab order, draft and read state in the host. A press on a draggable tab waits for release. A click on an inactive tab calls `onSelect(id)` once. A drag leaves selection unchanged. Escape, pointer cancellation and release outside all targets leave the tabs untouched.
+
+Reorder only in `onReorder(id, index)`. Insert at that index after removing the moved tab. The bottom edge of the tab row is available for a pane drop. With `dragKind`, a matching destination can accept the item and handle `onDrop`. The strip consumes the trailing click. Option and an arrow move the focused tab one place. Enter or Space activates it.
+
+In the [workspace example](https://ui.remi.xxx/#workspace-kit), type in Notes, drag an unread tab and press Escape. The draft and the unread mark remain. Click the unread tab to open it.
+
+## Four panels and following a diff
+
+[Try Four panels and Diff](https://ui.remi.xxx/#workspace-kit) or [try BrandMark](https://ui.remi.xxx/#icons).
+Import `paneReflow` from `@remixxx/ui/pane-group` or `@remixxx/ui/react-shell`.
+Call `paneReflow(saved, { width, compactBelow: 700, compactPane: 'all', wideAt: 1200 })` with the available width.
+Pass the resulting `layout` to the pane group. In compact mode put all tabs in the named pane.
+Keep the tab order and selection in the host and let the group own `renderPanel` so moving a tab keeps its content.
+At the wide breakpoint a two-by-two layout shows the first pane at full height beside the other three.
+Omit `wideAt` for custom layouts. Save `view.restore(next)` only from a user resize on that view.
+Changing the width alone never saves a layout.
+
+After updating a diff, call `element.revealLine(fileId, line)` with a one-based new-file line.
+A manual scroll or change jump pauses following. Pass `{ resume: true }` only when the reader chooses to follow again.
+A missing, hidden or folded line returns false without starting a load. This method never moves focus.
+
+For a single file, call `codeView(...).revealLine(line)` or use the React `CodeView` ref.
+The number includes `firstLine`. A valid call marks the line and centres it without moving focus.
+Pass `onManualScroll` to pause automatic reveals when the reader moves vertically, including by dragging
+the scrollbar. The callback takes no arguments and can run repeatedly during a drag. An internal reveal,
+reflow, text update or document reset leaves the host's following state alone. A direct write to the
+inner list's scroll position looks like manual navigation, so use the public method for jumps.
+
+```js
+import { codeView } from '@remixxx/ui/code-view'
+
+let following = true
+const reader = codeView({
+  label: 'notes.txt', text: 'First line\nSecond line',
+  onManualScroll() { following = false },
+})
+function showChange(text, line) {
+  reader.update({ text })
+  // DOM updates commit in a microtask. Let the new lines arrive before revealing one.
+  queueMicrotask(() => { if (following) reader.revealLine(line) })
+}
+function resume(line) {
+  following = reader.revealLine(line)
+}
+```
 
 ## Sliders, avatars and files
 
@@ -319,7 +415,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.76.1 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.81.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

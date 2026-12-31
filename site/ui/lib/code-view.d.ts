@@ -14,6 +14,11 @@ export interface CodeViewOptions extends RootOptions {
   firstLine?: number
   /** Long lines continue on the next row. Without it the view scrolls sideways. @default true */
   wrap?: boolean
+  /**
+   * Called when the reader moves vertically, including by dragging the scrollbar. Pause sending
+   * automatic revealLine calls here. Reveals, reflow and document resets do not call it.
+   */
+  onManualScroll?: () => void
   /** Language ID for colouring, for example 'rust' or 'ts'. Passed to `highlight`. */
   language?: string
   /**

@@ -7,6 +7,7 @@ import { glyphAttrs } from "./glyph.js";
 import { createElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { react } from "./core.js";
 import { definition as paginationDefinition } from "./pagination.js";
+import { definition as timelineDefinition } from "./timeline.js";
 import { searchBox } from "./search-box.js";
 import { keepSegment, showSegment } from "./segment-view.js";
 import { selectList } from "./select-list.js";
@@ -252,6 +253,8 @@ export function FilterSearch({ label, value, placeholder, onCommit, glyph }) {
             }
         } }));
 }
+/** A named, non-interactive timeline. Import @remixxx/ui/timeline.css with ui.css. */
+export const Timeline = /* @__PURE__ */ react(timelineDefinition, { createElement });
 /** Page numbers with buttons for the previous and the next page: `pagination()` for React. */
 export const Pagination = 
 /* @__PURE__ */ react(paginationDefinition, { createElement, useId, useLayoutEffect, useState, useSyncExternalStore });

@@ -12,6 +12,11 @@ const ROW = 22
 function make(self) {
   const inner = inside(self, { role: 'list', count: 0, rowHeight: ROW }), list = inner.e
   let lines = [], seen = {}, marked = 0, goal = 0
+  // A reveal may still be waiting for the next commit when the reader moves the scrollbar.
+  function manualScroll() {
+    if (goal > 0) goal = 0
+    self.props.onManualScroll?.()
+  }
   // `far`: the last line somebody looked at. The lines are drawn again once the colours have reached it, not after every slice.
   let far = 0
   const colours = lineColours(i => lines[i], () => {
@@ -27,7 +32,7 @@ function make(self) {
   }
   function sync(p) {
     if (colours.use(p.highlight, p.language, p.documentId)) list.forget()
-    if (p.text !== seen.text) {
+    if (p.text !== seen.text || p.documentId !== seen.documentId) {
       const before = lines
       lines = p.text.split(/\r\n|\r|\n/)
       // The end of the last line is not another line.
@@ -49,6 +54,7 @@ function make(self) {
       return () => { colours.stop(); stop?.() }
     },
     commit() {
+      inner.onManualScroll = self.props.onManualScroll && manualScroll
       list.commit()
       if (goal) { const to = goal; goal = 0; list.handle.scrollToIndex(Math.max(0, to - 1), to < 0 ? 'start' : 'center') }
     },

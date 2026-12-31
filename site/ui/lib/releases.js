@@ -1,5 +1,95 @@
 export const releases = [
   {
+    "version": "2.81.0",
+    "build": 161,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Statistics layout",
+        "summary": "Group StatTile figures in a responsive stack with headings and notes. The Macs example shows four resource readings and eight work statistics in both DOM and React."
+      }
+    ]
+  },
+  {
+    "version": "2.80.0",
+    "build": 160,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "workspace-kit",
+        "component": "Code view",
+        "summary": "CodeView and codeView now report manual vertical scrolling through onManualScroll. Pause following when the reader drags the scrollbar. Calling revealLine or reflowing the file keeps following active."
+      }
+    ]
+  },
+  {
+    "version": "2.79.2",
+    "build": 159,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "workspace-kit",
+        "component": "TabStrip",
+        "summary": "Click a draggable tab to select it on release. Drag it without opening it, press Escape to cancel, or drop on the tab row to reorder. Pane edges remain available for drops."
+      }
+    ]
+  },
+  {
+    "version": "2.79.1",
+    "build": 158,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "component": "BrandMark",
+        "page": "icons",
+        "kind": "updated",
+        "summary": "Split the image and fallback selectors so browsers can match each class directly. Both layers keep the same position and style priority."
+      }
+    ]
+  },
+  {
+    "version": "2.79.0",
+    "build": 157,
+    "date": "2026-12-30",
+    "changes": [
+      {
+        "component": "Timeline",
+        "page": "monitoring",
+        "kind": "new",
+        "summary": "Compare overlapping intervals and point events on a shared time scale in web and React views. Each row exposes its start, category and duration as text."
+      }
+    ]
+  },
+  {
+    "version": "2.77.0",
+    "build": 155,
+    "date": "2026-12-29",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "icons",
+        "component": "BrandMark",
+        "summary": "Show a complete logo on a white or teal square. A kit icon takes its place until the image loads or if it is missing."
+      },
+      {
+        "kind": "new",
+        "page": "workspace-kit",
+        "component": "Four panels",
+        "summary": "Resize four panes, arrange them for a wide space or keep their tabs in one pane on a small screen. Return to the saved layout without losing the split sizes."
+      },
+      {
+        "kind": "updated",
+        "page": "workspace-kit",
+        "component": "Diff",
+        "summary": "Follow a line in the new file, pause when you scroll away and resume on request. The view keeps your keyboard focus."
+      }
+    ]
+  },
+  {
     "version": "2.76.1",
     "build": 154,
     "date": "2026-12-28",

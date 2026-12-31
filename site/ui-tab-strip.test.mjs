@@ -76,6 +76,11 @@ const order = strip => all(strip, cls('ui-tab-item')).map(item => item.getAttrib
 const tab = (strip, id) => all(strip, part('tab')).find(node => node.parentNode.getAttribute('data-tab') === id)
 const fire = (target, type, more = {}) => { const event = { type, button: 0, pointerId: 1, preventDefault() { this.defaultPrevented = true }, stopPropagation() {}, ...more }; target.dispatchEvent(event); return event }
 const key = (key, more) => fire(document.activeElement, 'keydown', { key, ...more })
+const pressTab = target => {
+  fire(target, 'pointerdown')
+  fire(target, 'pointerup')
+  fire(target, 'click')
+}
 const menuOf = strip => all(strip, node => node.getAttribute('role') === 'menu')[0]
 const items = strip => all(strip, node => node.getAttribute('role') === 'menuitem')
 /** The fade of a closing menu has no transition here: its timer ends it. */
@@ -131,15 +136,15 @@ test('content is made once per tab, kept while hidden, and disposed when its tab
   const env = page(), { strip, st } = host(env)
   const panel = id => all(strip, node => node.getAttribute('role') === 'tabpanel').find(node => node.id.endsWith('-p-' + id))
   const first = panel('t1'), content = first.firstChild, made = env.count.created
-  fire(tab(strip, 't2'), 'pointerdown')
+  pressTab(tab(strip, 't2'))
   await tick()
   assert.deepEqual(st.made, ['t1', 't2'], 'content is asked for when the tab is first selected')
   assert.ok(panel('t1') === first && first.firstChild === content, 'the first panel is the same element with the same content')
   assert.deepEqual([first.getAttribute('hidden'), first.getAttribute('inert'), first.getAttribute('tabindex')], ['', '', null], 'hidden and inert')
   assert.deepEqual([panel('t2').getAttribute('hidden'), panel('t2').getAttribute('tabindex')], [null, '0'])
   assert.equal(env.count.created - made, 2, 'one panel and its content, nothing else was made')
-  fire(tab(strip, 't1'), 'pointerdown')
-  fire(tab(strip, 't2'), 'pointerdown')
+  pressTab(tab(strip, 't1'))
+  pressTab(tab(strip, 't2'))
   await tick()
   assert.deepEqual(st.made, ['t1', 't2'], 'selecting again asks for nothing')
   const before = [...first.parentNode.childNodes]
@@ -265,12 +270,13 @@ test('keyboard: arrows, Home and End move focus, Delete closes, Option and an ar
   strip.dispose()
 })
 
-test('presses answer on pointer down, once', async () => {
+test('a draggable tab selects once on release, while Add still acts on press', async () => {
   const env = page(), { strip, st } = host(env)
   const add = all(strip, part('add'))[0]
   fire(tab(strip, 't2'), 'pointerdown')
-  assert.deepEqual(st.log, ['select t2'])
+  assert.deepEqual(st.log, [])
   fire(tab(strip, 't2'), 'pointerup')
+  assert.deepEqual(st.log, ['select t2'])
   fire(tab(strip, 't2'), 'click')
   fire(add, 'pointerdown')
   assert.ok(st.button === add, 'onAdd receives its button')
@@ -286,6 +292,57 @@ test('presses answer on pointer down, once', async () => {
   assert.equal(st.selected, 't2', 'only the main button selects')
   fire(tab(strip, 't3'), 'auxclick', { button: 1 })
   assert.equal(st.log.at(-1), 'close t3', 'the middle button closes')
+  strip.dispose()
+})
+
+test('cancelling a tab gesture preserves selection, order, focus, draft and unread state', async () => {
+  for (const id of ['t1', 't2']) for (const dragKind of [undefined, 'tab']) {
+    const env = page(), tabs = sample(3)
+    tabs[1].state = { status: 'unread' }
+    const { strip, st } = host(env, { tabs, more: { dragKind, onDrop: () => assert.fail('unexpected drop') } })
+    lay(strip)
+    const draft = all(strip, node => node.getAttribute('role') === 'tabpanel')[0].firstChild
+    draft.textContent = 'Unsent'
+    tab(strip, 't1').focus()
+    for (const cancel of ['Escape', 'pointercancel', 'lostpointercapture', 'outside', 'above', 'below', 'right', 'before drag']) {
+      const start = { clientX: id === 't1' ? 58 : 160, clientY: 23 }
+      const end = { clientX: cancel === 'right' ? 576 : 270, clientY: ({ outside: 240, above: -1, below: 46 })[cancel] ?? 23 }
+      fire(tab(strip, id), 'pointerdown', start)
+      if (cancel !== 'before drag') fire(strip, 'pointermove', end)
+      if (cancel === 'Escape' || cancel === 'before drag') fire(env.document.body, 'keydown', { key: 'Escape' })
+      if (cancel === 'pointercancel' || cancel === 'lostpointercapture') fire(strip, cancel)
+      fire(strip, 'pointerup', end)
+      // A compatibility click can land on the tab now underneath the pointer.
+      fire(tab(strip, 't3'), 'click', { detail: 1 })
+      await tick()
+      assert.deepEqual(st.log, [], cancel)
+      assert.equal(st.selected, 't1')
+      assert.deepEqual(st.made, ['t1'])
+      assert.equal(document.activeElement, tab(strip, 't1'))
+      assert.deepEqual(order(strip), ['t1', 't2', 't3'])
+      assert.equal(tab(strip, 't2').getAttribute('data-state'), 'unread')
+      assert.equal(draft.textContent, 'Unsent')
+      assert.ok(draft.isConnected)
+    }
+    strip.dispose()
+  }
+})
+
+test('a drag reorders once at the top of the strip and leaves the next pixel below for a pane', async () => {
+  const env = page(), { strip, st } = host(env, { more: { dragKind: 'tab' } })
+  const ends = []
+  env.document.addEventListener('ui-dragend', e => ends.push([e.detail.home, e.detail.dropped]))
+  for (const y of [46, 0]) {
+    lay(strip)
+    fire(tab(strip, 't2'), 'pointerdown', { clientX: 160, clientY: 23 })
+    fire(strip, 'pointermove', { clientX: 270, clientY: y })
+    fire(strip, 'pointerup', { clientX: 270, clientY: y })
+    fire(tab(strip, 't2'), 'click')
+    await tick()
+    assert.deepEqual(st.log, y === 46 ? [] : ['reorder t2 2'])
+    assert.equal(st.selected, 't1')
+  }
+  assert.deepEqual(ends, [[undefined, true], [true, false]])
   strip.dispose()
 })
 
@@ -394,7 +451,7 @@ test('a tab dropped on another strip: the target marks the place and takes the d
   assert.deepEqual(ends, [true], 'the strip took the drop, so a pane around it leaves it alone')
   assert.equal(marker.getAttribute('data-on'), null)
   assert.deepEqual(a.st.log.filter(line => line.startsWith('reorder')), [])
-  fire(tab(b.strip, 'b2'), 'pointerdown')
+  pressTab(tab(b.strip, 'b2'))
   await tick()
   assert.deepEqual(told.map(detail => detail.selected), ['b1', 'b2'], 'and tells it again when the selection changes')
   a.strip.dispose()
@@ -662,6 +719,89 @@ test('no listener, observer or frame is left after dispose', async () => {
   assert.equal(env.observers.size, 0)
   assert.equal(env.count.frames.filter(Boolean).length, 0)
   assert.equal(strip.getAttribute('data-dragging'), null)
+})
+
+test('React: cancelling keeps the draft, a release selects once and a drag has one destination', {
+  skip: deps && existsSync(join(deps, 'jsdom/package.json')) ? false : 'Set UI_DEPS to the locked checks dependencies',
+}, async () => {
+  const temp = mkdtempSync(join(tmpdir(), 'rmx-tabs-'))
+  const saved = { window: globalThis.window, document: globalThis.document, AbortController: globalThis.AbortController,
+    IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT }
+  let w, root, act
+  try {
+    symlinkSync(deps, join(temp, 'node_modules'), 'dir')
+    cpSync(new URL('./ui/lib/', import.meta.url), join(temp, 'lib'), { recursive: true })
+    const need = createRequire(join(temp, 'package.json'))
+    w = new (need('jsdom').JSDOM)('<main></main>', { pretendToBeVisual: true }).window
+    w.ResizeObserver = class { observe() {} disconnect() {} }
+    Object.assign(globalThis, { window: w, document: w.document, AbortController: w.AbortController, IS_REACT_ACT_ENVIRONMENT: true })
+    const React = need('react'), { TabStrip } = await import(pathToFileURL(join(temp, 'lib/react-shell.js')))
+    act = React.act
+    const log = [], tabs = sample(3)
+    tabs[1].state = { status: 'unread' }
+    const props = { label: 'Files', labels, tabs, selected: 't1', dragKind: 'tab',
+      renderPanel: id => React.createElement('textarea', { defaultValue: id }),
+      onSelect: id => log.push(['select', id]), onReorder: (id, index) => log.push(['move', id, index]) }
+    root = need('react-dom/client').createRoot(document.querySelector('main'))
+    await act(async () => root.render(React.createElement(React.Fragment, null,
+      React.createElement(TabStrip, props),
+      React.createElement(TabStrip, { ...props, label: 'Destination', tabs: [{ id: 'other', label: 'Other' }],
+        selected: 'other', accepts: ['tab'], onDrop: (item, index) => log.push(['drop', item.id, index]) }))))
+    const [strip, target] = document.querySelectorAll('.ui-tab-strip')
+    for (const [el, top] of [[strip, 0], [target, 100]]) {
+      const box = (left, right) => () => ({ top, bottom: top + 46, left, right })
+      for (const node of el.querySelectorAll('.ui-tab-row, .ui-tab-fit')) node.getBoundingClientRect = box(0, 400)
+      el.querySelectorAll('.ui-tab-item').forEach((item, i) => { item.getBoundingClientRect = box(100 * i, 100 * i + 100) })
+    }
+    const [a, b, c] = strip.querySelectorAll('[role=tab]')
+    const draft = strip.querySelector('textarea')
+    draft.value = 'Unsent draft'
+    draft.focus()
+    function pointer(node, type, x, y) {
+      const event = new w.MouseEvent(type, { clientX: x, clientY: y, bubbles: true, cancelable: true, buttons: 1 })
+      Object.defineProperty(event, 'pointerId', { value: 3 })
+      node.dispatchEvent(event)
+      return event
+    }
+    for (const [x, y, end, expected] of [
+      [250, 23, 'Escape', []], [250, 23, 'pointercancel', []], [250, 300, 'pointerup', []],
+      [250, 46, 'pointerup', []], [250, 146, 'pointerup', []],
+      [250, 23, 'pointerup', [['move', 't2', 2]]], [5, 100, 'pointerup', [['drop', 't2', 0]]],
+    ]) {
+      await act(async () => {
+        pointer(b, 'pointerdown', 150, 23)
+        assert.equal(pointer(b, 'mousedown', 150, 23).defaultPrevented, true)
+        pointer(strip, 'pointermove', x, y)
+        if (end === 'Escape') draft.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        pointer(strip, end === 'Escape' ? 'pointerup' : end, x, y)
+        pointer(c, 'click', x, y)
+      })
+      assert.deepEqual(log.splice(0), expected, end)
+      assert.equal(a.getAttribute('aria-selected'), 'true')
+      assert.equal(b.dataset.state, 'unread')
+      assert.equal(document.activeElement, draft)
+      assert.equal(draft.value, 'Unsent draft')
+    }
+    await act(async () => {
+      pointer(b, 'pointerdown', 150, 23)
+      pointer(b, 'mousedown', 150, 23)
+      pointer(strip, 'pointerup', 151, 23)
+      pointer(b, 'click', 151, 23)
+    })
+    assert.deepEqual(log.splice(0), [['select', 't2']])
+    assert.equal(document.activeElement, b)
+    await act(async () => {
+      b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', altKey: true, bubbles: true }))
+      b.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      b.click()
+    })
+    assert.deepEqual(log, [['move', 't2', 2], ['select', 't2']])
+  } finally {
+    if (root) await act(async () => root.unmount())
+    w?.close()
+    Object.assign(globalThis, saved)
+    rmSync(temp, { recursive: true, force: true })
+  }
 })
 
 test('React: the same definition renders on the server and matches the DOM form', { skip: deps ? false : 'React 19 not found: set UI_DEPS to a node_modules folder with react and react-dom' }, async () => {

@@ -19,10 +19,10 @@ const here = fileURLToPath(new URL('.', import.meta.url))
 const lib = new URL('./ui/lib/', import.meta.url)
 const read = file => readFileSync(new URL('./ui/' + file, import.meta.url), 'utf8')
 const pkg = JSON.parse(read('lib/package.json'))
-const added = ['virtual-list', 'wizard', 'pane-group', 'dialog', 'confirm', 'viewer', 'sort-list', 'card-grid', 'page', 'form-field', 'field-result', 'toast', 'tooltip', 'menu', 'thread', 'profile-head', 'tree', 'diff', 'code-editor', 'code-view', 'terminal', 'resource-card', 'markdown-view',
-  'tab-strip', 'status-block', 'progress', 'log-block', 'log-list', 'log-errors', 'preview', 'segment-bar', 'shade-picker', 'symbol-picker', 'prompt-chips', 'list-foot', 'tab-launcher', 'empty-page', 'step-list', 'action-bar', 'spinner', 'code-check', 'fact-list', 'column-list', 'search-picker', 'settings', 'settings-intro', 'settings-split', 'settings-group', 'settings-output', 'settings-usage', 'settings-below', 'directory', 'date-range', 'time-picker', 'review', 'bar-list', 'funnel', 'slider', 'range-slider', 'avatar', 'file-drop', 'duo-icon', 'labels']
+const added = ['virtual-list', 'wizard', 'pane-group', 'four-panes', 'dialog', 'confirm', 'viewer', 'sort-list', 'card-grid', 'page', 'form-field', 'field-result', 'toast', 'tooltip', 'menu', 'thread', 'profile-head', 'tree', 'diff', 'code-editor', 'code-view', 'terminal', 'resource-card', 'markdown-view',
+  'tab-strip', 'status-block', 'progress', 'log-block', 'log-list', 'log-errors', 'preview', 'segment-bar', 'shade-picker', 'symbol-picker', 'prompt-chips', 'list-foot', 'tab-launcher', 'empty-page', 'step-list', 'action-bar', 'spinner', 'code-check', 'fact-list', 'column-list', 'search-picker', 'settings', 'settings-intro', 'settings-split', 'settings-group', 'settings-output', 'settings-usage', 'settings-below', 'directory', 'date-range', 'time-picker', 'review', 'stat-layout', 'timeline', 'bar-list', 'funnel', 'slider', 'range-slider', 'avatar', 'brand-mark', 'file-drop', 'duo-icon', 'labels']
 // Forms of older entries that have an example of their own.
-const inside = { 'settings-intro': '@remixxx/ui/settings', 'settings-split': '@remixxx/ui/settings', 'settings-below': '@remixxx/ui/settings', 'settings-usage': '@remixxx/ui/settings', 'field-result': '@remixxx/ui/form-field', 'log-errors': '@remixxx/ui/log-list', 'tab-launcher': '@remixxx/ui/components', 'bar-list': '@remixxx/ui/components', funnel: '@remixxx/ui/components', 'empty-page': '@remixxx/ui', 'settings-group': '@remixxx/ui/settings', 'settings-output': '@remixxx/ui/settings' }
+const inside = { 'stat-layout': '@remixxx/ui', 'four-panes': '@remixxx/ui/pane-group', 'settings-intro': '@remixxx/ui/settings', 'settings-split': '@remixxx/ui/settings', 'settings-below': '@remixxx/ui/settings', 'settings-usage': '@remixxx/ui/settings', 'field-result': '@remixxx/ui/form-field', 'log-errors': '@remixxx/ui/log-list', 'tab-launcher': '@remixxx/ui/components', 'bar-list': '@remixxx/ui/components', funnel: '@remixxx/ui/components', 'empty-page': '@remixxx/ui', 'settings-group': '@remixxx/ui/settings', 'settings-output': '@remixxx/ui/settings' }
 const reactEntries = ['react', 'react-shell', 'react-dialogs', 'react-status', 'react-settings', 'react-directory', 'react-review']
 
 /** `import { a, b } from 'entry'` lines of a sample, as [entry, names, typeOnly]. */
@@ -62,7 +62,7 @@ test('every entry added since 2.7.0 has one example on a page that exists', () =
   // The explorer loads the examples with their page and never at start.
   for (const file of ['explorer.js', 'views.js', 'catalog.mjs', 'index.html']) {
     assert.doesNotMatch(read(file), /^import .*parts-examples/m)
-    assert.doesNotMatch(read(file), /lib\/(virtual-list|wizard|pane-group|dialog|confirm|viewer|form-field|toast|tooltip|menu|thread|tree|diff|code-editor|code-view|terminal|resource-card|markdown-view|tab-strip|status-block|progress|log-block|log-list|preview|segment-bar|prompt-chips|list-foot|step-list|action-bar|spinner|fact-list|column-list|search-picker|settings|directory|date-range|time-picker|labels)\./)
+    assert.doesNotMatch(read(file), /lib\/(virtual-list|wizard|pane-group|dialog|confirm|viewer|form-field|toast|tooltip|menu|thread|tree|diff|code-editor|code-view|terminal|resource-card|markdown-view|tab-strip|status-block|progress|log-block|log-list|preview|segment-bar|timeline|brand-mark|prompt-chips|list-foot|step-list|action-bar|spinner|fact-list|column-list|search-picker|settings|directory|date-range|time-picker|labels)\./)
   }
   assert.match(read('views.js'), /import\('\.\/parts-examples\.js'\)/)
   const styles = read('parts-examples.css')
@@ -153,6 +153,9 @@ test('each React sample compiles against the declarations, names real exports an
     const React = need('react'), { renderToStaticMarkup } = need('react-dom/server')
     const props = { state: { status: 'pending', progress: 40, hint: 'Connecting' }, onRun() {}, onCreate: async () => {}, onDelete: async () => {}, onSearch() {}, onRetry() {}, onStop() {}, onConnect() {}, onCommand() {} }
     const expected = {
+      'stat-layout': /class="mp-stack"[^]*<section class="mp-section"><header><h2>Macs<\/h2><small>Online machines<\/small><\/header><div class="mp-tiles"[^]*CPU load[^]*45%[^]*GPU \(Metal\)[^]*21.3 GB[^]*Mac Studio · Work[^]*Last 24 hours[^]*GPU time/,
+      'four-panes': /Four panels[^]*Draft[^]*Notes[^]*Preview[^]*Review/,
+      'brand-mark': /class="ui-brand-mark"[^>]*role="img" aria-label="Aperture"/,
       'virtual-list': /role="listbox"[^]*Notes 1[^]*Summary 10/, wizard: /Connection check[^]*aria-valuenow="40"[^]*Run the check/, 'pane-group': /Files[^]*Editor[^]*Output/,
       dialog: /New project/, confirm: /Delete the notes[^]*Nothing decided yet/, viewer: /Show the picture/, 'sort-list': />Customize</, 'card-grid': /<button[^>]*>.*Portfolio/, page: /<h3 class="ui-page-title">Files<\/h3>[^]*aria-label="Select Budget"[^]*Sheet/, 'form-field': /<label[^>]*>Email[^]*The sample sends nothing\.[^]*<select/, toast: /Save/,
       tooltip: /aria-label="Search"/, menu: /<button class="r-button">Notes<\/button>/, thread: /role="log"[^]*What changed in the build\?/, 'profile-head': /data-look="messages"[^]*class="r-profile-head"[^]*role="group" aria-label="Message actions"/,
@@ -175,6 +178,7 @@ test('each React sample compiles against the declarations, names real exports an
       'time-picker': /<input[^>]*role="combobox"[^>]*aria-label="Time"[^]*<div class="ui-menu-root ui-time-pop" popover="manual">/,
       'date-range': /<button[^>]*aria-haspopup="dialog"[^>]*aria-label="Period: Last 7 days, [^"]*"[^]*<dialog class="ui-date-pop" aria-label="Period"><\/dialog>/,
       review: /role="region" aria-label="Review"[^]*role="radiogroup" aria-label="Review queue"[^]*Spring menu[^]*<strong dir="auto">@mira<\/strong>[^]*data-action="approve"/,
+      timeline: /<figure[^>]*aria-label="Timeline"[^]*<ol[^>]*role="list"[^]*Request received[^]*Read context[^]*Run writing model[^]*Response sent/,
       'bar-list': /role="slider"[^>]*aria-label="Why imports stopped"[^>]*aria-valuetext="The file is not complete, 3, 50% of the total"[^]*Evening[^]*View data/,
       funnel: /role="slider"[^>]*aria-valuetext="Visits, 1,200"[^]*<polygon[^]*Trials[^]*65%[^]*aria-valuetext="0 to 5 min, 120, 13% of the total"/,
       directory: /<h2[^>]*>Sample tools[^]*<a[^>]*class="ui-dir-press"[^>]*href="#notes"[^]*Plan the week/,
@@ -192,6 +196,9 @@ test('each React sample compiles against the declarations, names real exports an
       const Sample = (await import(pathToFileURL(file).href)).default
       assert.equal(typeof Sample, 'function', id + ' exports its component as default')
       const html = renderToStaticMarkup(React.createElement(Sample, props))
+      if (id === 'stat-layout') {
+        assert.deepEqual(html.split('class="mp-tiles"').slice(1).map(group => group.match(/data-component="StatTile"/g)?.length), [4, 8])
+      }
       if (id === 'diff') {
         assert.match(html, /data-language="JavaScript"/)
         assert.match(html, /<span data-code="name">greet<\/span>\(name\)/)

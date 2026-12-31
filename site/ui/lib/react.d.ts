@@ -3,6 +3,8 @@ import "./icons-more.js";
 import { type ComponentPropsWithRef, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
 import { type ButtonOptions, type IconName, type StatusTone } from "./index.js";
 import type { PaginationOptions } from "./surfaces.js";
+import { type TimelineOptions } from "./timeline.js";
+export type { TimelineRow } from "./timeline.js";
 export declare function useControl<T extends Element, H extends HTMLElement = HTMLSpanElement>(revision: string, create: () => T, sync?: (control: T) => void): RefObject<H | null>;
 export declare function PasswordField({ className, ...props }: Omit<ComponentPropsWithRef<"input">, "type" | "value" | "defaultValue">): import("react").JSX.Element;
 export declare function Spinner({ label }: {
@@ -114,6 +116,11 @@ export type DataTableProps<T> = {
      */
     grid?: boolean;
 };
+export type TimelineProps = TimelineOptions & {
+    ref?: Ref<HTMLElement>;
+};
+/** A named, non-interactive timeline. Import @remixxx/ui/timeline.css with ui.css. */
+export declare const Timeline: (props: TimelineProps) => import("react").JSX.Element;
 /** Page numbers with buttons for the previous and the next page: `pagination()` for React. */
 export declare const Pagination: (props: PaginationOptions & {
     ref?: Ref<HTMLElement>;

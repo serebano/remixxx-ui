@@ -269,6 +269,157 @@ test('code view: numbers that are not spoken, one line per line, and a line to g
   assert.equal(env.observers.size, 0)
 })
 
+test('code view: dragging the scrollbar pauses following, never a reveal, reflow, clamp or file reset', async () => {
+  const env = page(), text = 'line\n'.repeat(300), calls = []
+  const el = codeView({ label: 'a.txt', documentId: 'a', text, onManualScroll: () => calls.push('pause') })
+  await show(env, el, 220)
+  const box = list(el), scroll = () => press(box, 'scroll')
+  box.clientHeight = 220
+  env.count.tallest = 6600
+  assert.equal(box.getAttribute('aria-label'), 'a.txt')
+  assert.equal(el.revealLine(200), true)
+  await tick()
+  const revealed = box.scrollTop
+  assert.ok(revealed > 0)
+  scroll()
+  env.resize([box, box.clientHeight = 264])
+  await tick()
+  assert.notEqual(box.scrollTop, revealed)
+  scroll()
+  el.update({ text: text + 'more' })
+  await tick()
+  scroll()
+  assert.deepEqual(calls, [])
+  // No wheel, touch or key event precedes a scrollbar drag.
+  box.scrollTop = 440
+  scroll()
+  scroll()
+  await tick()
+  env.resize([box, box.clientHeight = 176])
+  await tick()
+  assert.equal(box.scrollTop, 440, 'a resize must not pull the reader back')
+  assert.deepEqual(calls, ['pause'])
+  el.update({ onManualScroll: () => calls.push('next') })
+  await tick()
+  el.revealLine(220)
+  box.scrollTop += .5
+  scroll()
+  await tick()
+  assert.equal(box.scrollTop, 440.5, 'a drag wins over a queued reveal')
+  assert.deepEqual(calls, ['pause', 'next'])
+  // The browser clamps before ResizeObserver reports the new viewport.
+  env.count.tallest = 550
+  box.scrollTop = 550 - box.clientHeight
+  scroll()
+  el.update({ text, documentId: 'b' })
+  await tick()
+  scroll()
+  assert.equal(box.scrollTop, 0)
+  env.count.tallest = 6600
+  el.revealLine(220)
+  await tick()
+  scroll()
+  el.update({ documentId: 'c' })
+  await tick()
+  assert.equal(box.scrollTop, 0, 'a new file with identical contents starts at the top')
+  scroll()
+  el.update({ onManualScroll: undefined })
+  await tick()
+  box.scrollTop = 32
+  scroll()
+  el.dispose()
+  box.scrollTop = 64
+  scroll()
+  assert.deepEqual(calls, ['pause', 'next'])
+  assert.equal(env.observers.size, 0)
+})
+
+test('code view: a tall file compares physical scroll positions before translating the thumb', async () => {
+  const env = page()
+  env.count.tallest = 200000
+  let pauses = 0
+  const el = codeView({ label: 'large.txt', text: 'a\n'.repeat(50000), wrap: false, onManualScroll() { pauses++ } })
+  await show(env, el, 220)
+  const box = list(el)
+  box.clientHeight = 220
+  el.revealLine(42000)
+  await tick()
+  assert.ok(box.scrollTop > 50000 && box.scrollTop < 100000)
+  press(box, 'scroll')
+  assert.equal(pauses, 0)
+  box.scrollTop = 41000
+  press(box, 'scroll')
+  await tick()
+  press(box, 'scroll')
+  assert.equal(pauses, 1)
+  el.revealLine(3000)
+  await tick()
+  press(box, 'scroll')
+  assert.equal(pauses, 1)
+  el.dispose()
+})
+
+test('React CodeView: follow until the reader scrolls, then explicitly resume through the ref', {
+  skip: deps && existsSync(join(deps, 'jsdom/package.json')) ? false : 'Set UI_DEPS to the locked checks dependencies',
+}, async () => {
+  const temp = mkdtempSync(join(tmpdir(), 'rmx-code-view-'))
+  const saved = { window: globalThis.window, document: globalThis.document, AbortController: globalThis.AbortController,
+    IS_REACT_ACT_ENVIRONMENT: globalThis.IS_REACT_ACT_ENVIRONMENT }
+  let w, root, act, resize
+  try {
+    symlinkSync(deps, join(temp, 'node_modules'), 'dir')
+    cpSync(new URL('./ui/lib/', import.meta.url), join(temp, 'lib'), { recursive: true })
+    const need = createRequire(join(temp, 'package.json'))
+    w = new (need('jsdom').JSDOM)('<main></main>', { pretendToBeVisual: true }).window
+    w.ResizeObserver = class {
+      constructor(fn) { resize = fn }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+    Object.assign(globalThis, { window: w, document: w.document, AbortController: w.AbortController, IS_REACT_ACT_ENVIRONMENT: true })
+    const React = need('react'), { CodeView } = await import(pathToFileURL(join(temp, 'lib/react-shell.js')))
+    act = React.act
+    root = need('react-dom/client').createRoot(document.querySelector('main'))
+    const ref = React.createRef(), calls = []
+    let following = true
+    const render = (doc, notify) => act(async () => root.render(React.createElement(React.StrictMode, null,
+      React.createElement(CodeView, { ref, label: doc, documentId: doc, text: 'line\n'.repeat(300), firstLine: 50,
+        onManualScroll: () => { following = false; calls.push(notify) } }))))
+    await render('a.txt', 'old')
+    const box = ref.current.querySelector('.ui-virtual-list')
+    Object.defineProperties(box, { clientHeight: { value: 220 }, scrollHeight: { value: 6600 } })
+    await act(async () => resize([{ target: box, contentRect: { height: 220 } }]))
+    const scroll = () => box.dispatchEvent(new w.Event('scroll'))
+    await act(async () => { assert.equal(ref.current.revealLine(249), true) })
+    await act(async () => { scroll() })
+    assert.ok(box.scrollTop > 0)
+    assert.deepEqual(calls, [])
+    await render('a.txt', 'current')
+    await act(async () => { box.scrollTop = 100; scroll(); scroll() })
+    assert.equal(following, false)
+    assert.deepEqual(calls, ['current'])
+    following = true
+    await act(async () => { ref.current.revealLine(310) })
+    await act(async () => { scroll() })
+    assert.ok(box.scrollTop > 100)
+    await render('b.txt', 'next')
+    await act(async () => { scroll() })
+    assert.equal(box.scrollTop, 0)
+    assert.equal(following, true)
+    await act(async () => { await root.unmount() })
+    root = null
+    box.scrollTop = 200
+    scroll()
+    assert.deepEqual(calls, ['current'])
+  } finally {
+    if (root) await act(async () => root.unmount())
+    w?.close()
+    Object.assign(globalThis, saved)
+    rmSync(temp, { recursive: true, force: true })
+  }
+})
+
 test('code view: the host colours the lines in order, and says what the next one has to know', async () => {
   const env = page(), highlight = (line, language, state) => {
     const inside = state || line.startsWith('/*')
@@ -397,4 +548,35 @@ test('pages of a pane: the new tab, the large search field and the empty page ar
   assert.equal(searchField('Find').dataset.size, undefined)
   assert.equal(emptyState('Nothing open', 'Choose a file.', 'file', undefined, { size: 'page' }).dataset.size, 'page')
   assert.equal(emptyState('Nothing open', 'Choose a file.').dataset.size, undefined)
+})
+
+test('diff follows the new side, pauses on manual scroll and only resumes on request', async () => {
+  for (const view of ['unified', 'split']) {
+    const env = page()
+    const labels = { totals: String, added: 'added', removed: 'removed', newFile: 'new', deletedFile: 'deleted' }
+    const lines = Array.from({ length: 100 }, (_, i) => ({ kind: 'added', text: String(i) }))
+    const files = [{ id: 'a', path: 'a.js', added: 100, removed: 1, hunks: [
+      { oldStart: 1, newStart: 5, lines: [{ kind: 'removed', text: 'old' }, ...lines] },
+    ] }]
+    const el = diff({ label: 'Follow', view, labels, files })
+    await show(env, el, 200)
+    const box = list(el)
+    assert.equal(el.revealLine('a', 1), false)
+    assert.equal(el.revealLine('b', 104), false)
+    assert.equal(el.revealLine('a', 104), true)
+    await tick()
+    assert.ok(box.scrollTop > 0)
+    box.scrollTop = 0
+    press(box, 'scroll')
+    await tick()
+    assert.equal(el.revealLine('a', 104), false)
+    assert.equal(el.revealLine('a', 105, { resume: true }), false)
+    assert.equal(el.revealLine('a', 104), false)
+    assert.equal(box.scrollTop, 0)
+    assert.equal(el.revealLine('a', 104, { resume: true }), true)
+    await tick()
+    assert.ok(box.scrollTop > 0)
+    el.dispose()
+    assert.equal(el.revealLine('a', 5), false)
+  }
 })

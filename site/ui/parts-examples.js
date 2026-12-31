@@ -5,10 +5,10 @@
 // `uses` and then the body of `run`, unchanged. So a body uses nothing but those imports, the DOM
 // and `root`, the element of the page that carries the class rx2. The React samples are text: this
 // site ships no React. `site/ui-parts.test.mjs` compiles and renders them on a server.
-import { badge, button, composer, emptyState, icon, iconButton, notice, panel, searchField, segmented, select, setting, toggle } from './lib/index.js'
+import { badge, button, composer, emptyState, icon, iconButton, notice, panel, searchField, segmented, select, setting, statTile, toggle } from './lib/index.js'
 import { virtualList } from './lib/virtual-list.js'
 import { wizard } from './lib/wizard.js'
-import { paneGroup } from './lib/pane-group.js'
+import { paneGroup, paneReflow } from './lib/pane-group.js'
 import { dialog } from './lib/dialog.js'
 import { confirm } from './lib/confirm.js'
 import { viewer } from './lib/viewer.js'
@@ -55,6 +55,8 @@ import { slider } from './lib/slider.js'
 import { shadePicker } from './lib/shade-picker.js'
 import { rangeSlider } from './lib/range-slider.js'
 import { avatar } from './lib/avatar.js'
+import { brandMark } from './lib/brand-mark.js'
+import { timeline } from './lib/timeline.js'
 import { fileDrop } from './lib/file-drop.js'
 import { duoIcon } from './lib/duo-icon.js'
 import { setLabels, labels } from './lib/labels.js'
@@ -331,6 +333,95 @@ export default function Workspace() {
 }`,
   },
 
+  'four-panes': {
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/pane-group': ['paneGroup', 'paneReflow'], '@remixxx/ui/tab-strip': ['tabStrip'] },
+    css: ['pane-group.css', 'tab-strip.css'],
+    run(root) {
+      const names = { draft: 'Draft', notes: 'Notes', preview: 'Preview', review: 'Review' }
+      const copy = { draft: 'Along the coast', notes: 'Check the date of the crossing.', preview: 'Chapter 1', review: 'Two changes' }
+      const column = (id, a, b) => ({ kind: 'split', id, axis: 'y', sizes: [0.6, 0.4],
+        children: [{ kind: 'pane', id: a }, { kind: 'pane', id: b }] })
+      let saved = { kind: 'split', id: 'pair', axis: 'x', sizes: [0.5, 0.5],
+        children: [column('left', 'draft', 'notes'), column('right', 'preview', 'review')] }
+      let order = Object.keys(names), selected = 'draft', width = 0
+      const frame = document.createElement('div')
+      frame.style.cssText = 'height: 360px; border: 1px solid var(--rx-border); border-radius: 8px; overflow: hidden'
+      const read = () => paneReflow(saved, { width: width || frame.clientWidth, compactBelow: 700, compactPane: 'all', wideAt: 1200 })
+      let view = read()
+      function show() {
+        const next = read()
+        if (view === next) return
+        view = next
+        group.update({ layout: view.layout })
+      }
+      const group = paneGroup({
+        label: 'Four panels', layout: view.layout, paneLabel: id => names[id] || 'All panels',
+        labels: { resize: name => 'Resize ' + name },
+        paneLimits: () => ({ min: { x: 80, y: 76 } }),
+        onLayoutChange(next) { saved = view.restore(next); show() },
+        renderPane(id) {
+          const all = id === 'all'
+          const tabs = () => (all ? order : [id]).map(id => ({ id, label: names[id] }))
+          const strip = tabStrip({
+            label: names[id] || 'All panels', labels: { more: 'More tabs' },
+            tabs: tabs(), selected: all ? selected : id,
+            onSelect(tab) { selected = tab; strip.update({ selected }) },
+            onReorder: all ? (tab, at) => {
+              order = order.filter(id => id !== tab)
+              order.splice(at, 0, tab)
+              strip.update({ tabs: tabs() })
+            } : undefined,
+          })
+          return strip
+        },
+        renderPanel(id) {
+          const text = document.createElement('p')
+          text.style.margin = '12px'
+          text.textContent = copy[id]
+          return text
+        },
+      })
+      frame.append(group)
+      const actions = document.createElement('div')
+      actions.style.cssText = 'display: flex; gap: 8px; flex-wrap: wrap'
+      for (const [name, size] of [['Auto', 0], ['Four panels', 960], ['Wide', 1280], ['Compact', 640]]) {
+        actions.append(button(name, { onPress() { width = size; show() } }))
+      }
+      root.append(actions, frame)
+      const observer = new ResizeObserver(show)
+      observer.observe(frame)
+      group.signal.addEventListener('abort', () => observer.disconnect(), { once: true })
+      show()
+    },
+    react: `import { useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/pane-group.css'
+import '@remixxx/ui/tab-strip.css'
+import { PaneGroup, TabStrip, paneReflow } from '@remixxx/ui/react-shell'
+import type { PaneLayout } from '@remixxx/ui/pane-group'
+
+const names = ['Draft', 'Notes', 'Preview', 'Review']
+const column = (id: string, a: string, b: string): PaneLayout => ({
+  kind: 'split', id, axis: 'y', sizes: [0.6, 0.4],
+  children: [{ kind: 'pane', id: a }, { kind: 'pane', id: b }],
+})
+
+export default function Four({ width = 960 }: { width?: number }) {
+  const [selected, select] = useState('Draft')
+  const [layout, save] = useState<PaneLayout>({ kind: 'split', id: 'pair', axis: 'x', sizes: [0.5, 0.5],
+    children: [column('left', 'Draft', 'Notes'), column('right', 'Preview', 'Review')] })
+  const view = paneReflow(layout, { width, compactBelow: 700, compactPane: 'all', wideAt: 1200 })
+  return <div className="rx2" style={{ height: 360 }}>
+    <PaneGroup label="Four panels" layout={view.layout}
+      labels={{ resize: name => 'Resize ' + name }} paneLabel={id => id}
+      onLayoutChange={next => save(view.restore(next))}
+      renderPane={id => <TabStrip label={id} labels={{ more: 'More tabs' }}
+        tabs={(id === 'all' ? names : [id]).map(id => ({ id, label: id }))}
+        selected={id === 'all' ? selected : id} onSelect={tab => select(tab)} />}
+      renderPanel={tab => <p>{tab}</p>} />
+  </div>
+}`,
+  },
   dialog: {
     uses: { '@remixxx/ui': ['button', 'panel', 'setting'], '@remixxx/ui/dialog': ['dialog'], '@remixxx/ui/form-field': ['formField'] },
     css: ['dialog.css', 'form-field.css'],
@@ -1329,7 +1420,7 @@ export default function Files() {
   },
 
   diff: {
-    uses: { '@remixxx/ui/diff': ['diff'] },
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/diff': ['diff'] },
     css: ['virtual-list.css', 'diff-lines.css', 'spinner.css', 'diff.css'],
     run(root) {
       const lines = (kind, ...texts) => texts.map(text => ({ kind, text }))
@@ -1361,7 +1452,19 @@ export default function Files() {
       const box = document.createElement('div')
       box.style.cssText = 'width: 100%; height: 280px'
       box.append(changes)
-      root.append(box)
+      const hint = document.createElement('p')
+      hint.setAttribute('role', 'status')
+      hint.textContent = 'Scroll to pause following, then choose Resume to follow again.'
+      const actions = document.createElement('div')
+      actions.style.cssText = 'display: flex; gap: 8px; flex-wrap: wrap'
+      function reveal(line, resume) {
+        hint.textContent = changes.revealLine('greet', line, { resume })
+          ? 'Following line ' + line + ' in greet.js.' : 'Following paused or file closed.'
+      }
+      actions.append(
+        button('Follow line 47', { onPress: () => reveal(47, false) }),
+        button('Resume at line 1', { onPress: () => reveal(1, true) }))
+      root.append(box, actions, hint)
     },
     react: `import { useState } from 'react'
 import '@remixxx/ui/ui.css'
@@ -1444,25 +1547,32 @@ export default function Editor({ text = 'first line\\nsecond line', onSave = () 
       const text = Array.from({ length: 2000 }, (_, i) => 'item ' + (i + 1) + ': ' + 'a sample of text '.repeat(i % 5 + 1)).join('\n')
       // The host brings its own colours, one line at a time: here the numbers and the first word.
       const highlight = line => ({ words: [...line.matchAll(/(^\w+)|(\d+)|[^\d]+/g)].map(([text, first, number]) => first ? { kind: 'keyword', text } : number ? { kind: 'value', text } : text) })
-      const file = codeView({ label: 'items.txt', documentId: 'items.txt', text, highlight })
+      const jump = button('Go to line 1200', { onPress() {
+        if (file.revealLine(1200)) jump.textContent = 'Go to line 1200'
+      } })
+      const file = codeView({ label: 'items.txt', documentId: 'items.txt', text, highlight,
+        onManualScroll() { jump.textContent = 'Return to line 1200' } })
       // The view scrolls by itself, so it needs a height.
       const box = document.createElement('div')
       box.style.cssText = 'width: 100%; height: 240px'
       box.append(file)
-      root.append(button('Go to line 1200', { onPress: () => file.revealLine(1200) }), box)
+      root.append(jump, box)
     },
-    react: `import { useRef } from 'react'
+    react: `import { useRef, useState } from 'react'
 import '@remixxx/ui/ui.css'
 import '@remixxx/ui/virtual-list.css'
 import '@remixxx/ui/code-view.css'
 import { CodeView } from '@remixxx/ui/react-shell'
 import type { CodeViewElement } from '@remixxx/ui/react-shell'
 
-export default function Reader({ text = 'first line\\nsecond line' }: { text?: string }) {
+export default function Reader({ text = 'first line\\nsecond line\\n' + 'sample line\\n'.repeat(80) }: { text?: string }) {
   const file = useRef<CodeViewElement>(null)
+  const [moved, setMoved] = useState(false)
   return <div className="rx2" style={{ height: 240 }}>
-    <button onClick={() => file.current?.revealLine(2)}>Go to line 2</button>
-    <CodeView ref={file} label="items.txt" documentId="items.txt" text={text} />
+    <button type="button" onClick={() => { if (file.current?.revealLine(2)) setMoved(false) }}>
+      {moved ? 'Return to line 2' : 'Go to line 2'}
+    </button>
+    <CodeView ref={file} label="items.txt" documentId="items.txt" text={text} onManualScroll={() => setMoved(true)} />
   </div>
 }`,
   },
@@ -1614,7 +1724,7 @@ export default function Reader({ onOpen = () => {} }: { onOpen?: (href: string) 
         renderPanel(id) {
           const page = document.createElement('textarea')
           page.setAttribute('aria-label', 'Text of ' + id)
-          page.value = 'What you type here stays when you change the tab.'
+          page.value = 'Type here, then drag another tab. Press Escape to cancel without opening it.'
           page.style.cssText = 'box-sizing: border-box; width: 100%; min-height: 96px; border: 0; padding: 12px; background: none; color: inherit; font: inherit; resize: none'
           return page
         },
@@ -1667,11 +1777,21 @@ import '@remixxx/ui/ui.css'
 import '@remixxx/ui/tab-strip.css'
 import { TabStrip } from '@remixxx/ui/react-shell'
 
-const labels = { more: 'More tabs', close: (tab: string) => 'Close ' + tab }
+const labels = {
+  more: 'More tabs', close: (tab: string) => 'Close ' + tab,
+  moved: (tab: string, position: number, count: number) => tab + ' moved to ' + position + ' of ' + count,
+}
 
 export default function Files() {
   const [tabs, setTabs] = useState([{ id: 'notes', label: 'Notes' }, { id: 'budget', label: 'Budget' }])
   const [selected, setSelected] = useState('notes')
+  const move = (id: string, index: number) => setTabs(items => {
+    const tab = items.find(item => item.id === id)
+    if (!tab) return items
+    const next = items.filter(item => item.id !== id)
+    next.splice(index, 0, tab)
+    return next
+  })
   const close = (id: string) => {
     const rest = tabs.filter(tab => tab.id !== id)
     setTabs(rest)
@@ -1679,7 +1799,8 @@ export default function Files() {
   }
   return <div className="rx2">
     <TabStrip label="Open files" tabs={tabs} selected={selected} labels={labels}
-      renderPanel={id => <p>The content of {id}</p>} onSelect={setSelected} onClose={close} />
+      renderPanel={id => <textarea aria-label={'Text of ' + id} defaultValue={'The content of ' + id} />}
+      onSelect={setSelected} onReorder={move} onClose={close} />
   </div>
 }`,
   },
@@ -3128,6 +3249,124 @@ export default function Review({ send }: { send(verdict: ReviewVerdict): Promise
 }`,
   },
 
+  'stat-layout': {
+    uses: { '@remixxx/ui': ['select', 'statTile'] },
+    css: [],
+    run(root) {
+      const stack = document.createElement('div')
+      stack.className = 'mp-stack'
+      function summary(title, note, labels, values) {
+        const section = document.createElement('section'), header = document.createElement('header')
+        const heading = document.createElement('h2'), hint = document.createElement('small')
+        const tiles = document.createElement('div')
+        section.className = 'mp-section'
+        heading.textContent = title
+        hint.textContent = note
+        header.append(heading, hint)
+        tiles.className = 'mp-tiles'
+        tiles.append(...labels.map((label, i) => statTile(label, values[i] ?? '—')))
+        section.append(header, tiles)
+        return section
+      }
+      function show(mode) {
+        const missing = mode === 'missing', quiet = mode === 'quiet'
+        const load = missing ? [] : ['3 of 3', '45%', '44%', '21.3 GB']
+        const work = missing ? [] : quiet ? ['0', '0', '0', '0', null, null, '0', '0 s'] : ['266', '260', '3', '3', '98.9%', '3.2 s', '40', '10m 57s']
+        stack.replaceChildren(
+          summary('Macs', missing ? 'No readings' : 'Online machines', ['Macs online', 'CPU load', 'Memory', 'GPU (Metal)'], load),
+          summary('Mac Studio · Work', missing ? 'Unavailable' : 'Last 24 hours',
+            ['Requests', 'Served', 'Failed', 'Canceled', 'Success', 'Avg', 'Images', 'GPU time'], work))
+      }
+      root.append(select('Sample data', [
+        { label: 'Sample readings', value: 'sample' }, { label: 'No work', value: 'quiet' }, { label: 'Unavailable', value: 'missing' },
+      ], 'sample', show), stack)
+      show('sample')
+    },
+    react: `import '@remixxx/ui/ui.css'
+import { StatTile } from '@remixxx/ui/react'
+
+function Summary({ title, note, items }: { title: string, note: string, items: [string, string | null][] }) {
+  return <section className="mp-section">
+    <header><h2>{title}</h2><small>{note}</small></header>
+    <div className="mp-tiles">
+      {items.map(([label, value]) => <StatTile key={label} label={label} value={value ?? '—'} />)}
+    </div>
+  </section>
+}
+
+export default function MacSummary() {
+  return <div className="rx2">
+    <div className="mp-stack">
+      <Summary title="Macs" note="Online machines" items={[
+        ['Macs online', '3 of 3'], ['CPU load', '45%'], ['Memory', '44%'], ['GPU (Metal)', '21.3 GB'],
+      ]}/>
+      <Summary title="Mac Studio · Work" note="Last 24 hours" items={[
+        ['Requests', '266'], ['Served', '260'], ['Failed', '3'], ['Canceled', '3'],
+        ['Success', '98.9%'], ['Avg', '3.2 s'], ['Images', '40'], ['GPU time', '10m 57s'],
+      ]}/>
+    </div>
+  </div>
+}`,
+  },
+
+  timeline: {
+    uses: { '@remixxx/ui': ['select'], '@remixxx/ui/timeline': ['timeline'] },
+    css: ['timeline.css'],
+    run(root) {
+      // Synthetic seconds. Each row keeps its own start and end.
+      const rows = [
+        { label: 'Request received', start: 0, end: 0 },
+        { label: 'Queued', start: 0, end: 1.5 },
+        { label: 'Load writing model', start: 1.5, end: 4.5, tone: 'accent' },
+        { label: 'Read context', start: 3, end: 6 },
+        { label: 'Run writing model', start: 4.5, end: 10.5, tone: 'accent' },
+        { label: 'First token', start: 6, end: 6 },
+        { label: 'Stream response', start: 9, end: 12 },
+        { label: 'Response sent', start: 12, end: 12 },
+      ]
+      const figure = timeline({
+        label: 'Timeline', rows, domain: [0, 12], scale: '0 → 12 s', empty: 'No timeline recorded',
+        formatTime: time => '+' + time + ' s', formatDuration: duration => duration + ' s',
+        legend: { phase: 'Phase', accent: 'Model', event: 'Event' },
+      })
+      const controls = document.createElement('div')
+      Object.assign(controls.style, { display: 'flex', flexWrap: 'wrap', gap: 'var(--rx-gap)' })
+      const appearance = select('Appearance', [
+        { label: 'System', value: 'light dark' }, { label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' },
+      ], 'light dark', value => { figure.style.colorScheme = value })
+      const width = select('Width', [
+        { label: 'Adaptive', value: '100%' }, { label: '540 px', value: '540px' }, { label: '340 px', value: '340px' },
+      ], '100%', value => { figure.style.maxInlineSize = value })
+      const sample = select('Sample', [
+        { label: 'Overlapping intervals', value: 'rows' }, { label: 'No events', value: 'empty' },
+      ], 'rows', value => figure.update({ rows: value === 'rows' ? rows : [] }))
+      controls.append(appearance, width, sample)
+      figure.style.colorScheme = 'light dark'
+      root.append(controls, figure)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/timeline.css'
+import { Timeline } from '@remixxx/ui/react'
+
+export default function RequestTimeline() {
+  return <div className="rx2">
+    <Timeline label="Timeline" domain={[0, 12]} scale="0 → 12 s" empty="No timeline recorded"
+      formatTime={time => '+' + time + ' s'} formatDuration={duration => duration + ' s'}
+      legend={{ phase: 'Phase', accent: 'Model', event: 'Event' }}
+      rows={[
+        { label: 'Request received', start: 0, end: 0 },
+        { label: 'Queued', start: 0, end: 1.5 },
+        { label: 'Load writing model', start: 1.5, end: 4.5, tone: 'accent' },
+        { label: 'Read context', start: 3, end: 6 },
+        { label: 'Run writing model', start: 4.5, end: 10.5, tone: 'accent' },
+        { label: 'First token', start: 6, end: 6 },
+        { label: 'Stream response', start: 9, end: 12 },
+        { label: 'Response sent', start: 12, end: 12 },
+      ]} />
+  </div>
+}`,
+  },
+
   'bar-list': {
     uses: { '@remixxx/ui/components': ['chart'] },
     css: [],
@@ -3285,6 +3524,30 @@ export default function Author({ picture }: { picture?: string }) {
 }`,
   },
 
+  'brand-mark': {
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/brand-mark': ['brandMark'] },
+    css: ['brand-mark.css'],
+    run(root) {
+      const src = './aperture.svg'
+      const mark = brandMark({ src, label: 'Aperture' })
+      const controls = document.createElement('div')
+      controls.style.cssText = 'display: flex; gap: 8px; align-items: center; flex-wrap: wrap'
+      controls.append(mark,
+        button('White', { onPress: () => mark.update({ src, background: 'white', padding: 5 }) }),
+        button('Teal', { onPress: () => mark.update({ src, background: 'teal', padding: 0 }) }),
+        button('No image', { onPress: () => mark.update({ src: undefined }) }))
+      root.append(controls)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/brand-mark.css'
+import { BrandMark } from '@remixxx/ui/react-shell'
+
+export default function Logo({ src }: { src?: string }) {
+  return <div className="rx2">
+    <BrandMark src={src ?? ''} label="Aperture" background="teal" padding={0} />
+  </div>
+}`,
+  },
   'file-drop': {
     uses: { '@remixxx/ui/file-drop': ['fileDrop'] },
     css: ['file-drop.css'],

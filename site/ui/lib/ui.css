@@ -9,6 +9,7 @@
 @import "./charts.css";
 @import "./agent.css";
 @import "./react.css";
+@import "./stat-layout.css";
 
 .rx2 :where(*) { box-sizing: border-box }
 /* A query container has no width of its own, so a flex row, a centred column or a centred grid would leave it at nothing.

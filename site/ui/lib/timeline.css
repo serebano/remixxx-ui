@@ -1,0 +1,92 @@
+@import "./spinner.css";
+
+.ui-timeline {
+  container-type: inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--rx-pad);
+  background: var(--rx-side);
+  border: 1px solid var(--rx-border);
+  border-radius: var(--rx-radius);
+  color: var(--rx-text);
+  font: var(--rx-body)/1.45 var(--rx-font);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.ui-timeline-heading, .ui-timeline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rx-gap);
+  align-items: baseline;
+  justify-content: space-between;
+}
+.ui-timeline-title { margin: 0; font: 600 15px/1.35 var(--rx-font) }
+.ui-timeline-heading small, .ui-timeline-legend, .ui-timeline-empty {
+  font: 400 var(--rx-small)/1.4 var(--rx-font);
+  color: var(--rx-muted);
+}
+.ui-timeline-list, .ui-timeline-empty { margin: var(--rx-pad) 0 0; padding: 0 }
+.ui-timeline-list { list-style: none; display: grid; gap: 4px }
+.ui-timeline-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--rx-gap);
+  align-items: baseline;
+  font: 500 var(--rx-small)/16px var(--rx-font);
+  font-variant-numeric: tabular-nums;
+}
+.ui-timeline-offset { text-align: end; color: var(--rx-muted) }
+.ui-timeline-track {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--rx-gap);
+  background: var(--rx-bg);
+  border-radius: 4px;
+  padding: 2px var(--rx-gap) 7px;
+  min-height: 25px;
+  overflow: hidden;
+}
+.ui-timeline-label, .ui-timeline-duration { min-inline-size: 0 }
+.ui-timeline-duration { font-weight: 400 }
+.ui-timeline [data-tone=phase] { --ui-timeline-paint: var(--rx-muted) }
+.ui-timeline [data-tone=accent] { --ui-timeline-paint: var(--rx-link) }
+.ui-timeline [data-tone=event] { --ui-timeline-paint: var(--rx-text) }
+.ui-timeline-bar {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  /* Keep even a subpixel interval visible inside the track at the far edge. */
+  inset-inline-start: min(var(--ui-timeline-start), 100% - 1px);
+  inline-size: max(1px, var(--ui-timeline-length));
+  border-radius: 4px 4px 0 0;
+  border-block-end: 3px solid var(--ui-timeline-paint);
+  background: color-mix(in srgb, var(--ui-timeline-paint) 14%, transparent);
+}
+.ui-timeline-row[data-tone=event] .ui-timeline-bar {
+  inset-block: auto 0;
+  block-size: 7px;
+  inline-size: 3px;
+  inset-inline-start: clamp(0px, var(--ui-timeline-start) - 1.5px, 100% - 3px);
+  background: var(--ui-timeline-paint);
+  border: 0;
+  border-radius: 2px;
+}
+.ui-timeline-legend { margin-block-start: var(--rx-pad); column-gap: var(--rx-pad); justify-content: flex-end }
+.ui-timeline-legend span { display: inline-flex; align-items: center; min-inline-size: 0; gap: 6px }
+.ui-timeline-legend i { flex: none; width: 15px; height: 3px; background: var(--ui-timeline-paint); border-radius: 1px }
+.ui-timeline-legend [data-tone=event] i { width: 3px; height: 8px }
+@container (max-width: 360px) {
+  .ui-timeline-row { grid-template-columns: 3.6rem minmax(0, 1fr) }
+  .ui-timeline-track { padding-inline: 6px }
+  .ui-timeline-legend { justify-content: flex-start }
+}
+@media (forced-colors: active) {
+  .ui-timeline-bar { border-color: CanvasText }
+  .ui-timeline-row[data-tone=event] .ui-timeline-bar, .ui-timeline-legend i { background: CanvasText; forced-color-adjust: none }
+  .ui-timeline-row[data-tone=accent] .ui-timeline-bar { border-block-end-style: double }
+  .ui-timeline-track { outline: 1px solid GrayText }
+}

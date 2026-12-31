@@ -143,12 +143,21 @@ export interface DiffOptions extends RootOptions {
   paths?: 'name' | 'full'
 }
 
+export interface DiffHandle {
+  /**
+   * Reveal a loaded, expanded line on the new side (one-based) with the smallest scroll.
+   * Returns false for a missing line or while following is paused by a manual scroll or jump.
+   * Pass resume only on an explicit request to follow again. Never changes focus or requests data.
+   */
+  revealLine(fileId: string, line: number, options?: { resume?: boolean }): boolean
+}
+
 /**
  * All files share one virtual list, and only the lines in view are in the DOM, so the diff needs a height
  * from its container. File headers are buttons with aria-expanded, and the header of the file in view stays
  * at the top. The one column scrolls sideways, the two columns wrap their lines. A file name that occurs
  * twice has its folder beside it. Styles: diff.css, diff-lines.css and virtual-list.css.
  */
-export function diff(options: DiffOptions): Control<DiffOptions>
+export function diff(options: DiffOptions): Control<DiffOptions, DiffHandle>
 /** The rows of the side-by-side view: old and new line, one of them missing where only one side changed, and null between two hunks. */
 export function diffPairs(hunks: readonly DiffHunk[]): (readonly [(DiffLine & { number: number }) | undefined, (DiffLine & { number: number }) | undefined] | null)[]
