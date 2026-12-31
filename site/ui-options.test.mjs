@@ -60,7 +60,8 @@ test('options that replace rules of a page: wrapping buttons, one-line badges, a
   assert.match(css, /\.rx2 \.r-button\[data-wrap=ellipsis\] \{[^}]*max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap/)
   assert.match(css, /\.rx2 \.r-badge\[data-wrap=none\] \{ white-space: nowrap \}/)
   // A region that shows names in full, and the parts that always break a word longer than its line.
-  for (const part of ['.r-button:not(.r-only)', '.r-nav', '.r-nav-detail', '.r-badge', '.rk-row', '.ui-page-title', '.ui-page-hint', '.ui-dir-name', '.ui-dir-hint']) assert.ok(css.includes('.rx2 [data-text=wrap] ' + part), part)
+  for (const part of ['.r-button:not(.r-only)', '.r-nav', '.r-nav-detail', '.r-badge', '.rk-row', '.ui-page-title', '.ui-page-hint', '.ui-dir-name', '.ui-dir-hint',
+    '.r-setting-label', '.r-message', '.r-notice', '.r-tools', '.rd-tile', '.r-dialog', '.ui-status-line']) assert.ok(css.includes('.rx2 [data-text=wrap] ' + part), part)
   assert.ok(css.includes('.rx2 [data-text=wrap] .r-button > small { white-space: nowrap }'))
   assert.ok(css.includes('.rx2 .r-dialog, .rx2 .r-notice, .rx2 .rd-tile, .rx2 .r-message, .rx2 .r-tools, .rx2 .r-setting-label { overflow-wrap: anywhere }'))
   assert.ok(css.includes('.rx2 .r-select select { text-overflow: ellipsis }'))

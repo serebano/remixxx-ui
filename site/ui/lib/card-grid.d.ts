@@ -23,7 +23,9 @@ export interface CardGridOptions<Content = DomContent> extends RootOptions {
   /** A card was pressed. */
   onSelect: (id: string) => void
   /** 'frame': a border around the whole card, the picture in its own size over the name and a sentence, for a choice of characters or voices on a settings page. @default a picture on a box, the name under it */
-  look?: 'frame'
+  /** 'frame': one framed button with its content in the middle. 'panel': a filled box with room inside, a heading for a name, and its
+      actions always shown under the content, one under the other. */
+  look?: 'frame' | 'panel'
   /** Smallest width of a card in px. The grid takes as many columns as fit. @default 240 */
   min?: number
   /** Largest width of a card in px. With it the cards keep their width and the row starts at the edge. @default as wide as the column */

@@ -1,16 +1,22 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.107.0",
-  "build": 187,
+  "version": "2.108.0",
+  "build": 188,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.107.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.108.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "new",
-      "page": "workspace-kit",
-      "component": "WindowBody",
-      "summary": "A docked window body leaves out its fine line, and the room kept for it, where it says data-line=\"none\": for a host whose window has no line around the page."
+      "page": "collections",
+      "component": "CardGrid",
+      "summary": "cardGrid has the look 'panel': each card is a filled box with room inside, a heading for a name, and its actions always shown under the content."
+    },
+    {
+      "kind": "updated",
+      "page": "typography",
+      "component": "Long words",
+      "summary": "A region with data-text=\"wrap\" also breaks the long words of a setting, a message, a notice, a tile, a dialog and a status line."
     }
   ]
 }
