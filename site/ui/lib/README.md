@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.88.0 · build 168 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.89.0 · build 169 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.88.0.tgz
+npm install ./remixxx-ui-2.89.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -98,6 +98,7 @@ Entries with code:
 | `@remixxx/ui/search-button` | `searchButton`: the look of a search field in the bar of a window, with its words and its key. A press opens the search of the host, such as `spotlight`. `compact` is the sign alone. |
 | `@remixxx/ui/machine-footer` | `machineFooter`: this Mac at the foot of a sidebar. A row with its state and name opens its meters, and a slider in green, yellow and red sets how much of the Mac is shared. Nothing is saved until the release. |
 | `@remixxx/ui/metric-tiles` | `metricTiles`: a few figures of a page as tiles, one of them chosen for the graph or table under them. Each tile is a button with a coloured dot, its name, the figure and a quiet note. |
+| `@remixxx/ui/insight-card` | `insightCard`: one finding of a page on a dark picture card: a cyan line, the headline, a line of detail and a single white button. Navy in the light and the dark theme. |
 | `@remixxx/ui/code-check` | `codeCheck`: a few large characters to compare with those on another device, selected as one word and spoken one by one, with a slot for the two answers. |
 | `@remixxx/ui/segment-bar` | `segmentBar`: one choice among icons, or among words with a sign and a count. Each segment speaks its value. `fill: true` makes equal parts in a filled track, `pill: true` a floating pill of icons for the tools of a surface. |
 | `@remixxx/ui/shade-picker` | `shadePicker`: any colour from an area and a hue bar, each a slider for keys, pointer and touch. It stands in a popover of the host. |
@@ -126,7 +127,7 @@ Entries with code:
 | `@remixxx/ui/labels` | `setLabels`, `labels`, `setLocale` and `locale`: the built-in words of the library and its language tag. |
 | `@remixxx/ui/react-shell` | The React forms `VirtualList`, `ColumnList`, `VirtualColumnList`, `Wizard`, `PaneGroup`, `TabStrip`, `Menu`, `Thread`, `Tree`, `Diff`, `CodeView`, `CodeEditor`, `Terminal`, `MarkdownView`, `ResourceCard`, `NavEmpty`, `NavMore`, `ProgressButton`, `DuoIcon`, `ProfileHead`, `Avatar`, `BrandMark`, `SymbolPicker`, `PreviewFrame`, `Pin`, `AnchorCard`, `SegmentBar`, `ShadePicker` and `PromptChips`. |
 | `@remixxx/ui/react-dialogs` | The React forms `Dialog`, `ConfirmDialog`, `FormField`, `Viewer`, `SortList`, `CardGrid`, `DateRange`, `TimePicker`, `Slider`, `RangeSlider`, `FileDrop`, `Toaster` and `Tooltip`, and the same `toast`. |
-| `@remixxx/ui/react-status` | The React forms `MetricTiles`, `StatusBlock`, `Progress`, `LogBlock`, `StepList`, `ActionBar`, `Spinner`, `FactList`, `CodeCheck`, `CommandLine`, `StatusStrip`, `SearchButton` and `MachineFooter`. |
+| `@remixxx/ui/react-status` | The React forms `MetricTiles`, `InsightCard`, `StatusBlock`, `Progress`, `LogBlock`, `StepList`, `ActionBar`, `Spinner`, `FactList`, `CodeCheck`, `CommandLine`, `StatusStrip`, `SearchButton` and `MachineFooter`. |
 | `@remixxx/ui/react-settings` | The React forms `SettingsPage`, `SettingsHeader`, `SettingsSection`, `SettingsRow`, `SettingsText`, `SettingsTable`, `SettingsSplit`, `SettingsIntro`, `SettingsUsage`, `SettingsGroup` and `SettingsOutput`, and `Page`, `PageSection` and `ItemList`. |
 | `@remixxx/ui/react-directory` | The React forms `DirectoryPage`, `DirectoryHead`, `DirectorySection`, `DirectoryList` and `DirectoryPrompts`. |
 | `@remixxx/ui/react-review` | The React form `ReviewDesk`. |
@@ -145,7 +146,7 @@ Styles:
 | `@remixxx/ui/remixxx.css` | The Remixxx review stylesheet, for review pages only. |
 | `@remixxx/ui/dialog.css` | Dialog, drawer and confirmation. |
 | `@remixxx/ui/timeline.css` | Timeline styles for both DOM and React, loaded after `ui.css`. |
-| `@remixxx/ui/form-field.css`, `viewer.css`, `sort-list.css`, `card-grid.css`, `page.css`, `tooltip.css`, `menu.css`, `wizard.css`, `pane-group.css`, `tab-strip.css`, `virtual-list.css`, `thread.css`, `diff-lines.css`, `tree.css`, `diff.css`, `code-view.css`, `code-editor.css`, `terminal.css`, `markdown.css`, `markdown-view.css`, `resource-card.css`, `status-block.css`, `duo-icon.css`, `slider.css`, `range-slider.css`, `avatar.css`, `brand-mark.css`, `file-drop.css`, `progress.css`, `log-block.css`, `log-list.css`, `code-check.css`, `metric-tiles.css`, `command-line.css`, `status-strip.css`, `search-button.css`, `machine-footer.css`, `preview.css`, `segment-bar.css`, `shade-picker.css`, `symbol-picker.css`, `prompt-chips.css`, `date-range.css`, `time-picker.css`, `list-foot.css`, `step-list.css`, `action-bar.css`, `spinner.css`, `fact-list.css`, `column-list.css`, `review.css`, `search-picker.css`, `settings.css`, `directory.css` | One file for each of these entries. |
+| `@remixxx/ui/form-field.css`, `viewer.css`, `sort-list.css`, `card-grid.css`, `page.css`, `tooltip.css`, `menu.css`, `wizard.css`, `pane-group.css`, `tab-strip.css`, `virtual-list.css`, `thread.css`, `diff-lines.css`, `tree.css`, `diff.css`, `code-view.css`, `code-editor.css`, `terminal.css`, `markdown.css`, `markdown-view.css`, `resource-card.css`, `status-block.css`, `duo-icon.css`, `slider.css`, `range-slider.css`, `avatar.css`, `brand-mark.css`, `file-drop.css`, `progress.css`, `log-block.css`, `log-list.css`, `code-check.css`, `insight-card.css`, `metric-tiles.css`, `command-line.css`, `status-strip.css`, `search-button.css`, `machine-footer.css`, `preview.css`, `segment-bar.css`, `shade-picker.css`, `symbol-picker.css`, `prompt-chips.css`, `date-range.css`, `time-picker.css`, `list-foot.css`, `step-list.css`, `action-bar.css`, `spinner.css`, `fact-list.css`, `column-list.css`, `review.css`, `search-picker.css`, `settings.css`, `directory.css` | One file for each of these entries. |
 | `@remixxx/ui/toast.css` | The toasts. `ui.css` already imports it. |
 | `@remixxx/ui/releases.js` | The release notes as data: `releases`, newest first. |
 | `@remixxx/ui/package.json` | The version and build of the installed package. |
@@ -420,7 +421,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.88.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.89.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

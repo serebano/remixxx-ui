@@ -10,6 +10,7 @@ import type { ActionBarOptions } from './action-bar.js'
 import type { CodeCheckOptions } from './code-check.js'
 import type { CommandLineOptions } from './command-line.js'
 import type { MetricTilesOptions } from './metric-tiles.js'
+import type { InsightCardOptions } from './insight-card.js'
 import type { FactListOptions } from './fact-list.js'
 import type { ListFootOptions } from './list-foot.js'
 import type { LogBlockHandle, LogBlockOptions } from './log-block.js'
@@ -38,6 +39,7 @@ export type StatusStripProps = Props<StatusStripOptions>
 export type SearchButtonProps = Props<SearchButtonOptions, HTMLButtonElement>
 export type MachineFooterProps = Props<MachineFooterOptions>
 export type MetricTilesProps = Props<MetricTilesOptions<ReactNode>>
+export type InsightCardProps = Props<InsightCardOptions<ReactNode>>
 export type CodeCheckProps = Props<CodeCheckOptions<ReactNode>>
 
 export declare function StatusBlock(props: StatusBlockProps): JSX.Element
@@ -49,6 +51,7 @@ export declare function Spinner(props: SpinnerProps): JSX.Element
 export declare function FactList(props: FactListProps): JSX.Element
 export declare function ListFoot(props: ListFootProps): JSX.Element
 export declare function CodeCheck(props: CodeCheckProps): JSX.Element
+export declare function InsightCard(props: InsightCardProps): JSX.Element
 export declare function MetricTiles(props: MetricTilesProps): JSX.Element
 export declare function CommandLine(props: CommandLineProps): JSX.Element
 export declare function StatusStrip(props: StatusStripProps): JSX.Element

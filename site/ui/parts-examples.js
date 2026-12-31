@@ -38,6 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { insightCard } from './lib/insight-card.js'
 import { metricTiles } from './lib/metric-tiles.js'
 import { commandLine } from './lib/command-line.js'
 import { statusStrip } from './lib/status-strip.js'
@@ -2678,6 +2679,33 @@ export default function Metrics() {
       { id: 'requests', title: 'Requests', value: '4', note: 'Engine · retained log' },
       { id: 'latency', title: 'Latency', value: '0.04 s', note: '95th percentile', tint: 'orange' },
     ]} />
+  </div>
+}`,
+  },
+
+  'insight-card': {
+    uses: { '@remixxx/ui/insight-card': ['insightCard'] },
+    css: ['insight-card.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Nothing opened.'
+      const box = document.createElement('div')
+      box.style.maxInlineSize = '405px'
+      box.append(insightCard({
+        label: 'Routing insight', kicker: 'Routing insight · 24h', headline: 'Settings · 4 calls', caption: '0 remote responses · 0 unpriced', art: './aperture.svg',
+        action: { label: 'Compare routes →', name: 'Compare routes', onPress: () => { said.textContent = 'The host opens the comparison.' } },
+      }))
+      root.append(box, said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/insight-card.css'
+import { InsightCard } from '@remixxx/ui/react-status'
+
+export default function Insight() {
+  return <div className="rx2">
+    <InsightCard label="Routing insight" kicker="Routing insight · 24h" headline="Settings · 4 calls" caption="0 remote responses · 0 unpriced"
+      action={{ label: 'Compare routes →', name: 'Compare routes', onPress: () => console.log('compare') }} />
   </div>
 }`,
   },

@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.89.0",
+    "build": 169,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "feedback",
+        "component": "Insight card",
+        "summary": "One finding of a page on a dark picture card: a cyan line, the headline, a line of detail and a single white button. Navy in the light and the dark theme."
+      }
+    ]
+  },
+  {
     "version": "2.88.0",
     "build": 168,
     "date": "2026-12-31",

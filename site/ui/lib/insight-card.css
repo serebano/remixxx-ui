@@ -1,0 +1,13 @@
+/* Insight card: 304 high, corner 16, navy in both themes. The picture fills the upper 190 and fades into the navy;
+   the words stand at the lower start edge in white, with one white button. */
+.ui-insight { position: relative; display: flex; align-items: flex-end; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: 304px; overflow: hidden; border-radius: 16px; background: #101d35; color: #fff; color-scheme: dark }
+.ui-insight-art { position: absolute; inset-block-start: 0; inset-inline: 0; inline-size: 100%; block-size: 190px; object-fit: cover; user-select: none; -webkit-user-select: none; pointer-events: none }
+.ui-insight-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 16%, #101d35 54%) }
+.ui-insight-body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 8px; box-sizing: border-box; inline-size: 100%; padding: 18px }
+.ui-insight-kicker, .ui-insight-headline, .ui-insight-caption { margin: 0; min-inline-size: 0; max-inline-size: 100% }
+.ui-insight-kicker { color: #64d2ff; font: 400 10px/13px var(--ui-font) }
+.ui-insight-headline { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: #fff; font: 590 23px/28px var(--ui-font) }
+.ui-insight-caption { color: #fff; font: 400 13px/16px var(--ui-font) }
+.ui-insight-action { all: unset; box-sizing: border-box; padding: 7px 12px; border-radius: 8px; background: #fff; color: #000; font: 400 14px/18px var(--ui-font); white-space: nowrap; cursor: default }
+.ui-insight-action:focus-visible { outline: 2px solid #64d2ff; outline-offset: 2px }
+@media (forced-colors: active) { .ui-insight { border: 1px solid CanvasText } .ui-insight-action { border: 1px solid ButtonText } }
