@@ -1,0 +1,43 @@
+/* Machine footer: this Mac at the foot of a sidebar. A row of 30 with a state dot, the name and a chevron; open,
+   its meters in 11 px with one-width digits; then the sharing slider of 24 with its three zones. */
+.ui-machine { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; min-inline-size: 0; color: var(--rx-muted); font: 400 11px/16px var(--ui-font); font-variant-numeric: tabular-nums }
+.ui-machine-head { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; block-size: 30px; padding-inline: 8px; border-radius: 10px; color: var(--rx-text); font: 510 13px/16px var(--ui-font); cursor: default }
+.ui-machine-head:hover { background: var(--rx-hover) }
+.ui-machine-head:focus-visible, .ui-machine-slider:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+.ui-machine-head > svg { flex: none; inline-size: 16px; block-size: 10px; color: var(--rx-muted) }
+/* A dot of 8 in the place of an icon of 16, so the name starts where the names of the pages do. */
+.ui-machine-dot { flex: none; inline-size: 8px; block-size: 8px; margin-inline: 4px; border-radius: 50%; background: var(--rx-dim) }
+.ui-machine-dot[data-tone=ok] { background: var(--rx-green) }
+.ui-machine-dot[data-tone=caution] { background: var(--rx-warning) }
+.ui-machine-dot[data-tone=critical] { background: var(--rx-danger) }
+.ui-machine-name { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-machine-note { flex: none; color: var(--rx-nav); font: 400 11px/16px var(--ui-font); font-variant-numeric: tabular-nums }
+.ui-machine-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; padding-inline: 8px }
+.ui-machine-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; white-space: nowrap }
+.ui-machine-meta { block-size: 16px; margin-block-end: 3px; overflow: hidden; text-overflow: ellipsis }
+.ui-machine-meter { display: grid; grid-template-columns: 30px minmax(0, 1fr) 94px; align-items: center; gap: 6px; block-size: 16px; font-size: 12px; --ui-machine-tint: var(--rx-ram) }
+.ui-machine-meter[data-tint=cpu] { --ui-machine-tint: var(--rx-cpu) }
+.ui-machine-meter[data-tint=gpu] { --ui-machine-tint: var(--rx-gpu) }
+.ui-machine-meter[data-tint=none] { --ui-machine-tint: var(--rx-muted) }
+.ui-machine-reading { text-align: end; overflow: hidden; text-overflow: ellipsis }
+.ui-machine-bar { position: relative; block-size: 6px; border-radius: 3px; background: linear-gradient(to right, var(--ui-machine-tint) calc(var(--ui-machine-share) * 100%), color-mix(in srgb, var(--ui-machine-tint) 18%, transparent) 0) }
+/* The limit of sharing: a line of 2 by 10 in the ink of the page, edged in the colour of the sidebar. */
+.ui-machine-marker { position: absolute; inset-block-start: -2px; inset-inline-start: calc((100% - 2px) * var(--ui-machine-at)); inline-size: 2px; block-size: 10px; border-radius: 1px; background: var(--rx-text); box-shadow: 0 0 0 .75px var(--rx-side) }
+.ui-machine-sharing { display: flex; align-items: center; gap: 5px; block-size: 16px; margin-block-start: 2px }
+.ui-machine-level { flex: none; color: var(--rx-nav) }
+.ui-machine-summary { flex: 1 1 auto; min-inline-size: 0; text-align: end; overflow: hidden; text-overflow: ellipsis }
+.ui-machine-unavailable { block-size: 24px; line-height: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+/* The slider: a track of 6 in three zones, dimmed past the level with the colour of the sidebar, and a thumb of 13 in the colour of its zone with a white ring. */
+.ui-machine-slider { all: unset; box-sizing: border-box; display: block; inline-size: 100%; block-size: 24px; margin: 0; --ui-machine-thumb: var(--rx-green);
+  --ui-machine-track: linear-gradient(to right, transparent calc(var(--ui-machine-level) * 1%), color-mix(in srgb, var(--rx-side) 73%, transparent) 0),
+    linear-gradient(to right, var(--rx-green) calc(var(--ui-machine-green) * 1%), var(--rx-warning) 0 calc(var(--ui-machine-yellow) * 1%), var(--rx-share-stop) 0) }
+.ui-machine-slider[data-zone=yellow] { --ui-machine-thumb: var(--rx-warning) }
+.ui-machine-slider[data-zone=red] { --ui-machine-thumb: var(--rx-share-stop) }
+.ui-machine-slider:disabled { opacity: .5 }
+.ui-machine-slider::-webkit-slider-runnable-track { block-size: 6px; border-radius: 3px; background: var(--ui-machine-track) }
+.ui-machine-slider::-moz-range-track { block-size: 6px; border-radius: 3px; background: var(--ui-machine-track) }
+.ui-machine-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; inline-size: 13px; block-size: 13px; margin-block-start: -3.5px; border: 2px solid #fff; border-radius: 50%; background: var(--ui-machine-thumb); box-shadow: 0 1px 2px rgb(0 0 0 / .24) }
+.ui-machine-slider::-moz-range-thumb { box-sizing: border-box; inline-size: 13px; block-size: 13px; border: 2px solid #fff; border-radius: 50%; background: var(--ui-machine-thumb); box-shadow: 0 1px 2px rgb(0 0 0 / .24) }
+[dir=rtl] .ui-machine-bar { background: linear-gradient(to left, var(--ui-machine-tint) calc(var(--ui-machine-share) * 100%), color-mix(in srgb, var(--ui-machine-tint) 18%, transparent) 0) }
+[dir=rtl] .ui-machine-slider { --ui-machine-track: linear-gradient(to left, transparent calc(var(--ui-machine-level) * 1%), color-mix(in srgb, var(--rx-side) 73%, transparent) 0),
+    linear-gradient(to left, var(--rx-green) calc(var(--ui-machine-green) * 1%), var(--rx-warning) 0 calc(var(--ui-machine-yellow) * 1%), var(--rx-share-stop) 0) }

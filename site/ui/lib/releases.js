@@ -1,5 +1,31 @@
 export const releases = [
   {
+    "version": "2.87.0",
+    "build": 167,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Machine footer",
+        "summary": "This Mac at the foot of a sidebar: a row with its state and name that opens its meters, and a slider in green, yellow and red for how much of the Mac is shared. Nothing is saved until the release."
+      }
+    ]
+  },
+  {
+    "version": "2.86.0",
+    "build": 166,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "navigation",
+        "component": "Search button",
+        "summary": "The look of a search field in the bar of a window, with its words and its key. A press opens the search of the host, and a compact form shows the sign alone."
+      }
+    ]
+  },
+  {
     "version": "2.85.0",
     "build": 165,
     "date": "2026-12-31",
