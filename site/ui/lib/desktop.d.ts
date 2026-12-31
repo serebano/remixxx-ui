@@ -30,7 +30,7 @@ export function progressBar<T>(label: string, value: number | null, create: (
 ) => T): T
 export function progressRow(label: string, value?: number | null, hint?: string): HTMLDivElement
 /** `size: 'large'`: the first page of a feature, in the middle of its place, with the mark on a tile and the buttons of a stack one under the other, equally wide. `size: 'page'`: a quiet page in the middle of a window body, over a composer dock too. */
-export function emptyState(label: string, message: string, glyph?: IconName, action?: Node, options?: { size?: 'large' | 'page' }): HTMLDivElement
+export function emptyState(label: string, message: string, glyph?: IconName, action?: Node | readonly Node[], options?: { size?: 'large' | 'page' }): HTMLDivElement
 /** `picture`: each row is a disc of 32 and two bars, as people or notifications that load, 62 apart. The label is announced; the rows are silent. */
 export function skeleton(label: string, rows?: number, options?: { picture?: boolean, layout?: 'cards' | 'tiles' | 'grid' }): HTMLDivElement
 export type TableSort = { index: number, order: 'ascending' | 'descending' }

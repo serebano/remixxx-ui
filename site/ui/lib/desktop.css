@@ -39,6 +39,8 @@
 .rx2 .rd-progress:indeterminate { background: repeating-linear-gradient(120deg,var(--rx-action) 0 6px,var(--rx-tint) 6px 12px) }
 .rx2 .rd-empty { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 24px 8px }
 .rx2 .rd-empty .rd-title { font-size: 15px }
+/* Buttons under the words, in the middle. They wrap where the place is narrow. */
+.rx2 .rd-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block-start: 8px }
 .rx2 .rd-empty small { max-width: 36ch; font: var(--ui-small) }
 .rx2 .rd-empty[data-size=page] { flex: 1; box-sizing: border-box; min-height: min-content; align-content: center; gap: 0; padding: 24px 16px }
 .rx2 .rd-empty[data-size=page]:has(+ .r-dock) { padding-block-end: 68px }

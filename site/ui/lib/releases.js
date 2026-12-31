@@ -1,5 +1,42 @@
 export const releases = [
   {
+    "version": "2.97.0",
+    "build": 177,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "buttons",
+        "component": "Button and badge",
+        "summary": "A button can let long words go to further lines or keep one line with an ellipsis, in the DOM and in React. A badge can keep its words on one line."
+      },
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "Row and toolbar",
+        "summary": "What stands at the end of a row can have the colour of a state, and a toolbar can ask for the hairline under it or leave it out."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Data table",
+        "summary": "In React a table whose rows can be pressed can say what the press does, as a tooltip and for a screen reader."
+      },
+      {
+        "kind": "updated",
+        "page": "runs",
+        "component": "Empty state",
+        "summary": "An empty state can have several buttons under its words, in the middle, in the DOM and in React."
+      },
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "Window",
+        "summary": "A window drawn on the material of macOS has no fill of its own when the host says data-vibrancy, unless less transparency is asked for."
+      }
+    ]
+  },
+  {
     "version": "2.96.0",
     "build": 176,
     "date": "2026-12-31",

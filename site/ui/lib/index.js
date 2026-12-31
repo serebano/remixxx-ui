@@ -29,7 +29,7 @@ function label(el, name) {
   el.setAttribute('aria-label', name)
   return el
 }
-export function button(text, { glyph, after, detail, widest, onPress, tone = 'neutral', size = 'normal', shape, disabled = false, only = false, label: name, pressed, popup, avatar: initials } = {}) {
+export function button(text, { glyph, after, detail, widest, onPress, tone = 'neutral', size = 'normal', shape, disabled = false, only = false, label: name, pressed, popup, avatar: initials, wrap } = {}) {
   // A large button that is only a sign draws it at 20, as the captured buttons of 36 do (bell 30 x 34 device pixels, sort 32 x 26, grid 33 x 33,
   // filter, more reactions). The three dots stay at 16: they are captured 24 x 4 there. A sign the host hands over as an element is its own.
   const big = only && size === 'large' && glyph !== 'more'
@@ -42,6 +42,7 @@ export function button(text, { glyph, after, detail, widest, onPress, tone = 'ne
   el.dataset.tone = tone
   el.dataset.size = size
   if (shape === 'box') el.dataset.shape = shape
+  if (wrap) el.dataset.wrap = wrap === 'ellipsis' ? 'ellipsis' : 'lines'
   el.disabled = disabled
   if (only) {
     label(el, text)
@@ -127,9 +128,10 @@ export function toggle(name, checked = false, onChange) {
 export function checkbox(name, checked = false, onChange) {
   return booleanInput(name, checked, onChange, false)
 }
-export function badge(text, tone = 'neutral', { dot: mark = false } = {}) {
+export function badge(text, tone = 'neutral', { dot: mark = false, wrap = true } = {}) {
   const el = make('span', 'r-badge', text)
   el.dataset.tone = tone
+  if (wrap === false) el.dataset.wrap = 'none'
   if (mark) el.dataset.dot = ''
   return part(el, 'Badge')
 }
@@ -142,7 +144,7 @@ function navMark({ tone = 'new', reason }, count) {
   if (reason) el.title = reason
   return el
 }
-export function navRow(text, glyph, selected, onPress, { detail, end, label: name, indent = true, count, mark, color, more, quiet, filled } = {}) {
+export function navRow(text, glyph, selected, onPress, { detail, end, label: name, indent = true, count, mark, color, more, quiet, filled, tone } = {}) {
   // A number or a mark is the end mark of the row, built here so that every row draws and speaks it alike.
   const said = [count != null && String(count), mark?.reason].filter(Boolean).join(', ')
   if (mark) end = navMark(mark, count)
@@ -166,6 +168,7 @@ export function navRow(text, glyph, selected, onPress, { detail, end, label: nam
   else if (more) el.dataset.more = ''
   if (quiet) el.dataset.quiet = ''
   if (filled) el.dataset.filled = ''
+  if (tone) el.dataset.tone = tone
   // Parts are named one by one, so a reader does not run the title into the second line.
   const spoken = name || ((detail || typeof end === 'string' || said) && [text, detail, typeof end === 'string' && end, said].filter(Boolean).join(', '))
   if (mark) { el.dataset.mark = mark.tone || 'new'; if (mark.reason) el.title = mark.reason }
@@ -342,9 +345,11 @@ export function windowBody(...children) {
   return part(make('main', 'r-window-body', ...children), 'WindowBody')
 }
 export function toolbar(...children) {
+  const { divider } = optionsOf(children)
   const el = part(make('header', 'r-toolbar', ...children), 'Toolbar'), first = children.find(child => typeof child === 'string' ? child.trim() : child != null && child !== false)
   // It starts with a name: words, or an element that holds words only.
   if (typeof first === 'string' || /^(strong|b|h[1-6])$/.test(first?.localName)) el.dataset.named = ''
+  if (divider != null) el.dataset.divider = divider ? 'on' : 'off'
   return el
 }
 /** Controls in one bar, as above a table: whatever stands in it has the same height. `size` is small (28), normal (32) or large (36). */
