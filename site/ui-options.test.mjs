@@ -30,7 +30,7 @@ test('options that replace rules of a page: wrapping buttons, one-line badges, a
     Object.assign(globalThis, { document: window.document, Option: window.Option })
     const { button, badge, navRow, toolbar } = await load('index')
     assert.deepEqual([button('Save').hasAttribute('data-wrap'), button('A long name', { wrap: true }).dataset.wrap, button('A long name', { wrap: 'ellipsis' }).dataset.wrap], [false, 'lines', 'ellipsis'])
-    assert.deepEqual([badge('New').hasAttribute('data-wrap'), badge('Not connected', 'neutral', { wrap: false }).dataset.wrap], [false, 'none'])
+    assert.deepEqual([badge('New').hasAttribute('data-wrap'), badge('Not connected', 'neutral', { wrap: false }).dataset.wrap, badge('A long state', 'neutral', { wrap: 'lines' }).dataset.wrap, navRow('A long name', null, false, null, { wrap: true }).dataset.wrap], [false, 'none', 'lines', 'lines'])
     assert.deepEqual([navRow('Engine', null, false, null, { end: 'Ready' }).hasAttribute('data-tone'), navRow('Engine', null, false, null, { end: 'Offline', tone: 'error' }).dataset.tone], [false, 'error'])
     // A press on what lies behind a dialog closes it; a press inside it, or with data-keep, does not.
     const { dialog } = await load('index')
@@ -59,6 +59,14 @@ test('options that replace rules of a page: wrapping buttons, one-line badges, a
   assert.match(css, /\.rx2 \.r-button\[data-wrap=lines\] \{ block-size: auto; min-block-size: var\(--ui-control\); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; text-align: start \}/)
   assert.match(css, /\.rx2 \.r-button\[data-wrap=ellipsis\] \{[^}]*max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap/)
   assert.match(css, /\.rx2 \.r-badge\[data-wrap=none\] \{ white-space: nowrap \}/)
+  // A region that shows names in full, and the parts that always break a word longer than its line.
+  for (const part of ['.r-button:not(.r-only)', '.r-nav', '.r-nav-detail', '.r-badge', '.rk-row', '.ui-page-title', '.ui-page-hint', '.ui-dir-name', '.ui-dir-hint']) assert.ok(css.includes('.rx2 [data-text=wrap] ' + part), part)
+  assert.ok(css.includes('.rx2 [data-text=wrap] .r-button > small { white-space: nowrap }'))
+  assert.ok(css.includes('.rx2 .r-dialog, .rx2 .r-notice, .rx2 .rd-tile, .rx2 .r-message, .rx2 .r-tools, .rx2 .r-setting-label { overflow-wrap: anywhere }'))
+  assert.ok(css.includes('.rx2 .r-select select { text-overflow: ellipsis }'))
+  assert.ok(css.includes('.rx2 .ui-status-line { white-space: pre-line }'))
+  assert.ok(css.includes('.rx2 .rd-crumbs[data-inset] { padding: var(--ui-gap) var(--ui-pad) 0 }'))
+  assert.ok(css.includes('.rx2 .r-message, .rx2 .rd-log { user-select: text; -webkit-user-select: text }'))
   for (const [tone, colour] of [['ok', 'ok'], ['warn', 'warn'], ['error', 'danger']]) assert.ok(css.includes(`.rx2 .r-nav[data-tone=${tone}] > .r-nav-after { color: var(--rx-${colour}) }`), tone)
   assert.match(css, /\.rx2 \.r-toolbar\[data-divider=on\] \{ border-block-end: \.5px solid var\(--rx-rule\) \}/)
   assert.match(css, /\.rx2 \.r-toolbar\[data-divider=off\] \{ border-block-end: 0 \}/)

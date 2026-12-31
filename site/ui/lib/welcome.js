@@ -5,6 +5,7 @@ import { dom } from './core.js'
 import { held } from './held-key.js'
 import { glyph } from './glyph.js'
 import { definition as commandLine } from './command-line.js'
+import { actionButton } from './action-bar.js'
 import { actionData, cls, rootRef, spin, typedOf } from './spinner.js'
 
 const list = content => content == null || content === false || content === '' ? [] : Array.isArray(content) ? content : [content]
@@ -39,7 +40,7 @@ function title(h, text, letter) {
 function layoutView(p, h, self) {
   const steps = p.steps || [], at = steps.findIndex(step => step.id === p.current), corner = p.corner, typed = corner && typedOf(corner)
   const id = (self?.id || p.id || 'ui-welcome').replace(/[^\w-]/g, '') + '-ribbon'
-  return h('div', { ref: rootRef(p, self), id: p.id, className: cls('ui-welcome', p), onKeyDown: held },
+  return h('div', { ref: rootRef(p, self), id: p.id, className: cls('ui-welcome', p), 'data-window-controls': p.windowControls ? '' : undefined, onKeyDown: held },
     h('aside', { key: 'b', className: 'ui-welcome-brand', 'aria-label': p.brand?.name },
       ribbon(h, id),
       h('div', { key: 'i', className: 'ui-welcome-brand-inner' },
@@ -75,8 +76,13 @@ function checksView(p, h, self) {
         h('span', { key: 'm', className: 'ui-check-mark', 'aria-hidden': 'true' }, item.state === 'busy' ? spin(h, 14) : glyph(h, STATES[item.state] || 'minus', 14)),
         h('span', { key: 'n', className: 'ui-check-name' }, item.name),
         h('span', { key: 's', className: 'ui-spoken' }, ', ' + (words[item.state || 'missing'] || { ok: 'ready', missing: 'missing', optional: 'optional', busy: 'in progress', error: 'failed' }[item.state || 'missing'])),
-        item.detail ? h('span', { key: 'd', className: 'ui-check-detail' }, item.detail) : null),
-      item.command && p.command ? h('div', { key: 'c', className: 'ui-check-command' }, p.command(item)) : null)))
+        // While it works the row says its step in the place of the detail: 'Step 2 of 4 · Download…'.
+        item.state === 'busy' && item.step || item.detail ? h('span', { key: 'd', className: 'ui-check-detail', role: item.state === 'busy' && item.step ? 'status' : undefined }, item.state === 'busy' && item.step || item.detail) : h('span', { key: 'd', className: 'ui-check-detail' }),
+        item.pill ? h('span', { key: 'p', className: 'ui-check-pill', 'data-tone': item.pill.tone }, item.pill.text) : null,
+        // Up to three actions at the end of the row, the first one the main one.
+        (item.actions || []).slice(0, 3).map((a, n) => actionButton(h, { ...a, tone: a.tone || (n ? 'outline' : 'primary') }, (id, typed) => typed ? p.onAction?.(item.id, id, typed) : p.onAction?.(item.id, id), { size: 'small', key: ' a ' + a.id }))),
+      item.command && p.command ? h('div', { key: 'c', className: 'ui-check-command' }, p.command(item)) : null,
+      list(item.content).length ? h('div', { key: 'x', className: 'ui-check-content' }, item.content) : null)))
 }
 
 function choicesView(p, h, self) {

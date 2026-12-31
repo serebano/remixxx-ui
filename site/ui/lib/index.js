@@ -132,6 +132,7 @@ export function badge(text, tone = 'neutral', { dot: mark = false, wrap = true }
   const el = make('span', 'r-badge', text)
   el.dataset.tone = tone
   if (wrap === false) el.dataset.wrap = 'none'
+  else if (wrap === 'lines') el.dataset.wrap = 'lines'
   if (mark) el.dataset.dot = ''
   return part(el, 'Badge')
 }
@@ -144,7 +145,7 @@ function navMark({ tone = 'new', reason }, count) {
   if (reason) el.title = reason
   return el
 }
-export function navRow(text, glyph, selected, onPress, { detail, end, label: name, indent = true, count, mark, color, more, quiet, filled, tone } = {}) {
+export function navRow(text, glyph, selected, onPress, { detail, end, label: name, indent = true, count, mark, color, more, quiet, filled, tone, wrap } = {}) {
   // A number or a mark is the end mark of the row, built here so that every row draws and speaks it alike.
   const said = [count != null && String(count), mark?.reason].filter(Boolean).join(', ')
   if (mark) end = navMark(mark, count)
@@ -169,6 +170,7 @@ export function navRow(text, glyph, selected, onPress, { detail, end, label: nam
   if (quiet) el.dataset.quiet = ''
   if (filled) el.dataset.filled = ''
   if (tone) el.dataset.tone = tone
+  if (wrap) el.dataset.wrap = 'lines'
   // Parts are named one by one, so a reader does not run the title into the second line.
   const spoken = name || ((detail || typeof end === 'string' || said) && [text, detail, typeof end === 'string' && end, said].filter(Boolean).join(', '))
   if (mark) { el.dataset.mark = mark.tone || 'new'; if (mark.reason) el.title = mark.reason }

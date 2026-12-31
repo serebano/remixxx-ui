@@ -1,22 +1,40 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.100.0",
-  "build": 180,
+  "version": "2.101.0",
+  "build": 181,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.100.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.101.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "new",
-      "page": "menus",
-      "component": "Action card",
-      "summary": "A small card tied to the button that opened it: a title, a message, then rows to press with their signs, or the steps of what runs with a bar, the time and Stop. A press outside and Escape close it, and the focus goes back to the button."
+      "kind": "updated",
+      "page": "guide",
+      "component": "Long words",
+      "summary": "One rule for long words: dialogs, notices, tiles, messages and setting labels break a word longer than its line, and a region that says data-text=\"wrap\" shows the names of its buttons, rows, badges and page titles in full on further lines."
     },
     {
       "kind": "updated",
-      "page": "panels",
-      "component": "Dialog",
-      "summary": "A plain dialog closes on a press outside it only when the press also began there, so a drag that selects text and ends outside loses nothing."
+      "page": "navigation",
+      "component": "Rows, badges and paths",
+      "summary": "A navigation row and a badge can let their words go to further lines, and a path that is the first thing of a page can keep the room of the page around it."
+    },
+    {
+      "kind": "updated",
+      "page": "chat",
+      "component": "Messages and logs",
+      "summary": "The words of a message and of a log can be selected. A status line keeps the line breaks of its text, and a closed select cuts long words with an ellipsis."
+    },
+    {
+      "kind": "updated",
+      "page": "wizard",
+      "component": "Check list",
+      "summary": "A row of a check list can carry up to three small buttons, a state in a word in its tone, the step it is at while it works, and content of the host under it."
+    },
+    {
+      "kind": "updated",
+      "page": "wizard",
+      "component": "Welcome",
+      "summary": "A long line of the title goes to a second row and is never cut. In a narrow window that draws under the window buttons of macOS the band starts below their row. Around a welcome screen the docked window body draws no line in the colour of the page's theme."
     }
   ]
 }

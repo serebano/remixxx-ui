@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.100.0 · build 180 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.101.0 · build 181 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.100.0.tgz
+npm install ./remixxx-ui-2.101.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -425,7 +425,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.100.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.101.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -469,6 +469,16 @@ main.append(
 - The chart colors `--rc-blue`, `--rc-green`, `--rc-amber` and `--rc-purple` are there on every `rx2` container.
 
 Hosts supply authentication, data, storage, authorization and command execution. A provider button only reports the choice. An attachment stays local until the host decides how to handle it.
+
+## Long words
+
+Names that never break are cut with an ellipsis by default. A region that shows names in full says so once, on any element of yours:
+
+```html
+<section data-text="wrap">…</section>
+```
+
+Inside it buttons with words, rows of a list and their second line, badges, and the title and hint of a page and of a directory go to further lines, and buttons and rows grow with them. One control alone takes `wrap` on `button`, `navRow` and `badge`. Dialogs, notices, tiles, messages and setting labels always break a word that is longer than its line.
 
 ## Release notes
 

@@ -317,6 +317,10 @@ button:where(.rx2 .r-sidebar > .r-toolbar:last-child .r-button:is(.r-menu-root >
   padding-inline-start: var(--r-dock-line);
   position: relative;
 }
+/* A welcome screen fills the body to its edges: its dark panel has no line of the page's theme around it, no room kept for one, and
+   no corners of its own inside the window. */
+.rx2 .r-window-body[data-docked]:has(.ui-welcome) { --r-dock-line: 0px; border-radius: 0 }
+.rx2 .r-window-body[data-docked]:has(.ui-welcome)::after { border: 0 }
 /* The line goes round all four sides. It lies over the panes: their backgrounds, and what is placed in them, would cover a shadow or an outline. */
 .rx2 .r-window-body[data-docked]::after {
   content: "";
@@ -363,6 +367,24 @@ html[data-rx-shell="true"][data-rx-docked]::after {
 /* Under the material of macOS: a host that draws its window on it says so on the root element with data-vibrancy, and the window
    has no fill of its own. A reader who asked for less transparency (data-transparency="reduced") keeps the fill. */
 :root[data-vibrancy]:not([data-transparency=reduced]) .rx2 .r-window { background: transparent }
+/* Long words, in one place. Words that never break push a page wider: these parts break them where a line ends. */
+.rx2 .r-dialog, .rx2 .r-notice, .rx2 .rd-tile, .rx2 .r-message, .rx2 .r-tools, .rx2 .r-setting-label { overflow-wrap: anywhere }
+/* What a closed select shows is cut with an ellipsis, and a status line keeps the line breaks of its text. */
+.rx2 .r-select select { text-overflow: ellipsis }
+.rx2 .ui-status-line { white-space: pre-line }
+/* A region whose host says data-text="wrap" lets the names in it go to further lines in place of cutting them: the buttons with words,
+   the rows of a list and their second line, badges, the title and the hint of a page and of a directory. A button and a row grow
+   with their lines. The small note of a button stays on one line. */
+.rx2 [data-text=wrap] .r-button:not(.r-only), .rx2 [data-text=wrap] .r-nav { block-size: auto; min-block-size: var(--ui-control); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; text-align: start }
+.rx2 [data-text=wrap] .r-nav { height: auto; min-height: var(--ui-row) }
+.rx2 [data-text=wrap] .r-nav-detail, .rx2 [data-text=wrap] .r-badge, .rx2 [data-text=wrap] .rk-row { white-space: normal; overflow-wrap: anywhere }
+.rx2 [data-text=wrap] .ui-page-title, .rx2 [data-text=wrap] .ui-page-hint, .rx2 [data-text=wrap] .ui-dir-name, .rx2 [data-text=wrap] .ui-dir-hint { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere }
+.rx2 [data-text=wrap] .r-button > small { white-space: nowrap }
+.rx2 .r-badge[data-wrap=lines], .rx2 .r-nav[data-wrap=lines] { white-space: normal; overflow-wrap: anywhere }
+.rx2 .r-nav[data-wrap=lines] { height: auto; min-height: var(--ui-row); padding-block: 4px }
+/* A path that is the first thing of a page, and words a reader may want to take: a message and a log can be selected. */
+.rx2 .rd-crumbs[data-inset] { padding: var(--ui-gap) var(--ui-pad) 0 }
+.rx2 .r-message, .rx2 .rd-log { user-select: text; -webkit-user-select: text }
 /* Options that a page would else write itself. A button whose long words go to further lines, or stay on one line with an ellipsis. */
 .rx2 .r-button[data-wrap=lines] { block-size: auto; min-block-size: var(--ui-control); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; text-align: start }
 :where(.rx2 .r-button[data-wrap=ellipsis]) { display: inline-block }

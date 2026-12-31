@@ -1,6 +1,6 @@
 import type { Control, DomContent, RootOptions } from './shell-types.js'
 import type { IconName } from './index.js'
-import type { TypedAction } from './action-bar.js'
+import type { ActionButton, TypedAction } from './action-bar.js'
 
 export type Slot<Content> = Content | readonly Content[]
 
@@ -23,6 +23,8 @@ export interface WelcomeLayoutOptions<Content> extends RootOptions {
   stepsLabel?: string
   doneLabel?: string
   skippedLabel?: string
+  /** The screen fills a window that draws under the window buttons of macOS: narrower than 720, the band starts below their row. Inside a window with data-window-controls this holds by itself. @default false */
+  windowControls?: boolean
   /** At the foot of the panel: a build number, a small note. */
   footer?: Slot<Content>
   /** A small button at the upper far corner with a dot in the colour of its tone: 'System check · 4 of 7', 'Back to setup'. */
@@ -47,12 +49,25 @@ export interface CheckItem {
   /** Accessible names of the command and of its Copy button. @default the name of the item, 'Copy' */
   commandLabel?: string
   copyName?: string
+  /** The step it is at while `state` is 'busy', in the place of the detail: 'Step 2 of 4 · Download…'. It is announced. */
+  step?: string
+  /** A state in a word at the end of the row, in its tone: 'Missing', 'Broken', 'Not running', 'Installing', 'Optional'. */
+  pill?: { text: string, tone?: 'ok' | 'warn' | 'error' | 'busy' }
+  /** Up to three small buttons at the end of the row: 'Install', 'Show log'. The first is the main one unless it has a tone of its own. */
+  actions?: readonly ActionButton[]
+}
+
+export interface CheckItemContent<Content> extends CheckItem {
+  /** Under the row, after its command: the log of an install that failed, its steps with a bar. */
+  content?: Slot<Content>
 }
 
 export interface CheckListOptions<Content> extends RootOptions {
   /** The accessible name of the list: 'System check'. */
   label: string
-  items: readonly CheckItem[]
+  items: readonly CheckItemContent<Content>[]
+  /** A button of a row was pressed. */
+  onAction?: (item: string, action: string, typed?: TypedAction) => void
   /** Copies the command of an item for the host. Omitted: it goes to navigator.clipboard. */
   onCopy?: (text: string, source: string | undefined) => void | Promise<void>
   /** Your own drawing of the command of an item, in place of the command line. The React form uses it for `CommandLine`. */

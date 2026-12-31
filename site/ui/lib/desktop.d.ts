@@ -56,7 +56,8 @@ export function pageTabs<const T extends string>(label: string, items: readonly 
 }
 export function tabStrip<const T>(label: string, tabs: readonly (Choice<T> & { content: Child })[], selected: T, onChange?: ChangeHandler<T>): HTMLDivElement
 /** A step with `href` is a link: a plain press is reported through onSelect, and the browser handles a press with a modifier key. */
-export function breadcrumbs<const T>(label: string, items: readonly (Choice<T> & { href?: string })[], onSelect: ChangeHandler<T>): HTMLElement
+/** `inset: true`: the path is the first thing of a page and keeps the room of the page at its sides and above it. */
+export function breadcrumbs<const T>(label: string, items: readonly (Choice<T> & { href?: string })[], onSelect: ChangeHandler<T>, options?: { inset?: boolean }): HTMLElement
 export function workspacePicker<const T extends string>(label: string, items: readonly Choice<T>[], selected: T, onChange?: ChangeHandler<T>): HTMLLabelElement
 export function keycap(text: string): HTMLElement
 export function avatarButton(label: string, initials: string, onPress?: PressHandler): HTMLButtonElement
