@@ -5,7 +5,7 @@ import { parse } from '@babel/parser'
 import Prism from 'prismjs'
 import { partCode, partExamples } from '../ui/parts-examples.js'
 import { examples, snippet } from '../ui/catalog.mjs'
-import { agentDemos, agentSnippet } from '../ui/agent-examples.js'
+import { agentDemos, agentSnippet, languages } from '../ui/agent-examples.js'
 import { stamp, decode } from '../ui/syntax.mjs'
 
 const digits = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_'
@@ -102,7 +102,7 @@ for (const [id, part] of Object.entries(partExamples)) {
   if (part.react) add('react', 'react/' + id, part.react, 'tsx')
 }
 for (const name of Object.keys(examples)) add('inspect', 'inspect/' + name, snippet(name))
-for (const lang of ['en','ro']) for (const key of Object.keys(agentDemos))
+for (const { value: lang } of languages) for (const key of Object.keys(agentDemos))
   add('agent', 'agent/' + lang + '/' + key, agentSnippet(key, lang))
 for (const name of ['Button','Composer']) add('inspect', 'demo/' + name, snippet(name))
 

@@ -86,7 +86,8 @@ test('agent gallery, changelog, named exports and localized examples stay in syn
     assert.equal(typeof controls[item.key], 'function')
     assert.ok(added.some(c => c.component === item.title && c.kind === 'new' && c.page === 'examples'))
     assert.ok(agentSnippet(item.key, 'en').includes('root.append(' + item.key + '('))
-    assert.ok(sample(item.key, 'ro').labels)
+    // A language without words of its own shows the English ones.
+    assert.deepEqual(sample(item.key, 'xx'), sample(item.key, 'en'))
     assert.ok(!('labels' in sample(item.key, 'en')))
   }
   for (const budget of [NaN, Infinity, 0, -1]) {
