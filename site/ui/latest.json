@@ -1,28 +1,22 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.104.0",
-  "build": 184,
+  "version": "2.105.0",
+  "build": 185,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.104.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.105.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "new",
-      "page": "controls",
-      "component": "Share slider",
-      "summary": "shareSlider: how much of a Mac other Macs may use, with the level in large digits, the name of its zone, a track of three zones with a tick at the recommended level and a button that takes it, and a line that says what happens to the value. onChange while it moves, onCommit at the release; Escape gives the level back."
+      "page": "workspace-kit",
+      "component": "Annotation",
+      "summary": "Five parts for marking a page shown beside them: annotationBar for the session (select, hide, compare, undo, delete all, Send, Close), annotationEditor for the note of one element with its style, a picture and dictation, annotationInspector for six style values, annotationGrip to move a floating control by keys or by dragging, and annotationButton, a round sign with a name."
     },
-    {
-      "kind": "new",
-      "page": "monitoring",
-      "component": "Resource cards",
-      "summary": "resourceCards: a card for each resource with a bar of the part in use, the part for other Macs and the limit as a mark, a legend, and the jobs that fit, each with a mark that is also said in words."
-    },
-    {
-      "kind": "updated",
-      "page": "wizard",
-      "component": "Welcome layout",
-      "summary": "The notes at the foot of the panel have no ground of their own and start on the edge of the title. Where a panel has a foot the lines of the ribbon fade out towards it, inside the drawing, so nothing looks like a box and the glow of the panel stays whole."
-    }
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Resource cards",
+        "summary": "A card without used, shared and total has no bar and says no numbers: only its rule, its reading and its sentence, for a resource that nobody measures."
+      }
   ]
 }

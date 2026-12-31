@@ -9,10 +9,13 @@ export interface ResourceCardItem {
   glyph?: IconName
   /** The colour of the bar. @default ram, cpu, gpu in turn */
   tint?: 'ram' | 'cpu' | 'gpu'
-  /** The part in use now, the part left to other Macs at the chosen level, and the whole, in one unit. */
-  used: number
-  shared: number
-  total: number
+  /**
+   * The part in use now, the part left to other Macs at the chosen level, and the whole, in one unit. Give all three or none: a card
+   * without them has no bar and says no numbers, only its rule, its reading and its sentence.
+   */
+  used?: number
+  shared?: number
+  total?: number
   unit?: string
   /** A limit on the same scale, drawn as a mark on the bar. */
   limit?: number

@@ -38,6 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { annotationBar, annotationEditor, annotationGrip, annotationInspector } from './lib/annotation.js'
 import { resourceCards } from './lib/resource-cards.js'
 import { shareSlider } from './lib/share-slider.js'
 import { actionCard } from './lib/action-card.js'
@@ -2931,6 +2932,52 @@ export default function Shares() {
       items={[{ id: 'ram', label: 'Memory', used: 38.4, shared: 51, total: 128, unit: 'GB', limit: 96, value: 'up to 51 GB', caption: 'per shared job' }]}
       legend={[{ tone: 'used', label: 'In use now' }, { tone: 'shared', label: 'For other Macs' }, { tone: 'limit', label: 'Limit' }]}
       fits={[{ id: 'titles', name: 'Titles and translations', ok: true, detail: 'needs 12 GB' }]} />
+  </div>
+}`,
+  },
+
+  'annotation': {
+    uses: { '@remixxx/ui/annotation': ['annotationBar', 'annotationEditor', 'annotationGrip', 'annotationInspector'] },
+    css: ['annotation.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Nothing pressed yet.'
+      const state = { selecting: true, hidden: false, comparing: false, text: '', expanded: false, picture: false, values: { color: '#1A1A1A', backgroundColor: '', opacity: '1', fontFamily: '', fontSize: '14', fontWeight: '600' } }
+      const bar = annotationBar({ title: 'Select an element', selecting: true, canUndo: true, count: 2, sendShortcut: '⌘↩', sendKeys: 'Meta+Enter',
+        grip: annotationGrip({ title: 'toolbar', onMove(x, y) { said.textContent = 'The host moves the bar by ' + x + ', ' + y + '.' }, onReset() { said.textContent = 'The host puts the bar back.' } }),
+        onAction(id) {
+          if (id === 'select') state.selecting = !state.selecting
+          if (id === 'hide') state.hidden = !state.hidden
+          if (id === 'compare') state.comparing = !state.comparing
+          bar.update({ selecting: state.selecting, hidden: state.hidden, comparing: state.comparing })
+          said.textContent = 'The host hears ' + id + '.'
+        } })
+      const inspector = () => annotationInspector({ title: 'button.primary', values: state.values, fonts: ['Inter', 'Georgia', 'Menlo'],
+        invalid: Number(state.values.opacity) > 1 ? { opacity: 'Use a number from 0 to 1.' } : {},
+        onChange(name, value) { state.values = { ...state.values, [name]: value }; draw() }, onReset() { said.textContent = 'The host resets the style.' } })
+      const editor = annotationEditor({ text: '', canPicture: true, canDictate: true, ready: false, onText(text) { state.text = text; draw() },
+        onAction(id) {
+          if (id === 'style') state.expanded = !state.expanded
+          if (id === 'picture') state.picture = !state.picture
+          said.textContent = 'The host hears ' + id + '.'
+          draw()
+        } })
+      function draw() { editor.update({ text: state.text, expanded: state.expanded, picture: state.picture, ready: state.text.trim().length > 0, review: state.values.backgroundColor !== '', inspector: state.expanded ? inspector() : undefined }) }
+      root.append(bar, editor, said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/annotation.css'
+import { useState } from 'react'
+import { AnnotationBar, AnnotationEditor } from '@remixxx/ui/react-status'
+
+export default function Annotate({ notes = 2, onSend }: { notes?: number, onSend?: () => void }) {
+  const [selecting, setSelecting] = useState(true)
+  const [text, setText] = useState('')
+  return <div className="rx2">
+    <AnnotationBar title="Select an element" selecting={selecting} count={notes} sendShortcut="⌘↩"
+      onAction={id => id === 'select' ? setSelecting(!selecting) : id === 'send' ? onSend?.() : undefined} />
+    <AnnotationEditor text={text} onText={setText} ready={text.trim().length > 0} onAction={id => console.log(id)} />
   </div>
 }`,
   },

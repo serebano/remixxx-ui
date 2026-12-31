@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.105.0",
+    "build": 185,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "workspace-kit",
+        "component": "Annotation",
+        "summary": "Five parts for marking a page shown beside them: annotationBar for the session (select, hide, compare, undo, delete all, Send, Close), annotationEditor for the note of one element with its style, a picture and dictation, annotationInspector for six style values, annotationGrip to move a floating control by keys or by dragging, and annotationButton, a round sign with a name."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Resource cards",
+        "summary": "A card without used, shared and total has no bar and says no numbers: only its rule, its reading and its sentence, for a resource that nobody measures."
+      }
+    ]
+  },
+  {
     "version": "2.104.0",
     "build": 184,
     "date": "2026-12-31",

@@ -15,6 +15,8 @@ function view(p, h, self) {
     h('div', { key: 'c', className: 'ui-resources-cards' }, items.map((item, n) => {
       const total = Number(item.total) || 0, used = part(item.used, total), shared = Math.min(1 - used, part(item.shared, total)), limit = item.limit == null ? null : part(item.limit, total)
       const unit = item.unit ? ' ' + item.unit : ''
+      // Without the three numbers there is no bar and nothing is said about a use that nobody measured.
+      const measured = item.total != null && item.used != null && item.shared != null
       // The bar is one picture with one name: every part of it in words and numbers.
       const name = item.name || item.label + ': ' + round(item.used) + ' ' + (words.of || 'of') + ' ' + round(total) + unit + ' ' + (words.used || 'in use') + ', ' + round(item.shared) + unit + ' ' + (words.shared || 'for other Macs') +
         (item.limit == null ? '' : ', ' + (words.limit || 'limit') + ' ' + round(item.limit) + unit)
@@ -22,7 +24,7 @@ function view(p, h, self) {
         h('div', { key: 'h', className: 'ui-resource-head' }, item.glyph ? glyph(h, item.glyph, 14) : null, h('span', { key: 'l' }, item.label)),
         item.value ? h('div', { key: 'v', className: 'ui-resource-value' },
           h('strong', { key: 'n' }, item.value), item.caption ? h('span', { key: 'c' }, item.caption) : null) : null,
-        h('div', { key: 'b', className: 'ui-resource-bar', role: 'img', 'aria-label': name, style: { '--ui-resource-used': String(used), '--ui-resource-shared': String(shared), '--ui-resource-limit': limit == null ? undefined : String(limit) } },
+        !measured ? null : h('div', { key: 'b', className: 'ui-resource-bar', role: 'img', 'aria-label': name, style: { '--ui-resource-used': String(used), '--ui-resource-shared': String(shared), '--ui-resource-limit': limit == null ? undefined : String(limit) } },
           h('span', { key: 'u', className: 'ui-resource-used' }),
           h('span', { key: 's', className: 'ui-resource-shared' }),
           limit == null ? null : h('span', { key: 'm', className: 'ui-resource-limit' })),
