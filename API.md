@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.83.0 · build 163 · 132 entry points
+Version 2.84.0 · build 164 · 134 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -91,6 +91,8 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/preview.css` | [preview.css](site/ui/lib/preview.css) | — |
 | `@remixxx/ui/command-line` | [command-line.js](site/ui/lib/command-line.js) | [command-line.d.ts](site/ui/lib/command-line.d.ts) |
 | `@remixxx/ui/command-line.css` | [command-line.css](site/ui/lib/command-line.css) | — |
+| `@remixxx/ui/status-strip` | [status-strip.js](site/ui/lib/status-strip.js) | [status-strip.d.ts](site/ui/lib/status-strip.d.ts) |
+| `@remixxx/ui/status-strip.css` | [status-strip.css](site/ui/lib/status-strip.css) | — |
 | `@remixxx/ui/code-check` | [code-check.js](site/ui/lib/code-check.js) | [code-check.d.ts](site/ui/lib/code-check.d.ts) |
 | `@remixxx/ui/code-check.css` | [code-check.css](site/ui/lib/code-check.css) | — |
 | `@remixxx/ui/slider` | [slider.js](site/ui/lib/slider.js) | [slider.d.ts](site/ui/lib/slider.d.ts) |

@@ -91,6 +91,8 @@
     "./preview.css": 1275,
     "./command-line": 10452,
     "./command-line.css": 938,
+    "./status-strip": 2806,
+    "./status-strip.css": 706,
     "./code-check": 2403,
     "./code-check.css": 527,
     "./slider": 3074,

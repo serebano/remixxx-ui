@@ -15,6 +15,7 @@ import type { LogBlockHandle, LogBlockOptions } from './log-block.js'
 import type { ProgressOptions } from './progress.js'
 import type { SpinnerOptions } from './spinner.js'
 import type { StatusBlockHandle, StatusBlockOptions } from './status-block.js'
+import type { StatusStripOptions } from './status-strip.js'
 import type { StepListOptions } from './step-list.js'
 
 type Props<Options, Element = HTMLElement> = Options & RootProps & { ref?: Ref<Element> }
@@ -30,6 +31,7 @@ export type SpinnerProps = Props<SpinnerOptions>
 export type FactListProps = Props<FactListOptions<ReactNode>>
 export type ListFootProps = Props<ListFootOptions>
 export type CommandLineProps = Props<CommandLineOptions>
+export type StatusStripProps = Props<StatusStripOptions>
 export type CodeCheckProps = Props<CodeCheckOptions<ReactNode>>
 
 export declare function StatusBlock(props: StatusBlockProps): JSX.Element
@@ -42,3 +44,4 @@ export declare function FactList(props: FactListProps): JSX.Element
 export declare function ListFoot(props: ListFootProps): JSX.Element
 export declare function CodeCheck(props: CodeCheckProps): JSX.Element
 export declare function CommandLine(props: CommandLineProps): JSX.Element
+export declare function StatusStrip(props: StatusStripProps): JSX.Element

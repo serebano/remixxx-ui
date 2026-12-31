@@ -39,6 +39,7 @@ import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/comp
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
 import { commandLine } from './lib/command-line.js'
+import { statusStrip } from './lib/status-strip.js'
 import { listFoot } from './lib/list-foot.js'
 import { logList } from './lib/log-list.js'
 import { codeCheck } from './lib/code-check.js'
@@ -2537,6 +2538,48 @@ export default function Join() {
     <CommandLine label="Command for the other device" text="sample join --code 7F3A" source="join"
       onCopy={text => navigator.clipboard.writeText(text)} />
     <p>Build <CommandLine label="Build number" text="204" source="build" look="plain" copyName="Copy the build number" /></p>
+  </div>
+}`,
+  },
+
+  'status-strip': {
+    uses: { '@remixxx/ui/status-strip': ['statusStrip'] },
+    css: ['status-strip.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Press a part to open its page.'
+      let paused = true
+      const segments = () => [
+        { id: 'engine', title: 'Engine', detail: 'Ready', tone: 'ok' },
+        { id: 'hub', title: 'Hub', detail: 'Connected', tone: 'ok' },
+        { id: 'jobs', title: 'Jobs', detail: paused ? 'New jobs paused' : '2 running · 1 queued', tone: paused ? 'caution' : 'active' },
+        { id: 'preview', title: 'Preview', detail: 'localhost:4000', tone: 'ok' },
+        { id: 'code', title: 'Code', detail: 'No model', tone: 'neutral' },
+        { id: 'autopilot', title: 'Autopilot', detail: 'Live', tone: 'ok', fraction: 0 },
+        { id: 'memory', title: 'Memory', detail: '26.8 of 48 GB', fraction: 26.8 / 48, end: true },
+      ]
+      const strip = statusStrip({
+        label: 'Status of the sample Mac', segments: segments(),
+        onOpen(id) {
+          if (id === 'jobs') paused = !paused
+          said.textContent = 'Pressed ' + id + '.'
+          strip.update({ segments: segments() })
+        },
+      })
+      root.append(strip, said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/status-strip.css'
+import { StatusStrip } from '@remixxx/ui/react-status'
+
+export default function Status() {
+  return <div className="rx2">
+    <StatusStrip label="Status of the sample Mac" onOpen={id => console.log(id)} segments={[
+      { id: 'engine', title: 'Engine', detail: 'Ready', tone: 'ok' },
+      { id: 'jobs', title: 'Jobs', detail: 'New jobs paused', tone: 'caution' },
+      { id: 'memory', title: 'Memory', detail: '26.8 of 48 GB', fraction: 0.56, end: true },
+    ]} />
   </div>
 }`,
   },

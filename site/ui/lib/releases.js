@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.84.0",
+    "build": 164,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Status strip",
+        "summary": "One line at the lower edge of a window with the state of its parts: a dot, the name, an optional bar and a few words. Each part opens its page, and Memory stands at the far edge."
+      },
+      {
+        "kind": "new",
+        "page": "guide",
+        "component": "Colour tokens",
+        "summary": "The frame colours of the macOS app have names: --rx-dim, --rx-nav, --rx-rule, --rx-green, --rx-warning, --rx-share-stop, --rx-ram, --rx-cpu and --rx-gpu."
+      }
+    ]
+  },
+  {
     "version": "2.83.0",
     "build": 163,
     "date": "2026-12-31",
