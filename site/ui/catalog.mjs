@@ -95,6 +95,7 @@ export const parts = [
   ['action-bar', 'Action bar', 'controls', 'Use actionBar for the buttons at the lower edge of a page. It says why the main button is locked.'],
   ['spinner', 'Spinner', 'feedback', 'Use spinner where a wait is short and its length is unknown. It always has a spoken name.'],
   ['code-check', 'Code check', 'feedback', 'Use codeCheck for the few characters a person compares on two devices before allowing a request: large, selected as one word and spoken one by one. oneTimeCode is the field a code is typed into.', '2.28.0'],
+  ['command-line', 'Command line', 'feedback', 'Use commandLine for one short command or value a person copies, in a row of a form. logBlock is for output of many lines, codeBlock for code to read.', '2.83.0'],
   ['fact-list', 'Fact list', 'runs', 'Use factList for rows of a label, a value and a small action. dataTable is for several values in a row.'],
   ['column-list', 'Column list', 'collections', 'Use columnList for things with several values each whose rows open, fold, hold buttons or can be chosen, and virtualColumnList for thousands of them. dataTable below shows and sorts plain values.', '2.16.0'],
   ['search-picker', 'Search picker', 'navigation', 'Use searchPicker inside a pop-up to choose among more things than a list can hold: it filters as you type and keeps commands under the rows. select and workspacePicker are for a short, fixed list.', '2.15.0'],

@@ -1,0 +1,14 @@
+@import "./action-bar.css";
+@import "./spinner.css";
+/* Command line: one line in the code font in a quiet box, and its Copy button at the end. As high as a control
+   of the place, so it stands in a row of a form. A longer line scrolls sideways and never widens the page. */
+:where(.ui-command) { inline-size: 100% }
+.ui-command { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--ui-gap); box-sizing: border-box; min-inline-size: 0; min-block-size: var(--ui-control); padding-inline: var(--ui-pad) calc(var(--ui-unit) * 1); border: 1px solid var(--ui-stroke); border-radius: var(--ui-radius); background: var(--rx-panel); color: var(--ui-ink) }
+.ui-command-text { min-inline-size: 0; overflow-x: auto; scrollbar-width: none; white-space: pre; font: var(--ui-mono); line-height: 20px; cursor: text; user-select: text; -webkit-user-select: text; outline: none }
+.ui-command-text::-webkit-scrollbar { display: none }
+.ui-command-text:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px; border-radius: 2px }
+.ui-command > .ui-spoken { user-select: none; -webkit-user-select: none }
+/* The same word wide in both states: 'Copy' and 'Copied' do not move the line. */
+.ui-command > .ui-action { white-space: nowrap }
+/* Plain: no box, as wide as its words, for a value inside a sentence or a footer, such as a build number. */
+.ui-command[data-look=plain] { display: inline-grid; inline-size: auto; max-inline-size: 100%; min-block-size: 0; padding: 0; border: 0; background: none; vertical-align: baseline }

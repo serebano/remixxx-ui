@@ -38,6 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { commandLine } from './lib/command-line.js'
 import { listFoot } from './lib/list-foot.js'
 import { logList } from './lib/log-list.js'
 import { codeCheck } from './lib/code-check.js'
@@ -2508,6 +2509,34 @@ export default function Request({ onRun }: { onRun: () => void }) {
       <button className="r-button" data-tone="outline">Refuse</button>
       <button className="r-button" data-tone="primary" onClick={onRun}>Allow</button>
     </>} />
+  </div>
+}`,
+  },
+
+  'command-line': {
+    uses: { '@remixxx/ui/command-line': ['commandLine'] },
+    css: ['command-line.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Nothing copied'
+      // The host copies. Here it only says what it was handed.
+      const onCopy = (text, source) => { said.textContent = 'Copied from ' + source + ': ' + text }
+      const build = document.createElement('p')
+      build.append('Build ', commandLine({ label: 'Build number', text: '204', source: 'build', look: 'plain', copyName: 'Copy the build number', onCopy }))
+      root.append(
+        commandLine({ label: 'Command for the other device', text: 'sample join --code 7F3A', source: 'join', onCopy }),
+        build, said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/command-line.css'
+import { CommandLine } from '@remixxx/ui/react-status'
+
+export default function Join() {
+  return <div className="rx2">
+    <CommandLine label="Command for the other device" text="sample join --code 7F3A" source="join"
+      onCopy={text => navigator.clipboard.writeText(text)} />
+    <p>Build <CommandLine label="Build number" text="204" source="build" look="plain" copyName="Copy the build number" /></p>
   </div>
 }`,
   },

@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.82.0",
-  "build": 162,
+  "version": "2.83.0",
+  "build": 163,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.82.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.83.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "updated",
-      "page": "runs",
-      "component": "Activity list",
-      "summary": "An entry can have small buttons at the end of its row, such as a red one that retires or revokes. Rows without buttons are unchanged."
+      "kind": "new",
+      "page": "feedback",
+      "component": "Command line",
+      "summary": "One short command or value in the code font with a Copy button that says Copied. The host can copy through its own clipboard, and a plain form fits a build number in a sentence."
     }
   ]
 }
