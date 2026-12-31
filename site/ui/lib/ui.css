@@ -378,12 +378,13 @@ html[data-rx-shell="true"][data-rx-docked]::after {
 .rx2 .r-select select { text-overflow: ellipsis }
 .rx2 .ui-status-line { white-space: pre-line }
 /* A region whose host says data-text="wrap" lets the names in it go to further lines in place of cutting them: the buttons with words,
-   the rows of a list and their second line, badges, the title and the hint of a page and of a directory. A button and a row grow
-   with their lines. The small note of a button stays on one line. */
+   the rows of a list and their second line, badges, the title and the hint of a page and of a directory, and the long words of a setting, a message, a notice, a tile and a dialog.
+   A button and a row grow with their lines. The small note of a button stays on one line. */
 .rx2 [data-text=wrap] .r-button:not(.r-only), .rx2 [data-text=wrap] .r-nav { block-size: auto; min-block-size: var(--ui-control); padding-block: 4px; white-space: normal; overflow-wrap: anywhere; text-align: start }
 .rx2 [data-text=wrap] .r-nav { height: auto; min-height: var(--ui-row) }
 .rx2 [data-text=wrap] .r-nav-detail, .rx2 [data-text=wrap] .r-badge, .rx2 [data-text=wrap] .rk-row { white-space: normal; overflow-wrap: anywhere }
 .rx2 [data-text=wrap] .ui-page-title, .rx2 [data-text=wrap] .ui-page-hint, .rx2 [data-text=wrap] .ui-dir-name, .rx2 [data-text=wrap] .ui-dir-hint { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere }
+.rx2 [data-text=wrap] .r-setting-label, .rx2 [data-text=wrap] .r-message, .rx2 [data-text=wrap] .r-notice, .rx2 [data-text=wrap] .r-tools, .rx2 [data-text=wrap] .rd-tile, .rx2 [data-text=wrap] .r-dialog, .rx2 [data-text=wrap] .ui-status-line { overflow-wrap: anywhere }
 .rx2 [data-text=wrap] .r-button > small { white-space: nowrap }
 .rx2 .r-badge[data-wrap=lines], .rx2 .r-nav[data-wrap=lines] { white-space: normal; overflow-wrap: anywhere }
 .rx2 .r-nav[data-wrap=lines] { height: auto; min-height: var(--ui-row); padding-block: 4px }

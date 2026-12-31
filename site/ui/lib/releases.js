@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.108.0",
+    "build": 188,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "collections",
+        "component": "CardGrid",
+        "summary": "cardGrid has the look 'panel': each card is a filled box with room inside, a heading for a name, and its actions always shown under the content."
+      },
+      {
+        "kind": "updated",
+        "page": "typography",
+        "component": "Long words",
+        "summary": "A region with data-text=\"wrap\" also breaks the long words of a setting, a message, a notice, a tile, a dialog and a status line."
+      }
+    ]
+  },
+  {
     "version": "2.107.0",
     "build": 187,
     "date": "2026-12-31",

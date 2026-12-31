@@ -24,4 +24,11 @@
 .ui-cards[data-look=frame] .ui-card-main:not(:disabled):hover > .ui-card-picture { background: none }
 .ui-cards[data-look=frame] .ui-card-label { max-inline-size: 100%; padding-inline: 0 }
 .ui-cards[data-look=frame] .ui-card-note { margin-block-start: 4px; padding-inline: 0; font: var(--ui-small) }
+/* Panel: each card is a filled box with room inside, a heading for a name, and its actions always shown under the content. */
+.ui-cards[data-look=panel] { gap: 12px; text-align: start }
+.ui-cards[data-look=panel] .ui-card { box-sizing: border-box; min-block-size: 178px; padding: var(--ui-pad, 16px); border-radius: var(--ui-card, 12px); background: var(--rx-panel, color-mix(in srgb, var(--ui-ink) 4%, transparent)) }
+.ui-cards[data-look=panel] .ui-card-label { padding-inline: 0; font: var(--ui-title) }
+.ui-cards[data-look=panel] .ui-card-note { padding-inline: 0; color: var(--ui-ink); font: var(--ui-small) }
+.ui-cards[data-look=panel] .ui-card-actions { position: static; flex-direction: column; gap: 12px; margin-block-start: auto; padding-block-start: 12px; opacity: 1 }
+@media (forced-colors: active) { .ui-cards[data-look=panel] .ui-card { border: 1px solid CanvasText } }
 @media (forced-colors: active) { .ui-card-picture { border: 1px solid CanvasText } .ui-card-main[aria-current] > .ui-card-picture { border-color: Highlight } }

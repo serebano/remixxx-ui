@@ -75,3 +75,12 @@ test('in a settings card, what is not a row stands on the line of the title', ()
   assert.equal(inset(rest.slice(rest.indexOf('{'))), inset(title.slice(title.indexOf('{'))))
   assert.equal(inset(title.slice(title.indexOf('{'))), '13px')
 })
+
+test('the card grid has a panel look: a filled box whose actions always show under the content', () => {
+  const cards = readFileSync(new URL('./ui/lib/card-grid.css', import.meta.url), 'utf8')
+  const of = selector => cards.split('\n').find(line => line.startsWith(selector + ' {')) ?? ''
+  assert.match(of('.ui-cards[data-look=panel] .ui-card'), /min-block-size: 178px; padding: var\(--ui-pad, 16px\); border-radius: var\(--ui-card, 12px\); background: var\(--rx-panel/)
+  assert.match(of('.ui-cards[data-look=panel] .ui-card-label'), /font: var\(--ui-title\)/)
+  assert.match(of('.ui-cards[data-look=panel] .ui-card-actions'), /position: static; flex-direction: column;.*opacity: 1/)
+  assert.match(readFileSync(new URL('./ui/lib/card-grid.d.ts', import.meta.url), 'utf8'), /look\?: 'frame' \| 'panel'/)
+})
