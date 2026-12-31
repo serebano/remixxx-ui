@@ -1,0 +1,64 @@
+@import "./spinner.css";
+/* Annotation: floating controls on the menu surface. A round button of 28; a grip of 23 by 26 with six dots; an inspector of six
+   rows; an editor with a corner of 21; a bar with a corner of 12. Measures are those of the macOS app. */
+.ui-annotate-button { all: unset; box-sizing: border-box; display: inline-grid; place-items: center; flex: none; inline-size: 28px; block-size: 28px; border-radius: 50%; color: var(--rx-text); cursor: default }
+.ui-annotate-button:not(:disabled):hover { background: var(--rx-hover) }
+.ui-annotate-button[aria-pressed=true] { background: var(--rx-selected) }
+.ui-annotate-button[data-kind=destructive] { color: var(--rx-danger) }
+.ui-annotate-button[data-kind=primary] { background: var(--rx-action); color: #fff }
+.ui-annotate-button[data-kind=primary]:not(:disabled):hover { background: var(--rx-action); filter: brightness(1.08) }
+.ui-annotate-button[data-kind=primary]:disabled { background: var(--rx-dim) }
+.ui-annotate-button:disabled:not([data-kind=primary]) { opacity: .45 }
+.ui-annotate-button:focus-visible, .ui-annotate-grip:focus-visible, .ui-annotate-cancel:focus-visible, .ui-annotate-send:focus-visible, .ui-annotate-editor-check:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+/* The grip: two columns of three dots, 5 apart; lying down for a control that is wider than high. */
+.ui-annotate-grip { all: unset; box-sizing: border-box; display: inline-grid; grid-template-columns: repeat(2, 2.2px); grid-auto-rows: 2.2px; gap: 2.8px; place-content: center; flex: none; inline-size: 23px; block-size: 26px; border-radius: 6px; cursor: grab; touch-action: none }
+.ui-annotate-grip[data-horizontal] { grid-template-columns: repeat(3, 2.2px) }
+.ui-annotate-grip:active { cursor: grabbing }
+.ui-annotate-dot { inline-size: 2.2px; block-size: 2.2px; border-radius: 50%; background: var(--rx-muted) }
+/* The inspector: a head of 30 with the name of the element, then rows of a label and a box of 30. A hairline before the font. */
+.ui-annotate-inspector { display: grid; grid-template-columns: minmax(0, 1fr); color: var(--rx-text); font: 400 12px/16px var(--ui-font) }
+.ui-annotate-inspector-head { display: flex; align-items: center; gap: 6px; box-sizing: border-box; block-size: 30px; padding-inline: 16px 10px; background: color-mix(in srgb, var(--rx-text) 5%, var(--rx-bg)); color: var(--rx-muted) }
+.ui-annotate-inspector-title { flex: 1 1 0; min-inline-size: 0; font-weight: 510; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-annotate-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-block-size: 245px; padding: 9px 16px; overflow: auto }
+.ui-annotate-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px }
+.ui-annotate-field[data-rule] { margin-block-start: 4px; padding-block-start: 10px; border-block-start: .5px solid var(--rx-rule) }
+.ui-annotate-field-row { display: flex; align-items: center; gap: 6px }
+.ui-annotate-field-label { flex: 1 1 0; min-inline-size: 0; color: var(--rx-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ui-annotate-field-box { display: flex; align-items: center; gap: 6px; flex: none; box-sizing: border-box; inline-size: 156px; block-size: 30px; padding-inline: 8px; border-radius: 9px; background: var(--rx-field); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rx-text) 13%, transparent); font: 400 12px/16px var(--ui-code) }
+.ui-annotate-field-box[data-narrow] { inline-size: 112px }
+.ui-annotate-field-box[data-invalid] { box-shadow: inset 0 0 0 1px var(--rx-danger) }
+.ui-annotate-field-box:has(:focus-visible) { box-shadow: inset 0 0 0 2px var(--ui-ring, var(--rx-link)) }
+.ui-annotate-input, .ui-annotate-select { all: unset; box-sizing: border-box; flex: 1 1 0; min-inline-size: 0; block-size: 28px; color: inherit; font: inherit }
+.ui-annotate-input::placeholder { color: var(--rx-dim) }
+.ui-annotate-swatch { all: unset; flex: none; inline-size: 18px; block-size: 18px; border-radius: 5px; overflow: hidden; box-shadow: 0 0 0 .5px color-mix(in srgb, var(--rx-text) 30%, transparent) }
+.ui-annotate-swatch::-webkit-color-swatch-wrapper { padding: 0 }
+.ui-annotate-swatch::-webkit-color-swatch { border: 0 }
+.ui-annotate-unit { flex: none; color: var(--rx-muted) }
+.ui-annotate-field-error, .ui-annotate-editor-error { margin: 0; color: var(--rx-danger); font: 400 12px/16px var(--ui-font) }
+/* The editor of one note: Edit style and the words, the inspector when it is open, then Cancel, Delete, the picture, the microphone and Save. */
+.ui-annotate-editor { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; max-inline-size: 420px; border-radius: 21px; background: var(--rx-bg); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--rx-text) 10%, transparent), 0 5px 14px rgb(0 0 0 / .18); color: var(--rx-text); font: 400 13px/18px var(--ui-font); overflow: hidden }
+.ui-annotate-editor[data-busy] { opacity: .6; pointer-events: none }
+.ui-annotate-writing { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px 8px }
+.ui-annotate-text { all: unset; box-sizing: border-box; flex: 1 1 0; min-inline-size: 0; min-block-size: 28px; max-block-size: 82px; padding-block: 5px; color: inherit; font: inherit; overflow-wrap: anywhere; white-space: pre-wrap; overflow: auto; field-sizing: content; resize: none }
+.ui-annotate-text::placeholder { color: var(--rx-dim) }
+.ui-annotate-editor-inspector { border-block-end: .5px solid var(--rx-rule) }
+.ui-annotate-editor-error { padding-inline: 10px }
+.ui-annotate-editor-check { all: unset; justify-self: start; padding: 2px 10px; color: var(--rx-danger); font: 400 12px/16px var(--ui-font); cursor: default }
+.ui-annotate-editor-foot { display: flex; align-items: center; gap: 6px; padding: 4px 9px 10px }
+.ui-annotate-editor-inspector + .ui-annotate-editor-foot, .ui-annotate-editor-inspector ~ .ui-annotate-editor-foot { padding-block-start: 9px }
+.ui-annotate-room { flex: 1 1 0 }
+.ui-annotate-cancel { all: unset; box-sizing: border-box; flex: none; block-size: 28px; padding-inline: 10px; border-radius: 14px; background: color-mix(in srgb, var(--rx-text) 5%, var(--rx-bg)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rx-text) 10%, transparent); line-height: 28px; cursor: default }
+/* Dictating: a wave of bars while it records, the words to check after it. */
+.ui-annotate-voice { display: flex; align-items: center; gap: 8px; padding: 9px }
+.ui-annotate-wave { display: flex; align-items: center; gap: 2px; flex: 1 1 0; min-inline-size: 0; block-size: 27px; overflow: hidden }
+.ui-annotate-wave > span { flex: none; inline-size: 2px; block-size: calc(var(--ui-annotate-level) * 27px); border-radius: 1px; background: var(--rx-text) }
+.ui-annotate-transcript { flex: 1 1 0; min-inline-size: 0; max-block-size: 76px; margin: 0; overflow: auto; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text }
+.ui-annotate-working { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 0; color: var(--rx-muted) }
+/* The bar of the session: a grip, a few words, the round buttons, Send and Close. */
+.ui-annotate-bar { display: inline-flex; align-items: center; gap: 2px; box-sizing: border-box; max-inline-size: 100%; padding: 6px 8px; border-radius: 12px; background: var(--rx-bg); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--rx-text) 10%, transparent), 0 5px 14px rgb(0 0 0 / .18); color: var(--rx-text); font: 400 13px/18px var(--ui-font) }
+.ui-annotate-bar-title { flex: 0 1 auto; min-inline-size: 0; padding-inline-end: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ui-annotate-send { all: unset; box-sizing: border-box; flex: none; block-size: 28px; margin-inline: 4px 2px; padding-inline: 9px; border-radius: 9px; background: var(--rx-action); color: #fff; line-height: 28px; white-space: nowrap; cursor: default }
+.ui-annotate-send:disabled { background: var(--rx-dim) }
+/* In a narrow place the host says compact: the words go, the padding is 5. */
+.ui-annotate-bar[data-compact] { padding-inline: 5px }
+.ui-annotate-bar[data-compact] > .ui-annotate-bar-title { display: none }

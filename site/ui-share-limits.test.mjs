@@ -124,6 +124,12 @@ test('resourceCards draws the parts of each bar, names them in words, and says w
     assert.equal(document.getElementById(jobs.getAttribute('aria-labelledby')).textContent, 'Which jobs fit')
     assert.deepEqual([...jobs.children].map(job => [job.getAttribute('data-ok'), job.textContent, job.querySelector('.ui-resources-mark').getAttribute('aria-hidden')]),
       [['true', 'Titles, fitsneeds 12 GB', 'true'], ['false', 'Video, does not fitneeds 72 GB', 'true']])
+    // A resource nobody measures has no bar and no invented numbers: the rule and the sentence alone.
+    view.update({ items: [{ id: 'cpu', label: 'CPU', value: 'under 48%', caption: 'other apps, to start', say: 'Shared jobs start only while other apps are quiet.' }, { id: 'gpu', label: 'GPU', used: 0, total: 100, say: 'One job at a time.' }] }); await tick()
+    const bare = [...view.querySelectorAll('.ui-resource')]
+    assert.deepEqual(bare.map(card => [card.querySelector('.ui-resource-bar'), card.querySelector('[role=img]'), card.querySelector('.ui-resource-say').textContent]),
+      [[null, null, 'Shared jobs start only while other apps are quiet.'], [null, null, 'One job at a time.']])
+    assert.equal(bare[0].querySelector('.ui-resource-value > strong').textContent, 'under 48%')
     // Nothing can be pressed or takes the keyboard.
     assert.equal(view.querySelectorAll('button, a, input, [tabindex]').length, 0)
     view.update({ legend: [], fits: [] }); await tick()

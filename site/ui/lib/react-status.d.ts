@@ -17,6 +17,7 @@ import type { CheckListOptions, ChoiceCardsOptions, WelcomeActionsOptions, Welco
 import type { ActionCardOptions } from './action-card.js'
 import type { ShareSliderOptions } from './share-slider.js'
 import type { ResourceCardsOptions } from './resource-cards.js'
+import type { AnnotationBarOptions, AnnotationButtonOptions, AnnotationEditorOptions, AnnotationGripOptions, AnnotationInspectorOptions } from './annotation.js'
 import type { FactListOptions } from './fact-list.js'
 import type { ListFootOptions } from './list-foot.js'
 import type { LogBlockHandle, LogBlockOptions } from './log-block.js'
@@ -52,6 +53,11 @@ export type WelcomeLayoutProps = Props<WelcomeLayoutOptions<ReactNode>>
 export type ActionCardProps = Props<ActionCardOptions>
 export type ShareSliderProps = Props<ShareSliderOptions>
 export type ResourceCardsProps = Props<ResourceCardsOptions>
+export type AnnotationBarProps = Props<AnnotationBarOptions<ReactNode>>
+export type AnnotationButtonProps = Props<AnnotationButtonOptions>
+export type AnnotationEditorProps = Props<AnnotationEditorOptions<ReactNode>>
+export type AnnotationGripProps = Props<AnnotationGripOptions>
+export type AnnotationInspectorProps = Props<AnnotationInspectorOptions<ReactNode>>
 export type CodeCheckProps = Props<CodeCheckOptions<ReactNode>>
 
 export declare function StatusBlock(props: StatusBlockProps): JSX.Element
@@ -63,6 +69,11 @@ export declare function Spinner(props: SpinnerProps): JSX.Element
 export declare function FactList(props: FactListProps): JSX.Element
 export declare function ListFoot(props: ListFootProps): JSX.Element
 export declare function CodeCheck(props: CodeCheckProps): JSX.Element
+export declare function AnnotationBar(props: AnnotationBarProps): JSX.Element
+export declare function AnnotationButton(props: AnnotationButtonProps): JSX.Element
+export declare function AnnotationEditor(props: AnnotationEditorProps): JSX.Element
+export declare function AnnotationGrip(props: AnnotationGripProps): JSX.Element
+export declare function AnnotationInspector(props: AnnotationInspectorProps): JSX.Element
 export declare function ResourceCards(props: ResourceCardsProps): JSX.Element
 export declare function ShareSlider(props: ShareSliderProps): JSX.Element
 export declare function ActionCard(props: ActionCardProps): JSX.Element
