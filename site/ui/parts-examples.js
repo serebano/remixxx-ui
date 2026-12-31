@@ -38,7 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
-import { annotationBar, annotationEditor, annotationGrip, annotationInspector } from './lib/annotation.js'
+import { annotationBar, annotationEditor, annotationGrip, annotationInspector, annotationReview } from './lib/annotation.js'
 import { resourceCards } from './lib/resource-cards.js'
 import { shareSlider } from './lib/share-slider.js'
 import { actionCard } from './lib/action-card.js'
@@ -2937,7 +2937,7 @@ export default function Shares() {
   },
 
   'annotation': {
-    uses: { '@remixxx/ui/annotation': ['annotationBar', 'annotationEditor', 'annotationGrip', 'annotationInspector'] },
+    uses: { '@remixxx/ui/annotation': ['annotationBar', 'annotationEditor', 'annotationGrip', 'annotationInspector', 'annotationReview'] },
     css: ['annotation.css'],
     run(root) {
       const said = document.createElement('p')
@@ -2964,7 +2964,10 @@ export default function Shares() {
           draw()
         } })
       function draw() { editor.update({ text: state.text, expanded: state.expanded, picture: state.picture, ready: state.text.trim().length > 0, review: state.values.backgroundColor !== '', inspector: state.expanded ? inspector() : undefined }) }
-      root.append(bar, editor, said)
+      const review = annotationReview({ kind: 'apply', project: 'Sample site', plan: { path: 'styles/site.css', lines: [
+        { text: '.hero h1 {' }, { mark: '-', text: '  color: #1A1A1A;' }, { mark: '+', text: '  color: #0B57D0;' }, { text: '}' }] },
+        onAction(id) { said.textContent = 'The host hears ' + id + ' and closes the dialog.' } })
+      root.append(bar, editor, review, said)
     },
     react: `import '@remixxx/ui/ui.css'
 import '@remixxx/ui/annotation.css'
