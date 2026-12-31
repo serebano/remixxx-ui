@@ -33,8 +33,10 @@ type Options<Item = Choice> = {
     onChange(value: string): void;
 };
 /** `glyph`: an icon before the label. The select that stands for tabs without room shows the labels alone. */
+/** `only`: the segment shows its icon alone, and its label is its name and its tooltip. It needs a `glyph`. */
 type Tab = Choice & {
     glyph?: IconName;
+    only?: boolean;
 };
 export declare function FilterSelect({ label, value, options, all, onChange, align, fit }: Options & {
     all?: string;

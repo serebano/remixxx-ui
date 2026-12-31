@@ -89,7 +89,7 @@ test('StatusStrip: the React form is the same markup, and the styles are the str
   for (const [name, dot] of [['ok', 'green'], ['caution', 'warning'], ['critical', 'danger'], ['active', 'ram']]) assert.ok(css.includes(`.ui-strip-part[data-tone=${name}] > .ui-strip-dot { background: var(--rx-${dot}) }`), name)
   // The palette of the macOS app, light and dark.
   for (const token of ['--rx-dim:light-dark(#6b6b6b,#909090)', '--rx-nav:light-dark(#353535,#d4d4d4)', '--rx-rule:light-dark(#e7e7e7,#2b2b2b)', '--rx-green:light-dark(#137a52,#36cb72)',
-    '--rx-warning:light-dark(#c58a00,#f6ba23)', '--rx-share-stop:light-dark(#c74545,#fa605c)', '--rx-ram:light-dark(#1766c8,#549fff)', '--rx-cpu:light-dark(#7749c8,#b08bff)', '--rx-gpu:light-dark(#007f78,#38c8be)']) assert.ok(tokens.includes(token), token)
+    '--rx-warning:light-dark(#c58a00,#f6ba23)', '--rx-share-stop:light-dark(#c74545,#fa605c)', '--rx-ram:light-dark(#1766c8,#549fff)', '--rx-cpu:light-dark(#7749c8,#b08bff)', '--rx-gpu:light-dark(#007f78,#38c8be)', '--rx-orange:light-dark(#ff9500,#ff9f0a)']) assert.ok(tokens.includes(token), token)
   const pkg = JSON.parse(read('package.json'))
   assert.deepEqual(pkg.exports['./status-strip'], { types: './status-strip.d.ts', default: './status-strip.js' })
 })

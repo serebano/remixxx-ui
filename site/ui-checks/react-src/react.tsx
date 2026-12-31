@@ -83,12 +83,13 @@ export function Toggle({ label, checked, onChange, controlOnly, disabled }: {
 type Choice = { id: string; label: string };
 type Options<Item = Choice> = { label: string; value: string; options: readonly (string | Item)[]; onChange(value: string): void };
 /** `glyph`: an icon before the label. The select that stands for tabs without room shows the labels alone. */
-type Tab = Choice & { glyph?: IconName };
+/** `only`: the segment shows its icon alone, and its label is its name and its tooltip. It needs a `glyph`. */
+type Tab = Choice & { glyph?: IconName; only?: boolean };
 function choices(options: Options<Tab>["options"]): Items {
-  return options.map(o => typeof o === "string" ? { label:o, value:o } : { label:o.label, value:o.id, glyph:o.glyph });
+  return options.map(o => typeof o === "string" ? { label:o, value:o } : { label:o.label, value:o.id, glyph:o.glyph, only:o.only && !!o.glyph });
 }
 
-type Items = readonly { label: string; value: string; glyph?: IconName }[];
+type Items = readonly { label: string; value: string; glyph?: IconName; only?: boolean }[];
 
 // The list of the library on a native select, from the first commit until it leaves. The one effect every select here has.
 function useList(input: RefObject<HTMLSelectElement | null>, align?: "start" | "end", plain = false) {
@@ -176,10 +177,10 @@ function Bar({ label, items, value, onPress, panel, follow, root }: {
   useLayoutEffect(() => keepSegment(bar.current!), []);
   useLayoutEffect(() => showSegment(bar.current!), [value, names]);
   return <div ref={bar} className="r-segments" role={panel ? "tablist" : "group"} aria-label={label} data-component="Segmented" onKeyDown={walk}>
-    {items.map((item, i) => <button key={item.value} type="button" className="r-button" data-component="Button" data-tone="ghost" data-size="normal"
+    {items.map((item, i) => <button key={item.value} type="button" className={item.only ? "r-button r-only" : "r-button"} aria-label={item.only ? item.label : undefined} title={item.only ? item.label : undefined} data-component="Button" data-tone="ghost" data-size="normal"
       tabIndex={i === stop ? 0 : -1} onClick={() => onPress(item.value)}
       {...(panel ? { role: "tab", id: ui.tabPanel(panel, item.value)["aria-labelledby"], "aria-controls": panel, "aria-selected": i === active } : { "aria-pressed": i === active })}>
-      {item.glyph && <Glyph name={item.glyph} size={16} />}{item.label}</button>)}
+      {item.glyph && <Glyph name={item.glyph} size={16} />}{item.only ? null : item.label}</button>)}
   </div>;
 }
 
@@ -571,9 +572,9 @@ export function RXSettingRow({ label, stacked, changed, tooltip, trailing, child
 } & Omit<ComponentPropsWithRef<"li">, "className">) {
   return (
     <li {...props} className="r-setting" data-stack={stacked || undefined}>
-      <div className="r-setting-label">{label}</div>
+      {stacked && trailing ? <div className="rd-setting-head"><div className="r-setting-label">{label}</div>{trailing}</div> : <div className="r-setting-label">{label}</div>}
       <div className={stacked ? undefined : "rd-setting-control"} data-changed={changed || undefined} title={tooltip}>{children}</div>
-      {trailing}
+      {stacked ? null : trailing}
     </li>
   );
 }

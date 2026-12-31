@@ -227,7 +227,7 @@ export function navList(...rows) {
  */
 export function navSection(title, ...rows) {
   const options = optionsOf(rows)
-  const { actions = [], collapsible = true, collapsed = false, unread, count, spacing, rows: size, sticky, place } = options
+  const { actions = [], collapsible = true, collapsed = false, unread, count, spacing, rows: size, sticky, place, chevron } = options
   const list = navList(...rows)
   let head
   if (collapsible) {
@@ -240,6 +240,7 @@ export function navSection(title, ...rows) {
   if (actions.length) el.style.setProperty('--r-actions', actions.length)
   if (!collapsible) el.dataset.plain = ''
   if (collapsible && collapsed) el.dataset.collapsed = ''
+  if (collapsible && chevron === 'always') el.dataset.chevron = 'always'
   if (spacing) el.dataset.spacing = spacing
   if (size) el.dataset.rows = size
   // The rows are those of a page; the list itself is no sidebar and draws no line.

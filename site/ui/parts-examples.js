@@ -38,6 +38,9 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { routeFlow } from './lib/route-flow.js'
+import { insightCard } from './lib/insight-card.js'
+import { metricTiles } from './lib/metric-tiles.js'
 import { commandLine } from './lib/command-line.js'
 import { statusStrip } from './lib/status-strip.js'
 import { searchButton } from './lib/search-button.js'
@@ -2644,6 +2647,93 @@ export default function Sidebar() {
     <MachineFooter name="Sample MacBook Pro" tone="ok" connection="Engine online. Connected to the Hub." defaultExpanded
       meters={[{ id: 'ram', label: 'RAM', fraction: 0.56, reading: '26.8 / 48 GB' }]}
       sharing={{ level, greenMax: 50, yellowMax: 80, summary: 'Sharing' }} onShare={setLevel} />
+  </div>
+}`,
+  },
+
+  'metric-tiles': {
+    uses: { '@remixxx/ui/metric-tiles': ['metricTiles'] },
+    css: ['metric-tiles.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      const items = [
+        { id: 'requests', title: 'Requests', value: '4', note: 'Engine · retained log' },
+        { id: 'spend', title: 'API spend', value: '—', note: '0 dated responses', tint: 'gpu' },
+        { id: 'success', title: 'Success', value: '100.0%', note: '0 failed', tint: 'cpu' },
+        { id: 'latency', title: 'Latency', value: '0.04 s', note: '95th percentile', tint: 'orange' },
+      ]
+      const show = id => { said.textContent = 'The graph shows ' + items.find(item => item.id === id).title + '.' }
+      const tiles = metricTiles({ label: 'Metrics', items, selected: 'requests', onSelect(id) { tiles.update({ selected: id }); show(id) } })
+      show('requests')
+      root.append(tiles, said)
+    },
+    react: `import { useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/metric-tiles.css'
+import { MetricTiles } from '@remixxx/ui/react-status'
+
+export default function Metrics() {
+  const [metric, setMetric] = useState('requests')
+  return <div className="rx2">
+    <MetricTiles label="Metrics" selected={metric} onSelect={setMetric} items={[
+      { id: 'requests', title: 'Requests', value: '4', note: 'Engine · retained log' },
+      { id: 'latency', title: 'Latency', value: '0.04 s', note: '95th percentile', tint: 'orange' },
+    ]} />
+  </div>
+}`,
+  },
+
+  'insight-card': {
+    uses: { '@remixxx/ui/insight-card': ['insightCard'] },
+    css: ['insight-card.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Nothing opened.'
+      const box = document.createElement('div')
+      box.style.maxInlineSize = '405px'
+      box.append(insightCard({
+        label: 'Routing insight', kicker: 'Routing insight · 24h', headline: 'Settings · 4 calls', caption: '0 remote responses · 0 unpriced', art: './aperture.svg',
+        action: { label: 'Compare routes →', name: 'Compare routes', onPress: () => { said.textContent = 'The host opens the comparison.' } },
+      }))
+      root.append(box, said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/insight-card.css'
+import { InsightCard } from '@remixxx/ui/react-status'
+
+export default function Insight() {
+  return <div className="rx2">
+    <InsightCard label="Routing insight" kicker="Routing insight · 24h" headline="Settings · 4 calls" caption="0 remote responses · 0 unpriced"
+      action={{ label: 'Compare routes →', name: 'Compare routes', onPress: () => console.log('compare') }} />
+  </div>
+}`,
+  },
+
+  'route-flow': {
+    uses: { '@remixxx/ui/route-flow': ['routeFlow'] },
+    css: ['route-flow.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Select a task to inspect.'
+      const routes = [
+        { id: 'settings', title: 'settings', detail: 'Engine', amount: '4 calls', weight: 4, value: '0.03 s median' },
+        { id: 'titles', title: 'titles', detail: 'Local model', amount: '2 calls', weight: 2, value: '1.20 s median' },
+        { id: 'chat', title: 'chat', detail: 'Remote API', amount: '1 call', weight: 1, value: '0.80 s median' },
+      ]
+      root.append(routeFlow({ label: 'Task routing', source: { title: 'Model', detail: '3 routes' }, routes, onSelect(id) { said.textContent = 'The host opens ' + id + '.' } }), said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/route-flow.css'
+import { RouteFlow } from '@remixxx/ui/react-status'
+
+export default function Routing() {
+  return <div className="rx2">
+    <RouteFlow label="Task routing" source={{ title: 'Model', detail: '1 routes' }} onSelect={id => console.log(id)} routes={[
+      { id: 'settings', title: 'settings', detail: 'Engine', amount: '4 calls', weight: 4, value: '0.03 s median' },
+    ]} />
   </div>
 }`,
   },

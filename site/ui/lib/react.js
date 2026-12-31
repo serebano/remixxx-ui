@@ -74,7 +74,7 @@ export function Toggle({ label, checked, onChange, controlOnly, disabled }) {
     return _jsxs("label", { className: "rd-line", children: [_jsx("span", { className: "rd-inline-host", children: _jsx("input", { ...props, defaultChecked: checked }) }), label] });
 }
 function choices(options) {
-    return options.map(o => typeof o === "string" ? { label: o, value: o } : { label: o.label, value: o.id, glyph: o.glyph });
+    return options.map(o => typeof o === "string" ? { label: o, value: o } : { label: o.label, value: o.id, glyph: o.glyph, only: o.only && !!o.glyph });
 }
 // The list of the library on a native select, from the first commit until it leaves. The one effect every select here has.
 function useList(input, align, plain = false) {
@@ -152,7 +152,7 @@ function Bar({ label, items, value, onPress, panel, follow, root }) {
     const names = items.map(item => item.label).join("\n");
     useLayoutEffect(() => keepSegment(bar.current), []);
     useLayoutEffect(() => showSegment(bar.current), [value, names]);
-    return _jsx("div", { ref: bar, className: "r-segments", role: panel ? "tablist" : "group", "aria-label": label, "data-component": "Segmented", onKeyDown: walk, children: items.map((item, i) => _jsxs("button", { type: "button", className: "r-button", "data-component": "Button", "data-tone": "ghost", "data-size": "normal", tabIndex: i === stop ? 0 : -1, onClick: () => onPress(item.value), ...(panel ? { role: "tab", id: ui.tabPanel(panel, item.value)["aria-labelledby"], "aria-controls": panel, "aria-selected": i === active } : { "aria-pressed": i === active }), children: [item.glyph && _jsx(Glyph, { name: item.glyph, size: 16 }), item.label] }, item.value)) });
+    return _jsx("div", { ref: bar, className: "r-segments", role: panel ? "tablist" : "group", "aria-label": label, "data-component": "Segmented", onKeyDown: walk, children: items.map((item, i) => _jsxs("button", { type: "button", className: item.only ? "r-button r-only" : "r-button", "aria-label": item.only ? item.label : undefined, title: item.only ? item.label : undefined, "data-component": "Button", "data-tone": "ghost", "data-size": "normal", tabIndex: i === stop ? 0 : -1, onClick: () => onPress(item.value), ...(panel ? { role: "tab", id: ui.tabPanel(panel, item.value)["aria-labelledby"], "aria-controls": panel, "aria-selected": i === active } : { "aria-pressed": i === active }), children: [item.glyph && _jsx(Glyph, { name: item.glyph, size: 16 }), item.only ? null : item.label] }, item.value)) });
 }
 /** `panel`: the ID of the element the tabs change. Spread `tabPanel(id, value)` of `@remixxx/ui` on it. */
 export function PageTabs({ label, value, options, onChange, panel, look }) {
@@ -386,7 +386,7 @@ export function RXSettingsCard({ title, tooltip, actions, note, children, disclo
     return (_jsxs("details", { open: !disclosure.folded, className: "r-panel rd-settings", "data-component": "SettingsCard", "data-react-settings": "", children: [_jsxs("summary", { className: "rd-title", children: [heading, _jsx("span", { className: "rd-setting-status", children: disclosure.countLabel }), headActions(actions, e => e.preventDefault())] }), body] }));
 }
 export function RXSettingRow({ label, stacked, changed, tooltip, trailing, children, ...props }) {
-    return (_jsxs("li", { ...props, className: "r-setting", "data-stack": stacked || undefined, children: [_jsx("div", { className: "r-setting-label", children: label }), _jsx("div", { className: stacked ? undefined : "rd-setting-control", "data-changed": changed || undefined, title: tooltip, children: children }), trailing] }));
+    return (_jsxs("li", { ...props, className: "r-setting", "data-stack": stacked || undefined, children: [stacked && trailing ? _jsxs("div", { className: "rd-setting-head", children: [_jsx("div", { className: "r-setting-label", children: label }), trailing] }) : _jsx("div", { className: "r-setting-label", children: label }), _jsx("div", { className: stacked ? undefined : "rd-setting-control", "data-changed": changed || undefined, title: tooltip, children: children }), stacked ? null : trailing] }));
 }
 export function RXSettingValue({ label, hideLabel, children, ...props }) {
     return (_jsxs("div", { className: "r-setting", children: [_jsx("dt", { className: hideLabel ? "rd-setting-hidden" : "r-setting-label", children: _jsx("span", { children: label }) }), _jsx("dd", { ...props, children: children })] }));

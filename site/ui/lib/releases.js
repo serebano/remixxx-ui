@@ -1,5 +1,75 @@
 export const releases = [
   {
+    "version": "2.91.0",
+    "build": 171,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "settings",
+        "component": "Number and range fields",
+        "summary": "A number field can show its unit after the number in the same box, and a range can show it in its readout, as 25 s and 100%."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Segments",
+        "summary": "In React a segment can show its icon alone and keep its name and tooltip."
+      },
+      {
+        "kind": "updated",
+        "page": "settings",
+        "component": "Setting row",
+        "summary": "In React the action of a stacked row stands on the line of its title, at the far end."
+      },
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "Navigation section",
+        "summary": "A section can show its chevron while open, pointing down."
+      }
+    ]
+  },
+  {
+    "version": "2.90.0",
+    "build": 170,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Route flow",
+        "summary": "Where the work of one source goes: a source box, a curve to each route as wide as its share, and a row per route with its amount and what comes out. The dashes rest under reduced motion."
+      }
+    ]
+  },
+  {
+    "version": "2.89.0",
+    "build": 169,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "feedback",
+        "component": "Insight card",
+        "summary": "One finding of a page on a dark picture card: a cyan line, the headline, a line of detail and a single white button. Navy in the light and the dark theme."
+      }
+    ]
+  },
+  {
+    "version": "2.88.0",
+    "build": 168,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Metric tiles",
+        "summary": "A few figures of a page as tiles, one of them chosen for the graph under them. Each tile is a button with a coloured dot, its name, the figure and a quiet note."
+      }
+    ]
+  },
+  {
     "version": "2.87.0",
     "build": 167,
     "date": "2026-12-31",

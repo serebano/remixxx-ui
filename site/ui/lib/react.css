@@ -45,6 +45,9 @@
 .rx2 .rd-setting-note { padding-block: 9px; margin: 0 }
 .rx2 .rd-settings:where([data-react-settings]) .r-setting[data-stack] { flex-direction: column; align-items: stretch }
 .rx2 .rd-settings:where([data-react-settings]) [data-stack] .r-setting-label { flex: auto }
+/* Stacked with an action: the action stands on the line of the title, at its far end, and the control below has the whole width. */
+.rx2 .rd-settings:where([data-react-settings]) .rd-setting-head { display: flex; align-items: center; gap: var(--ui-gap); min-inline-size: 0 }
+.rx2 .rd-settings:where([data-react-settings]) .rd-setting-head > .r-setting-label { flex: 1 1 auto; min-inline-size: 0 }
 .rx2 .rd-settings:where([data-react-settings]) .rd-setting-control { min-width: 0; max-width: 100%; display: flex; align-items: center; border-radius: var(--ui-radius) }
 .rx2 .rd-settings:where([data-react-settings]) [data-changed] { box-shadow: 0 0 0 1px var(--rx-action) }
 .rx2 .rd-settings:where([data-react-settings]) .r-field[aria-invalid=true] { box-shadow: 0 0 0 1px var(--rx-danger) }

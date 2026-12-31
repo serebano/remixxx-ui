@@ -19,7 +19,7 @@ test('the colours are those of the macOS app in both themes', () => {
     bg: ['#fff', '#181818'], side: ['#f5f5f5', '#202020'], panel: ['#f3f3f3', '#242424'], field: ['#f7f7f7', '#1f1f1f'], selected: ['#e6e6e6', '#313131'], hover: ['#ededed', '#2b2b2b'],
     border: ['#e7e7e7', '#2b2b2b'], rule: ['#e7e7e7', '#2b2b2b'], text: ['#1a1a1a', '#fff'], muted: ['#686868', '#aeaeae'], dim: ['#6b6b6b', '#909090'], nav: ['#353535', '#d4d4d4'],
     action: ['#225fbe', '#2c68c7'], link: ['#225fbe', '#6fa3f2'], ok: ['#137a52', '#36cb72'], green: ['#137a52', '#36cb72'], warn: ['#7a5600', '#f6ba23'], warning: ['#c58a00', '#f6ba23'],
-    danger: ['#b42f29', '#ff807b'], 'share-stop': ['#c74545', '#fa605c'], ram: ['#1766c8', '#549fff'], cpu: ['#7749c8', '#b08bff'], gpu: ['#007f78', '#38c8be'],
+    danger: ['#b42f29', '#ff807b'], 'share-stop': ['#c74545', '#fa605c'], ram: ['#1766c8', '#549fff'], cpu: ['#7749c8', '#b08bff'], gpu: ['#007f78', '#38c8be'], orange: ['#ff9500', '#ff9f0a'],
   }
   for (const name in app) assert.deepEqual(pair(name), app[name], name)
 })
