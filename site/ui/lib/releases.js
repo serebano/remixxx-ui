@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.87.0",
+    "build": 167,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Machine footer",
+        "summary": "This Mac at the foot of a sidebar: a row with its state and name that opens its meters, and a slider in green, yellow and red for how much of the Mac is shared. Nothing is saved until the release."
+      }
+    ]
+  },
+  {
     "version": "2.86.0",
     "build": 166,
     "date": "2026-12-31",

@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.86.0 · build 166 · 136 entry points
+Version 2.87.0 · build 167 · 138 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -95,6 +95,8 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/status-strip.css` | [status-strip.css](site/ui/lib/status-strip.css) | — |
 | `@remixxx/ui/search-button` | [search-button.js](site/ui/lib/search-button.js) | [search-button.d.ts](site/ui/lib/search-button.d.ts) |
 | `@remixxx/ui/search-button.css` | [search-button.css](site/ui/lib/search-button.css) | — |
+| `@remixxx/ui/machine-footer` | [machine-footer.js](site/ui/lib/machine-footer.js) | [machine-footer.d.ts](site/ui/lib/machine-footer.d.ts) |
+| `@remixxx/ui/machine-footer.css` | [machine-footer.css](site/ui/lib/machine-footer.css) | — |
 | `@remixxx/ui/code-check` | [code-check.js](site/ui/lib/code-check.js) | [code-check.d.ts](site/ui/lib/code-check.d.ts) |
 | `@remixxx/ui/code-check.css` | [code-check.css](site/ui/lib/code-check.css) | — |
 | `@remixxx/ui/slider` | [slider.js](site/ui/lib/slider.js) | [slider.d.ts](site/ui/lib/slider.d.ts) |
