@@ -1,6 +1,6 @@
 import { codeDisclosure } from './example-code.js'
 import { dashboardDemos } from './dashboard-examples.js'
-import {agentDemos, agentSnippet, exampleTitle} from './agent-examples.js'
+import {agentDemos, agentSnippet, exampleTitle, languages} from './agent-examples.js'
 import { releases } from './lib/releases.js'
 import {panelDemos} from './panel-examples.js'
 import {controlDemos} from './control-examples.js'
@@ -217,9 +217,9 @@ let language = 'en'
 const agentCases = cases.filter(c=>c.section==='agentkit')
 
 function langControl() {
-  return ui.segmented('Example language', [
-    {label:'EN',value:'en'}, {label:'RO',value:'ro'}
-  ], language, value=>{
+  // One language needs no switch.
+  if (languages.length < 2) return null
+  return ui.segmented('Example language', languages, language, value=>{
     if(language===value)return
     language=value
     render()
@@ -266,7 +266,7 @@ function render(){
     const restart=ui.iconButton('Reset example','refresh',resetExample)
     const panel=div('k-panel',div('k-strip','Preview',restart),demo)
     if(agent){
-      header.append(langControl())
+      header.append(...[langControl()].filter(Boolean))
       demo.lang=language
       demo.classList.add('k-agent-demo')
     }

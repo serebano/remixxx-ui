@@ -6,7 +6,7 @@ import { infer, languageOf, languageName, sourceLine } from './ui/lib/source.js'
 import { syntax } from './ui/syntax.mjs'
 import { partCode, partExamples } from './ui/parts-examples.js'
 import { examples, snippet } from './ui/catalog.mjs'
-import { agentDemos, agentSnippet } from './ui/agent-examples.js'
+import { agentDemos, agentSnippet, languages } from './ui/agent-examples.js'
 
 const plain = words => words.map(w => typeof w === 'string' ? w : w.text).join('')
 const tags = node => node.children.flatMap(el => [el.dataset.code, ...tags(el)]).filter(Boolean)
@@ -33,7 +33,7 @@ test('CodeBlock preserves static examples, offsets, Unicode and trailing empty l
     if (part.react) await check('react/' + id, part.react)
   }
   for (const id of Object.keys(examples)) await check('inspect/' + id, snippet(id))
-  for (const language of ['en', 'ro']) for (const id of Object.keys(agentDemos)) await check('agent/' + language + '/' + id, agentSnippet(id, language))
+  for (const { value: language } of languages) for (const id of Object.keys(agentDemos)) await check('agent/' + language + '/' + id, agentSnippet(id, language))
   const text = '\nconst city = "🎨<button>"\r\n\n'
   const { code, label } = blockSource(text, 'view.tsx')
   assert.equal(label, 'TSX')

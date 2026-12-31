@@ -10,6 +10,18 @@ interface ChartHeader {
   unit?: string
   /** Shown instead of the plot when every list of the data is empty. Default: No data yet. */
   empty?: string
+  /** Height of the plot's frame in CSS pixels, 60 to 1000. Default: between 116 and 175, by the width of the chart. */
+  height?: number
+  /**
+   * false: without the 'View data' disclosure and its table. Only where the page shows the same figures elsewhere:
+   * a chart with a cursor still reads each point by keys. Default: true.
+   */
+  table?: boolean
+  /**
+   * 'title': the header is one line, 'label · note' at the start and the chosen point at the far end in the colour of
+   * the series ('9:12 · 4', or `read(index).headline`). The headline is not shown. Default: 'reading', the headline over the note.
+   */
+  header?: 'reading' | 'title'
 }
 /** The point that is read under a plot with a cursor. */
 interface Reading {

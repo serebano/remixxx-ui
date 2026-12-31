@@ -34,12 +34,13 @@ async function run() {
       await page.setViewportSize({width,height:900})
       for(const theme of ['Light','Dark']){
         await page.locator('.k-top button[title="'+theme+'"]').click()
-        for(const lang of ['EN','RO']){
-          await byName(lang).click()
+        // The languages of the examples: with one there is no switch to press.
+        for(const lang of ['EN']){
+          if(await byName(lang).count()) await byName(lang).click()
           const clipped = await page.evaluate(()=>[...document.querySelectorAll('.k-content,.k-agent-card,.ra-agent,.ra-row')]
             .filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.outerHTML.slice(0,92)))
           assert.deepEqual(clipped,[],width+' '+lang+' '+JSON.stringify(clipped))
-          if(width===1472 && lang==='RO' && out){
+          if(width===1472 && lang==='EN' && out){
             await page.mouse.move(0,0)
             await kit.screenshot({path:path.join(out,'cards-'+theme+'.png'),animations:'disabled'})
             for(const card of await cards.all()){

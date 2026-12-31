@@ -150,8 +150,12 @@ function seriesPlot(root, d, reading) {
     readout.replaceChildren(el('span','',d.labels[i]),...values)
     const own = d.read?.(i)
     // A point without words of its own has those of the chart, not those of the point before.
-    reading.firstChild.textContent = own?.headline ?? d.headline
-    reading.lastChild.textContent = own?.note ?? d.note
+    // With the title as header the point stands at its far end: '9:12 · 4'. Otherwise the headline and the note are the point's own, or the chart's.
+    if (d.header === 'title') reading.lastChild.textContent = own?.headline ?? d.labels[i] + ' · ' + format(d.values[i], d.unit)
+    else {
+      reading.firstChild.textContent = own?.headline ?? d.headline
+      reading.lastChild.textContent = own?.note ?? d.note
+    }
     slider.setAttribute('aria-valuetext',own?.text ?? readout.children[0].textContent+', '+values.map(v=>v.textContent).join(', '))
   }
   slider.oninput = () => {
@@ -297,6 +301,9 @@ function validateChart(d) {
   check(typeof d.headline === 'string' && typeof d.note === 'string', 'headline or note')
   check(d.unit === undefined || typeof d.unit === 'string', 'unit')
   for (const key of ['empty','cursorLabel']) check(d[key] === undefined || typeof d[key] === 'string', key)
+  check(d.height === undefined || (Number.isFinite(d.height) && d.height >= 60 && d.height <= 1000), 'height')
+  check(d.table === undefined || typeof d.table === 'boolean', 'table')
+  check(d.header === undefined || d.header === 'reading' || d.header === 'title', 'header')
   for (const key of ['read','onSelect']) check(d[key] === undefined || typeof d[key] === 'function', key)
   if (nothing(d)) return
   if (parts[d.kind]) {
@@ -366,7 +373,10 @@ export function chart(specs, variantIndex = 0) {
     const selected = choices[select.selectedIndex]
     const d = selected.comparison && !selected.legend ? {...selected, legend:selected.kind === 'stacked' ? ['First','Second'] : ['Current','Previous']} : selected
     figure.dataset.variant = select.value
-    reading.replaceChildren(el('strong','headline',d.headline),el('span','caption',d.note))
+    const titled = d.header === 'title'
+    if (titled) figure.dataset.header = 'title'; else delete figure.dataset.header
+    if (d.height) figure.style.setProperty('--rc-frame-h', d.height + 'px'); else figure.style.removeProperty('--rc-frame-h')
+    reading.replaceChildren(...(titled ? [el('strong','title',d.label+' · '+d.note),el('span','at','')] : [el('strong','headline',d.headline),el('span','caption',d.note)]))
     // What the caller says about the chosen point is read with the value of the cursor, not twice.
     reading.setAttribute('aria-live', d.read ? 'off' : 'polite')
     const bare = nothing(d), part = !bare && parts[d.kind], next = part ? dom({view:plotOf(part), make})(d) : box('plot')
@@ -380,7 +390,7 @@ export function chart(specs, variantIndex = 0) {
       plot.append(box('pending',d.empty ?? 'No data yet'))
       plot.firstChild.setAttribute('role','status')
     } else if (!part) renderers[d.kind](plot,d,reading)
-    details.hidden = bare
+    details.hidden = bare || d.table === false
     details.replaceChildren(details.firstChild, ...(bare ? [] : [dataTable(d)]))
   }
   select.onchange = render

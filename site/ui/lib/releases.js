@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.94.0",
+    "build": 174,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Chart",
+        "summary": "A chart can take a set height, leave out the View data disclosure where the page shows the figures elsewhere, and show its name as a one-line header with the chosen point at the far end."
+      },
+      {
+        "kind": "updated",
+        "page": "guide",
+        "component": "Documentation",
+        "summary": "The library and its gallery are in English only. README.ro.md is no longer part of the package and the agent examples have no language switch. The examples keep the way to add a language."
+      }
+    ]
+  },
+  {
     "version": "2.93.0",
     "build": 173,
     "date": "2026-12-31",
