@@ -38,6 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { pickList } from './lib/pick-list.js'
 import { annotationBar, annotationEditor, annotationGrip, annotationInspector, annotationReview } from './lib/annotation.js'
 import { resourceCards } from './lib/resource-cards.js'
 import { shareSlider } from './lib/share-slider.js'
@@ -2981,6 +2982,40 @@ export default function Annotate({ notes = 2, onSend }: { notes?: number, onSend
     <AnnotationBar title="Select an element" selecting={selecting} count={notes} sendShortcut="⌘↩"
       onAction={id => id === 'select' ? setSelecting(!selecting) : id === 'send' ? onSend?.() : undefined} />
     <AnnotationEditor text={text} onText={setText} ready={text.trim().length > 0} onAction={id => console.log(id)} />
+  </div>
+}`,
+  },
+
+  'pick-list': {
+    uses: { '@remixxx/ui/pick-list': ['pickList'] },
+    css: ['pick-list.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      const ticked = new Set(['a', 'b'])
+      const items = () => [
+        { id: 'a', text: 'A walk along the river in the morning', lines: ['Travel'], checked: ticked.has('a'), label: 'A walk along the river in the morning, with 1 reply', children: [{ id: 'a1', text: 'Which river is it?' }] },
+        { id: 'b', text: 'Three things to pack for a short trip', checked: ticked.has('b'), lines: ['Its picture lies elsewhere and does not go along'] },
+        { id: 'c', text: 'A long story with many pictures', checked: false, disabled: true, why: 'It does not fit beside the ticked posts.' },
+        { id: 'old', text: 'Sent in the earlier try, and gone here since: A first note', tick: false, quiet: true },
+      ]
+      const tell = () => { said.textContent = ticked.size ? 'Take ' + ticked.size + (ticked.size === 1 ? ' post' : ' posts') + ' along.' : 'Go on without posts.' }
+      const list = pickList({ label: 'Posts of this Mac', items: items(), onToggle(id, on) { on ? ticked.add(id) : ticked.delete(id); list.update({ items: items() }); tell() } })
+      tell()
+      root.append(list, said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/pick-list.css'
+import { useState } from 'react'
+import { PickList } from '@remixxx/ui/react-status'
+
+const sample = [{ id: 'a', text: 'A walk along the river' }, { id: 'b', text: 'Three things to pack' }]
+
+export default function Posts({ posts = sample }: { posts?: { id: string, text: string }[] }) {
+  const [ticked, setTicked] = useState<string[]>(posts.map(post => post.id))
+  return <div className="rx2">
+    <PickList label="Posts of this Mac" items={posts.map(post => ({ ...post, checked: ticked.includes(post.id) }))}
+      onToggle={(id, on) => setTicked(on ? [...ticked, id] : ticked.filter(one => one !== id))} />
   </div>
 }`,
   },

@@ -51,6 +51,8 @@ export const WelcomeLayout = /* @__PURE__ */ react(welcomeLayoutPart, React);
 export const ActionCard = /* @__PURE__ */ react(actionCardPart, React);
 export const ShareSlider = /* @__PURE__ */ react(shareSliderPart, React);
 export const ResourceCards = /* @__PURE__ */ react(resourceCardsPart, React);
+import { definition as pickListPart } from "./pick-list.js";
+export const PickList = /* @__PURE__ */ react(pickListPart, React);
 export const AnnotationBar = /* @__PURE__ */ react(annotationBarPart, React);
 export const AnnotationButton = /* @__PURE__ */ react(annotationButtonPart, React);
 export const AnnotationEditor = /* @__PURE__ */ react(annotationEditorPart, React);

@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.110.0",
-  "build": 190,
+  "version": "2.111.0",
+  "build": 191,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -115,6 +115,8 @@
     "./resource-cards.css": "./resource-cards.css",
     "./annotation": { "types": "./annotation.d.ts", "default": "./annotation.js" },
     "./annotation.css": "./annotation.css",
+    "./pick-list": { "types": "./pick-list.d.ts", "default": "./pick-list.js" },
+    "./pick-list.css": "./pick-list.css",
     "./code-check": { "types": "./code-check.d.ts", "default": "./code-check.js" },
     "./code-check.css": "./code-check.css",
     "./slider": { "types": "./slider.d.ts", "default": "./slider.js" },

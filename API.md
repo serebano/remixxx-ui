@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.110.0 · build 190 · 158 entry points
+Version 2.111.0 · build 191 · 160 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -115,6 +115,8 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/resource-cards.css` | [resource-cards.css](site/ui/lib/resource-cards.css) | — |
 | `@remixxx/ui/annotation` | [annotation.js](site/ui/lib/annotation.js) | [annotation.d.ts](site/ui/lib/annotation.d.ts) |
 | `@remixxx/ui/annotation.css` | [annotation.css](site/ui/lib/annotation.css) | — |
+| `@remixxx/ui/pick-list` | [pick-list.js](site/ui/lib/pick-list.js) | [pick-list.d.ts](site/ui/lib/pick-list.d.ts) |
+| `@remixxx/ui/pick-list.css` | [pick-list.css](site/ui/lib/pick-list.css) | — |
 | `@remixxx/ui/code-check` | [code-check.js](site/ui/lib/code-check.js) | [code-check.d.ts](site/ui/lib/code-check.d.ts) |
 | `@remixxx/ui/code-check.css` | [code-check.css](site/ui/lib/code-check.css) | — |
 | `@remixxx/ui/slider` | [slider.js](site/ui/lib/slider.js) | [slider.d.ts](site/ui/lib/slider.d.ts) |

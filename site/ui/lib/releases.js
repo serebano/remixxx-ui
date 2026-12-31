@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.111.0",
+    "build": 191,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "collections",
+        "component": "Pick list",
+        "summary": "pickList (PickList in React) is a frame of rows to tick: each row has its words, small lines, rows of what goes with it and, where it has one, a small picture that onPicture asks for when its place comes into view, twenty at most at a time. A tick can be locked with its reason. The host owns the ticks; rows out of view cost nothing."
+      },
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Confirm",
+        "summary": "confirm gives a handle through onReady: while it is open the host can change what the action says and lock it with a reason (disabled, why), and the button keeps its place and its focus. ConfirmDialog takes disabled and why as props."
+      }
+    ]
+  },
+  {
     "version": "2.110.0",
     "build": 190,
     "date": "2026-12-31",

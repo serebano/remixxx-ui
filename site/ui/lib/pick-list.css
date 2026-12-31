@@ -1,0 +1,13 @@
+/* Pick list: a framed column of rows that scrolls. A row out of view is skipped by the browser, so a long list costs nothing at rest. */
+.ui-pick { display: flex; flex-direction: column; box-sizing: border-box; max-block-size: 260px; overflow-y: auto; border: 1px solid var(--ui-stroke); border-radius: 6px; background: var(--rx-bg); color: var(--rx-text); font: 400 13px/18px var(--ui-font) }
+.ui-pick:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+.ui-pick-row { display: flex; align-items: flex-start; gap: 8px; flex: none; box-sizing: border-box; padding: 3px 8px 3px 4px; content-visibility: auto; contain-intrinsic-size: auto 26px }
+.ui-pick-row[data-indent] { padding-inline-start: 28px }
+.ui-pick-box { flex: none; margin-block-start: 1px }
+.ui-pick-box[aria-disabled=true] { opacity: .4 }
+.ui-pick-body { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-inline-size: 0; overflow-wrap: anywhere }
+.ui-pick-row[data-child] .ui-pick-text, .ui-pick-line { font: 400 11px/14px var(--ui-font) }
+.ui-pick-line, .ui-pick-row[data-quiet] .ui-pick-text { color: var(--ui-subtle) }
+.ui-pick-why { color: var(--rx-danger) }
+.ui-pick-picture { display: block; inline-size: 96px; block-size: 72px; border-radius: 4px; background: color-mix(in srgb, var(--rx-text) 6%, transparent); overflow: hidden }
+.ui-pick-picture > img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain }
