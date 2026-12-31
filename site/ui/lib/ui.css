@@ -236,7 +236,7 @@ body.rx2 { margin: 0 }
 .rx2 .r-panel > .r-stack[data-align=center]:only-child { padding-block: 24px }
 .rx2 .r-cluster { display: inline-flex; align-items: center; gap: 8px; flex: none; min-width: 0 }
 .rx2 .r-sidebar {
-  display: flex; flex-direction: column; flex: none; gap: var(--ui-row-gap); padding: 0 8px; overflow: auto;
+  display: flex; flex-direction: column; flex: none; gap: var(--ui-row-gap); padding: 0 var(--ui-side-inset); overflow: auto;
   background: var(--ui-side); color: var(--ui-side-ink); width: var(--ui-sidebar); max-width: 100%;
   contain: layout paint; user-select: none; -webkit-user-select: none;
 }
@@ -250,19 +250,39 @@ body.rx2 { margin: 0 }
 /* A toggle that is on, such as a filter of the list: a disc in the accent colour. Measured in dark: #339cff on #202b3b,
    which is 13% of #2e83ff over the sidebar. Light has no reference: the darker blue gives the icon a contrast of 4.2 on its disc. */
 .rx2 .r-sidebar > .r-toolbar .r-button.r-only[aria-pressed=true] { border-radius: 50%; background: color-mix(in srgb, #2e83ff 13%, transparent); color: light-dark(var(--ui-blue), var(--ui-accent)) }
-.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child { padding-inline-start: var(--ui-window-controls); margin-bottom: -1px }
+/* The row beside the window buttons of macOS, in one place. Those buttons are 14 wide and 23 apart, the first 18 from the edge of the
+   window, on a line 22.5 from its top: their last centre is at 71. The signs of this row continue it: a step of 28 from centre to
+   centre, so the first stands at 99, then 127 and 155, on the same line. A sign is drawn at 22, where the frame of the sidebar sign
+   is 13.75 high, as high as a window button; all signs of the row have this size and so the same line width.
+   --ui-window-controls is where the box of the first sign starts, the same with the sidebar open and hidden: Show sidebar stands
+   where Hide sidebar stood. In full screen macOS hides its buttons: data-window-controls="hidden" starts the row at the edge of the content. */
+.rx2 .r-window[data-window-controls] { --ui-window-last: 71px; --ui-window-step: 28px; --ui-window-line: 22.5px; --ui-window-sign: 22px; --ui-window-controls: calc(var(--ui-window-last) + var(--ui-window-step) / 2) }
+.rx2 .r-window[data-window-controls=hidden] { --ui-window-controls: var(--ui-side-inset) }
+.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child { padding-inline-start: calc(var(--ui-window-controls) - var(--ui-side-inset)); margin-bottom: -1px }
+.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child { gap: 0; box-sizing: border-box; block-size: calc(var(--ui-window-line) * 2); min-block-size: 0; padding-block: 0; align-items: center }
+/* Each sign has a box of one step, so the centres are a step apart without a gap. What follows the signs keeps the gap of a bar. */
+.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child > .r-button.r-only, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > .r-button.r-only, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > .ui-search-button[data-compact] { flex: none; inline-size: var(--ui-window-step); min-inline-size: 0; block-size: var(--ui-window-step); min-block-size: 0; margin: 0; padding: 0 }
+.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child > .r-button.r-only > svg, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > .r-button.r-only > svg, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > .ui-search-button[data-compact] > svg { inline-size: var(--ui-window-sign); block-size: var(--ui-window-sign) }
+/* With the sidebar open the sign that hides it stands beside the window buttons, and the signs after it, back and forward, at the far
+   edge of the sidebar: they follow that edge when the sidebar gets another width. With the sidebar hidden all of them stand together
+   in the bar of the body, before its title. */
+.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child > .r-button.r-only:first-child + .r-button.r-only { margin-inline-start: auto }
+/* A sign that cannot be pressed now, as Forward with nowhere to go, stays readable. */
+.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child > .r-button.r-only:disabled, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > .r-button.r-only:disabled { opacity: 1; color: var(--rx-dim) }
+.rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > :not(.r-only) { margin-inline-start: 8px }
+.rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child > :not(.r-only) + .r-only { margin-inline-start: 8px }
 /* The same space in the body's first bar, for as much of it as the sidebar does not cover: all of it when there is no
    sidebar or it is hidden, a part while it slides, none when it is open. 100cqw - 100% is where the body starts,
    so the bar moves with the sidebar's edge and never jumps. With something after the body that distance is
    unknown: then only a body that is first keeps the space, all of it. */
 .rx2 .r-window[data-window-controls] { container-type: inline-size }
-.rx2 .r-window[data-window-controls] > .r-window-body:first-child:not(:last-child) > .r-toolbar:first-child { padding-inline-start: calc(var(--ui-window-controls) + 10px) }
+.rx2 .r-window[data-window-controls] > .r-window-body:first-child:not(:last-child) > .r-toolbar:first-child { padding-inline-start: var(--ui-window-controls) }
 .rx2 .r-window[data-window-controls] > .r-window-body:last-child > .r-toolbar:first-child {
-  padding-inline-start: max(var(--r-bar-start, var(--ui-pad)), calc(var(--ui-window-controls) + 10px - (100cqw - 100%)));
+  padding-inline-start: max(var(--r-bar-start, var(--ui-pad)), calc(var(--ui-window-controls) - (100cqw - 100%)));
 }
 /* A bar deeper in the body, such as the first bar of a pane, says itself that it lies under the buttons.
    It keeps the space while the window has no sidebar. */
-.rx2 .r-window[data-window-controls] > .r-window-body:only-child .r-toolbar[data-window-controls] { padding-inline-start: calc(var(--ui-window-controls) + 10px - var(--r-dock-line, 0px)) }
+.rx2 .r-window[data-window-controls] > .r-window-body:only-child .r-toolbar[data-window-controls] { padding-inline-start: calc(var(--ui-window-controls) - var(--r-dock-line, 0px)) }
 .rx2 .r-sidebar > .r-toolbar:not(:first-child, :last-child) { padding-inline-start: 2px; margin-bottom: 7px }
 .rx2 .r-sidebar > .r-toolbar:last-child:not(:first-child) { gap: 4px; margin-top: -1px }
 .rx2 .r-sidebar > .r-toolbar:last-child > :first-child { flex: 1; margin-inline-end: 4px }

@@ -534,7 +534,7 @@ test('title bar without a sidebar: tight button groups, a marked bar under the w
   assert.match(css('blocks.css'), /\.rk-group\[data-tight\] \{[^}]*gap: 2px; padding-inline: 2px; margin-inline-start: -2px;/)
   assert.match(css('blocks.css'), /\.rk-group\[data-tight\] > \.rk-group\[data-tight\] \{ gap: 0; padding: 0; margin: 0; \}/)
   // The bar of a pane keeps the space only when it says so and the window has no sidebar; the line of a docked body is taken off.
-  assert.match(css('ui.css'), /\.r-window\[data-window-controls\] > \.r-window-body:only-child \.r-toolbar\[data-window-controls\] \{ padding-inline-start: calc\(var\(--ui-window-controls\) \+ 10px - var\(--r-dock-line, 0px\)\) \}/)
+  assert.match(css('ui.css'), /\.r-window\[data-window-controls\] > \.r-window-body:only-child \.r-toolbar\[data-window-controls\] \{ padding-inline-start: calc\(var\(--ui-window-controls\) - var\(--r-dock-line, 0px\)\) \}/)
   assert.match(css('pane-group.css'), /\.r-button\[aria-haspopup\]:is\(:first-child, \.rk-group:first-child \+ \*\)/)
 })
 

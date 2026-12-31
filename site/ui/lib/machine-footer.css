@@ -1,6 +1,8 @@
 /* Machine footer: this Mac at the foot of a sidebar. A row of 30 with a state dot, the name and a chevron; open,
    its meters in 11 px with one-width digits; then the sharing slider of 24 with its three zones. */
 .ui-machine { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; min-inline-size: 0; color: var(--rx-muted); font: 400 11px/16px var(--ui-font); font-variant-numeric: tabular-nums }
+/* Last in a sidebar: under the list, which scrolls above it, with a hairline over it and room below. */
+.r-sidebar > .ui-machine:last-child { flex: none; margin-block-start: auto; padding-block: 6px 8px; border-block-start: .5px solid var(--rx-rule) }
 .ui-machine-head { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; block-size: 30px; padding-inline: 8px; border-radius: 10px; color: var(--rx-text); font: 510 13px/16px var(--ui-font); cursor: default }
 .ui-machine-head:hover { background: var(--rx-hover) }
 .ui-machine-head:focus-visible, .ui-machine-slider:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }

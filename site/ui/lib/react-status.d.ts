@@ -12,6 +12,7 @@ import type { CommandLineOptions } from './command-line.js'
 import type { MetricTilesOptions } from './metric-tiles.js'
 import type { InsightCardOptions } from './insight-card.js'
 import type { RouteFlowOptions } from './route-flow.js'
+import type { NoticeStripOptions } from './notice-strip.js'
 import type { FactListOptions } from './fact-list.js'
 import type { ListFootOptions } from './list-foot.js'
 import type { LogBlockHandle, LogBlockOptions } from './log-block.js'
@@ -42,6 +43,7 @@ export type MachineFooterProps = Props<MachineFooterOptions>
 export type MetricTilesProps = Props<MetricTilesOptions<ReactNode>>
 export type InsightCardProps = Props<InsightCardOptions<ReactNode>>
 export type RouteFlowProps = Props<RouteFlowOptions>
+export type NoticeStripProps = Props<NoticeStripOptions>
 export type CodeCheckProps = Props<CodeCheckOptions<ReactNode>>
 
 export declare function StatusBlock(props: StatusBlockProps): JSX.Element
@@ -53,6 +55,7 @@ export declare function Spinner(props: SpinnerProps): JSX.Element
 export declare function FactList(props: FactListProps): JSX.Element
 export declare function ListFoot(props: ListFootProps): JSX.Element
 export declare function CodeCheck(props: CodeCheckProps): JSX.Element
+export declare function NoticeStrip(props: NoticeStripProps): JSX.Element
 export declare function RouteFlow(props: RouteFlowProps): JSX.Element
 export declare function InsightCard(props: InsightCardProps): JSX.Element
 export declare function MetricTiles(props: MetricTilesProps): JSX.Element

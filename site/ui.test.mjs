@@ -121,17 +121,19 @@ test('navRow is a flex row apps can restyle, with optional second line, end mark
 })
 test('space for the window buttons is stated by the window shell, never by a sidebar on its own', () => {
   const css = read('lib/ui.css')
-  const reserving = css.split('\n').filter(line => line.includes('--ui-window-controls') || /padding-inline-start: 80px/.test(line))
-  // Four rules, all under the window's own attribute: the sidebar's first bar, the body's first bar for the part
+  const using = css.split('\n').filter(line => /padding-inline-start: [^;]*var\(--ui-window-controls\)/.test(line))
+  // Four rules use the reserve, all under the window's own attribute: the sidebar's first bar, the body's first bar for the part
   // of the space that the sidebar does not cover (without a sidebar, or while it is hidden or sliding), and a bar
-  // deeper in a body without a sidebar that carries the attribute itself.
-  assert.equal(reserving.length, 4)
-  assert.ok(reserving[3].startsWith('.rx2 .r-window[data-window-controls] > .r-window-body:only-child .r-toolbar[data-window-controls] {'))
-  assert.ok(reserving[0].startsWith('.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child {'))
-  assert.ok(reserving[1].startsWith('.rx2 .r-window[data-window-controls] > .r-window-body:first-child:not(:last-child) > .r-toolbar:first-child {'))
-  assert.match(reserving[2], /padding-inline-start: max\(var\(--r-bar-start, var\(--ui-pad\)\), calc\(var\(--ui-window-controls\) \+ 10px - \(100cqw - 100%\)\)\);/)
+  // deeper in a body without a sidebar that carries the attribute itself. ui-window-row.test.mjs measures where they put the signs.
+  assert.equal(using.length, 4)
+  assert.ok(using[0].startsWith('.rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child {'))
+  assert.ok(using[1].startsWith('.rx2 .r-window[data-window-controls] > .r-window-body:first-child:not(:last-child) > .r-toolbar:first-child {'))
+  assert.match(using[2], /padding-inline-start: max\(var\(--r-bar-start, var\(--ui-pad\)\), calc\(var\(--ui-window-controls\) - \(100cqw - 100%\)\)\);/)
+  assert.ok(using[3].startsWith('.rx2 .r-window[data-window-controls] > .r-window-body:only-child .r-toolbar[data-window-controls] {'))
+  // No sidebar reserves anything on its own.
+  for (const line of css.split('\n').filter(line => line.includes('--ui-window-'))) assert.ok(line.includes('data-window-controls') || !line.startsWith('.rx2'), line)
   assert.match(css, /\.rx2 \.r-window\[data-window-controls\] \{ container-type: inline-size \}/)
-  assert.match(read('lib/tokens.css'), /--ui-window-controls: 80px;/)
+  assert.match(read('lib/tokens.css'), /--ui-window-controls: 85px;/)
   assert.match(read('lib/index.d.ts'), /data-window-controls/)
 })
 test('text position is set once, in a rule that older engines skip whole', () => {
