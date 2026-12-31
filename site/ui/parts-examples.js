@@ -38,6 +38,8 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { resourceCards } from './lib/resource-cards.js'
+import { shareSlider } from './lib/share-slider.js'
 import { actionCard } from './lib/action-card.js'
 import { checkList, choiceCards, welcomeActions, welcomeLayout } from './lib/welcome.js'
 import { noticeStrip } from './lib/notice-strip.js'
@@ -2868,6 +2870,67 @@ export default function Online() {
     {open && button.current && <ActionCard anchor={button.current} title="sample.example" message="Online since this morning."
       actions={[{ id: 'open', label: 'Open', glyph: 'globe' }, { id: 'offline', label: 'Take offline…', glyph: 'pause', tone: 'danger' }]}
       onAction={() => setOpen(false)} onClose={() => setOpen(false)} />}
+  </div>
+}`,
+  },
+
+  'share-slider': {
+    uses: { '@remixxx/ui/share-slider': ['shareSlider'] },
+    css: ['share-slider.css'],
+    run(root) {
+      let level = 40
+      const view = shareSlider({ label: 'How much of this Mac to share', level, greenMax: 55, yellowMax: 80, recommended: 50, detail: 'Other Macs may use up to 51 GB of memory.',
+        onChange(next) { view.update({ detail: 'Other Macs may use up to ' + Math.round(128 * next / 100) + ' GB of memory.' }) },
+        onCommit(next) {
+          level = next
+          view.update({ level, status: 'Saving…' })
+          setTimeout(() => view.update({ status: { text: 'Saved', tone: 'ok' } }), 600)
+        } })
+      root.append(view)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/share-slider.css'
+import { useState } from 'react'
+import { ShareSlider } from '@remixxx/ui/react-status'
+
+export default function Sharing() {
+  const [level, setLevel] = useState(40)
+  const [status, setStatus] = useState('')
+  return <div className="rx2">
+    <ShareSlider label="How much of this Mac to share" level={level} greenMax={55} yellowMax={80} recommended={50} status={status}
+      onCommit={next => { setLevel(next); setStatus('Saved') }} />
+  </div>
+}`,
+  },
+
+  'resource-cards': {
+    uses: { '@remixxx/ui/resource-cards': ['resourceCards'] },
+    css: ['resource-cards.css'],
+    run(root) {
+      root.append(resourceCards({ label: 'What this Mac shares',
+        items: [
+          { id: 'ram', label: 'Memory', glyph: 'database', used: 38.4, shared: 51, total: 128, unit: 'GB', limit: 96, value: 'up to 51 GB', caption: 'per shared job', zone: 'green', reading: '38.4 of 128 GB in use', say: 'A shared job may use up to 51 GB; 38 GB always stays free.' },
+          { id: 'cpu', label: 'CPU', glyph: 'cpu', used: 12, shared: 36, total: 100, unit: '%', limit: 48, value: 'under 48%', caption: 'other apps, to start', zone: 'green', say: 'Shared jobs start only while other apps use under 48% of the processor.' },
+          { id: 'gpu', label: 'GPU', used: 5, shared: 40, total: 100, unit: '%', value: 'Shared', caption: 'one job at a time', say: 'The graphics processor is not split: one shared job uses it at a time.' },
+        ],
+        legend: [{ tone: 'used', label: 'In use now' }, { tone: 'shared', label: 'For other Macs' }, { tone: 'limit', label: 'Limit' }],
+        fitsTitle: 'Which jobs fit',
+        fits: [
+          { id: 'titles', name: 'Titles and translations', ok: true, detail: 'needs 12 GB' },
+          { id: 'images', name: 'Images', ok: true, detail: 'needs 34 GB' },
+          { id: 'video', name: 'Video', ok: false, detail: 'needs 72 GB' },
+        ] }))
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/resource-cards.css'
+import { ResourceCards } from '@remixxx/ui/react-status'
+
+export default function Shares() {
+  return <div className="rx2">
+    <ResourceCards label="What this Mac shares"
+      items={[{ id: 'ram', label: 'Memory', used: 38.4, shared: 51, total: 128, unit: 'GB', limit: 96, value: 'up to 51 GB', caption: 'per shared job' }]}
+      legend={[{ tone: 'used', label: 'In use now' }, { tone: 'shared', label: 'For other Macs' }, { tone: 'limit', label: 'Limit' }]}
+      fits={[{ id: 'titles', name: 'Titles and translations', ok: true, detail: 'needs 12 GB' }]} />
   </div>
 }`,
   },

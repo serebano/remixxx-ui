@@ -1,0 +1,41 @@
+@import "./spinner.css";
+/* Resource cards: up to three cards in a row, one column where the place is under 520 wide. A card has its name in 12 px, the rule in
+   20 px, a bar of 8 with the part in use, the part for other Macs in a lighter tone of the same colour, and the limit as a mark of 2 by
+   14; then a sentence. Under the cards a legend and the jobs that fit. */
+.ui-resources { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; color: var(--rx-text); font: 400 13px/18px var(--ui-font) }
+.ui-resources-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px }
+@container (width < 520px) { .ui-resources-cards { grid-template-columns: minmax(0, 1fr) } }
+.ui-resource { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; box-sizing: border-box; padding: 12px; border-radius: 12px; background: var(--rx-bg); box-shadow: inset 0 0 0 1px var(--rx-border); --ui-resource-tint: var(--rx-ram); --ui-resource-tone: var(--rx-text) }
+.ui-resource[data-tint=cpu] { --ui-resource-tint: var(--rx-cpu) }
+.ui-resource[data-tint=gpu] { --ui-resource-tint: var(--rx-gpu) }
+.ui-resource[data-zone=green] { --ui-resource-tone: color-mix(in srgb, var(--rx-green) 62%, var(--rx-text)) }
+.ui-resource[data-zone=yellow] { --ui-resource-tone: color-mix(in srgb, var(--rx-warning) 62%, var(--rx-text)) }
+.ui-resource[data-zone=red] { --ui-resource-tone: color-mix(in srgb, var(--rx-share-stop) 62%, var(--rx-text)) }
+.ui-resource-head { display: flex; align-items: center; gap: 6px; color: var(--rx-muted); font: 510 12px/16px var(--ui-font) }
+.ui-resource-head > svg { flex: none }
+.ui-resource-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px }
+.ui-resource-value > strong { color: var(--ui-resource-tone); font: 650 20px/24px var(--ui-font); font-variant-numeric: tabular-nums; white-space: nowrap }
+.ui-resource-value > span { color: var(--rx-muted); font: 400 12px/16px var(--ui-font) }
+.ui-resource-bar { position: relative; block-size: 14px }
+.ui-resource-bar::before { content: ""; position: absolute; inset-inline: 0; inset-block-start: 3px; block-size: 8px; border-radius: 4px; background: color-mix(in srgb, var(--rx-text) 9%, var(--rx-bg)) }
+.ui-resource-used, .ui-resource-shared { position: absolute; inset-block-start: 3px; block-size: 8px }
+.ui-resource-used { inset-inline-start: 0; inline-size: calc(var(--ui-resource-used) * 100%); border-start-start-radius: 4px; border-end-start-radius: 4px; background: var(--ui-resource-tint) }
+.ui-resource-shared { inset-inline-start: calc(var(--ui-resource-used) * 100%); inline-size: calc(var(--ui-resource-shared) * 100%); background: color-mix(in srgb, var(--ui-resource-tint) 38%, var(--rx-bg)) }
+.ui-resource-limit { position: absolute; inset-block: 0; inset-inline-start: calc(var(--ui-resource-limit) * 100% - 1px); inline-size: 2px; border-radius: 1px; background: var(--rx-text) }
+.ui-resource-reading { color: var(--rx-muted); font: 400 11px/14px var(--ui-font); font-variant-numeric: tabular-nums }
+.ui-resource-say { margin: 0; color: var(--rx-muted); font: 400 12px/16px var(--ui-font); overflow-wrap: anywhere }
+.ui-resources-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--rx-muted); font: 400 12px/16px var(--ui-font) }
+.ui-resources-key { display: inline-flex; align-items: center; gap: 6px }
+.ui-resources-key > i { flex: none; inline-size: 10px; block-size: 8px; border-radius: 2px; background: var(--rx-muted) }
+.ui-resources-key[data-tone=shared] > i { background: color-mix(in srgb, var(--rx-muted) 38%, var(--rx-bg)) }
+.ui-resources-key[data-tone=limit] > i { inline-size: 2px; block-size: 12px; border-radius: 1px; background: var(--rx-text) }
+.ui-resources-key[data-tone=free] > i { background: color-mix(in srgb, var(--rx-text) 9%, var(--rx-bg)) }
+.ui-resources-title { margin: 0 0 4px; font: 590 13px/18px var(--ui-font) }
+.ui-resources-jobs { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none }
+.ui-resources-job { display: flex; align-items: center; gap: 8px; min-block-size: 28px }
+.ui-resources-job + .ui-resources-job { border-block-start: .5px solid var(--rx-rule) }
+.ui-resources-mark { display: grid; place-items: center; flex: none; inline-size: 16px; block-size: 16px; color: var(--rx-green) }
+.ui-resources-job[data-ok=false] > .ui-resources-mark { color: var(--rx-danger) }
+.ui-resources-job[data-ok=false] > .ui-resources-job-name { color: var(--rx-muted) }
+.ui-resources-job-name { flex: 1 1 0; min-inline-size: 0; overflow-wrap: anywhere }
+.ui-resources-job-detail { flex: none; color: var(--rx-muted); font: 400 12px/16px var(--ui-font); font-variant-numeric: tabular-nums; white-space: nowrap }
