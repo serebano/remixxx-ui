@@ -2715,7 +2715,7 @@ export default function Insight() {
   },
 
   'route-flow': {
-    uses: { '@remixxx/ui/route-flow': ['routeFlow'] },
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/route-flow': ['routeFlow'] },
     css: ['route-flow.css'],
     run(root) {
       const said = document.createElement('p')
@@ -2726,15 +2726,20 @@ export default function Insight() {
         { id: 'titles', title: 'titles', detail: 'Local model', amount: '2 calls', weight: 2, value: '1.20 s median' },
         { id: 'chat', title: 'chat', detail: 'Remote API', amount: '1 call', weight: 1, value: '0.80 s median' },
       ]
-      root.append(routeFlow({ label: 'Task routing', source: { title: 'Model', detail: '3 routes' }, routes, onSelect(id) { said.textContent = 'The host opens ' + id + '.' } }), said)
+      // At rest the dashes stand still. They run for a few seconds after each arrival of work, and only then.
+      let calls = 0
+      const flow = routeFlow({ label: 'Task routing', source: { title: 'Model', detail: '3 routes' }, routes, onSelect(id) { said.textContent = 'The host opens ' + id + '.' } })
+      const send = button('Send work', { onPress() { flow.update({ active: true, pulse: ++calls }); said.textContent = 'Work arrived: the dashes run for a few seconds, then rest.' } })
+      root.append(flow, send, said)
     },
     react: `import '@remixxx/ui/ui.css'
 import '@remixxx/ui/route-flow.css'
 import { RouteFlow } from '@remixxx/ui/react-status'
 
-export default function Routing() {
+// The dashes stand still at rest: they run for a few seconds after each new value of pulse, while active is true.
+export default function Routing({ calls = 0 }) {
   return <div className="rx2">
-    <RouteFlow label="Task routing" source={{ title: 'Model', detail: '1 routes' }} onSelect={id => console.log(id)} routes={[
+    <RouteFlow label="Task routing" source={{ title: 'Model', detail: '1 routes' }} active={calls > 0} pulse={calls} onSelect={id => console.log(id)} routes={[
       { id: 'settings', title: 'settings', detail: 'Engine', amount: '4 calls', weight: 4, value: '0.03 s median' },
     ]} />
   </div>

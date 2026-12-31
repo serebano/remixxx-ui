@@ -3,7 +3,8 @@
 import { dom } from './core.js'
 import { held } from './held-key.js'
 import { glyph } from './glyph.js'
-import { actionData, cls, rootRef, typedOf } from './spinner.js'
+import { actionData, cls, typedOf } from './spinner.js'
+import { restAfter } from './rest.js'
 
 const TINTS = ['ram', 'gpu', 'cpu', 'orange']
 // A row is 54 high and rows are 12 apart: the curve of row i ends at the middle of its row.
@@ -18,10 +19,27 @@ function hint(row, route) {
   else row.removeAttribute('title')
 }
 
+// The dashes say that work is arriving. They stand still by default, and run only while the host says `active`, the part is in view
+// and something new arrived within the last seconds: a new `pulse`, or other routes when there is no pulse.
+function make(self) {
+  let key, drawn = false
+  const rest = restAfter(() => self.render(), self.props.rest)
+  return {
+    running() { return drawn = rest.running(self.props.active) && !self.props.still },
+    attach: el => rest.watch(el),
+    commit() {
+      const p = self.props, now = p.pulse !== undefined ? p.pulse : (p.routes || []).map(route => route.id + '\n' + route.amount + '\n' + route.value).join('\n')
+      if (p.active === true && now !== key) rest.changed()
+      key = p.active === true ? now : undefined
+      if ((rest.running(p.active) && !p.still) !== drawn) self.render()
+    },
+  }
+}
+
 function view(p, h, self) {
   const routes = p.routes || [], height = Math.max(ROW, routes.length * STEP - 12), middle = height / 2
   const most = Math.max(1, ...routes.map(route => Number(route.weight) || 0))
-  return h('div', { ref: rootRef(p, self), id: p.id, className: cls('ui-routes', p), role: 'group', 'aria-label': p.label, 'data-still': p.still ? '' : undefined, onKeyDown: held },
+  return h('div', { ref: self.root, id: p.id, className: cls('ui-routes', p), role: 'group', 'aria-label': p.label, 'data-run': self.e.running() ? '' : undefined, onKeyDown: held },
     h('div', { className: 'ui-routes-flow' },
       h('div', { key: 's', className: 'ui-routes-source' },
         h('strong', { key: 't', className: 'ui-routes-source-title' }, p.source.title),
@@ -51,5 +69,5 @@ function view(p, h, self) {
       }))))
 }
 
-export const definition = { view }
+export const definition = { view, make }
 export const routeFlow = /* @__PURE__ */ dom(definition)

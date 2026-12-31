@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.101.0",
-  "build": 181,
+  "version": "2.102.0",
+  "build": 182,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -117,6 +117,8 @@
     "./range-slider.css": "./range-slider.css",
     "./avatar": { "types": "./avatar.d.ts", "default": "./avatar.js" },
     "./avatar.css": "./avatar.css",
+    "./rest": { "types": "./rest.d.ts", "default": "./rest.js" },
+    "./welcome-mark": { "types": "./welcome-mark.d.ts", "default": "./welcome-mark.js" },
     "./brand-mark": { "types": "./brand-mark.d.ts", "default": "./brand-mark.js" },
     "./brand-mark.css": "./brand-mark.css",
     "./file-drop": { "types": "./file-drop.d.ts", "default": "./file-drop.js" },
@@ -159,5 +161,5 @@
   },
   "peerDependencies": { "react": ">=19 <20" },
   "peerDependenciesMeta": { "react": { "optional": true } },
-  "sideEffects": ["*.css", "./focus-ring.js", "./held-key.js", "./icons-more.js", "./index.js"]
+  "sideEffects": ["*.css", "./focus-ring.js", "./held-key.js", "./icons-more.js", "./index.js", "./rest.js"]
 }

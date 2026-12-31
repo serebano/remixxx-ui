@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.101.0 · build 181 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.102.0 · build 182 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.101.0.tgz
+npm install ./remixxx-ui-2.102.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -79,6 +79,8 @@ Entries with code:
 | `@remixxx/ui/resource-card` | `resourceCard`: one result to open, such as a file, a site or a page of the browser, with buttons at its end. |
 | `@remixxx/ui/markdown-view` | `markdownView`: a Markdown file as a page to read, with a button that copies its source. `look: 'chat'` sets it like an answer in a chat. |
 | `@remixxx/ui/held-key` | A key held down is one press: Enter and Space act only on the element they began on. The window that loads the library has this already. `guardHeldKeys(window)` brings it to another one, such as a popup. `focusOnOpen(trigger, panel, find)` opens a popover from its button with the focus inside in the same step, so that a quick key after it is not lost. |
+| `@remixxx/ui/rest` | Rest: while the page is hidden the root element has `data-ui-rest` and `ui.css` pauses every animation of the library. The window that loads the library has this already. `restAfter(render, rest)` lets decoration move only for a while after an arrival, as the dashes of `routeFlow` do. See Rest below. |
+| `@remixxx/ui/welcome-mark` | `remixxxMark`: the Remixxx mark for a dark ground as the address of a picture, cut to its drawing, for `brand: { name, mark: remixxxMark, form: 'mark' }` of `welcomeLayout`. |
 | `@remixxx/ui/dialog` | `dialog`: a dialog or a drawer with a description, a footer and a busy state. |
 | `@remixxx/ui/confirm` | `confirm`: asks before an action and resolves to true or false. A typed phrase can guard it. |
 | `@remixxx/ui/form-field` | `formField`: an input, or your own control, with its label, hint and error. `result` is what a check gave: a line with a mark (passed, failed, working) in the place of the hint, read with the control. `settingsRow` has the same `result`. |
@@ -99,7 +101,7 @@ Entries with code:
 | `@remixxx/ui/machine-footer` | `machineFooter`: this Mac at the foot of a sidebar. A row with its state and name opens its meters, and a slider in green, yellow and red sets how much of the Mac is shared. Nothing is saved until the release. |
 | `@remixxx/ui/metric-tiles` | `metricTiles`: a few figures of a page as tiles, one of them chosen for the graph or table under them. Each tile is a button with a coloured dot, its name, the figure and a quiet note. |
 | `@remixxx/ui/insight-card` | `insightCard`: one finding of a page on a dark picture card: a cyan line, the headline, a line of detail and a single white button. Navy in the light and the dark theme. |
-| `@remixxx/ui/route-flow` | `routeFlow`: where the work of one source goes: a source box, a curve to each route as wide as its share, and a row per route with its amount and what comes out. Each row is a button. |
+| `@remixxx/ui/route-flow` | `routeFlow`: where the work of one source goes: a source box, a curve to each route as wide as its share, and a row per route with its amount and what comes out. Each row is a button. The dashes stand still; they run only with `active`, for a few seconds after each `pulse`. |
 | `@remixxx/ui/notice-strip` | `noticeStrip`: one line under the bar of a window for what needs a look: small buttons with a sign in the colour of their tone. With no parts it is hidden and takes no room. |
 | `@remixxx/ui/welcome` | `welcomeLayout`: `welcomeLayout`, `checkList`, `choiceCards` and `welcomeActions`: the first screen of an app in two zones, a list of checks with commands to copy, cards to choose one of as radio buttons, and the main action of a step with its error and a second action. The rose accent is of this screen alone. |
 | `@remixxx/ui/action-card` | `actionCard`: a small card tied to the button that opened it: a title, a message, then rows to press with their signs, or the steps of what runs with a bar, the time and Stop. A press outside and Escape close it, and the focus goes back to the button. |
@@ -425,7 +427,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.101.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.102.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -479,6 +481,26 @@ Names that never break are cut with an ellipsis by default. A region that shows 
 ```
 
 Inside it buttons with words, rows of a list and their second line, badges, and the title and hint of a page and of a directory go to further lines, and buttons and rows grow with them. One control alone takes `wrap` on `button`, `navRow` and `badge`. Dialogs, notices, tiles, messages and setting labels always break a word that is longer than its line.
+
+## Rest
+
+A page on which nothing happens costs nothing. An endless dash animation on a page at rest once took 9 % of a processor core while nothing arrived; that is the precedent for this rule.
+
+- **No motion without an end at rest.** Motion runs while something happens and stops with it: a spinner exists only while something waits, progress of unknown length only while the work has no measure, a cursor blinks only while its field has the keyboard.
+- **Decoration needs traffic.** Motion that only says "something is arriving", as the dashes of `routeFlow`, stands still by default. The host says `active` while work really arrives and gives a `pulse` that changes with each arrival; the dashes then run for `rest` milliseconds (6000) and stop by themselves, also when the part is out of view. Do not pass "connected" or "not offline" as `active`: that is true for hours.
+- **A hidden page is paused in one place.** `rest.js`, loaded with every part that takes keys, marks the root element with `data-ui-rest` while the page is hidden (a minimised or covered window, another space, a background tab), and one rule of `ui.css` pauses every animation of the library. `prefers-reduced-motion` stops decoration for good.
+- **No timer that repeats.** The library has no `setInterval` and no frame loop that asks for itself without a condition. Where time matters, one `setTimeout` is set by an event, as `restAfter` of `@remixxx/ui/rest` does.
+- **Every exception is declared.** `ui-rest.test.mjs` lists each endless animation with the state it needs and the reason it may run. A new one that is not listed fails the suite. Before adding one, measure the page at rest: the processor share of the page with the part must be that of the page without it.
+
+```js
+import { routeFlow } from '@remixxx/ui/route-flow'
+
+const flow = routeFlow({ label: 'Task routing', source, routes })
+// When the host hears of new work, and only then:
+flow.update({ routes: next, active: true, pulse: status.calls })
+// When the traffic ends:
+flow.update({ active: false })
+```
 
 ## Release notes
 
