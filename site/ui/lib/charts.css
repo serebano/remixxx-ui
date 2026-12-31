@@ -25,6 +25,7 @@
 /* The title as header: one line, the name of the chart at the start and the chosen point at the far end, in the colour of the series. */
 .rc-chart[data-header=title] > .rc-head > .rc-reading { display:flex; flex:1 1 100%; justify-content:space-between; align-items:baseline; gap:8px; min-width:0 }
 .rc-chart[data-header=title] > .rc-head > .rc-caption { display:none }
+.rc-chart[data-header=title] .rc-readout { display:none }
 .rc-chart .rc-title { font-size:14px; font-weight:510; line-height:18px }
 .rc-chart .rc-at { flex:none; color:var(--rc-blue); font-size:10px; line-height:13px; font-variant-numeric:tabular-nums }
 .rc-chart .rc-headline { font-size:22px; font-weight:530; line-height:28px; letter-spacing:-.5px }

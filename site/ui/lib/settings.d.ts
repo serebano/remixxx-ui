@@ -31,7 +31,8 @@ export interface SettingsPageOptions<Content> extends RootOptions {
   /** 'compact' sets rows 61 high instead of 69, on the whole page. A section can ask for it alone. @default rows of 69 */
   rows?: 'compact'
   /** 'close' sets sections 24 apart instead of 40, with lower headings. Under a directory head they are 22 apart, with rows of 68. @default sections 40 apart */
-  spacing?: 'close'
+  /** 'window': the page of a settings window, as the macOS app has it: the title 46 under the bar of the window, a quiet line 4 under it, and blocks 14 apart. */
+  spacing?: 'close' | 'window'
 }
 
 export interface SettingsHeaderOptions<Content> extends RootOptions {

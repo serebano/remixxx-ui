@@ -142,7 +142,7 @@ function navMark({ tone = 'new', reason }, count) {
   if (reason) el.title = reason
   return el
 }
-export function navRow(text, glyph, selected, onPress, { detail, end, label: name, indent = true, count, mark, color, more, quiet } = {}) {
+export function navRow(text, glyph, selected, onPress, { detail, end, label: name, indent = true, count, mark, color, more, quiet, filled } = {}) {
   // A number or a mark is the end mark of the row, built here so that every row draws and speaks it alike.
   const said = [count != null && String(count), mark?.reason].filter(Boolean).join(', ')
   if (mark) end = navMark(mark, count)
@@ -165,6 +165,7 @@ export function navRow(text, glyph, selected, onPress, { detail, end, label: nam
   if (arrow) el.dataset.arrow = ''
   else if (more) el.dataset.more = ''
   if (quiet) el.dataset.quiet = ''
+  if (filled) el.dataset.filled = ''
   // Parts are named one by one, so a reader does not run the title into the second line.
   const spoken = name || ((detail || typeof end === 'string' || said) && [text, detail, typeof end === 'string' && end, said].filter(Boolean).join(', '))
   if (mark) { el.dataset.mark = mark.tone || 'new'; if (mark.reason) el.title = mark.reason }

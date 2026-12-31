@@ -42,6 +42,12 @@
 .rx2 .pf-section + .pf-section[data-spacing=close] { margin-top: 16px }
 /* A page of close sections: 24 between them and a heading of 32 with its rule. Its rows are those of every page. */
 .rx2 .pf-main[data-spacing=close] .pf-content { --pf-apart: 24px }
+/* The page of a settings window: the title 46 under the bar, its line 4 under it in 13, blocks 14 apart, in a column of 760. */
+.rx2 .pf-main[data-spacing=window] { padding-inline: 26px }
+.rx2 .pf-main[data-spacing=window] > .pf-content { --pf-top: 46px; --pf-apart: 14px; max-width: 760px; padding-block-end: 20px }
+.rx2 .pf-main[data-spacing=window] > .pf-content::before { padding-block-end: 0 }
+.rx2 .pf-main[data-spacing=window] .pf-head-text > p { max-width: 500px; margin-top: 4px; color: var(--rx-muted); font: 400 13px/16px var(--ui-font) }
+.rx2 .pf-main[data-spacing=window] .pf-head + * { margin-top: 14px }
 .rx2 .pf-main[data-spacing=close] .pf-section-head:not([data-hint]) { min-height: 32px; padding: 0 0 6px }
 /* Under a directory head, as in the settings of a plugin: 22 between them, a heading of 20, also a large one, with 12 under it and its rule. Its texts
    have lines of 18, 4 apart, so a row is 68 high. In closer rows the two lines touch, and a row with one line is 60 high. */

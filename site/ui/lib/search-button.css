@@ -2,7 +2,7 @@
    never under 120 or over 300. Compact: the sign alone, for a bar too narrow for the field. */
 .ui-search-button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; flex: 0 1 260px; inline-size: 260px; min-inline-size: 120px; max-inline-size: 300px; block-size: 28px; padding-inline: 10px; border-radius: 9px; background: var(--rx-panel); color: var(--rx-muted); font: 400 13px/16px var(--ui-font); white-space: nowrap; cursor: default }
 .ui-search-button:not(:disabled):hover { background: var(--rx-hover) }
-.ui-search-button:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px }
+.ui-search-button:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
 .ui-search-button > svg { flex: none; color: var(--rx-muted) }
 .ui-search-button-text { flex: 1 1 auto; min-inline-size: 0; margin-inline-end: 1px; overflow: hidden; text-overflow: ellipsis }
 .ui-search-button-key { flex: none; color: var(--rx-dim); font: 510 11px/16px var(--ui-font) }

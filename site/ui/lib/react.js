@@ -386,8 +386,8 @@ export function RXSettingsCard({ title, tooltip, actions, note, children, disclo
         return (_jsxs("div", { role: "group", className: "r-panel rd-settings", "data-component": "SettingsCard", "data-react-settings": "", "aria-label": title, children: [_jsxs("div", { className: "rd-title", children: [heading, headActions(actions)] }), body] }));
     return (_jsxs("details", { open: !disclosure.folded, className: "r-panel rd-settings", "data-component": "SettingsCard", "data-react-settings": "", children: [_jsxs("summary", { className: "rd-title", children: [heading, _jsx("span", { className: "rd-setting-status", children: disclosure.countLabel }), headActions(actions, e => e.preventDefault())] }), body] }));
 }
-export function RXSettingRow({ label, stacked, changed, tooltip, trailing, children, ...props }) {
-    return (_jsxs("li", { ...props, className: "r-setting", "data-stack": stacked || undefined, children: [stacked && trailing ? _jsxs("div", { className: "rd-setting-head", children: [_jsx("div", { className: "r-setting-label", children: label }), trailing] }) : _jsx("div", { className: "r-setting-label", children: label }), _jsx("div", { className: stacked ? undefined : "rd-setting-control", "data-changed": changed || undefined, title: tooltip, children: children }), stacked ? null : trailing] }));
+export function RXSettingRow({ label, stacked, changed, tooltip, trailing, align, children, ...props }) {
+    return (_jsxs("li", { ...props, className: "r-setting", "data-stack": stacked || undefined, "data-align": align, children: [stacked && trailing ? _jsxs("div", { className: "rd-setting-head", children: [_jsx("div", { className: "r-setting-label", children: label }), trailing] }) : _jsx("div", { className: "r-setting-label", children: label }), _jsx("div", { className: stacked ? undefined : "rd-setting-control", "data-changed": changed || undefined, title: tooltip, children: children }), stacked ? null : trailing] }));
 }
 export function RXSettingValue({ label, hideLabel, children, ...props }) {
     return (_jsxs("div", { className: "r-setting", children: [_jsx("dt", { className: hideLabel ? "rd-setting-hidden" : "r-setting-label", children: _jsx("span", { children: label }) }), _jsx("dd", { ...props, children: children })] }));
@@ -395,8 +395,9 @@ export function RXSettingValue({ label, hideLabel, children, ...props }) {
 export function RXSettingAction({ reset, ...props }) {
     return _jsx(Button, { tone: reset ? "ghost" : "neutral", className: reset ? "rd-setting-reset" : "rd-setting-action", ...props });
 }
-export function RXSettingStatus({ children }) {
-    return _jsx("span", { className: "rd-setting-status", children: children });
+/** A state in a row, in small words. With `tone` a sign in its colour stands before them: a check for 'ok', a warning for the others. */
+export function RXSettingStatus({ tone, children }) {
+    return _jsxs("span", { className: "rd-setting-status", "data-tone": tone, children: [tone && _jsx(Glyph, { name: tone === 'ok' ? 'circleCheck' : 'alert', size: 14 }), children] });
 }
 export function RXSettingInput({ className = "", ...props }) {
     return _jsx("input", { className: "r-field " + className, ...props });

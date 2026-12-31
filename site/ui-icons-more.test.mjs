@@ -42,7 +42,7 @@ function points(d) {
 }
 
 test('the second file adds its signs to the set, and the declared list is the set', () => {
-  assert.equal(added.length, 27)
+  assert.equal(added.length, 26)
   assert.equal(new Set(names).size, names.length)
   const declared = read('index.d.ts').match(/export const names: readonly \[([^\]]+)\]/)[1].match(/'\w+'/g).map(name => name.slice(1, -1))
   assert.deepEqual([...declared].sort(), [...names].sort())

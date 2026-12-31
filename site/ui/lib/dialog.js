@@ -1,5 +1,6 @@
 // Dialog and drawer. One definition on core.js: the view is the markup, the engine opens and closes the
 // native <dialog> and moves the focus. The React component is in react-dialogs.js, styles in dialog.css.
+import { focusOptions } from './focus-ring.js'
 import { dom } from './core.js'
 import { labelsFor } from './labels.js'
 import { modal } from './modal.js'
@@ -25,6 +26,7 @@ function read(event) {
   if (key === 'Home' || key === 'End') body.scrollTop = key === 'Home' ? 0 : body.scrollHeight
   else body.scrollTop += PAGES[key] * body.clientHeight * .875 || (key === 'ArrowDown' ? 40 : -40)
 }
+
 
 export function make(self) {
   let timer = 0, mounted = false, outside = false, sizes = null, place = null
@@ -108,7 +110,8 @@ export function make(self) {
           modal(el)
           const panel = el.firstElementChild, part = name => panel.querySelector(':scope > .ui-dialog-' + name)
           const first = el.querySelector('[autofocus],[data-autofocus]') || part('head')?.querySelector(FOCUSABLE) || part('body')?.querySelector(FOCUSABLE) || part('foot')?.querySelector(FOCUSABLE) || part('title')
-          first?.focus({ preventScroll: true })
+          // Opened with the pointer, the first control has the focus without its ring: nothing was reached by keys yet.
+          first?.focus(focusOptions())
         }
         follow(true)
         show()

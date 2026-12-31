@@ -8,7 +8,8 @@
 .ui-metric[data-tint=cpu] { --ui-metric-tint: var(--rx-cpu) }
 .ui-metric[data-tint=orange] { --ui-metric-tint: var(--rx-orange) }
 .ui-metric[aria-pressed=true] { background: color-mix(in srgb, var(--rx-ram) 10%, transparent); box-shadow: inset 0 0 0 1px var(--rx-ram) }
-.ui-metric:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px }
+/* One contour by keys, in the place of the tile's own line. */
+.ui-metric:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
 .ui-metric-title { display: flex; align-items: center; gap: 6px; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .ui-metric-dot { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--ui-metric-tint) }
 .ui-metric-value { font: 510 27px/32px var(--ui-font); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }

@@ -48,8 +48,18 @@ test('routeFlow draws a curve and a row per route, and a row opens its route', {
     // The largest route is 17 wide, a quarter of it 11, none 5. The colours go by place, or are the route's own.
     assert.deepEqual(lines.map(g => [g.style.color, g.querySelector('.ui-routes-band').style.strokeWidth]), [['var(--rx-ram)', '17'], ['var(--rx-gpu)', '11'], ['rgb(18, 52, 86)', '5']])
     const rows = [...view.querySelectorAll('button.ui-route')]
-    assert.deepEqual(rows.map(el => [el.dataset.route, el.title, el.getAttribute('aria-label'), el.style.getPropertyValue('--ui-route-tint')]),
-      [['settings', 'settings · Engine', null, 'var(--rx-ram)'], ['titles', 'titles', null, 'var(--rx-gpu)'], ['own', 'own', 'Own route', '#123456']])
+    // No tooltip while the words of a row are whole: it would say what the row says.
+    assert.deepEqual(rows.map(el => [el.dataset.route, el.hasAttribute('title'), el.getAttribute('aria-label'), el.style.getPropertyValue('--ui-route-tint')]),
+      [['settings', false, null, 'var(--rx-ram)'], ['titles', false, null, 'var(--rx-gpu)'], ['own', false, 'Own route', '#123456']])
+    // With a word that is cut, the pointer over the row shows all of them; whole again, none.
+    const title = rows[0].querySelector('.ui-route-title')
+    Object.defineProperty(title, 'scrollWidth', { configurable: true, get: () => 300 })
+    Object.defineProperty(title, 'clientWidth', { configurable: true, get: () => 120 })
+    rows[0].dispatchEvent(new window.MouseEvent('mouseenter'))
+    assert.equal(rows[0].title, 'settings · Engine · 0.03 s median')
+    Object.defineProperty(title, 'scrollWidth', { configurable: true, get: () => 120 })
+    rows[0].dispatchEvent(new window.MouseEvent('mouseenter'))
+    assert.equal(rows[0].hasAttribute('title'), false)
     assert.deepEqual([...rows[0].children].map(el => el.className), ['ui-route-main', 'ui-route-joint', 'ui-route-value'])
     assert.deepEqual([rows[0].querySelector('.ui-route-title').textContent, rows[0].querySelector('.ui-route-detail').textContent, rows[0].querySelector('.ui-route-amount').textContent, rows[0].querySelector('.ui-route-value-text').textContent, rows[2].querySelector('.ui-route-amount')],
       ['settings', 'Engine', '4 calls', '0.03 s median', null])
@@ -73,7 +83,7 @@ test('RouteFlow: the React form draws the same parts, and the styles are the flo
   const html = server.renderToStaticMarkup(React.createElement(RouteFlow, { label: 'Task routing', source: { title: 'Model' }, routes: routes.slice(0, 1) }))
   assert.match(html, /^<div class="ui-routes" role="group" aria-label="Task routing"><div class="ui-routes-flow"><div class="ui-routes-source"><strong class="ui-routes-source-title">Model<\/strong><\/div><svg class="ui-routes-lines" width="100" height="54" viewBox="0 0 100 54" aria-hidden="true" focusable="false">/)
   assert.match(html, /<path class="ui-routes-band" d="M0 27C44 27 56 27 100 27" style="stroke-width:17"><\/path><path class="ui-routes-dash" d="M0 27C44 27 56 27 100 27"><\/path>/)
-  assert.match(html, /<button type="button" class="ui-route" data-route="settings" style="--ui-route-tint:var\(--rx-ram\)" tabindex="0" title="settings · Engine" data-action="overview.route" data-args="\{&quot;task&quot;:&quot;settings&quot;\}">/)
+  assert.match(html, /<button type="button" class="ui-route" data-route="settings" style="--ui-route-tint:var\(--rx-ram\)" tabindex="0" data-action="overview.route" data-args="\{&quot;task&quot;:&quot;settings&quot;\}">/)
   const css = read('route-flow.css')
   assert.match(css, /\.ui-routes \{[^}]*overflow-x: auto/)
   assert.match(css, /\.ui-routes-flow \{[^}]*min-inline-size: 605px/)
