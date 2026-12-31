@@ -1,4 +1,4 @@
-/* Remixxx UI 2.84.0 • build 164. Load the reviewed base before component roles. */
+/* Remixxx UI 2.85.0 • build 165. Load the reviewed base before component roles. */
 @import "./base.css" layer(remixxx-base);
 
 .rx2 {
@@ -228,10 +228,10 @@
  --rx-bg:light-dark(#fff,#181818);--rx-side:light-dark(#f5f5f5,#202020);
  --rx-panel:light-dark(#f3f3f3,#242424);--rx-field:light-dark(#f7f7f7,#1f1f1f);
  --rx-selected:light-dark(#e6e6e6,#313131);--rx-hover:light-dark(#ededed,#2b2b2b);
- --rx-border:light-dark(#e7e7e7,#353535);--rx-text:light-dark(#1a1a1a,#fff);
- --rx-muted:light-dark(#686868,#aeaeae);--rx-action:light-dark(#225fbe,#2c67c5);
- --rx-link:light-dark(#1766c8,#75b4ff);--rx-ok:light-dark(#126e46,#48d882);
- --rx-warn:light-dark(#934c08,#ffbf60);--rx-danger:light-dark(#b42f29,#ff807b);
+ --rx-border:light-dark(#e7e7e7,#2b2b2b);--rx-text:light-dark(#1a1a1a,#fff);
+ --rx-muted:light-dark(#686868,#aeaeae);--rx-action:light-dark(#225fbe,#2c68c7);
+ --rx-link:light-dark(#225fbe,#6fa3f2);--rx-ok:light-dark(#137a52,#36cb72);
+ --rx-warn:light-dark(#7a5600,#f6ba23);--rx-danger:light-dark(#b42f29,#ff807b);
  --rx-dim:light-dark(#6b6b6b,#909090);--rx-nav:light-dark(#353535,#d4d4d4);--rx-rule:light-dark(#e7e7e7,#2b2b2b);
  --rx-green:light-dark(#137a52,#36cb72);--rx-warning:light-dark(#c58a00,#f6ba23);--rx-share-stop:light-dark(#c74545,#fa605c);
  --rx-ram:light-dark(#1766c8,#549fff);--rx-cpu:light-dark(#7749c8,#b08bff);--rx-gpu:light-dark(#007f78,#38c8be);

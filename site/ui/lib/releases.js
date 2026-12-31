@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.85.0",
+    "build": 165,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "guide",
+        "component": "Colour tokens",
+        "summary": "The shared colours match the macOS app in light and dark: green, caution, links, the main button and hairlines. Every ink for words keeps a contrast of 4.5 on the page, the sidebar and panels."
+      }
+    ]
+  },
+  {
     "version": "2.84.0",
     "build": 164,
     "date": "2026-12-31",
