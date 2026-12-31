@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.102.0 · build 182 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.103.0 · build 183 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.102.0.tgz
+npm install ./remixxx-ui-2.103.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -291,6 +291,20 @@ function resume(line) {
 }
 ```
 
+### Code that is being written
+
+A document that arrives piece by piece is not sent whole each time. Give the text once and add the pieces to the end:
+
+```js
+import { codeView } from '@remixxx/ui/code-view'
+
+const view = codeView({ label: 'page.js', documentId: 'page.js', text: '', language: 'js', follow: 'end', onManualScroll: pause })
+// For each piece the host hears of, as often as it comes:
+view.append(piece)
+```
+
+`append` grows the last line and adds the new ones; no line above is split, coloured or drawn again, and the colours go on from the end of the line before. Several calls in one task are one change, and `append('')` does nothing. With `follow: 'end'` the last line stays in view at the foot, without a mark, until the reader moves up; back at the end, or after `revealEnd()`, the view follows again. A whole `text` given later puts the document in that state.
+
 ## Sliders, avatars and files
 
 ```js
@@ -427,7 +441,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.102.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.103.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

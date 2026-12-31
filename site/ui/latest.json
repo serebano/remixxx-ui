@@ -1,34 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.102.0",
-  "build": 182,
+  "version": "2.103.0",
+  "build": 183,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.102.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.103.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "monitoring",
-      "component": "Route flow",
-      "summary": "The dashes stand still by default. They run only while the host says active, for a few seconds after each new pulse, while the part is in view; a page at rest costs nothing. active, pulse and rest are new; still keeps its meaning."
-    },
-    {
-      "kind": "new",
-      "page": "guide",
-      "component": "Rest",
-      "summary": "One rule for motion: nothing runs without an end at rest. rest.js pauses every animation of the library while the page is hidden, restAfter of @remixxx/ui/rest runs decoration only for a while after an arrival, and a test lists every endless animation with its state and reason; an undeclared one fails the suite."
-    },
-    {
-      "kind": "updated",
-      "page": "wizard",
-      "component": "Welcome layout",
-      "summary": "brand takes form: 'mark': the mark stands alone at the top of the panel, between 44 and 72 high with the window and 40 in a narrow one, on the edge of the title, with the name said and not written. remixxxMark of @remixxx/ui/welcome-mark is the Remixxx mark, cut to its drawing. The notes at the foot stand 14 apart on a ground of their own."
-    },
-    {
-      "kind": "updated",
-      "page": "menus",
-      "component": "Dialog",
-      "summary": "A row of buttons in a dialog goes on to a second row where it has no room; no button is cut at the edge of the dialog."
+      "page": "workspace-kit",
+      "component": "Code view",
+      "summary": "append(text) adds text to the end of the document: the last line grows and new lines follow, and no line above is split, coloured or drawn again. follow: 'end' keeps the last line in view without a mark until the reader moves up, and revealEnd() goes there. For code that is written letter by letter."
     }
   ]
 }

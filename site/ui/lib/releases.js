@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.103.0",
+    "build": 183,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "workspace-kit",
+        "component": "Code view",
+        "summary": "append(text) adds text to the end of the document: the last line grows and new lines follow, and no line above is split, coloured or drawn again. follow: 'end' keeps the last line in view without a mark until the reader moves up, and revealEnd() goes there. For code that is written letter by letter."
+      }
+    ]
+  },
+  {
     "version": "2.102.0",
     "build": 182,
     "date": "2026-12-31",

@@ -19,6 +19,11 @@ export interface CodeViewOptions extends RootOptions {
    * automatic revealLine calls here. Reveals, reflow and document resets do not call it.
    */
   onManualScroll?: () => void
+  /**
+   * 'end': the last line stays in view, at the foot and without a mark, while text is added, for as long as the reader has not moved
+   * up. Back at the end the view follows again. For text that is being written, with `append`.
+   */
+  follow?: 'end'
   /** Language ID for colouring, for example 'rust' or 'ts'. Passed to `highlight`. */
   language?: string
   /**
@@ -30,6 +35,14 @@ export interface CodeViewOptions extends RootOptions {
 }
 
 export interface CodeViewHandle {
+  /**
+   * Adds text to the end of the document: the last line grows and new lines follow. The lines above are not split, coloured or drawn
+   * again, so a document that is written letter by letter costs what was added. `append('')` does nothing. Several calls in one task
+   * give one change. A whole `text` given later puts the document in that state; the text the pieces made is no other document.
+   */
+  append(text: string): void
+  /** Scrolls to the last line, without a mark. With `follow: 'end'` the view follows again from there. */
+  revealEnd(): void
   /** Scrolls the line with this number to the middle and marks it. false when there is no such line. */
   revealLine(line: number): boolean
 }
