@@ -220,6 +220,32 @@ test('diff: options that change later, patches without context, empty answers an
     el.dispose()
   }
 
+  // The whole file: every unchanged line is asked for at once, no row stands for them, and the switch of the header says so.
+  {
+    const asked = [], changed = [], file = { id: 'w', path: 'w.js', added: 2, removed: 2, lineCount: 14, hunks: [{ oldStart: 5, newStart: 6, lines: [one('added', 'A'), one('added', 'B')] }, { oldStart: 10, newStart: 11, lines: [one('removed', 'C'), one('removed', 'D')] }] }
+    const words = { ...labels, whole: 'Whole file', wholeOn: 'Show the whole file', wholeOff: 'Show only the changes' }
+    const el = diff({ label: 'Whole', view: 'unified', labels: words, whole: true, onWholeChange: (...args) => changed.push(args), onLoadLines: async (id, range) => { asked.push(range); return numbers(range) }, files: [file] })
+    await show(env, el)
+    for (let i = 0; i < 4; i++) await tick()
+    const toggle = () => all(el, 'ui-review-action').find(button => button.getAttribute('data-whole') != null)
+    assert.deepEqual([asked.length, all(el, 'ui-review-hidden').length, toggle().getAttribute('aria-pressed'), toggle().getAttribute('aria-label'), toggle().getAttribute('title')], [3, 0, 'true', 'Whole file', 'Show only the changes'])
+    assert.deepEqual(text(el).slice(0, 5), ['1line 1', '2line 2', '3line 3', '4line 4', '5line 5'])
+    // Turned off for this file: the rows of unchanged lines are back, and nothing is asked for again when it is turned on.
+    press(toggle()); await tick()
+    assert.deepEqual([all(el, 'ui-review-hidden').length, toggle().getAttribute('aria-pressed'), toggle().getAttribute('title'), changed], [3, 'false', 'Show the whole file', [['w', false]]])
+    // Lines a reader opens by themselves stay when the whole file is off.
+    press(all(el, 'ui-review-hidden')[0]); await tick()
+    assert.deepEqual([all(el, 'ui-review-hidden').length, text(el)[0]], [2, '1line 1'])
+    press(toggle()); await tick(); await tick()
+    assert.deepEqual([asked.length, all(el, 'ui-review-hidden').length, changed.at(-1)], [3, 0, ['w', true]])
+    el.dispose()
+    // Without the words of the switch, or without the option, a diff is as it was.
+    const plain = diff({ label: 'Plain', view: 'unified', labels, onLoadLines: async (id, range) => numbers(range), files: [file] })
+    await show(env, plain)
+    assert.deepEqual([all(plain, 'ui-review-action').filter(button => button.getAttribute('data-whole') != null).length, all(plain, 'ui-review-hidden').length], [0, 3])
+    plain.dispose()
+  }
+
   // An answer without a value is an empty one. It is not asked for again and again.
   let calls = 0
   const none = diff({ label: 'Empty', view: 'unified', labels, onLoadLines: () => ++calls > 3 ? new Promise(() => {}) : Promise.resolve(), files: [{ id: 'a', path: 'a.js', added: 1, removed: 1, hunks: two }] })

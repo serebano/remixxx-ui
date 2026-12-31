@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.99.0",
+    "build": 179,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "code",
+        "component": "Diff",
+        "summary": "A diff can show whole files: every unchanged line is loaded at once with the changes marked, and a switch in the header of a file turns it on and off."
+      },
+      {
+        "kind": "updated",
+        "page": "runs",
+        "component": "Empty state",
+        "summary": "A button under the words of an empty state keeps its height in a tall place."
+      },
+      {
+        "kind": "updated",
+        "page": "panels",
+        "component": "Dialog",
+        "summary": "A press outside a plain dialog closes it, as Escape does. data-keep leaves closing to its buttons."
+      }
+    ]
+  },
+  {
     "version": "2.98.0",
     "build": 178,
     "date": "2026-12-31",

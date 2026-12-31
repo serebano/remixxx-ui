@@ -48,6 +48,10 @@ function make(self) {
     return range ? self.props.onLoadLines(of, range, signal) : self.props.onLoad(id, signal)
   })
   const folds = new Map, asked = new Set, start = self.props.defaultExpanded
+  // The whole file: its unchanged lines are asked for at once and shown, and hidden again without being forgotten when the
+  // reader turns it off. `wholes` holds the files the reader set differently from the `whole` of the caller; `auto` holds what was asked this way.
+  const wholes = new Map, auto = new Set
+  const whole = file => !!(self.props.onLoadLines && self.props.labels.hidden) && (wholes.get(file.id) ?? self.props.whole === true)
   let made = new Map, rows = [], heads = [], waiting = new Set, twins = new Set, seen = {}, el = null, pin = null, told = null, goal = null
   // `jump`: the change the reader went to, until the reader scrolls. `ring`: the button with the focus ring in the header
   // of a file. `lost`: the row that gets the focus when the button that was pressed is gone, or -1 for the list.
@@ -59,9 +63,9 @@ function make(self) {
   // The rows under the header of a file, and where among them each change begins. They are kept until something in them changes,
   // so a fold or lines that arrive cost the rows of one file.
   function body(p, file, key, hunks) {
-    const split = p.view === 'split', ask = !!(p.onLoadLines && p.labels.hidden), old = made.get(key)
+    const split = p.view === 'split', ask = !!(p.onLoadLines && p.labels.hidden), old = made.get(key), all = whole(file)
     const language = p.highlight ? file.language : languageOf(file.language, file.path)
-    if (old && old.hunks === hunks && old.split === split && old.ask === ask && old.by === p.highlight && old.language === language && old.count === file.lineCount && !old.hidden.some(row => load.values.has(row.load))) return old
+    if (old && old.hunks === hunks && old.split === split && old.ask === ask && old.by === p.highlight && old.language === language && old.count === file.lineCount && old.all === all && !old.hidden.some(row => load.values.has(row.load) && (all || !auto.has(row.load)))) return old
     const out = [], changes = [], lines = [], hidden = [], name = file.id + (split ? ' pair ' : ' line ')
     let before = 1, after = 1
     const push = (id, item) => out.push(split ? { key: name + id, kind: 'pair', pair: item, line: item?.[1]?.number ?? item?.[0]?.number, of: file.id } : { key: name + id, kind: 'line', row: item, line: item.number, of: file.id })
@@ -90,7 +94,7 @@ function make(self) {
     // The unchanged lines up to `to`: those that were loaded, then one row for the rest.
     function gap(id, to) {
       while (ask && after <= to) {
-        const from = after, range = { from, to, oldFrom: before }, at = key + '\0' + from + '-' + to, lines = load.values.get(at)
+        const from = after, range = { from, to, oldFrom: before }, at = key + '\0' + from + '-' + to, lines = all || !auto.has(at) ? load.values.get(at) : undefined
         if (!lines) {
           const row = { key: file.id + ' hidden ' + from, kind: 'hidden', load: at, range, line: from, of: file.id }
           hidden.push(row)
@@ -109,7 +113,7 @@ function make(self) {
       add(i, { oldStart, newStart, lines })
     })
     if (file.lineCount && hunks.length) gap(0, file.lineCount)
-    const it = { hunks, split, ask, by: p.highlight, language, count: file.lineCount, rows: out, changes, lines, hidden }
+    const it = { hunks, split, ask, by: p.highlight, language, count: file.lineCount, rows: out, changes, lines, hidden, all }
     made.set(key, it)
     return it
   }
@@ -139,7 +143,11 @@ function make(self) {
         head.changes = it.changes
         head.lines = it.lines
         for (const row of it.rows) out.push(row)
-        for (const row of it.hidden) { byKey.set(row.load, row); if (asked.has(row.load) && !load.errors.has(row.load)) waiting.add(row.load) }
+        for (const row of it.hidden) {
+          byKey.set(row.load, row)
+          if (it.all && !asked.has(row.load)) { asked.add(row.load); auto.add(row.load) }
+          if (asked.has(row.load) && (it.all || !auto.has(row.load)) && !load.errors.has(row.load)) waiting.add(row.load)
+        }
       }
     }
     return out
@@ -151,11 +159,13 @@ function make(self) {
       load.only(alive)
       for (const key of made.keys()) if (!keys.has(key)) made.delete(key)
       for (const key of asked) if (!alive.has(key)) asked.delete(key)
+      for (const key of auto) if (!alive.has(key)) auto.delete(key)
+      for (const id of wholes.keys()) if (!ids.has(id)) wholes.delete(id)
       for (const id of folds.keys()) if (!ids.has(id)) folds.delete(id)
       jump = null
     }
     const ask = !!(p.onLoadLines && p.labels.hidden)
-    if (p.files !== seen.files || p.view !== seen.view || ask !== seen.ask || p.highlight !== seen.highlight || load.version !== seen.version) {
+    if (p.files !== seen.files || p.view !== seen.view || ask !== seen.ask || p.whole !== seen.whole || p.highlight !== seen.highlight || load.version !== seen.version) {
       const before = rows, first = p.view !== seen.view && seen.files ? before[at(list.s.top + (pin ? HEAD : 0) + DIFF_ROW / 2)] : null
       // Lines that arrive above the first one that is free, also those under the header at the top, move nothing. Where the first
       // one is what they replace, they begin in its place.
@@ -173,7 +183,7 @@ function make(self) {
       if (first) goal = Math.max(0, rows.findIndex(row => row.key === first.key || (row.of === first.of && row.line >= first.line)))
     }
     if (p.files !== seen.files || p.view !== seen.view || p.paths !== seen.paths || ask !== seen.ask || p.highlight !== seen.highlight || p.labels !== seen.labels || p.actions !== seen.actions || load.version !== seen.version) list.forget()
-    seen = { files: p.files, view: p.view, paths: p.paths, ask, highlight: p.highlight, labels: p.labels, actions: p.actions, version: load.version }
+    seen = { files: p.files, view: p.view, paths: p.paths, ask, whole: p.whole, highlight: p.highlight, labels: p.labels, actions: p.actions, version: load.version }
   }
   // A line of the one column, a header and a bar have one height each. The rest is measured.
   function known(i) {
@@ -254,7 +264,16 @@ function make(self) {
     },
     show(i, event) { leave(event, i); this.toggle(i) },
     retry(row, event) { leave(event, row.head ?? -1); load.retry(row.load) },
+    whole,
+    setWhole(i) {
+      const { file } = rows[i], next = !whole(file)
+      wholes.set(file.id, next)
+      self.props.onWholeChange?.(file.id, next)
+      load.changed()
+    },
     ask(row, event) {
+      // Lines the reader asks for by themselves stay when the whole file is turned off.
+      if (auto.delete(row.load)) return void load.changed()
       if (asked.has(row.load)) return
       asked.add(row.load)
       leave(event, -1)
@@ -330,6 +349,9 @@ function head(row, i, p, h, e, fromPin) {
     (file.added || file.removed || !file.folded) && h('span', { key: 'counts', className: 'ui-review-counts' }, h('span', { 'data-kind': 'added' }, '+' + number(file.added)), h('span', { 'data-kind': 'removed' }, '-' + number(file.removed))),
     at > -2 && h('span', { key: 'steps', className: 'ui-review-steps', role: 'group', 'aria-label': file.path }, h('span', { className: 'ui-review-at' }, L.change(Math.max(0, at) + 1, changes.length)),
       step(-1, L.previousChange, 'chevronUp', at < 1), step(1, L.nextChange, 'chevronDown', at === changes.length - 1)),
+    // The whole file or only its changes: a switch in the header of a file whose unchanged lines can be loaded.
+    L.whole && p.onLoadLines && L.hidden && file.lineCount && row.open && !file.image ? h('button', { key: ' whole', type: 'button', className: 'ui-review-action', 'data-whole': '', 'aria-label': L.whole, 'aria-pressed': e.whole(file) ? 'true' : 'false',
+      title: e.whole(file) ? L.wholeOff || L.whole : L.wholeOn || L.whole, tabIndex, onClick: () => e.setWhole(i) }, glyph(h, e.whole(file) ? 'fileCode' : 'file', 16)) : null,
     p.actions?.map(action => h('button', { key: action.id, type: 'button', className: 'ui-review-action', 'aria-label': action.label, title: action.label, 'aria-haspopup': action.menu ? 'menu' : undefined, 'aria-disabled': action.disabled ? 'true' : undefined, tabIndex,
       onClick: event => { if (!action.disabled) p.onAction?.(file.id, action.id, event.currentTarget) } }, glyph(h, action.glyph || 'more', 16))))
 }

@@ -1,40 +1,28 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.98.0",
-  "build": 178,
+  "version": "2.99.0",
+  "build": 179,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.98.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.99.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "new",
-      "page": "wizard",
-      "component": "Welcome",
-      "summary": "The first screen of an app in two zones: a brand panel with a title, numbered steps and a ribbon, and a narrow column for the step. With it: a list of checks with commands to copy, cards to choose one of as radio buttons, and a wide main action with its error and a second action."
+      "kind": "updated",
+      "page": "code",
+      "component": "Diff",
+      "summary": "A diff can show whole files: every unchanged line is loaded at once with the changes marked, and a switch in the header of a file turns it on and off."
     },
     {
       "kind": "updated",
-      "page": "navigation",
-      "component": "Window bar",
-      "summary": "Measured in the window and set to the macOS app: the sign that hides the sidebar at 104, drawn at 20 so that it is as high as a window button, back and forward 39 apart at the far edge of the sidebar, and in full screen the row starts where the words of the sidebar start."
+      "page": "runs",
+      "component": "Empty state",
+      "summary": "A button under the words of an empty state keeps its height in a tall place."
     },
     {
       "kind": "updated",
-      "page": "monitoring",
-      "component": "Route flow",
-      "summary": "By keys the line of a route's card becomes the focus ring, so there is never a second contour around it."
-    },
-    {
-      "kind": "updated",
-      "page": "controls",
-      "component": "Settings page and numbers",
-      "summary": "The settings page of a window starts 28 higher, as measured against the macOS app: the title 18 under the bar. A number in a settings card is a compact box without the arrows of the browser."
-    },
-    {
-      "kind": "updated",
-      "page": "monitoring",
-      "component": "Sparse lines",
-      "summary": "sparseLines takes a title for a one-line header with the chosen sample at its far end, and can leave out the View data disclosure, as chart does."
+      "page": "panels",
+      "component": "Dialog",
+      "summary": "A press outside a plain dialog closes it, as Escape does. data-keep leaves closing to its buttons."
     }
   ]
 }
