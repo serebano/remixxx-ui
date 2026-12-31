@@ -128,9 +128,10 @@ export function toggle(name, checked = false, onChange) {
 export function checkbox(name, checked = false, onChange) {
   return booleanInput(name, checked, onChange, false)
 }
-export function badge(text, tone = 'neutral', { dot: mark = false, wrap = true } = {}) {
+export function badge(text, tone = 'neutral', { dot: mark = false, wrap = true, plain = false } = {}) {
   const el = make('span', 'r-badge', text)
   el.dataset.tone = tone
+  if (plain) el.dataset.plain = ''
   if (wrap === false) el.dataset.wrap = 'none'
   else if (wrap === 'lines') el.dataset.wrap = 'lines'
   if (mark) el.dataset.dot = ''
@@ -367,7 +368,11 @@ export function controlBar(name, children, { size } = {}) {
   return part(el, 'ControlBar')
 }
 export function panel(...children) {
-  return part(make('section', 'r-panel', ...children), 'Panel')
+  const { pad, tone } = optionsOf(children)
+  const el = part(make('section', 'r-panel', ...children), 'Panel')
+  if (pad) el.dataset.pad = pad
+  if (tone) el.dataset.tone = tone
+  return el
 }
 export function setting(name, control, hint) {
   const text = make('div', 'r-setting-label', name, hint && make('small', '', hint))

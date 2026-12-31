@@ -446,7 +446,8 @@ export function gallery(ctx, page) {
         note('Use the arrow keys to move through choices, Enter to select and Escape to dismiss.')))
       break
     case 'feedback':
-      add(group('Badges', row(badge('Queued'), badge('Ready', 'success'), badge('Waiting', 'warning'), badge('Failed', 'error')), row(badge('Off', 'neutral', { dot: true }), badge('Ready', 'success', { dot: true }), badge('Slow', 'warning', { dot: true }), badge('Failed', 'error', { dot: true }))),
+      add(group('Badges', row(badge('Queued'), badge('Ready', 'success'), badge('Waiting', 'warning'), badge('Failed', 'error')), row(badge('Off', 'neutral', { dot: true }), badge('Ready', 'success', { dot: true }), badge('Slow', 'warning', { dot: true }), badge('Failed', 'error', { dot: true })), row(badge('Admin', 'accent'), badge('K7Q2M9', 'code'), badge('Online', 'success', { dot: true, plain: true }))),
+        group('Panels', panel({ pad: 'tight', tone: 'warning' }, 'One request waits for an answer'), panel({ pad: 'even', tone: 'side' }, 'A panel with the fill of the sidebar')),
         group('Notices', ui.notice('Preview only'), ui.notice('Your project is up to date', 'success'), ui.notice('This example could not be saved', 'error')),
         group('Temporary confirmation', button('Show notification', { onPress: () => notify('Preview updated') })))
       break

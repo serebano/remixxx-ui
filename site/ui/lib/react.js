@@ -336,8 +336,8 @@ function Glyph({ name, size, className }) {
 export function Icon({ name, size = 14 }) {
     return _jsx("span", { "aria-hidden": true, children: _jsx(Glyph, { name: name, size: size }) });
 }
-export function Badge({ tone = "neutral", glyph, dot, title, children }) {
-    return _jsxs("span", { className: "r-badge", "data-component": "Badge", "data-tone": tone, "data-dot": dot ? "" : undefined, title: title, children: [glyph && _jsx(Icon, { name: glyph, size: 12 }), children] });
+export function Badge({ tone = "neutral", glyph, dot, plain, wrap, title, children }) {
+    return _jsxs("span", { className: "r-badge", "data-component": "Badge", "data-tone": tone, "data-dot": dot ? "" : undefined, "data-plain": plain ? "" : undefined, "data-wrap": wrap === false ? "none" : wrap === "lines" ? "lines" : undefined, title: title, children: [glyph && _jsx(Icon, { name: glyph, size: 12 }), children] });
 }
 export function Button({ tone, size = "small", shape, glyph, after, widest, wrap, className = "", children, ...props }) {
     // The same element and marks as button() makes, so the rules of ui.css for a sign after the words hold here too.

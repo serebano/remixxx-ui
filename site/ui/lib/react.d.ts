@@ -139,9 +139,14 @@ export declare function Icon({ name, size }: {
     name: IconName;
     size?: number;
 }): import("react").JSX.Element;
-export declare function Badge({ tone, glyph, dot, title, children }: {
-    tone?: "neutral" | StatusTone;
+export declare function Badge({ tone, glyph, dot, plain, wrap, title, children }: {
+    /** "accent": the tint of a role. "code": a short code in spaced letters of one width, with a frame. */
+    tone?: "neutral" | "accent" | "code" | "mono" | StatusTone;
     glyph?: IconName;
+    /** No fill and no padding, with the letters and the colour of its place. */
+    plain?: boolean;
+    /** false: one line. "lines": further lines where a place sets one line. */
+    wrap?: boolean | "lines";
     /** No box, but a dot in the color of the tone before the text, for a state beside a control. */
     dot?: boolean;
     title?: string;
