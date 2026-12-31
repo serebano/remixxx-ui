@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.110.0",
+    "build": 190,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "workspace-kit",
+        "component": "Annotation",
+        "summary": "annotationEditor takes canStyle: false where a note has no style to edit, such as a saved note whose element is no longer chosen. It then shows no Edit style button, no inspector and no reminder to check values."
+      }
+    ]
+  },
+  {
     "version": "2.109.0",
     "build": 189,
     "date": "2026-12-31",

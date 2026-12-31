@@ -64,6 +64,8 @@ export interface AnnotationEditorOptions<Content> extends RootOptions {
   limit?: number
   /** The inspector is shown under the words, and 'Edit style' is on. */
   expanded?: boolean
+  /** False where the note has no style to edit, such as a saved note whose element is no longer chosen: no Edit style button, no inspector and no reminder to check values. @default true */
+  canStyle?: boolean
   inspector?: Slot<Content>
   /** Some style value is not valid: with the inspector closed, 'Check style values' opens it. */
   incomplete?: boolean

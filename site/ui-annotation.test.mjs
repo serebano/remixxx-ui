@@ -271,3 +271,21 @@ test('annotationReview asks before each effect, with what it concerns, and sends
   assert.match(css, /\.ui-annotate-notes \{[^}]*max-block-size: 320px/)
   assert.doesNotMatch(css.slice(css.indexOf('.ui-annotate-review')), /animation|transition/)
 })
+
+test('annotationEditor without a style to edit has no Edit style button, no inspector and no reminder', { skip }, async () => {
+  const env = await page()
+  try {
+    const { annotationEditor } = await load('annotation')
+    const names = view => [...view.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent)
+    const inspector = document.createElement('div')
+    const saved = annotationEditor({ text: 'Make it blue', canStyle: false, expanded: true, incomplete: true, inspector })
+    env.main.append(saved)
+    assert.equal(names(saved).includes('Edit style'), false)
+    assert.equal(names(saved).includes('Check style values'), false)
+    assert.equal(saved.querySelector('.ui-annotate-editor-inspector'), null)
+    const usual = annotationEditor({ text: 'Make it blue' })
+    env.main.append(usual)
+    assert.equal(names(usual)[0], 'Edit style')
+    assert.deepEqual(names(usual).filter(name => name !== 'Edit style'), names(saved))
+  } finally { env.close() }
+})

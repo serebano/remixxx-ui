@@ -122,12 +122,12 @@ function editorView(p, h, self) {
           ? [h('p', { key: 't', className: 'ui-annotate-transcript', tabIndex: 0 }, voice.transcript || ''), act('voiceInsert', 'check', words.voiceInsert || 'Insert transcript', { primary: true })]
           : [h('span', { key: 's', className: 'ui-annotate-working', role: 'status' }, spin(h, 14), voice.message || words.transcribing || 'Transcribing…')])
     : [h('div', { key: 'w', className: 'ui-annotate-writing' },
-      act('style', 'sliders', words.style || 'Edit style', { selected: p.expanded === true }),
+      p.canStyle === false ? null : act('style', 'sliders', words.style || 'Edit style', { selected: p.expanded === true }),
       h('textarea', { key: 't', className: 'ui-annotate-text', rows: 1, value: text, placeholder: words.placeholder || 'Describe these changes…', 'aria-label': words.note || 'Describe these changes', 'aria-invalid': over ? 'true' : undefined,
         disabled: p.busy === true, onChange: event => p.onText?.(event.target.value), onKeyDown: submit })),
-    p.expanded ? h('div', { key: 'i', className: 'ui-annotate-editor-inspector' }, list(p.inspector)) : null,
+    p.expanded && p.canStyle !== false ? h('div', { key: 'i', className: 'ui-annotate-editor-inspector' }, list(p.inspector)) : null,
     over ? h('p', { key: 'o', className: 'ui-annotate-editor-error', role: 'alert' }, words.tooLong || 'Shorten your note to ' + limit.toLocaleString('en-US') + ' characters.')
-      : !p.expanded && p.incomplete ? h('button', { key: 'c', type: 'button', className: 'ui-annotate-editor-check', tabIndex: 0, onClick: () => p.onAction?.('style') }, words.check || 'Check style values') : null,
+      : !p.expanded && p.incomplete && p.canStyle !== false ? h('button', { key: 'c', type: 'button', className: 'ui-annotate-editor-check', tabIndex: 0, onClick: () => p.onAction?.('style') }, words.check || 'Check style values') : null,
     h('div', { key: 'f', className: 'ui-annotate-editor-foot' },
       h('button', { key: 'cancel', type: 'button', className: 'ui-annotate-cancel', tabIndex: 0, 'aria-label': words.cancelName || 'Cancel annotation', onClick: () => p.onAction?.('cancel') }, words.cancel || 'Cancel'),
       p.saved ? act('delete', 'trash', words.delete || 'Delete annotation', { destructive: true }) : null,
