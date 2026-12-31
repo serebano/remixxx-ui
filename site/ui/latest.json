@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.83.0",
-  "build": 163,
+  "version": "2.85.0",
+  "build": 165,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.83.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.85.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "new",
-      "page": "feedback",
-      "component": "Command line",
-      "summary": "One short command or value in the code font with a Copy button that says Copied. The host can copy through its own clipboard, and a plain form fits a build number in a sentence."
+      "kind": "updated",
+      "page": "guide",
+      "component": "Colour tokens",
+      "summary": "The shared colours match the macOS app in light and dark: green, caution, links, the main button and hairlines. Every ink for words keeps a contrast of 4.5 on the page, the sidebar and panels."
     }
   ]
 }

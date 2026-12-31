@@ -12,6 +12,7 @@ import { view as logView, make as makeLog } from "./log-block.js";
 import { definition as progress } from "./progress.js";
 import { definition as spinner } from "./spinner.js";
 import { view as statusView, make as makeStatus, defaults as statusDefaults } from "./status-block.js";
+import { definition as statusStrip } from "./status-strip.js";
 import { definition as stepList } from "./step-list.js";
 
 // The virtual list as a component, made once and only when a long log is opened. The definitions below are
@@ -28,4 +29,5 @@ export const Spinner = /* @__PURE__ */ react(spinner, React);
 export const FactList = /* @__PURE__ */ react(factList, React);
 export const ListFoot = /* @__PURE__ */ react(listFoot, React);
 export const CommandLine = /* @__PURE__ */ react(commandLine, React);
+export const StatusStrip = /* @__PURE__ */ react(statusStrip, React);
 export const CodeCheck = /* @__PURE__ */ react(codeCheck, React);

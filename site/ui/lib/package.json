@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.83.0",
-  "build": 163,
+  "version": "2.85.0",
+  "build": 165,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -91,6 +91,8 @@
     "./preview.css": "./preview.css",
     "./command-line": { "types": "./command-line.d.ts", "default": "./command-line.js" },
     "./command-line.css": "./command-line.css",
+    "./status-strip": { "types": "./status-strip.d.ts", "default": "./status-strip.js" },
+    "./status-strip.css": "./status-strip.css",
     "./code-check": { "types": "./code-check.d.ts", "default": "./code-check.js" },
     "./code-check.css": "./code-check.css",
     "./slider": { "types": "./slider.d.ts", "default": "./slider.js" },
