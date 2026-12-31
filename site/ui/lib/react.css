@@ -89,6 +89,13 @@
 /* A link at the end of a row is in the link colour, without a line under it. */
 .rx2 .r-panel.rd-settings[data-react-settings] .r-setting > .r-button[data-tone=inline] { flex: none; color: var(--rx-link); font: 400 12.5px/16px var(--ui-font); text-decoration: none }
 .rx2 .r-panel.rd-settings[data-react-settings] .r-setting > .r-button[data-tone=inline]:hover { text-decoration: underline }
+/* The control at the top of a row whose label has several lines. */
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting[data-align=start] { align-items: flex-start }
+/* A state with its sign: green for what is well, yellow and red for what is not. The words stay in the ink of the page. */
+.rx2 .rd-setting-status[data-tone] { display: inline-flex; align-items: center; gap: 6px; color: var(--rx-text) }
+.rx2 .rd-setting-status[data-tone=ok] > svg { flex: none; color: var(--rx-green) }
+.rx2 .rd-setting-status[data-tone=caution] > svg { flex: none; color: var(--rx-warning) }
+.rx2 .rd-setting-status[data-tone=critical] > svg { flex: none; color: var(--rx-danger) }
 /* A text of several lines under its title takes the whole width of the card. */
 .rx2 .r-panel.rd-settings[data-react-settings] .r-setting[data-stack] textarea.r-field { box-sizing: border-box; inline-size: 100%; max-inline-size: none }
 
@@ -268,11 +275,11 @@
 .rx2 .rd-page-header > .rd-head-actions { gap:12px }
 .rx2 .rd-head-actions:has(> :only-child) { display:contents }
 .rx2 .rd-head-actions:empty { display:none }
-.rx2 .rd-page-header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; min-width:0; margin-bottom:24px }
+.rx2 .rd-page-header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; min-width:0; margin-bottom:14px }
 .rx2 .rd-page-header:not(:has(h1 + p)) { align-items:center }
 .rx2 .rd-page-header > div { min-width:0 }
-.rx2 .rd-page-header h1 { margin:0; font:700 1.5rem/2.125rem var(--ui-font) }
-.rx2 .rd-page-header p { margin:4px 0 0; max-width:42rem; font:var(--ui-text); color:var(--ui-subtle) }
+.rx2 .rd-page-header h1 { margin:0; font:400 22px/27px var(--ui-font) }
+.rx2 .rd-page-header p { margin:3px 0 0; max-width:42rem; font:400 10px/13px var(--ui-font); color:var(--rx-muted) }
 .rx2 .rd-status[data-dot=false]::before { content:none }
 .rx2 .rd-status > span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .rx2 .rd-tile[data-leading] {

@@ -1,5 +1,48 @@
 export const releases = [
   {
+    "version": "2.95.0",
+    "build": 175,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "Sidebar rows and sections",
+        "summary": "A row can stand on the fill of a chosen row as the way back out of a list, and a section can be a quiet label 1 above its one row."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Settings page and page header",
+        "summary": "A settings page can take the spacing of a settings window, with its title 17 under the bar. The React page header has a title in 22 and a quiet line in 10."
+      },
+      {
+        "kind": "updated",
+        "page": "buttons",
+        "component": "Segments",
+        "summary": "With the accent tone the group of segments stands on one capsule."
+      },
+      {
+        "kind": "new",
+        "page": "icons",
+        "component": "Icons",
+        "summary": "The base set has an antenna, a crossed wrench and screwdriver and the message with text, so the small parts can draw them."
+      },
+      {
+        "kind": "updated",
+        "page": "panels",
+        "component": "Focus ring",
+        "summary": "The focus ring has one rule for the whole library: no part draws a ring after a press of the pointer, also when the focus returns to what opened a dialog, a menu or a panel, and Escape leaves none behind. By keys there is one contour, inside parts that have a line of their own. Fields a person types into keep their ring."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Setting row",
+        "summary": "In React a row can keep its control at the top beside a label of several lines, and a status can carry a green, yellow or red sign."
+      }
+    ]
+  },
+  {
     "version": "2.94.0",
     "build": 174,
     "date": "2026-12-31",

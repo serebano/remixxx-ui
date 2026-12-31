@@ -570,11 +570,13 @@ export function RXSettingsCard({ title, tooltip, actions, note, children, disclo
   );
 }
 
-export function RXSettingRow({ label, stacked, changed, tooltip, trailing, children, ...props }: {
+export function RXSettingRow({ label, stacked, changed, tooltip, trailing, align, children, ...props }: {
   label: ReactNode; stacked?: boolean; changed?: boolean; tooltip?: string; trailing?: ReactNode; children: ReactNode;
+  /** 'start': the control stands at the top of a row whose label has several lines, on the line of its name. */
+  align?: 'start';
 } & Omit<ComponentPropsWithRef<"li">, "className">) {
   return (
-    <li {...props} className="r-setting" data-stack={stacked || undefined}>
+    <li {...props} className="r-setting" data-stack={stacked || undefined} data-align={align}>
       {stacked && trailing ? <div className="rd-setting-head"><div className="r-setting-label">{label}</div>{trailing}</div> : <div className="r-setting-label">{label}</div>}
       <div className={stacked ? undefined : "rd-setting-control"} data-changed={changed || undefined} title={tooltip}>{children}</div>
       {stacked ? null : trailing}
@@ -595,8 +597,9 @@ export function RXSettingAction({ reset, ...props }: ComponentPropsWithRef<"butt
   return <Button tone={reset ? "ghost" : "neutral"} className={reset ? "rd-setting-reset" : "rd-setting-action"} {...props} />;
 }
 
-export function RXSettingStatus({ children }: { children: ReactNode }) {
-  return <span className="rd-setting-status">{children}</span>;
+/** A state in a row, in small words. With `tone` a sign in its colour stands before them: a check for 'ok', a warning for the others. */
+export function RXSettingStatus({ tone, children }: { tone?: 'ok' | 'caution' | 'critical'; children: ReactNode }) {
+  return <span className="rd-setting-status" data-tone={tone}>{tone && <Glyph name={tone === 'ok' ? 'circleCheck' : 'alert'} size={14} />}{children}</span>;
 }
 
 export function RXSettingInput({ className = "", ...props }: ComponentPropsWithRef<"input">) {

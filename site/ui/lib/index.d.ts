@@ -14,9 +14,9 @@ export const names: readonly [
   'activity', 'cpu', 'database', 'server', 'table', 'chart', 'user', 'users', 'inbox', 'archive', 'upload', 'pause', 'pin', 'package', 'branchMerge', 'calendar', 'tag', 'circleAlert', 'bookmark',
   'eyeOff', 'star', 'unlink', 'heart', 'thumbUp', 'thumbDown',
   'signOut', 'robot', 'share', 'smartphone', 'tablet', 'chevronsUpDown', 'menu', 'network', 'repeat', 'lightning', 'pieChart', 'filterOff', 'doubleCheck', 'playCircle', 'arrowLeft', 'arrowUpRight',
-  'panelRightClosed', 'spark', 'chat', 'pullRequest', 'apps', 'plug', 'userCircle', 'gauge', 'shieldCode', 'face', 'paw', 'shortcut', 'key', 'penStroke', 'shapes', 'eraser', 'stopSign',
+  'panelRightClosed', 'spark', 'chat', 'pullRequest', 'apps', 'plug', 'userCircle', 'gauge', 'shieldCode', 'face', 'paw', 'shortcut', 'key', 'penStroke', 'shapes', 'eraser', 'stopSign', 'antenna', 'wrenchScrewdriver', 'messageText',
   'thumbs', 'atPlugin', 'notebook', 'fileZip', 'record', 'sort', 'reply', 'facePlus', 'filePlus', 'vibrate', 'book', 'shieldLock', 'keyLock', 'clipboard', 'puzzle', 'anchor', 'driveRemote',
-  'monitorDots', 'windowPlus', 'messageText', 'cubes', 'egg', 'folderPlus', 'chats', 'window', 'pulseWindow', 'laptopRemote',
+  'monitorDots', 'windowPlus', 'cubes', 'egg', 'folderPlus', 'chats', 'window', 'pulseWindow', 'laptopRemote',
 ]
 export type IconName = typeof names[number]
 export function icon(name: IconName, size?: number): SVGSVGElement
@@ -174,6 +174,8 @@ export interface NavRowOptions {
   more?: boolean | 'end'
   /** A muted row, such as one that offers what is not there yet. */
   quiet?: boolean
+  /** The row stands on the fill of a chosen row without being the current page, as the way back out of a settings list. @default false */
+  filled?: boolean
 }
 /**
  * One button laid out as a flex row. `glyph` is an icon name, or a node such as an avatar. Apps may append their own
@@ -299,7 +301,8 @@ export interface NavSectionOptions {
   /** A number after the title while the section is folded. true counts the rows given. */
   count?: number | boolean
   /** 'close': the rows start 2 under the title instead of 6, as in a list of activity by date. A list that ends with such a section keeps 8 free under its last row. */
-  spacing?: 'close'
+  /** 'label': the title is a quiet label in 12 that stands 1 above its one row, as over a workspace picker. Use it with `collapsible: false`. */
+  spacing?: 'close' | 'label'
   /**
    * 'small': the parts of a summary, such as outputs and sources. Quiet rows of 28 with text of 13, and buttons in the
    * title line that always show. Put such sections in navScroll in a side pane, or in a popover without a header.

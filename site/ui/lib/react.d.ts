@@ -199,13 +199,15 @@ export declare function RXSettingsCard({ title, tooltip, actions, note, children
     };
     level?: 2 | 3;
 }): import("react").JSX.Element;
-export declare function RXSettingRow({ label, stacked, changed, tooltip, trailing, children, ...props }: {
+export declare function RXSettingRow({ label, stacked, changed, tooltip, trailing, align, children, ...props }: {
     label: ReactNode;
     stacked?: boolean;
     changed?: boolean;
     tooltip?: string;
     trailing?: ReactNode;
     children: ReactNode;
+    /** 'start': the control stands at the top of a row whose label has several lines, on the line of its name. */
+    align?: 'start';
 } & Omit<ComponentPropsWithRef<"li">, "className">): import("react").JSX.Element;
 export declare function RXSettingValue({ label, hideLabel, children, ...props }: {
     label: string;
@@ -215,7 +217,9 @@ export declare function RXSettingValue({ label, hideLabel, children, ...props }:
 export declare function RXSettingAction({ reset, ...props }: ComponentPropsWithRef<"button"> & {
     reset?: boolean;
 }): import("react").JSX.Element;
-export declare function RXSettingStatus({ children }: {
+/** A state in a row, in small words. With `tone` a sign in its colour stands before them: a check for 'ok', a warning for the others. */
+export declare function RXSettingStatus({ tone, children }: {
+    tone?: 'ok' | 'caution' | 'critical';
     children: ReactNode;
 }): import("react").JSX.Element;
 export declare function RXSettingInput({ className, ...props }: ComponentPropsWithRef<"input">): import("react").JSX.Element;

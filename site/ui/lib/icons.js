@@ -166,7 +166,11 @@ const paths = {
   shapes: 'M9.75 15.75H3.5q-2.25 0-2.25-2.25V3.75q0-2.25 2.25-2.25h9.75q2.25 0 2.25 2.25V9.5M8.25 15.75a7.25 7.25 0 1 0 14.5 0 7.25 7.25 0 1 0-14.5 0Z',
   eraser: 'M8.75 19.25 3 13.5q-1-1.25 0-2.5l8-8q1.25-1 2.5 0l7.25 7.25q1 1.25 0 2.5l-6.5 6.5q-2.75 1.75-5.5 0ZM7 7l9.75 9.75M13 21.25h8.75',
   // An octagon with its bar and dot as closed shapes, so a mark can fill it (fill-rule: evenodd) and keep them open.
-  stopSign: 'M8.25 2.25h7.5l6 6v7.5l-6 6h-7.5l-6-6v-7.5ZM11.25 6.75h1.5v6.75h-1.5ZM11.25 15.75h1.5v1.5h-1.5Z',
+  stopSign: 'M8.25 2.25h7.5l6 6v7.5l-6 6h-7.5l-6-6v-7.5ZM11.25 6.75h1.5v6.75h-1.5ZM11.25 15.75h1.5v1.5h-1.5Z',  // A mast with its waves on both sides: what a hub sends and hears.
+  antenna: ring(12, 9, 1.5) + 'M12 10.5V21M8.8 12.2a4.5 4.5 0 0 1 0-6.4m6.4 0a4.5 4.5 0 0 1 0 6.4M6.15 14.85a8.25 8.25 0 0 1 0-11.7m11.7 0a8.25 8.25 0 0 1 0 11.7',
+  // A wrench and a screwdriver, crossed: the tools of an agent.
+  wrenchScrewdriver: 'M6.75 3A3.75 3.75 0 1 1 3 6.75h3.75ZM9.4 9.4l10.5 10.5M20.25 3.75l-9 9M10.5 12l1.5 1.5-6 6a1.06 1.06 0 0 1-1.5-1.5Z',
+  messageText: 'M6.75 3.75h10.5q3 0 3 3v7.5q0 3-3 3H13.5l-1.5 3-1.5-3H6.75q-3 0-3-3v-7.5q0-3 3-3ZM8.25 8.25h7.5M8.25 12h4.5',
 };
 
 export const names = Object.freeze(Object.keys(paths));
