@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.111.0 · build 191 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.112.0 · build 192 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.111.0.tgz
+npm install ./remixxx-ui-2.112.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -445,7 +445,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.111.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.112.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -504,7 +504,7 @@ Inside it buttons with words, rows of a list and their second line, badges, and 
 
 A page on which nothing happens costs nothing. An endless dash animation on a page at rest once took 9 % of a processor core while nothing arrived; that is the precedent for this rule.
 
-- **No motion without an end at rest.** Motion runs while something happens and stops with it: a spinner exists only while something waits, progress of unknown length only while the work has no measure, a cursor blinks only while its field has the keyboard.
+- **No motion without an end at rest.** Motion runs while something happens and stops with it: a spinner exists only while something waits, progress of unknown length only while the work has no measure, the cursor of the terminal blinks only while the terminal has the keyboard, and for about twenty seconds after its last move.
 - **Decoration needs traffic.** Motion that only says "something is arriving", as the dashes of `routeFlow`, stands still by default. The host says `active` while work really arrives and gives a `pulse` that changes with each arrival; the dashes then run for `rest` milliseconds (6000) and stop by themselves, also when the part is out of view. Do not pass "connected" or "not offline" as `active`: that is true for hours.
 - **A hidden page is paused in one place.** `rest.js`, loaded with every part that takes keys, marks the root element with `data-ui-rest` while the page is hidden (a minimised or covered window, another space, a background tab), and one rule of `ui.css` pauses every animation of the library. `prefers-reduced-motion` stops decoration for good.
 - **No timer that repeats.** The library has no `setInterval` and no frame loop that asks for itself without a condition. Where time matters, one `setTimeout` is set by an event, as `restAfter` of `@remixxx/ui/rest` does.

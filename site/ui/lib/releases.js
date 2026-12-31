@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.112.0",
+    "build": 192,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "code",
+        "component": "Terminal",
+        "summary": "The cursor of the terminal no longer blinks without an end: it blinks for about twenty seconds after its last move, then stands still until it moves or the terminal gets the keyboard again. With this, no animation of the library is endless outside a waiting state."
+      }
+    ]
+  },
+  {
     "version": "2.111.0",
     "build": 191,
     "date": "2026-12-31",

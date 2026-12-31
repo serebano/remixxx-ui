@@ -87,7 +87,8 @@
 .ui-terminal[data-focus] .ui-term-cursor[data-shape=block] { background: var(--ui-term-ink); color: var(--ui-term-ground) }
 .ui-terminal[data-focus] .ui-term-cursor[data-shape=line] { box-shadow: inset 0 -2px var(--ui-term-ink) }
 .ui-terminal[data-focus] .ui-term-cursor[data-shape=bar] { box-shadow: inset 2px 0 var(--ui-term-ink) }
-.ui-terminal[data-focus] .ui-term-cursor[data-blink=true] { animation: ui-term-blink 1.06s steps(1) infinite }
+/* The cursor blinks nineteen times, about twenty seconds, and then stands still until it moves or the terminal gets the keyboard again. */
+.ui-terminal[data-focus] .ui-term-cursor[data-blink=true] { animation: ui-term-blink 1.06s steps(1) 19 }
 @keyframes ui-term-blink { 50% { opacity: 0 } }
 /* The field that takes the keys lies under the cursor. It shows only what an input method is putting together. */
 .ui-term-input { position: absolute; inset: 0 auto auto 0; box-sizing: border-box; inline-size: var(--ui-term-cell, 1ch); block-size: 1lh; margin: 0; padding: 0; border: 0; border-radius: 0; outline: none; resize: none; overflow: hidden; opacity: 0; background: var(--ui-term-ground); color: var(--ui-term-ink); caret-color: transparent; font: inherit; white-space: pre }

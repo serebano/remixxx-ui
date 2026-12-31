@@ -20,7 +20,6 @@ const ENDLESS = [
   ['spinner.css', 'ui-spin', '.ui-spin', 'The spinner of the library: a host shows it only while something waits. A rotation, composed without painting.'],
   ['spotlight.css', 'r-spot-turn', '[data-busy]', 'The spinner of the search field: only while a search runs.'],
   ['tab-strip.css', 'ui-tab-spin', '[data-state=pending]', 'The spinner of a tab: only while the tab says pending.'],
-  ['terminal.css', 'ui-term-blink', '[data-focus]', 'The text cursor of the terminal: only while the terminal has the keyboard, in steps, two paints in a second.'],
   ['thread.css', 'rk-rotate', '.ui-thread-spin', 'The spinner of a thread: only while an answer or older messages load.'],
   ['ui.css', 'r-progress-turn', '[data-state=busy]', 'The arc of a progress button: only while its action runs.'],
   ['wizard.css', 'ui-wizard-run', '[data-unknown]', 'Progress of unknown length in a wizard step: only while the step runs.'],
@@ -120,4 +119,12 @@ test('rest.js marks a hidden page and runs motion only for a while after an arri
   } finally {
     globalThis.document = old.document
   }
+})
+
+test('the cursor of the terminal blinks a counted number of times and starts again when it moves', () => {
+  const css = read('terminal.css'), js = read('terminal.js')
+  assert.match(css, /\.ui-terminal\[data-focus\] \.ui-term-cursor\[data-blink=true\] \{ animation: ui-term-blink 1\.06s steps\(1\) 19 \}/)
+  assert.ok(!css.includes('infinite'))
+  // A move restarts a running blink in place, and a finished one by naming it again; never for a terminal without the keyboard.
+  assert.match(js, /if \(cursor\.getAttribute\('data-blink'\) !== 'true' \|\| !el\.hasAttribute\('data-focus'\)\) return\s+const blink = cursor\.getAnimations\(\)\[0\]\s+if \(blink\) blink\.currentTime = 0\s+else \{ cursor\.style\.animationName = 'none'; void cursor\.offsetWidth; cursor\.style\.animationName = '' \}/)
 })

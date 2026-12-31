@@ -243,8 +243,11 @@ export function make(self) {
     put('caret', 'translate(' + s.x * cell + 'px, ' + (above + s.y) * high + 'px)', value => { 
       caret.style.transform = value
       // A cursor that moves is seen: its blinking starts again.
-      const blink = cursor.getAttribute('data-blink') === 'true' && cursor.getAnimations()[0]
+      // After twenty seconds without a move it stands still; the next move starts it once more.
+      if (cursor.getAttribute('data-blink') !== 'true' || !el.hasAttribute('data-focus')) return
+      const blink = cursor.getAnimations()[0]
       if (blink) blink.currentTime = 0
+      else { cursor.style.animationName = 'none'; void cursor.offsetWidth; cursor.style.animationName = '' }
     })
     put('under', on ? text : '', value => cursor.replaceChildren(doc.createTextNode(value)))
     put('cells', cells, value => { cursor.style.inlineSize = 'calc(var(--ui-term-cell) * ' + value + ')' })
