@@ -1,0 +1,117 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const here = fileURLToPath(new URL('.', import.meta.url))
+const deps = [process.env.UI_DEPS, join(here, 'ui-checks/node_modules'), join(here, 'node_modules')]
+  .find(dir => dir && ['jsdom', 'react', 'react-dom'].every(name => existsSync(join(dir, name, 'package.json'))))
+const skip = deps ? false : 'jsdom and React 19 not found: set UI_DEPS to a node_modules folder with jsdom, react and react-dom'
+// A copy of the library beside the tools, so that its React entry finds React.
+const temp = deps && mkdtempSync(join(tmpdir(), 'remixxx-welcome-'))
+if (deps) {
+  symlinkSync(deps, join(temp, 'node_modules'), 'dir')
+  cpSync(new URL('./ui/lib/', import.meta.url), join(temp, 'lib'), { recursive: true })
+  test.after(() => rmSync(temp, { recursive: true, force: true }))
+}
+const need = deps && createRequire(join(temp, 'package.json'))
+const load = name => import(pathToFileURL(join(temp, 'lib', name + '.js')).href)
+const read = name => readFileSync(new URL('./ui/lib/' + name, import.meta.url), 'utf8')
+const tick = () => new Promise(done => setTimeout(done, 0))
+
+test('the welcome parts: two zones with steps, a list of checks, cards as radio buttons and the main action', { skip }, async () => {
+  const { JSDOM } = need('jsdom')
+  const { window } = new JSDOM('<main class="rx2"></main>', { pretendToBeVisual: true })
+  const old = { document: globalThis.document }
+  try {
+    globalThis.document = window.document
+    const { welcomeLayout, checkList, choiceCards, welcomeActions } = await load('welcome')
+    const said = []
+    const cards = choiceCards({ label: 'Where the Hub runs', value: 'local', onChange: id => said.push(['choose', id]), items: [
+      { id: 'local', title: 'This Mac', detail: 'Use a local Hub', glyph: 'monitor' }, { id: 'remote', title: 'Another Hub', detail: 'Address and code', glyph: 'globe' }] })
+    const actions = welcomeActions({ primary: { label: 'Check required tools', action: 'setup.check', onPress: (...args) => said.push(['primary', ...args]) }, secondary: { label: 'Continue without a Hub', onPress: () => said.push(['second']) } })
+    const view = welcomeLayout({ brand: { name: 'Sample' }, title: 'Welcome to\nSample kit', dot: 'i', subtitle: 'Connect this Mac.', current: 'pair',
+      steps: [{ id: 'hub', label: 'Choose a Hub' }, { id: 'pair', label: 'Pair this Mac' }, { id: 'models', label: 'Set up models' }],
+      corner: { label: 'System check · 4 of 7', tone: 'warn', onPress: () => said.push(['corner']) }, heading: 'Pair this Mac', detail: 'Type the code.', content: [cards, actions] })
+    document.querySelector('main').append(view)
+    // Two regions; the title is read as one sentence, and one letter has a rose dot in place of its own.
+    assert.deepEqual([...view.children].map(el => [el.tagName, el.className]), [['ASIDE', 'ui-welcome-brand'], ['MAIN', 'ui-welcome-main']])
+    const title = view.querySelector('h1.ui-welcome-title')
+    assert.deepEqual([title.getAttribute('aria-label'), title.firstChild.getAttribute('aria-hidden'), [...title.querySelectorAll('.ui-welcome-line')].map(el => el.textContent), [...title.querySelectorAll('.ui-welcome-dotted')].map(el => el.textContent)],
+      ['Welcome to Sample kit', 'true', ['Welcome to', 'Sample k\u0131t'], ['\u0131']])
+    assert.equal(view.querySelectorAll('.ui-welcome-ribbon path').length, 64)
+    assert.equal(view.querySelector('.ui-welcome-ribbon').getAttribute('aria-hidden'), 'true')
+    // Done, current, next: said in words and marked, not by colour alone.
+    assert.deepEqual([...view.querySelectorAll('.ui-welcome-step')].map(el => [el.dataset.state, el.getAttribute('aria-current'), el.querySelector('.ui-welcome-step-mark').textContent, el.textContent]),
+      [['done', null, '', 'Choose a Hub, done'], ['current', 'step', '2', '2Pair this Mac'], ['next', null, '3', '3Set up models']])
+    assert.deepEqual([view.querySelector('h2.ui-welcome-heading').textContent, view.querySelector('.ui-welcome-detail').textContent, [...view.querySelector('.ui-welcome-column').children].slice(2)], ['Pair this Mac', 'Type the code.', [cards, actions]])
+    const corner = view.querySelector('.ui-welcome-corner-button')
+    assert.deepEqual([corner.dataset.tone, corner.textContent], ['warn', 'System check · 4 of 7'])
+    corner.click()
+    // The cards are one group of radio buttons: one Tab stop, and the arrow keys choose.
+    const [local, remote] = cards.querySelectorAll('button.ui-choice')
+    assert.deepEqual([cards.getAttribute('role'), cards.getAttribute('aria-label'), [local, remote].map(el => [el.getAttribute('role'), el.getAttribute('aria-checked'), el.tabIndex, el.querySelector('.ui-choice-title').textContent])],
+      ['radiogroup', 'Where the Hub runs', [['radio', 'true', 0, 'This Mac'], ['radio', 'false', -1, 'Another Hub']]])
+    remote.click(); local.click()
+    local.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))
+    local.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }))
+    cards.update({ value: 'remote' })
+    await tick()
+    assert.deepEqual([local, remote].map(el => [el.getAttribute('aria-checked'), el.tabIndex]), [['false', -1], ['true', 0]])
+    // The main action, its error and the second action.
+    const [primary, error, second] = actions.children
+    assert.deepEqual([primary.className, primary.textContent, primary.dataset.action, primary.querySelector('svg') !== null, error.getAttribute('role'), error.hidden, second.textContent], ['ui-welcome-primary', 'Check required tools', 'setup.check', true, 'alert', true, 'Continue without a Hub'])
+    primary.click(); second.click()
+    actions.update({ error: 'Could not start pairing.', primary: { label: 'Check again', busy: true, onPress: () => said.push(['busy']) } })
+    await tick()
+    assert.deepEqual([error.hidden, error.textContent, primary.getAttribute('aria-busy'), primary.getAttribute('aria-disabled')], [false, 'Could not start pairing.', 'true', 'true'])
+    primary.click()
+    assert.deepEqual(said, [['corner'], ['choose', 'remote'], ['choose', 'remote'], ['choose', 'remote'], ['primary', { action: 'setup.check', args: undefined }], ['second']])
+    // The list of checks: a state in words, a few words at the end, and a command with Copy that goes through the host.
+    const copied = []
+    const checks = checkList({ label: 'System check', onCopy: (text, source) => copied.push([text, source]), items: [
+      { id: 'node', name: 'Node.js', state: 'ok', detail: 'v22.23.4' }, { id: 'hub', name: 'Local Hub', state: 'optional', detail: 'Optional', command: 'sample install hub', copyName: 'Copy the command for the local Hub' }, { id: 'app', name: 'Web App' }] })
+    document.querySelector('main').append(checks)
+    assert.deepEqual([checks.tagName, checks.getAttribute('aria-label'), [...checks.children].map(el => [el.dataset.state, el.querySelector('.ui-check-row').textContent, el.querySelector('.ui-check-command') !== null])],
+      ['UL', 'System check', [['ok', 'Node.js, readyv22.23.4', false], ['optional', 'Local Hub, optionalOptional', true], ['missing', 'Web App, missing', false]]])
+    const line = checks.querySelector('.ui-command')
+    assert.deepEqual([line.querySelector('code').textContent, line.querySelector('button').getAttribute('aria-label'), line.dataset.source], ['sample install hub', 'Copy the command for the local Hub', 'hub'])
+    line.querySelector('button').click()
+    await tick(); await tick()
+    assert.deepEqual(copied, [['sample install hub', 'hub']])
+    // Drawn again with another state, the command keeps its element.
+    checks.update({ items: [{ id: 'hub', name: 'Local Hub', state: 'busy', command: 'sample install hub' }] })
+    await tick()
+    assert.deepEqual([checks.children.length, checks.querySelector('.ui-command') === line, checks.firstChild.dataset.state], [1, true, 'busy'])
+    for (const part of [view, checks]) part.dispose()
+  } finally {
+    globalThis.document = old.document
+    window.close()
+  }
+})
+
+test('the React forms give the same markup, and the styles keep the rose for this screen alone', { skip }, async () => {
+  const React = need('react'), server = need('react-dom/server'), h = React.createElement
+  const { WelcomeLayout, CheckList, ChoiceCards, WelcomeActions } = await load('react-status')
+  const html = server.renderToStaticMarkup(h(WelcomeLayout, { brand: { name: 'Sample' }, title: 'Welcome', steps: [{ id: 'a', label: 'One' }], current: 'a', heading: 'One',
+    content: [h(ChoiceCards, { key: 'c', label: 'Pick', value: 'x', items: [{ id: 'x', title: 'X' }] }), h(CheckList, { key: 'l', label: 'Checks', items: [{ id: 'n', name: 'Node.js', state: 'ok', command: 'sample install' }] }), h(WelcomeActions, { key: 'a', primary: { label: 'Go' }, error: 'No' })] }))
+  assert.match(html, /^<div class="ui-welcome"><aside class="ui-welcome-brand" aria-label="Sample"><svg class="ui-welcome-ribbon" viewBox="0 0 500 235" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="[\w-]+-ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3661">/)
+  assert.match(html, /<li class="ui-welcome-step" data-state="current" aria-current="step"><span class="ui-welcome-step-mark" aria-hidden="true">1<\/span>/)
+  assert.match(html, /<div class="ui-choices" role="radiogroup" aria-label="Pick"><button type="button" class="ui-choice" role="radio" aria-checked="true" data-choice="x" tabindex="0">/)
+  assert.match(html, /<li class="ui-check" data-state="ok">[^]*<div class="ui-check-command"><div class="ui-command" role="group" aria-label="Node\.js" data-source="n"><code class="ui-command-text"[^>]*>sample install<\/code>/)
+  assert.match(html, /<button type="button" class="ui-welcome-primary" tabindex="0">[^]*<p class="ui-welcome-error" role="alert">No<\/p><\/div>/)
+  const css = read('welcome.css')
+  assert.match(css, /\.ui-welcome \{ --ui-welcome-rose: #ff3661;/)
+  assert.match(css, /\.ui-welcome-brand \{[^}]*inline-size: min\(650px, 43%\);[^}]*color-scheme: dark/)
+  assert.match(css, /\.ui-welcome-title \{ margin: 50px 0 0; font: 700 48px\/1\.12 var\(--ui-font\); letter-spacing: -1\.8px \}/)
+  assert.match(css, /\.ui-welcome-step-mark \{[^}]*inline-size: 28px; block-size: 28px/)
+  assert.match(css, /\.ui-choice \{[^}]*min-block-size: 85px; padding: 12px 20px; border-radius: 14px/)
+  assert.match(css, /\.ui-welcome-primary \{[^}]*min-block-size: 48px;[^}]*border-radius: 11px; background: var\(--ui-welcome-rose, var\(--rx-action\)\); color: #fff; font: 590 15px\/20px/)
+  // Outside the welcome screen the chosen card and the main action have the accent of the app, not the rose.
+  assert.equal(css.split('#ff3661').length, 2)
+  assert.match(css, /@media \(max-width: 719\.98px\) \{\s*\.ui-welcome \{ flex-direction: column; overflow: auto \}/)
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{ \.ui-choice, \.ui-welcome-primary \{ transition:/)
+})

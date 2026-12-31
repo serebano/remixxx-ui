@@ -16,8 +16,9 @@
 @keyframes ui-routes-run { to { stroke-dashoffset: -14 } }
 .ui-routes-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; flex: 1 1 0; min-inline-size: 0 }
 .ui-route { all: unset; box-sizing: border-box; display: flex; align-items: center; min-inline-size: 0; block-size: 54px; color: inherit; font: inherit; cursor: default }
-/* One contour by keys, inside the row and of its shape, so that the edge of a scrolling place never cuts it. */
-.ui-route:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px; border-radius: 11px }
+/* One contour by keys: the line of the card of the row becomes the ring, in its place, so there is never a second one around it. */
+.ui-route:focus-visible { outline: none }
+:root:not([data-ui-input=pointer]) .ui-route:focus-visible > .ui-route-main { box-shadow: inset 0 0 0 2px var(--ui-ring, var(--rx-link)) }
 .ui-route-main { display: flex; align-items: center; gap: 8px; flex: 1 1 0; box-sizing: border-box; min-inline-size: 0; block-size: 54px; padding-inline: 12px; border-radius: 11px; background: var(--rx-side); box-shadow: inset 0 0 0 1px var(--ui-route-tint) }
 .ui-route-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; flex: 1 1 0; min-inline-size: 0 }
 .ui-route-title, .ui-route-detail, .ui-route-value-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }

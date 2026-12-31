@@ -8,7 +8,7 @@
 // gives a component that React renders and updates itself, on the server too. Nothing here imports React.
 import './held-key.js'
 const SVG = 'http://www.w3.org/2000/svg'
-const NAMES = { className: 'class', tabIndex: 'tabindex', htmlFor: 'for', strokeWidth: 'stroke-width' }
+const NAMES = { className: 'class', tabIndex: 'tabindex', htmlFor: 'for', strokeWidth: 'stroke-width', strokeOpacity: 'stroke-opacity', stopColor: 'stop-color' }
 const EVENTS = { focus: 'focusin', blur: 'focusout', change: 'input', doubleclick: 'dblclick' }
 const NONE = {}
 let ids = 0

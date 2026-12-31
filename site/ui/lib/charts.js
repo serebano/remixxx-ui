@@ -462,6 +462,12 @@ export function sparseLines(axis, series, pending, options={}) {
   const figure = el('figure','chart')
   figure.dataset.component = 'SparseLines'
   figure.setAttribute('aria-label',axis)
+  // The name of the chart as a one-line header, with the chosen sample at its far end, as chart() has it with header: 'title'.
+  const titled = typeof options.title === 'string' && options.title.trim() ? el('span','at','') : null
+  if (titled) {
+    figure.dataset.header = 'title'
+    figure.append(el('figcaption','head',el('div','reading',el('strong','title',options.title),titled)))
+  }
   if (legend && lines.length) figure.append(el('figcaption','readout',...lines.map(s=>key(s.label,0,s.paint))))
   figure.append(plot)
   if (xs.length<2) {
@@ -529,6 +535,7 @@ export function sparseLines(axis, series, pending, options={}) {
       items.push(key(s.label+' '+shown,0,s.paint))
     })
     readout.replaceChildren(...items)
+    if (titled) titled.textContent = labels[i]+' · '+lines.map(s=>s.values.has(t) ? s.values.get(t).toFixed(digits)+s.scale.unit : '—').join(' · ')
     cursor.setAttribute('aria-valuetext',items.map(v=>v.textContent).join(', '))
   }
   point(frame,cursor,ratio=>{
@@ -551,6 +558,6 @@ export function sparseLines(axis, series, pending, options={}) {
     const rows=xs.map((t,i)=>[labels[i],...lines.map(s=>s.values.has(t)?String(s.values.get(t))+s.scale.unit:'—')])
     details.append(tableView(axis,[axis,...lines.map(s=>s.label)],rows))
   }
-  figure.append(details)
+  if (options.table !== false) figure.append(details)
   return figure
 }

@@ -38,6 +38,7 @@ import { searchPicker } from './lib/search-picker.js'
 import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/components.js'
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
+import { checkList, choiceCards, welcomeActions, welcomeLayout } from './lib/welcome.js'
 import { noticeStrip } from './lib/notice-strip.js'
 import { routeFlow } from './lib/route-flow.js'
 import { insightCard } from './lib/insight-card.js'
@@ -2769,6 +2770,59 @@ export default function Notices() {
       { id: 'autopilot', text: 'Autopilot does not answer', tone: 'error' },
       { id: 'budget', text: 'Budget used up', tone: 'warn' },
     ]} />
+  </div>
+}`,
+  },
+
+  'welcome': {
+    uses: { '@remixxx/ui/welcome': ['checkList', 'choiceCards', 'welcomeActions', 'welcomeLayout'] },
+    css: ['welcome.css'],
+    run(root) {
+      const frame = document.createElement('div')
+      frame.style.cssText = 'block-size: 640px; border-radius: 12px; overflow: hidden'
+      let hub = 'local', checked = false
+      const step = () => checked ? [
+        checkList({ label: 'System check', items: [
+          { id: 'engine', name: 'Engine', state: 'ok', detail: 'Local engine' },
+          { id: 'node', name: 'Node.js', state: 'ok', detail: 'v22.23.4' },
+          { id: 'hub', name: 'Local Hub', state: 'optional', detail: 'Optional for a remote cluster', command: 'sample install hub', copyName: 'Copy the command for the local Hub' },
+        ], onCopy() {} }),
+        welcomeActions({ primary: { label: 'Check again', onPress() { draw() } }, error: 'Could not start pairing. Check the engine.', secondary: { label: 'Continue without a Hub', onPress() { checked = false; draw() } } }),
+      ] : [
+        choiceCards({ label: 'Where the Hub runs', value: hub, items: [
+          { id: 'local', title: 'This Mac', detail: 'Use a local Hub', glyph: 'monitor' },
+          { id: 'remote', title: 'Another Hub', detail: 'Use a Hub address and a six-digit code', glyph: 'globe' },
+        ], onChange(id) { hub = id; draw() } }),
+        welcomeActions({ primary: { label: 'Check required tools', onPress() { checked = true; draw() } }, secondary: { label: 'Continue without a Hub' } }),
+      ]
+      const draw = () => frame.replaceChildren(welcomeLayout({
+        brand: { name: 'Sample' }, title: 'Welcome to\nSample', dot: 'i', subtitle: 'Connect this Mac to a Hub, then choose which models to run.',
+        steps: [{ id: 'hub', label: 'Choose a Hub' }, { id: 'pair', label: 'Pair this Mac' }, { id: 'models', label: 'Set up models' }], current: 'hub',
+        corner: checked ? { label: 'Back to setup', tone: 'warn', onPress() { checked = false; draw() } } : { label: 'System check · 2 of 3', tone: 'warn', onPress() { checked = true; draw() } },
+        heading: checked ? 'System check' : 'Choose a Hub', detail: checked ? 'Install missing tools, then check again.' : 'Use the Hub on this Mac or connect to one on another computer.',
+        content: step(),
+      }))
+      draw()
+      root.append(frame)
+    },
+    react: `import { useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/welcome.css'
+import { ChoiceCards, WelcomeActions, WelcomeLayout } from '@remixxx/ui/react-status'
+
+export default function Welcome() {
+  const [hub, setHub] = useState('local')
+  return <div className="rx2">
+    <WelcomeLayout brand={{ name: 'Sample' }} title={'Welcome to\\nSample'} dot="i" subtitle="Connect this Mac to a Hub."
+      steps={[{ id: 'hub', label: 'Choose a Hub' }, { id: 'pair', label: 'Pair this Mac' }]} current="hub"
+      heading="Choose a Hub" detail="Use the Hub on this Mac or connect to one on another computer."
+      content={<>
+        <ChoiceCards label="Where the Hub runs" value={hub} onChange={setHub} items={[
+          { id: 'local', title: 'This Mac', detail: 'Use a local Hub', glyph: 'monitor' },
+          { id: 'remote', title: 'Another Hub', detail: 'Use a Hub address and a six-digit code', glyph: 'globe' },
+        ]} />
+        <WelcomeActions primary={{ label: 'Check required tools', onPress: () => console.log(hub) }} secondary={{ label: 'Continue without a Hub' }} />
+      </>} />
   </div>
 }`,
   },

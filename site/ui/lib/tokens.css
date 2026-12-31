@@ -1,4 +1,4 @@
-/* Remixxx UI 2.97.0 • build 177. Load the reviewed base before component roles. */
+/* Remixxx UI 2.98.0 • build 178. Load the reviewed base before component roles. */
 @import "./base.css" layer(remixxx-base);
 
 .rx2 {
@@ -169,7 +169,7 @@
   --ui-pane-header: 40px;
   --ui-titlebar: 44px;
   /* Where the first sign beside the window buttons of macOS starts; a window that draws under them sets it (ui.css). */
-  --ui-window-controls: 85px;
+  --ui-window-controls: 90px;
   /* The room a sidebar leaves at its sides. */
   --ui-side-inset: 8px;
   --ui-row: 30px;

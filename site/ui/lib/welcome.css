@@ -1,0 +1,107 @@
+@import "./spinner.css";
+@import "./command-line.css";
+/* Welcome: a brand panel and a narrow column. The panel is dark in both themes, as a picture; the column follows the theme.
+   The rose of the panel is also the accent of this screen, for its main button, its chosen card and its error: nowhere else. */
+.ui-welcome { --ui-welcome-rose: #ff3661; --ui-welcome-mint: #57d69c; --ui-welcome-on: #fff; --ui-welcome-quiet: #bab8c4;
+  display: flex; box-sizing: border-box; inline-size: 100%; block-size: 100%; min-block-size: 0; overflow: hidden; background: var(--rx-bg); color: var(--rx-text); font: 400 14px/20px var(--ui-font) }
+.ui-welcome-brand { position: relative; flex: none; box-sizing: border-box; inline-size: min(650px, 43%); overflow: hidden; color: var(--ui-welcome-on); color-scheme: dark;
+  background: radial-gradient(120% 70% at 0% 100%, color-mix(in srgb, var(--ui-welcome-rose) 34%, transparent), transparent 70%), linear-gradient(to bottom, #1a141c, #111014);
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / .1) }
+[dir=rtl] .ui-welcome-brand { box-shadow: inset 1px 0 0 rgb(255 255 255 / .1) }
+.ui-welcome-ribbon { position: absolute; inset-inline: 0; inset-block-end: 0; inline-size: 100%; block-size: 47%; overflow: visible; pointer-events: none }
+.ui-welcome-ribbon path { fill: none; stroke-width: .85; vector-effect: non-scaling-stroke }
+.ui-welcome-brand-inner { position: relative; box-sizing: border-box; padding: min(108px, 11vh) 11.4% 0 }
+.ui-welcome-mark { display: flex; align-items: center; gap: 9px; font: 590 19px/24px var(--ui-font); letter-spacing: -.65px }
+.ui-welcome-mark > img { flex: none; inline-size: 34px; block-size: 34px; object-fit: contain }
+.ui-welcome-title { margin: 50px 0 0; font: 700 48px/1.12 var(--ui-font); letter-spacing: -1.8px }
+.ui-welcome-line { display: block; white-space: nowrap }
+/* The letter without its own dot, and a rose dot where that one stood. */
+.ui-welcome-dotted { position: relative }
+.ui-welcome-dotted::after { content: ""; position: absolute; inset-inline-start: 50%; inset-block-start: .19em; inline-size: .19em; block-size: .19em; margin-inline-start: -.095em; border-radius: 50%; background: var(--ui-welcome-rose) }
+.ui-welcome-subtitle { max-inline-size: 310px; margin: 18px 0 0; color: var(--ui-welcome-quiet); font: 400 16px/24px var(--ui-font) }
+.ui-welcome-steps { display: grid; margin: 40px 0 0; padding: 0; list-style: none }
+.ui-welcome-step { display: flex; align-items: center; gap: 14px; color: var(--ui-welcome-quiet); font: 590 15px/20px var(--ui-font) }
+/* A line of 16 between two steps, under the middle of the marks. */
+.ui-welcome-step + .ui-welcome-step { margin-block-start: 22px; position: relative }
+.ui-welcome-step + .ui-welcome-step::before { content: ""; position: absolute; inset-inline-start: 14px; inset-block-start: -19px; inline-size: 1px; block-size: 16px; background: #4a454e }
+.ui-welcome-step-mark { display: grid; place-items: center; flex: none; box-sizing: border-box; inline-size: 28px; block-size: 28px; border-radius: 50%; background: #242027; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); font: 700 13px/1 var(--ui-font); font-variant-numeric: tabular-nums }
+.ui-welcome-step[data-state=current] { color: var(--ui-welcome-on) }
+.ui-welcome-step[data-state=current] > .ui-welcome-step-mark { background: var(--ui-welcome-rose); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-welcome-rose) 15%, transparent) }
+.ui-welcome-step[data-state=done] > .ui-welcome-step-mark { color: var(--ui-welcome-mint) }
+.ui-welcome-foot { position: absolute; inset-inline: 11.4%; inset-block-end: 26px; color: var(--ui-welcome-quiet); font: 400 12px/16px var(--ui-font) }
+.ui-welcome-main { display: flex; flex-direction: column; flex: 1 1 0; min-inline-size: 0; overflow: auto }
+.ui-welcome-corner { display: flex; align-items: center; justify-content: flex-end; flex: none; box-sizing: border-box; block-size: 58px; padding-inline: 22px }
+.ui-welcome-corner-button { all: unset; display: inline-flex; align-items: center; gap: 6px; padding: 8px; border-radius: 8px; color: var(--rx-muted); font: 400 13px/16px var(--ui-font); white-space: nowrap; cursor: default }
+.ui-welcome-corner-button:hover { color: var(--rx-text) }
+.ui-welcome-corner-dot { flex: none; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--rx-dim) }
+.ui-welcome-corner-button[data-tone=ok] > .ui-welcome-corner-dot { background: var(--rx-green) }
+.ui-welcome-corner-button[data-tone=warn] > .ui-welcome-corner-dot { background: var(--rx-orange) }
+.ui-welcome-corner-button[data-tone=error] > .ui-welcome-corner-dot { background: var(--rx-danger) }
+/* The step at hand: a column of 464 in the middle of what is left under the corner. */
+.ui-welcome-column { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 14px; flex: 1 0 auto; box-sizing: border-box; inline-size: 100%; max-inline-size: 536px; margin-inline: auto; padding: 14px 36px 72px }
+.ui-welcome-heading { margin: 0; font: 700 33px/38px var(--ui-font); letter-spacing: -1.2px }
+.ui-welcome-detail { margin: -6px 0 5px; color: var(--rx-muted); font: 400 15px/21px var(--ui-font) }
+.ui-welcome-corner-button:focus-visible, .ui-choice:focus-visible, .ui-welcome-primary:focus-visible, .ui-welcome-secondary:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px }
+/* The list of checks: a mark, the name, what it is at the far end, a hairline between rows, and a command under a row that has one. */
+.ui-checks { display: grid; margin: 0; padding: 0; list-style: none; font: 400 14px/20px var(--ui-font) }
+.ui-check { padding-block: 9px; border-block-end: 1px solid color-mix(in srgb, var(--rx-text) 11%, transparent) }
+.ui-check-row { display: flex; align-items: center; gap: 9px; min-inline-size: 0 }
+.ui-check-mark { display: grid; place-items: center; flex: none; inline-size: 16px; block-size: 16px; color: var(--rx-dim) }
+.ui-check[data-state=ok] .ui-check-mark { color: var(--rx-green) }
+.ui-check[data-state=error] .ui-check-mark { color: var(--rx-danger) }
+.ui-check[data-state=busy] .ui-check-mark { color: var(--rx-link) }
+.ui-check-name { flex: none; max-inline-size: 60%; font-weight: 590; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-check-detail { flex: 1 1 0; min-inline-size: 0; color: var(--rx-muted); font: 400 13px/18px var(--ui-font); text-align: end; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-check-command { margin-block-start: 9px }
+/* Cards to choose one of: a sign on a square, a title and a line, and the mark of a radio button at the far end. */
+.ui-choices { display: grid; gap: 12px }
+.ui-choice { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 14px; min-inline-size: 0; min-block-size: 85px; padding: 12px 20px; border-radius: 14px; background: color-mix(in srgb, var(--rx-text) 5%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rx-text) 14%, transparent); color: var(--rx-text); cursor: default }
+.ui-choice:disabled { opacity: .5 }
+.ui-choice-sign { display: grid; place-items: center; flex: none; inline-size: 43px; block-size: 43px; border-radius: 11px; background: color-mix(in srgb, var(--rx-text) 9%, transparent) }
+.ui-choice-text { display: grid; gap: 3px; flex: 1 1 0; min-inline-size: 0 }
+.ui-choice-title { font: 510 16px/21px var(--ui-font) }
+.ui-choice-detail { color: var(--rx-muted); font: 400 13px/18px var(--ui-font) }
+.ui-choice-radio { flex: none; box-sizing: border-box; inline-size: 18px; block-size: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--rx-dim) }
+.ui-choice[aria-checked=true] { background: color-mix(in srgb, var(--ui-welcome-rose, var(--rx-action)) 6.5%, transparent); box-shadow: inset 0 0 0 1.5px var(--ui-welcome-rose, var(--rx-action)) }
+.ui-choice[aria-checked=true] > .ui-choice-sign { background: color-mix(in srgb, var(--ui-welcome-rose, var(--rx-action)) 13%, transparent); color: var(--ui-welcome-rose, var(--rx-action)) }
+.ui-choice[aria-checked=true] > .ui-choice-radio { box-shadow: inset 0 0 0 1.5px var(--ui-welcome-rose, var(--rx-action)), inset 0 0 0 4.5px var(--rx-bg), inset 0 0 0 9px var(--ui-welcome-rose, var(--rx-action)) }
+/* The main action over the whole width, what went wrong under it, and a quiet second action in words. */
+.ui-welcome-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
+.ui-welcome-primary { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; min-block-size: 48px; padding: 8px 16px; border-radius: 11px; background: var(--ui-welcome-rose, var(--rx-action)); color: #fff; font: 590 15px/20px var(--ui-font); text-align: center; cursor: default }
+.ui-welcome-primary:hover { filter: brightness(1.06) }
+.ui-welcome-primary[aria-disabled=true] { opacity: .45 }
+.ui-welcome-error { margin: 0; color: var(--ui-welcome-rose, var(--rx-danger)); font: 400 13px/18px var(--ui-font) }
+.ui-welcome-error[hidden] { display: none }
+.ui-welcome-secondary { all: unset; box-sizing: border-box; justify-self: center; padding: 6px 10px; border-radius: 8px; color: var(--rx-muted); font: 400 14px/20px var(--ui-font); text-align: center; cursor: default }
+.ui-welcome-secondary:hover { color: var(--rx-text) }
+/* A low or narrow window: a smaller title. Narrower than 720, the panel becomes a band over the column, without its steps' lines and its ribbon. */
+@media (max-height: 699.98px) {
+  .ui-welcome-title { margin-block-start: 28px; font-size: 41px }
+  .ui-welcome-steps { margin-block-start: 26px }
+}
+@media (max-width: 719.98px) {
+  .ui-welcome { flex-direction: column; overflow: auto }
+  .ui-welcome-brand { inline-size: 100%; box-shadow: inset 0 -1px 0 rgb(255 255 255 / .1) }
+  .ui-welcome-brand-inner { padding: 20px 24px }
+  .ui-welcome-title { margin-block-start: 14px; font-size: 28px; letter-spacing: -.8px }
+  .ui-welcome-line { display: inline; white-space: normal }
+  .ui-welcome-line + .ui-welcome-line::before { content: " " }
+  .ui-welcome-subtitle { margin-block-start: 8px; font-size: 14px; line-height: 20px }
+  .ui-welcome-steps { grid-auto-flow: column; justify-content: start; gap: 16px; margin-block-start: 14px }
+  .ui-welcome-step + .ui-welcome-step { margin-block-start: 0 }
+  .ui-welcome-step + .ui-welcome-step::before, .ui-welcome-ribbon, .ui-welcome-foot { display: none }
+  .ui-welcome-step-label { display: none }
+  .ui-welcome-step[data-state=current] > .ui-welcome-step-label { display: inline }
+  .ui-welcome-main { overflow: visible }
+  .ui-welcome-column { padding: 14px 20px 32px; align-content: start }
+  .ui-welcome-heading { font-size: 26px; line-height: 31px; letter-spacing: -.8px }
+}
+/* In the light theme the rose of words is darker, so that an error can be read on white. */
+@media (prefers-color-scheme: light) { .rx2:not([data-theme=dark]) .ui-welcome .ui-welcome-error { color: #c8103e } }
+.rx2[data-theme=light] .ui-welcome .ui-welcome-error { color: #c8103e }
+@media (prefers-reduced-motion: no-preference) { .ui-choice, .ui-welcome-primary { transition: background-color .15s ease, box-shadow .15s ease, filter .15s ease } }
+@media (forced-colors: active) {
+  .ui-choice, .ui-welcome-primary { border: 1px solid ButtonText }
+  .ui-choice[aria-checked=true] { border-color: Highlight }
+  .ui-welcome-ribbon { display: none }
+}
