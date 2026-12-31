@@ -1,10 +1,11 @@
 "use client";
-// React form of the status block, progress, log block, step list, action bar, spinner, fact list, list foot and code check.
+// React form of the status block, progress, log block, step list, action bar, spinner, fact list, list foot, code check and command line.
 // Each is the definition its DOM entry uses, rendered by React itself.
 import * as React from "react";
 import { react } from "./core.js";
 import { definition as actionBar } from "./action-bar.js";
 import { definition as codeCheck } from "./code-check.js";
+import { definition as commandLine } from "./command-line.js";
 import { definition as factList } from "./fact-list.js";
 import { definition as listFoot } from "./list-foot.js";
 import { view as logView, make as makeLog } from "./log-block.js";
@@ -26,4 +27,5 @@ export const ActionBar = /* @__PURE__ */ react(actionBar, React);
 export const Spinner = /* @__PURE__ */ react(spinner, React);
 export const FactList = /* @__PURE__ */ react(factList, React);
 export const ListFoot = /* @__PURE__ */ react(listFoot, React);
+export const CommandLine = /* @__PURE__ */ react(commandLine, React);
 export const CodeCheck = /* @__PURE__ */ react(codeCheck, React);

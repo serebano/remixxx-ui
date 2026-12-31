@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.83.0",
+    "build": 163,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "feedback",
+        "component": "Command line",
+        "summary": "One short command or value in the code font with a Copy button that says Copied. The host can copy through its own clipboard, and a plain form fits a build number in a sentence."
+      }
+    ]
+  },
+  {
     "version": "2.82.0",
     "build": 162,
     "date": "2026-12-31",

@@ -8,6 +8,7 @@ import type { JSX, ReactNode, Ref } from 'react'
 import type { RootProps } from './react-shell.js'
 import type { ActionBarOptions } from './action-bar.js'
 import type { CodeCheckOptions } from './code-check.js'
+import type { CommandLineOptions } from './command-line.js'
 import type { FactListOptions } from './fact-list.js'
 import type { ListFootOptions } from './list-foot.js'
 import type { LogBlockHandle, LogBlockOptions } from './log-block.js'
@@ -28,6 +29,7 @@ export type ActionBarProps = Props<ActionBarOptions>
 export type SpinnerProps = Props<SpinnerOptions>
 export type FactListProps = Props<FactListOptions<ReactNode>>
 export type ListFootProps = Props<ListFootOptions>
+export type CommandLineProps = Props<CommandLineOptions>
 export type CodeCheckProps = Props<CodeCheckOptions<ReactNode>>
 
 export declare function StatusBlock(props: StatusBlockProps): JSX.Element
@@ -39,3 +41,4 @@ export declare function Spinner(props: SpinnerProps): JSX.Element
 export declare function FactList(props: FactListProps): JSX.Element
 export declare function ListFoot(props: ListFootProps): JSX.Element
 export declare function CodeCheck(props: CodeCheckProps): JSX.Element
+export declare function CommandLine(props: CommandLineProps): JSX.Element
