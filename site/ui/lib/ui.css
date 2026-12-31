@@ -932,6 +932,10 @@ html[data-rx-shell="true"][data-rx-docked]::after {
 .rx2 .r-badge[data-dot][data-tone=success]::before { background: var(--rx-ok) }
 .rx2 .r-badge[data-dot][data-tone=warning]::before { background: var(--rx-warn) }
 .rx2 .r-badge[data-dot][data-tone=error]::before { background: light-dark(var(--rx-danger), #e02e2a) }
+.rx2 .r-badge[data-tone=accent] { background: color-mix(in srgb, var(--rx-link) 20%, transparent); color: var(--rx-link) }
+.rx2 .r-badge[data-tone=code] { padding: 8px 6px 8px 12px; border: 1px solid var(--ui-stroke); background: var(--rx-bg); color: var(--ui-ink); font: 600 16px/1 var(--ui-code); letter-spacing: .3em; user-select: all }
+.rx2 .r-badge[data-plain] { min-height: 0; padding: 0; background: none; font: inherit; color: inherit }
+.rx2 .r-badge[data-plain][data-dot] { gap: 6px }
 .rx2 .r-badge[data-tone=mono] { padding: 0; background: none; font: 400 12px/18px var(--ui-code) }
 .rx2 .r-button[data-tone=tint][data-size=large] { padding-inline: 17px 17.1px; gap: 6px }
 :where(.rx2 .r-button[data-tone=tint][data-size=large]) { margin-inline-end: -.75px } /* its end reaches out, so what stands before it keeps its place; a margin of the host wins */
@@ -1033,6 +1037,11 @@ html[data-rx-shell="true"][data-rx-docked]::after {
   min-width: 0; padding: 0 var(--ui-panel); background: var(--rx-bg);
   border: 1px solid var(--ui-stroke); border-radius: var(--ui-card);
 }
+.rx2 .r-panel[data-pad=tight] { padding: 10px 16px }
+.rx2 .r-panel[data-pad=even] { padding: 14px }
+.rx2 .r-panel[data-pad=roomy] { padding: 16px }
+.rx2 .r-panel[data-tone=side] { background: var(--rx-side) }
+.rx2 .r-panel[data-tone=warning] { color: inherit; background: color-mix(in srgb, var(--rx-warn) 12%, transparent); border-color: color-mix(in srgb, var(--rx-warn) 45%, transparent) }
 .rx2 .r-setting {
   min-height: var(--ui-settings-row); padding-block: 10px; display: flex; align-items: center;
   gap: 12px; justify-content: space-between; flex-wrap: wrap;

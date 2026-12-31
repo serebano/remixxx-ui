@@ -1,22 +1,28 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.105.0",
-  "build": 185,
+  "version": "2.106.0",
+  "build": 186,
   "date": "2026-12-31",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.105.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.106.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "new",
-      "page": "workspace-kit",
-      "component": "Annotation",
-      "summary": "Five parts for marking a page shown beside them: annotationBar for the session (select, hide, compare, undo, delete all, Send, Close), annotationEditor for the note of one element with its style, a picture and dictation, annotationInspector for six style values, annotationGrip to move a floating control by keys or by dragging, and annotationButton, a round sign with a name."
+      "page": "panels",
+      "component": "Panel",
+      "summary": "panel takes options: pad 'tight', 'even' or 'roomy' for room inside on all sides, and tone 'side' for the fill of the sidebar or 'warning' for a yellow tint and frame. In React and in HTML they are data-pad and data-tone on .r-panel."
     },
-      {
-        "kind": "updated",
-        "page": "monitoring",
-        "component": "Resource cards",
-        "summary": "A card without used, shared and total has no bar and says no numbers: only its rule, its reading and its sentence, for a resource that nobody measures."
-      }
+    {
+      "kind": "new",
+      "page": "feedback",
+      "component": "Badge",
+      "summary": "badge has the tone 'accent' for a role, the tone 'code' for a short code in spaced letters of one width with a frame, and plain: true for a badge without fill and padding that takes the letters and the colour of its place. Badge of React takes plain and wrap."
+    },
+    {
+      "kind": "updated",
+      "page": "controls",
+      "component": "RXSettingsCard",
+      "summary": "In a settings card of React, what is not a row stands on the line of the title with the same room at the end: the share slider, the resource cards, an element that says data-inset, and a plain box that holds the first two. Before, they touched the edge of the card."
+    }
   ]
 }

@@ -454,12 +454,18 @@ export function Icon({ name, size = 14 }: { name: IconName; size?: number }) {
   return <span aria-hidden><Glyph name={name} size={size} /></span>;
 }
 
-export function Badge({ tone = "neutral", glyph, dot, title, children }: {
-  tone?: "neutral" | StatusTone; glyph?: IconName;
+export function Badge({ tone = "neutral", glyph, dot, plain, wrap, title, children }: {
+  /** "accent": the tint of a role. "code": a short code in spaced letters of one width, with a frame. */
+  tone?: "neutral" | "accent" | "code" | "mono" | StatusTone; glyph?: IconName;
+  /** No fill and no padding, with the letters and the colour of its place. */
+  plain?: boolean;
+  /** false: one line. "lines": further lines where a place sets one line. */
+  wrap?: boolean | "lines";
   /** No box, but a dot in the color of the tone before the text, for a state beside a control. */
   dot?: boolean; title?: string; children: ReactNode;
 }) {
-  return <span className="r-badge" data-component="Badge" data-tone={tone} data-dot={dot ? "" : undefined} title={title}>
+  return <span className="r-badge" data-component="Badge" data-tone={tone} data-dot={dot ? "" : undefined} data-plain={plain ? "" : undefined}
+    data-wrap={wrap === false ? "none" : wrap === "lines" ? "lines" : undefined} title={title}>
     {glyph && <Icon name={glyph} size={12} />}{children}
   </span>;
 }

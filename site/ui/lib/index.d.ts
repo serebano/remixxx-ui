@@ -147,7 +147,9 @@ export function checkbox(name: string, checked?: boolean, onChange?: ChangeHandl
 export type StatusTone = 'success' | 'warning' | 'error'
 /** `dot`: no box, but a dot in the color of the tone before the text, for a state beside a control. @default false */
 /** `wrap: false` keeps the words of the badge on one line. `wrap: 'lines'` lets them go to further lines where a place sets one line. */
-export function badge(text: string, tone?: 'neutral' | StatusTone, options?: { dot?: boolean, wrap?: boolean | 'lines' }): HTMLSpanElement
+/** `tone: 'accent'` is the tint of a role or a mark of note. `tone: 'code'` is a short code to read aloud or type, in spaced letters of one width, with a frame.
+    `plain: true` leaves out the fill and the padding and takes the letters and the colour of its place, as a state among the details of a row. */
+export function badge(text: string, tone?: 'neutral' | 'accent' | 'code' | 'mono' | StatusTone, options?: { dot?: boolean, wrap?: boolean | 'lines', plain?: boolean }): HTMLSpanElement
 /** `plain`: a box of text without the icon, tinted by its tone, with the text in the ink colour. */
 export interface NoticeOptions {
   plain?: boolean
@@ -233,6 +235,12 @@ export function toolbar(...children: Child[]): HTMLElement
 export function controlBar(name: string, children: (Child | { control: HTMLElement, width?: number })[], options?: { size?: 'small' | 'normal' | 'large' }): HTMLDivElement
 /** In a dialog, `data-outline` gives an open frame that keeps the height `--ui-panel-h` while its content loads. An icon button as the last child stands in its lower corner. */
 export function panel(...children: Child[]): HTMLElement
+/**
+ * `pad` is the room inside on all four sides, written as `data-pad`: `'tight'` 10 by 16 for one line of words and buttons, `'even'` 14, `'roomy'` 16.
+ * Default: room at the sides only, for rows that bring their own. `tone`, written as `data-tone`: `'side'` has the fill of the sidebar,
+ * `'warning'` a yellow tint and frame for what waits for an answer. In React: `<section className="r-panel" data-pad="even" data-tone="side">`.
+ */
+export function panel(options: { pad?: 'tight' | 'even' | 'roomy', tone?: 'side' | 'warning' }, ...children: Child[]): HTMLElement
 export function setting(name: string, control: Node, hint?: string): HTMLDivElement
 /** A press outside the dialog closes it, as Escape does. Set the attribute `data-keep` on the returned element for a dialog that only its buttons close. */
 export function dialog(title: string, ...children: Child[]): HTMLDialogElement

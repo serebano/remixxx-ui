@@ -75,6 +75,11 @@
 .rx2 .r-panel.rd-settings[data-react-settings] .r-setting-label { color: var(--rx-text); font: 510 13px/16px var(--ui-font) }
 .rx2 .r-panel.rd-settings[data-react-settings] .r-setting-label > small { margin-block-start: 2px; color: var(--rx-muted); font: 400 12px/15px var(--ui-font) }
 .rx2 .r-panel.rd-settings[data-react-settings] > .rd-setting-note { padding-inline: 13px }
+/* What is not a row stands on the line of the title, with the same room at the end: the share slider, the resource cards, an element
+   that says data-inset, and a plain box that holds the first two. */
+.rx2 .r-panel.rd-settings[data-react-settings] > .ui-share, .rx2 .r-panel.rd-settings[data-react-settings] > .ui-resources,
+.rx2 .r-panel.rd-settings[data-react-settings] > [data-inset],
+.rx2 .r-panel.rd-settings[data-react-settings] > div:has(> :is(.ui-share, .ui-resources)) { box-sizing: border-box; padding-inline: 13px; padding-block-end: 12px }
 /* 'Default' is quiet words in 12 at the end of the row, at least 48 wide; 'Reset to …' is the same place in the ink of the page. */
 .rx2 .r-panel.rd-settings[data-react-settings] .r-setting .rd-setting-reset { flex: none; min-inline-size: 48px; min-block-size: 0; padding: 0; background: none; box-shadow: none; color: var(--rx-text); font: 400 12px/16px var(--ui-font); text-align: end }
 .rx2 .r-panel.rd-settings[data-react-settings] .r-setting .rd-setting-reset:disabled { color: var(--rx-dim); opacity: 1 }

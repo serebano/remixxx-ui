@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.106.0",
+    "build": 186,
+    "date": "2026-12-31",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "panels",
+        "component": "Panel",
+        "summary": "panel takes options: pad 'tight', 'even' or 'roomy' for room inside on all sides, and tone 'side' for the fill of the sidebar or 'warning' for a yellow tint and frame. In React and in HTML they are data-pad and data-tone on .r-panel."
+      },
+      {
+        "kind": "new",
+        "page": "feedback",
+        "component": "Badge",
+        "summary": "badge has the tone 'accent' for a role, the tone 'code' for a short code in spaced letters of one width with a frame, and plain: true for a badge without fill and padding that takes the letters and the colour of its place. Badge of React takes plain and wrap."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "RXSettingsCard",
+        "summary": "In a settings card of React, what is not a row stands on the line of the title with the same room at the end: the share slider, the resource cards, an element that says data-inset, and a plain box that holds the first two. Before, they touched the edge of the card."
+      }
+    ]
+  },
+  {
     "version": "2.105.0",
     "build": 185,
     "date": "2026-12-31",
