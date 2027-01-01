@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.130.0",
+    "build": 210,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "Settings rows",
+        "summary": "A select or a number in a control bar inside a settings row keeps the height, corner and text size of the bar (28 in a small bar) instead of the compact 26 box."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Charts",
+        "summary": "The cursor of a plot shows no outline after a press; the ring stays with the keyboard."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Preview",
+        "summary": "The bar of a preview has one gap between all neighbours, and the address field is as high as the buttons beside it (28) instead of 32."
+      }
+    ]
+  },
+  {
     "version": "2.129.0",
     "build": 209,
     "date": "2027-01-01",

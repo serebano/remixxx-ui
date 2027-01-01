@@ -397,3 +397,11 @@ test('React forms give the same elements as the DOM forms, and render on a serve
   assert.doesNotMatch(html, /shown at/)
   assert.match(server.renderToStaticMarkup(h(R.AnchorCard, { label: 'Note', anchor: { x: 0, y: 0, width: 1, height: 1 }, content: 'Text' })), /^<div class="ui-anchor-card" role="group" aria-label="Note">Text<\/div>$/)
 })
+
+test('the bar of a preview has one gap between neighbours and an address as high as its buttons', () => {
+  const css = readFileSync(new URL('./ui/lib/preview.css', import.meta.url), 'utf8')
+  const bar = css.split('\n').find(line => line.startsWith('.ui-preview-bar {')), field = css.split('\n').find(line => line.startsWith('.rx2 .ui-preview-bar > .r-field:not(textarea) {'))
+  assert.match(bar, /align-items: center; gap: var\(--ui-unit\);/)
+  assert.match(field, /block-size: var\(--ui-control\); min-block-size: 0;/)
+  assert.doesNotMatch(field, /margin/)
+})

@@ -126,11 +126,11 @@
 .rx2 .r-panel.rd-settings[data-react-settings] .rd-setting-action:not(.z) { min-block-size: 24px; block-size: 24px; padding: 0 9px; border-radius: 8px; background: var(--rx-panel); box-shadow: inset 0 0 0 .5px var(--rx-selected); color: var(--rx-text); font: 510 12px/16px var(--ui-font) }
 .rx2 .r-panel.rd-settings[data-react-settings] .rd-title .r-button:disabled,
 .rx2 .r-panel.rd-settings[data-react-settings] .rd-setting-action:not(.z):disabled { opacity: .45 }
-/* The box of a value, a menu or a number: 26 high, as wide as its words and at least 46. */
-.rx2 .r-panel.rd-settings[data-react-settings] .r-setting .r-select:not([data-width=own]) { inline-size: auto; min-inline-size: 46px; max-inline-size: 100% }
-.rx2 .r-panel.rd-settings[data-react-settings] .r-setting .r-select:not([data-width=own]) > select.r-field { inline-size: auto; field-sizing: content; block-size: 26px; border-radius: 8px; background-color: var(--rx-panel); box-shadow: inset 0 0 0 .5px var(--rx-selected); font: 400 12.5px/18px var(--ui-font) }
+/* The box of a value, a menu or a number: 26 high, as wide as its words and at least 46. In a control bar of a row it keeps the height of the bar. */
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting .r-select:not([data-width=own], .r-controls *) { inline-size: auto; min-inline-size: 46px; max-inline-size: 100% }
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting .r-select:not([data-width=own], .r-controls *) > select.r-field { inline-size: auto; field-sizing: content; block-size: 26px; border-radius: 8px; background-color: var(--rx-panel); box-shadow: inset 0 0 0 .5px var(--rx-selected); font: 400 12.5px/18px var(--ui-font) }
 /* A number is a compact box, as wide as its digits and at least 46, without the arrows of the browser: the arrow keys still step it. */
-.rx2 .r-panel.rd-settings[data-react-settings] .r-setting input[type=number] { inline-size: auto; min-inline-size: 46px; max-inline-size: 96px; field-sizing: content; block-size: 26px; padding-inline: 8px; border-radius: 8px; background-color: var(--rx-panel); box-shadow: inset 0 0 0 .5px var(--rx-selected); font: 400 12.5px/18px var(--ui-font); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield }
+.rx2 .r-panel.rd-settings[data-react-settings] .r-setting input[type=number]:not(.r-controls *) { inline-size: auto; min-inline-size: 46px; max-inline-size: 96px; field-sizing: content; block-size: 26px; padding-inline: 8px; border-radius: 8px; background-color: var(--rx-panel); box-shadow: inset 0 0 0 .5px var(--rx-selected); font: 400 12.5px/18px var(--ui-font); font-variant-numeric: tabular-nums; text-align: center; appearance: textfield }
 .rx2 .r-panel.rd-settings[data-react-settings] .r-setting input[type=number]::-webkit-inner-spin-button, .rx2 .r-panel.rd-settings[data-react-settings] .r-setting input[type=number]::-webkit-outer-spin-button { appearance: none; margin: 0 }
 /* A link at the end of a row is in the link colour, without a line under it. */
 .rx2 .r-panel.rd-settings[data-react-settings] .r-setting > .r-button[data-tone=inline] { flex: none; color: var(--rx-link); font: 400 12.5px/16px var(--ui-font); text-decoration: none }
@@ -216,6 +216,8 @@
 .rx2 :is(.rd-plot-legend,.rd-chart-tip) > span { display: flex; align-items: center; gap: 5px }
 .rx2 :is(.rd-plot-legend,.rd-chart-tip) span i { width: 9px; height: 9px; border-radius: 2px; flex: none }
 .rx2 .rd-cursor { position: absolute; top: 6px }
+/* A press leaves no ring on the cursor of a plot; the keys still show it. */
+.rx2 .rd-cursor:focus:not(:focus-visible) { outline: none }
 .rx2 .rd-cursor:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -1px }
 .rx2 .rd-cursor > i { position: absolute; height: 100%; background: var(--ui-stroke); pointer-events: none }
 .rx2 .rd-chart-tip { position: sticky; z-index: 1; left: 0; right: 0; display: block; box-sizing: border-box; width: max-content; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--rx-border);
