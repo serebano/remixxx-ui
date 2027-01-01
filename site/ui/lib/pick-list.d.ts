@@ -38,13 +38,14 @@ export interface PickListItem extends PickListEntry {
  * the host updates `items`. Pictures are asked for when their place comes into view: `onPicture(ids)` with at most `batch` ids,
  * each id once. The next ones are asked for when each of those has a `src` or is 'missing', or when the promise that `onPicture`
  * returned has settled. In a document without IntersectionObserver, as in a test, none is asked for.
+ * The frame takes the keyboard, so that rows without a box, such as the last remarks, can be reached by scrolling with the keys.
  * Hundreds of rows are fine: the browser skips rows out of view. Nothing moves and no timer runs.
  */
 export interface PickListOptions extends RootOptions {
   /** The accessible name of the list: 'Posts of this Mac'. */
   label: string
   items: readonly PickListItem[]
-  /** False: a list to read, without boxes. It can then be scrolled by keys. @default true */
+  /** False: a list to read, without boxes. @default true */
   selectable?: boolean
   /** The largest height before it scrolls, a number of px or a CSS length. @default 260 */
   height?: number | string

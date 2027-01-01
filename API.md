@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.112.0 · build 192 · 160 entry points
+Version 2.113.0 · build 193 · 160 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 

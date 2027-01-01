@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.113.0",
+    "build": 193,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Pick list",
+        "summary": "The frame of pickList takes the keyboard also when its rows have boxes, so that rows without a box after the last one, such as closing remarks, can be reached by scrolling with the keys."
+      }
+    ]
+  },
+  {
     "version": "2.112.0",
     "build": 192,
     "date": "2026-12-31",
