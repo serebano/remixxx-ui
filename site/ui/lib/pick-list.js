@@ -81,7 +81,7 @@ function view(p, h, self) {
   }
   self.e.know(known)
   return h('div', {
-    ref: rootRef(p, self), id: p.id, className: cls('ui-pick', p), role: 'group', 'aria-label': p.label, tabIndex: ticks ? undefined : 0,
+    ref: rootRef(p, self), id: p.id, className: cls('ui-pick', p), role: 'group', 'aria-label': p.label, tabIndex: 0,
     style: p.height ? { maxBlockSize: typeof p.height === 'number' ? p.height + 'px' : p.height } : undefined,
   }, rows)
 }

@@ -41,7 +41,9 @@ test('pickList shows rows to tick, their lines and children, and the host owns e
     ]
     const view = pickList({ label: 'Posts of this Mac', items, onToggle: (id, on) => heard.push([id, on]) })
     env.main.append(view)
-    assert.deepEqual([view.getAttribute('role'), view.getAttribute('aria-label'), view.hasAttribute('tabindex')], ['group', 'Posts of this Mac', false])
+    // The frame itself takes the keyboard: the rows after the last box are reached by scrolling with the keys.
+    assert.deepEqual([view.getAttribute('role'), view.getAttribute('aria-label'), view.getAttribute('tabindex')], ['group', 'Posts of this Mac', '0'])
+    assert.match(read('pick-list.css'), /\.ui-pick:focus-visible \{ outline: 2px solid/)
     assert.deepEqual([...view.querySelectorAll('.ui-pick-row')].map(r => [r.tagName, r.dataset.id, r.hasAttribute('data-child'), r.hasAttribute('data-indent'), r.querySelector('.ui-pick-text').textContent]),
       [['LABEL', 'a', false, false, 'First post'], ['DIV', 'a1', true, true, '↳ A reply'], ['LABEL', 'b', false, false, 'Second post'], ['DIV', 'old', false, true, 'Sent in the earlier try']])
     const [a, b] = view.querySelectorAll('input[type=checkbox]')
