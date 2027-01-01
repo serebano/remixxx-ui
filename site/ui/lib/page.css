@@ -30,6 +30,8 @@
 /* A part of the page with a small heading that can be sent away. */
 .ui-page-section { display: flex; flex-direction: column; gap: 12px; min-inline-size: 0; padding-block: 16px }
 .ui-page-section:has(> .ui-cards) { padding-block-end: 32px }
+/* Under a page header the first section begins where the header ends: the header has its own space under it. */
+.rd-page-header ~ .ui-page-section:nth-child(1 of .ui-page-section) { padding-block-start: 0 }
 /* A section of buttons, as the references of a list of images: pills of 36 with 3 between sign and word, 11.5 under the heading
    and 20 over what follows. */
 .ui-page-section:has(> .r-cluster) { gap: 11.5px; padding-block-end: 20px }

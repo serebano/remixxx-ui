@@ -27,6 +27,14 @@ test('the measures are those of the macOS app', () => {
   assert.match(settings, /\.rx2 \.pf-main\[data-spacing=window\] > \.pf-content \{ --pf-top: 18px; --pf-apart: 14px; max-width: 760px/)
   assert.match(settings, /\.rx2 \.pf-main\[data-spacing=window\] \.pf-head-text > p \{ max-width: 500px; margin-top: 4px; color: var\(--rx-muted\); font: 400 13px\/16px/)
   assert.match(react, /\.rx2 \.rd-page-header h1 \{ margin:0; font:400 22px\/27px var\(--ui-font\) \}/)
+  // A settings page inside the frame of an app stands on the lines of a page header: edges from --ui-page-inset, the same title, 22 under the head.
+  assert.match(settings, /\.rx2 \.pf-main\[data-spacing=page\] \{ padding-inline: var\(--ui-page-inset, var\(--rx-page\)\) \}/)
+  assert.match(settings, /\.rx2 \.pf-main\[data-spacing=page\] > \.pf-content \{ --pf-top: var\(--ui-page-inset, var\(--rx-page\)\); --pf-apart: 14px; max-width: 760px/)
+  assert.match(settings, /\.rx2 \.pf-main\[data-spacing=page\] :is\(\.pf-content, \.pf-head-text\) > h2 \{ padding-bottom: 0; font: 400 22px\/27px var\(--ui-font\) \}/)
+  assert.match(settings, /\.rx2 \.pf-main\[data-spacing=page\] \.pf-content > :is\(p, \.pf-head\) \+ \* \{ margin-top: 22px \}/)
+  // The first section under a page header has no space of its own above it; the ones after it keep their 16.
+  assert.match(read('page.css'), /\.rd-page-header ~ \.ui-page-section:nth-child\(1 of \.ui-page-section\) \{ padding-block-start: 0 \}/)
+  assert.match(read('page.css'), /\.ui-page-section \{[^}]*padding-block: 16px \}/)
   assert.match(react, /\.rx2 \.rd-page-header p \{ margin:3px 0 0; max-width:42rem; font:400 10px\/13px var\(--ui-font\); color:var\(--rx-muted\) \}/)
   assert.match(read('index.js'), /if \(filled\) el\.dataset\.filled = ''/)
   assert.match(react, /\.r-setting\[data-align=start\] \{ align-items: flex-start \}/)
