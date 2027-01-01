@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.115.0",
-  "build": 195,
+  "version": "2.116.0",
+  "build": 196,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.115.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.116.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "updated",
-      "page": "feedback",
-      "component": "Annotation review",
-      "summary": "A bare dialog that holds annotationReview no longer draws its cross, which lay on the title of the review. Cancel and Escape close it."
+      "kind": "new",
+      "page": "monitoring",
+      "component": "Capacity cards",
+      "summary": "capacityCards shows what each of several things holds and how much of it is in use: one bar with the share of each in the whole, then a card for each with its name, its reading, its own bar, a few facts and an alert. onOpen makes the cards buttons. React: CapacityCards in react-status. Nothing moves."
     }
   ]
 }

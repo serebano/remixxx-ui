@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.116.0",
+    "build": 196,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Capacity cards",
+        "summary": "capacityCards shows what each of several things holds and how much of it is in use: one bar with the share of each in the whole, then a card for each with its name, its reading, its own bar, a few facts and an alert. onOpen makes the cards buttons. React: CapacityCards in react-status. Nothing moves."
+      }
+    ]
+  },
+  {
     "version": "2.115.0",
     "build": 195,
     "date": "2027-01-01",
