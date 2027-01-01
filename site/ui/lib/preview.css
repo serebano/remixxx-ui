@@ -1,9 +1,9 @@
 /* Preview frame: toolbar, an optional line above the page, then the bed with the page at its scale and its caption. */
 /* Its width comes from its container, never from the page inside it, which is scaled to that width. */
 .ui-preview { display: flex; flex-direction: column; justify-self: stretch; container-type: inline-size; min-inline-size: 0; min-block-size: 0; block-size: var(--ui-preview-height, 100%); color: var(--ui-ink) }
-.ui-preview-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: var(--ui-unit) var(--ui-gap); border-block-end: 1px solid var(--ui-hairline) }
-/* The address takes the room the buttons leave. */
-.rx2 .ui-preview-bar > .r-field { flex: 1 1 120px; inline-size: auto; min-inline-size: 0; margin-inline: var(--ui-unit); font-family: var(--ui-code); font-size: 12px }
+.ui-preview-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-unit); padding: var(--ui-unit) var(--ui-gap); border-block-end: 1px solid var(--ui-hairline) }
+/* The address takes the room the buttons leave, is as high as they are and stands one gap from them, as they do from each other. */
+.rx2 .ui-preview-bar > .r-field:not(textarea) { box-sizing: border-box; flex: 1 1 120px; inline-size: auto; min-inline-size: 0; block-size: var(--ui-control); min-block-size: 0; font-family: var(--ui-code); font-size: 12px }
 .ui-preview-above { flex: none }
 .ui-preview-bed { position: relative; flex: 1 1 0; min-block-size: 0; overflow: hidden; padding: 12px; background: var(--ui-faint) }
 /* A page with a height of its own can be taller than the bed. The room of the scrollbar is always taken, in every engine: if it
