@@ -1,4 +1,4 @@
-/* Remixxx UI 2.121.0 • build 201. Load the reviewed base before component roles. */
+/* Remixxx UI 2.122.0 • build 202. Load the reviewed base before component roles. */
 @import "./base.css" layer(remixxx-base);
 
 .rx2 {
@@ -22,7 +22,9 @@
   --ui-side-ink: color-mix(in srgb, var(--ui-ink) 80%, transparent);
   --ui-secondary: color-mix(in srgb, var(--ui-ink) 65%, transparent);
   --ui-mark: color-mix(in srgb, var(--ui-ink) 62%, transparent);
-  --ui-tertiary: color-mix(in srgb, var(--ui-ink) 50%, transparent);
+  /* Tertiary: 50% as measured on the reference. On light surfaces that is 3.2:1, under the 4.5:1 text needs, so light takes the
+     least strength that passes on every light surface, a hovered row (#ebebeb) included: 63%, 4.6:1 there and 4.8:1 in the sidebar. */
+  --ui-tertiary: light-dark(color-mix(in srgb, var(--ui-ink) 63%, transparent), color-mix(in srgb, var(--ui-ink) 50%, transparent));
   /* Quiet text: tertiary as measured on dark. On white that is 3.3:1, so light text takes secondary. */
   --ui-quiet: light-dark(var(--ui-secondary), var(--ui-tertiary));
   --ui-placeholder: color-mix(in srgb, var(--ui-ink) 25%, transparent);

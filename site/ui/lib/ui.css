@@ -991,7 +991,15 @@ html[data-rx-shell="true"][data-rx-docked]::after {
 .rx2 .r-controls[data-size=small] { --ui-bar-control: 28px }
 .rx2 .r-controls[data-size=large] { --ui-bar-control: 36px }
 .rx2 .rd-data > .rd-line > .rd-actions, .rx2 .rd-data > .rd-line > .rd-line { gap: 8px }
+/* A line, the actions or the head actions of a page are a small bar as soon as a field, a search or a select stands in them:
+   the field and the buttons beside it are then 28 high, where the field alone is 32 and a small button 24. */
+.rx2 .rd-line:has(:is(.r-search, .r-field:not(textarea)):not([popover] *, dialog *)):where(:not(.rd-data > .rd-line > *, .r-controls *, .r-toolbar *)),
+.rx2 .rd-actions:has(:is(.r-search, .r-field:not(textarea)):not([popover] *, dialog *)):where(:not(.rd-data > .rd-line > *, .r-controls *, .r-toolbar *)),
+.rx2 .rd-head-actions:has(:is(.r-search, .r-field:not(textarea)):not([popover] *, dialog *)):where(:not(.rd-data > .rd-line > *, .r-controls *, .r-toolbar *)) { --ui-bar-control: 28px }
 .rx2 .r-controls:not(.z.z), .rx2 .rd-data > .rd-line > .rd-actions, .rx2 .rd-data > .rd-line > .rd-line,
+.rx2 .rd-line:has(:is(.r-search, .r-field:not(textarea)):not([popover] *, dialog *)):where(:not(.rd-data > .rd-line > *, .r-controls *, .r-toolbar *)),
+.rx2 .rd-actions:has(:is(.r-search, .r-field:not(textarea)):not([popover] *, dialog *)):where(:not(.rd-data > .rd-line > *, .r-controls *, .r-toolbar *)),
+.rx2 .rd-head-actions:has(:is(.r-search, .r-field:not(textarea)):not([popover] *, dialog *)):where(:not(.rd-data > .rd-line > *, .r-controls *, .r-toolbar *)),
 .rx2 .r-toolbar:has(:is(.r-search, .r-field, .ui-date):not([popover] *, dialog *)):where(:not(:has(+ .ui-tree))) {
   --ui-bar-h: max(var(--ui-bar-control, 32px), var(--ui-control));
   & .rk-joined:not([popover] *, dialog *) { --rk-h: var(--ui-bar-h) }
@@ -1075,6 +1083,8 @@ html[data-rx-shell="true"][data-rx-docked]::after {
 .rx2 .r-composer textarea::placeholder { color: var(--ui-subtle) }
 .rx2 .r-tools { display: flex; gap: 5px; align-items: center; margin-top: 8px; flex-wrap: wrap }
 .rx2 .r-tools > button:last-child { margin-left: auto; border-radius: 50%; width: var(--ui-control) }
+/* A select among the tools of a composer is as high as the buttons beside it. */
+.rx2 .r-tools .r-field:not(textarea) { height: var(--ui-control) }
 .rx2 .r-tools > button:last-child:disabled { background: var(--ui-strong-stroke); color: var(--ui-subtle); opacity: 1 }
 .rx2 .r-code { max-width: 100%; overflow: hidden; border-radius: 12px; background: var(--rx-field); border: 1px solid var(--ui-stroke) }
 .rx2 .r-code-head, .rx2 .r-dialog-head {

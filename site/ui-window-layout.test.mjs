@@ -268,7 +268,9 @@ test('toolbar buttons of the sidebar reach a contrast of 4.5 in light and keep t
   const contrast = (ink, ground, a) => { const mixed = ink.map((v, i) => ground[i] + (v - ground[i]) * a), hi = Math.max(lum(mixed), lum(ground)), lo = Math.min(lum(mixed), lum(ground)); return (hi + .05) / (lo + .05) }
   const [, lightInk] = t.match(/--ui-ink: light-dark\((#\w{6}),/), [, lightSide, darkSide] = t.match(/--ui-side: light-dark\((#\w{6}), (#\w{6})\)/)
   assert.ok(contrast(hex(lightInk), hex(lightSide), share('mark')) >= 4.5, 'light')
-  assert.ok(contrast([255, 255, 255], hex(darkSide), share('tertiary')) >= 4.5, 'dark, as measured')
+  // tertiary has a strength for each theme; the second is the dark one
+  const dark = +t.match(/--ui-tertiary: light-dark\(color-mix\([^;]*?\), color-mix\(in srgb, var\(--ui-ink\) ([\d.]+)%/)[1] / 100
+  assert.ok(contrast([255, 255, 255], hex(darkSide), dark) >= 4.5, 'dark, as measured')
 })
 
 test('no :has() stands inside another :has(): browsers drop such a rule without a word', () => {

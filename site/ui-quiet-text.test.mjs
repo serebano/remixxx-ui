@@ -12,7 +12,9 @@ test('quiet text keeps 4.5:1 in light and dark, also under the pointer', () => {
   assert.match(tokens, /--ui-quiet: light-dark\(var\(--ui-secondary\), var\(--ui-tertiary\)\)/)
   const [, light] = /--ui-ink: light-dark\((#\w{6}),/.exec(tokens), [, hoverLight, hoverDark] = /--rx-hover:light-dark\((#\w{6}),(#\w{6})\)/.exec(read('base'))
   for (const ground of ['#ffffff', '#f5f5f5', hoverLight]) assert.ok(ratio(rgb(light), rgb(ground), share('secondary')) >= 4.5, `light on ${ground}`)
-  for (const ground of ['#181818', '#202020', hoverDark]) assert.ok(ratio(rgb('#ffffff'), rgb(ground), share('tertiary')) >= 4.5, `dark on ${ground}`)
+  // tertiary has one strength for each theme: the dark one is the second
+  const dark = +/--ui-tertiary: light-dark\(color-mix\([^;]*?\), color-mix\(in srgb, var\(--ui-ink\) (\d+)%/.exec(tokens)[1] / 100
+  for (const ground of ['#181818', '#202020', hoverDark]) assert.ok(ratio(rgb('#ffffff'), rgb(ground), dark) >= 4.5, `dark on ${ground}`)
 })
 
 test('breadcrumbs, labels of narrow rows and quiet buttons of a form use the quiet colour', () => {
@@ -95,4 +97,16 @@ test('the ring of a theme tile is fainter in dark as captured, and as strong as 
   const css = read('preferences')
   assert.match(css, /\.pf-mode::after \{[^}]*box-shadow: inset 0 0 0 2px light-dark\(var\(--ui-stroke\), var\(--ui-hairline\)\) \}/)
   assert.match(css, /@media \(prefers-contrast: more\) \{ \.rx2 \.pf-mode::after \{ box-shadow: inset 0 0 0 2px var\(--ui-stroke\) \} \}\s*\.rx2 \.pf-mode:hover::after/)
+})
+
+test('tertiary text: on light surfaces 63% of the ink, at least 4.5:1 also on a hovered row; dark keeps the measured 50%', () => {
+  const tokens = readFileSync(new URL('./ui/lib/tokens.css', import.meta.url), 'utf8')
+  assert.match(tokens, /--ui-tertiary: light-dark\(color-mix\(in srgb, var\(--ui-ink\) 63%, transparent\), color-mix\(in srgb, var\(--ui-ink\) 50%, transparent\)\);/)
+  const lum = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b }
+  const over = (ink, on, a) => '#' + [1, 3, 5].map(i => Math.round(parseInt(ink.slice(i, i + 2), 16) * a + parseInt(on.slice(i, i + 2), 16) * (1 - a)).toString(16).padStart(2, '0')).join('')
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05) }
+  for (const surface of ['#ffffff', '#fbfbfb', '#f5f5f5', '#ebebeb']) {
+    assert.ok(ratio(over('#1a1c1f', surface, .63), surface) >= 4.5, surface + ' at 63%')
+  }
+  assert.ok(ratio(over('#1a1c1f', '#f5f5f5', .5), '#f5f5f5') < 4.5, 'the 50% it replaces did not pass')
 })

@@ -1,5 +1,42 @@
 export const releases = [
   {
+    "version": "2.122.0",
+    "build": 202,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "tabStrip",
+        "summary": "In a row narrower than its one tab and the buttons beside it, the tab gives way instead of lying under them: it shrinks to the room there is (data-tight), and under 44px it goes to the list of More. The buttons always stay."
+      },
+      {
+        "kind": "updated",
+        "page": "colors",
+        "component": "tokens",
+        "summary": "--ui-tertiary is 63% of the ink on light surfaces (was 50%): sidebar section titles, counts and resting tabs now pass 4.5:1, also on a hovered row. Dark keeps the measured 50%."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "CommandLine",
+        "summary": "The text of a command line, a Tab stop because it scrolls, now has a role and a name: a read-only text box called as the part is."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "bars",
+        "summary": "One bar, one height: a page line, its actions or the head actions of a card are a 28px bar as soon as a field, a search or a select stands in them, so the field (32 alone) and the small buttons (24 alone) are equally high. A select among the tools of a composer has the button height."
+      },
+      {
+        "kind": "updated",
+        "page": "panels",
+        "component": "typedConfirmation",
+        "summary": "onConfirm now gets what the person typed, exactly as written, before the field is emptied. A caller that needs the text (the name of what is deleted) no longer reads an empty field. Callers that take no argument are unchanged."
+      }
+    ]
+  },
+  {
     "version": "2.121.0",
     "build": 201,
     "date": "2027-01-01",

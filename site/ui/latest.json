@@ -1,22 +1,40 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.121.0",
-  "build": 201,
+  "version": "2.122.0",
+  "build": 202,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.121.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.122.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "monitoring",
-      "component": "Status strip",
-      "summary": "Too narrow for all its parts, the strip no longer cuts their words. Whole parts give way in a set order, first their words and then the parts themselves; the words stay in the tooltip and the spoken name. The part at the far edge stays longest, then the first part, then a part that warns. New: keep on a part says how long it stays, and fitParts is the rule without a document."
+      "page": "navigation",
+      "component": "tabStrip",
+      "summary": "In a row narrower than its one tab and the buttons beside it, the tab gives way instead of lying under them: it shrinks to the room there is (data-tight), and under 44px it goes to the list of More. The buttons always stay."
     },
     {
       "kind": "updated",
-      "page": "forms",
-      "component": "Settings card",
-      "summary": "Free content in an element with data-inset stands 8 apart in the sizes of a row: the usage bar is 16 high with each amount under its name, sentences are 12 without an inset of their own, and a status block says its headline in 13. A SettingsGroup placed in the card is a row of the card: a rule above it, its mark before the name and inside the card."
+      "page": "colors",
+      "component": "tokens",
+      "summary": "--ui-tertiary is 63% of the ink on light surfaces (was 50%): sidebar section titles, counts and resting tabs now pass 4.5:1, also on a hovered row. Dark keeps the measured 50%."
+    },
+    {
+      "kind": "updated",
+      "page": "controls",
+      "component": "CommandLine",
+      "summary": "The text of a command line, a Tab stop because it scrolls, now has a role and a name: a read-only text box called as the part is."
+    },
+    {
+      "kind": "updated",
+      "page": "controls",
+      "component": "bars",
+      "summary": "One bar, one height: a page line, its actions or the head actions of a card are a 28px bar as soon as a field, a search or a select stands in them, so the field (32 alone) and the small buttons (24 alone) are equally high. A select among the tools of a composer has the button height."
+    },
+    {
+      "kind": "updated",
+      "page": "panels",
+      "component": "typedConfirmation",
+      "summary": "onConfirm now gets what the person typed, exactly as written, before the field is emptied. A caller that needs the text (the name of what is deleted) no longer reads an empty field. Callers that take no argument are unchanged."
     }
   ]
 }

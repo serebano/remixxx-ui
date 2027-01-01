@@ -398,3 +398,15 @@ test('a heading that folds a part of a page has its focus ring around its words,
   assert.match(css, /summary:has\(> \.r-details-name\):focus-visible \{ outline: 0 \}/)
   assert.match(css, /summary:focus-visible > \.r-details-name \{ outline: 2px solid var\(--rx-link\) \}/)
 })
+
+test('one bar, one height: a page line or its actions with a field is a 28 bar, and a select in the tools of a composer has the button height', () => {
+  const ui = readFileSync(new URL('./ui/lib/ui.css', import.meta.url), 'utf8')
+  const rows = ['line', 'actions', 'head-actions'].map(row => `.rx2 .rd-${row}:has(:is(.r-search, .r-field:not(textarea)):not([popover] *, dialog *)):where(:not(.rd-data > .rd-line > *, .r-controls *, .r-toolbar *))`)
+  assert.ok(ui.includes(rows.join(',\n') + ' { --ui-bar-control: 28px }'), 'the rows are small bars')
+  const block = ui.slice(ui.indexOf('.rx2 .r-controls:not(.z.z),'))
+  const head = block.slice(0, block.indexOf('{'))
+  for (const row of rows) assert.ok(head.includes(row + ','), 'and they take the one height of a bar')
+  assert.match(block, /--ui-bar-h: max\(var\(--ui-bar-control, 32px\), var\(--ui-control\)\);/)
+  assert.match(block, /& \.r-field:not\(textarea, \[popover\] \*, dialog \*, \.rk-joined \*\) \{\s*box-sizing: border-box; height: var\(--ui-bar-h\); min-height: 0;/)
+  assert.ok(ui.includes('.rx2 .r-tools .r-field:not(textarea) { height: var(--ui-control) }'))
+})
