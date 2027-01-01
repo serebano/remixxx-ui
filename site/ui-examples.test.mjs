@@ -19,7 +19,7 @@ const read = file => readFileSync(new URL('./ui/' + file, import.meta.url), 'utf
 test('example routes cover all standalone variants and every recipe resolves its parts', () => {
   const factories = { ...dashboardDemos, ...agentDemos, ...panelDemos, ...workspaceDemos, ...controlDemos, ...blockDemos, ...inputDemos, ...surfaceDemos }
   const referenced = new Set()
-  assert.equal(cases.length, 177)
+  assert.equal(cases.length, 178)
   assert.equal(new Set(cases.map(c => c.id)).size, cases.length)
   assert.equal(new Set(cases.map(c => c.title)).size, cases.length)
   for (const item of cases) {
@@ -44,7 +44,9 @@ test('example routes cover all standalone variants and every recipe resolves its
   assert.equal(cases.filter(c => c.stage === 'recipe').length, 21)
   assert.equal(cases.filter(c => c.stage === 'since23').length, 97)
   assert.equal(cases.filter(c => c.stage === 'since24').length, 19)
-  assert.equal(cases.filter(c => c.stage === 'new').length, 8)
+  assert.equal(cases.filter(c => c.stage === 'new').length, 9)
+  assert.equal(cases.filter(c => c.stage === 'new' && c.section === 'dashboard').length, 8)
+  assert.equal(getCase(185).key, 'agentField')
   // A maintenance release must not tag the gallery as new again.
   for (const version of ['2.3.0', '2.3.1']) {
     const additions = releases.find(r => r.version === version).changes

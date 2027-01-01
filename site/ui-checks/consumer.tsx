@@ -50,3 +50,15 @@ sidebar({ place: 'body' })
 factList({ facts: 1 })
 // @ts-expect-error
 pin({ n: '1' })
+
+import { agentComposer, type SourceOptions } from '@remixxx/ui/agent-field'
+import { AgentComposer, MeterRow, UsageRing } from '@remixxx/ui/react-agent-field'
+import '@remixxx/ui/agent-field.css'
+
+const reading: SourceOptions = {
+  sources: [{ id: 'mac', name: 'This Mac', state: 'ready', context: { used: 0, size: 8192 } }],
+  chosen: 'mac', answering: null, next: null, onChange(change) { console.log(change.model) },
+}
+const agentDraft = { ...reading, value: '', onInput() {}, onSend() {} }
+agentComposer(agentDraft).update({ canSend: false })
+const agentParts = <><AgentComposer {...agentDraft} /><UsageRing source={reading.sources[0]!} /><MeterRow label="Week" value={null} /></>

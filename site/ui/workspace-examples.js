@@ -1,3 +1,4 @@
+import { fieldExample } from './agent-field-example.js'
 import * as ui from './lib/index.js'
 import * as prompts from './prompt-data.js'
 import { popover } from './lib/components.js'
@@ -226,6 +227,7 @@ function conversation() {
 }
 
 export const workspaceDemos = {
+  agentField: fieldExample,
   addMenu:()=>prompt('add'), accessMenu:()=>prompt('approval'), modelMenu:()=>prompt('model'),
   effortMenu:()=>prompt('effort'), compactPrompt:()=>prompt('compact'), draft:()=>prompt('draft'),
   question, summary, profile, launch:()=>pane('New tab'), files:()=>pane('Files'),

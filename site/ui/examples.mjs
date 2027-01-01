@@ -190,6 +190,7 @@ const rows = `
 182 dashboard new sparseLines Training metrics
 183 dashboard new swatchesOnly Named color presets
 184 dashboard new toolDetails Tool description
+185 drafts new agentField Message field and source usage
 `
 export const cases = rows.trim().split('\n').map(line=>{
   const [id,section,stage,key,...words]=line.split(' ')

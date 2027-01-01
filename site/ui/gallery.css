@@ -1,3 +1,4 @@
+@import "./lib/agent-field.css";
 body {margin:0}
 #kit{display:flex;height:100vh;height:100dvh;overflow:hidden;font:var(--ui-text);color:var(--ui-ink)}
 #kit [hidden]{display:none!important}
@@ -129,3 +130,8 @@ body {margin:0}
   top:var(--gx-options-top)!important;left:var(--gx-options-left)!important;
   min-width:var(--gx-options-width)!important;max-height:none!important;
 }
+
+.gx-agent-sample { display: grid; grid-template-columns: minmax(0,1fr); width: 100%; gap: 16px }
+.gx-agent-sample > small, .gx-agent-sample > output { color: var(--rx-muted); font: var(--ui-detail) }
+.gx-agent-sample > [role=tabpanel] { width: 100%; justify-self: center; padding: 8px 16px }
+.gx-agent-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }

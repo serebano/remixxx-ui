@@ -597,6 +597,13 @@ function surface(h, self, m, entries, d, rows, label, busy, key, ground) {
   let lines = 0, groups = 0
   // An item, and beside it the button that pins it: two targets of one row, because a button inside an item is lost to a screen reader.
   const item = (x, radio) => {
+    if (x.trailing && !x.pin && x.kind !== 'submenu' && !bar) {
+      const line = rows.length, main = entry(x, radio)
+      rows.line[line] = line
+      rows.aside[line + 1] = rows.pin[line + 1] = true
+      return h('div', { key: 'a:' + x.id, className: 'ui-menu-split', role: 'none' }, main,
+        cell(x.trailing, x.trailing.glyph, line, 16))
+    }
     if (!x.pin || x.kind === 'submenu' || bar) return entry(x, radio)
     const line = rows.length, main = entry(x, radio), i = rows.push(x.pin) - 1, typed = typedOf(x.pin)
     rows.line[line] = rows.line[i] = line
@@ -631,7 +638,7 @@ function surface(h, self, m, entries, d, rows, label, busy, key, ground) {
     const i = rows.push(x) - 1, typed = typedOf(x)
     rows.line[i] = line
     return h('div', { key: 'i:' + x.id, id: id + '-' + i, className: 'ui-menu-item ui-menu-cell', tabIndex: -1, 'data-i': String(i), role: 'menuitem', 'aria-label': x.label, 'aria-disabled': x.disabled ? 'true' : undefined,
-      ...(typed ? actionData(typed.action, typed.args) : null) }, glyph(h, name, size))
+      ...(typed ? actionData(typed.action, typed.args) : null) }, name ? glyph(h, name, size) : x.label)
   }
   // The button beside a group title. The menu does not start at it.
   const aside = x => { rows.aside[rows.length] = true; return cell(x, x.glyph, undefined, 16) }
@@ -658,7 +665,8 @@ function surface(h, self, m, entries, d, rows, label, busy, key, ground) {
     if (x.kind !== 'group') return item(x, false)
     const name = x.label != null ? id + '-g' + groups : undefined
     return h('div', { key: 'g' + groups++, className: 'ui-menu-group', role: 'group', 'aria-labelledby': name },
-      !name ? null : !x.action ? h('div', { id: name, className: 'ui-menu-label' }, x.label)
+      !name ? null : !x.action ? h('div', { id: name, className: 'ui-menu-label' }, x.label,
+        x.detail ? h('span', { className: 'ui-menu-caption' }, x.detail) : null)
         : h('div', { className: 'ui-menu-label', 'data-end': '', role: 'none' }, h('span', { id: name, className: 'ui-menu-text' }, x.label), aside(x.action)),
       x.items.map(y => item(y, x.select === 'one')))
   })
