@@ -7,12 +7,12 @@ import { tinyDom } from './ui-checks/tiny-dom.mjs'
 test('sample headings follow the supplied state, including stopped, unknown and five copies', () => {
   for (const [key, expected] of Object.entries({ all: '3 of 3 copies up to date', two: '2 of 3 copies up to date',
     catching: '2 of 3 copies up to date', lost: 'Majority lost', single: 'Hub on one Mac', five: '5 of 5 copies up to date',
-    conflict: 'Not known now', absent: 'Copies not known on this Mac' })) assert.equal(scenario(key).status.label, expected)
+    conflict: 'not known now', absent: 'Copies not known on this Mac' })) assert.equal(scenario(key).status.label, expected)
   assert.equal(scenario('catching').status.value, 'No Mac to spare')
   assert.equal(scenario('lost').status.value, 'Saving stopped')
   assert.equal(heading({ known: true, says: 'stopped', ready: 0, replicas: 3 })[0], 'Majority lost')
   assert.equal(heading({ known: true, says: 'stopped', replicas: 1 })[0], 'The Hub does not answer')
-  assert.equal(heading({ known: true, says: 'full', ready: null })[0], 'Not known now')
+  assert.equal(heading({ known: true, says: 'full', ready: null })[0], 'not known now')
 })
 
 test('only proven endpoints and permitted actions appear, with separate plan steps', () => {
@@ -38,7 +38,7 @@ test('only proven endpoints and permitted actions appear, with separate plan ste
 })
 
 test('the engine and copies can be silent independently, queue excludes local waits', () => {
-  assert.equal(scenario('silent').secondary.value, 'Not known')
+  assert.equal(scenario('silent').secondary.value, 'not known')
   assert.equal(scenario('silent').nodes.length, 0)
   assert.equal(scenario('silent').status.label, '3 of 3 copies up to date')
   assert.equal(scenario('absent').nodes.length, 4)
@@ -47,7 +47,7 @@ test('the engine and copies can be silent independently, queue excludes local wa
   const desk = scenario('all').nodes[1]
   assert.match(desk.summary.value, /2 wait/)
   assert.ok(desk.details.facts.some(([name, value]) => name === 'Answered in' && value === '3 ms'))
-  assert.equal(scenario('two').nodes[2].summary.value, 'Not known')
+  assert.equal(scenario('two').nodes[2].summary.value, 'not known')
 })
 
 test('every sample and its nested choices render through the public entry', async t => {
@@ -55,6 +55,14 @@ test('every sample and its nested choices render through the public entry', asyn
   globalThis.document = tinyDom().document
   t.after(() => { globalThis.document = old })
   const canvas = clusterCanvas(scenario('all'))
+  assert.match(canvas.textContent, /Harbour4Garden2/)
+  const data = scenario('all')
+  const [a, b] = data.nodes[0].satellites
+  a.value = 0
+  delete b.value
+  canvas.update(data)
+  await Promise.resolve()
+  assert.match(canvas.outerHTML, /Harbour<\/span><b>0<\/b>.*Garden<\/span><\/button>/)
   for (const key of Object.keys(scenarios)) {
     const p = scenario(key)
     const parts = [p.status, p.secondary, p.help, ...p.nodes.flatMap(n =>
@@ -65,7 +73,8 @@ test('every sample and its nested choices render through the public entry', asyn
       canvas.update({ selected: part.id })
       await Promise.resolve()
       assert.ok(canvas.querySelector('[role="dialog"]'), key + ' ' + part.id)
-      assert.doesNotMatch(canvas.textContent, /NaN|undefined|in step|Leads/)
+      assert.equal(canvas.textContent.split('Leads').length - 1, ['all', 'two'].includes(key) ? 1 : 0)
+      assert.doesNotMatch(canvas.textContent, /NaN|undefined|in step/)
     }
   }
 })

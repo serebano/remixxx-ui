@@ -12,12 +12,12 @@ const details = { id: 'details', icon: 'info', label: 'Details' }
 const sign = { id: 'sign', icon: 'lock', label: 'Review and sign…', main: true }
 const apply = { id: 'apply', icon: 'check', label: 'Apply', main: true }
 const warning = 'The Hub is closed for everyone while the data is copied'
-const unknown = 'Not known'
+const unknown = 'not known'
 const known = (value, format = String) => value == null ? unknown : format(value)
 const names = { studio: 'Studio Mac', desk: 'Desk Mac', travel: 'Travel Mac', pocket: 'Pocket Mac',
   guest: 'Guest Mac', attic: 'Attic Mac', loft: 'Loft Mac', hall: 'Hall Mac' }
 const kinds = { render: 'images', text: 'text' }
-const sites = [{ id: 'harbour', name: 'Harbour' }, { id: 'garden', name: 'Garden' }]
+const sites = [{ id: 'harbour', name: 'Harbour', waiting: 4 }, { id: 'garden', name: 'Garden', waiting: 2 }]
 
 export function sample(key) {
   if (key === 'unavailable') return { available: false, message: 'This Hub is unavailable.' }
@@ -32,7 +32,7 @@ export function sample(key) {
     replicas: voting.length, required: single ? 1 : five ? 3 : 2, ready: lost ? 1 : reduced ? 2 : voting.length,
     writable: !lost && key !== 'conflict', health: lost ? 'unavailable' : reduced ? 'degraded' : 'healthy',
     ...(role === 'admin' && { revision: 'sample-7', servers: ids.map((id, i) => ({
-      id: 's' + i, name: names[id], copy: voting.includes(id), mac: key === 'unproven' && id === 'desk' ? null : id,
+      id: 's' + i, leader: ['all', 'two'].includes(key) && id === 'studio', name: names[id], copy: voting.includes(id), mac: key === 'unproven' && id === 'desk' ? null : id,
       status: syncing(id) ? 'syncing' : 'online', current: syncing(id) ? false : true, answeredMs: [2, 3, 5, 4, 7, 6][i],
       ...(!online(id) && { status: 'offline', current: null, answeredMs: null }),
     })) }),
@@ -58,10 +58,10 @@ export function sample(key) {
 // The host supplies says. No quorum calculation or count from the visible nodes.
 export function heading(c) {
   if (c?.known === false) return ['Copies not known on this Mac', c.message || unknown, 'off']
-  if (!c?.known) return ['Not known now', undefined, 'off']
+  if (!c?.known) return ['not known now', undefined, 'off']
   if (c.says === 'stopped' && Number.isInteger(c.replicas)) return c.replicas === 1 ? ['The Hub does not answer', undefined, 'danger'] : ['Majority lost', 'Saving stopped', 'danger']
   if (c.says === 'single') return ['Hub on one Mac', 'No copy elsewhere', 'ok']
-  if (!['full', 'spare', 'no_spare'].includes(c.says) || ![c.ready, c.replicas, c.required].every(Number.isInteger)) return ['Not known now', undefined, 'off']
+  if (!['full', 'spare', 'no_spare'].includes(c.says) || ![c.ready, c.replicas, c.required].every(Number.isInteger)) return ['not known now', undefined, 'off']
   return [c.ready + ' of ' + c.replicas + ' copies up to date', c.says === 'no_spare' ? 'No Mac to spare' : undefined,
     c.says === 'full' ? 'ok' : 'warn']
 }
@@ -127,7 +127,7 @@ export function scenario(key) {
   const anchor = macs?.find(m => m.self)
   const nodes = (macs || []).map(m => {
     const s = server(m), leaving = pending && m.id === 'travel', worker = s?.copy === false
-    const style = leaving ? 'leaving' : !m.listed ? 'stranger' : !m.online ? 'off' : worker ? 'worker' : undefined
+    const style = leaving ? 'leaving' : !m.listed ? 'stranger' : !m.online ? 'off' : worker ? 'worker' : s?.leader ? 'leader' : undefined
     const state = leaving ? 'Up to date · leaves with the plan' : !m.listed ? 'Connected · not on the list' :
       !m.online ? 'No answer now' : m.self ? 'This Mac · online' : s?.status === 'syncing' ? 'Online · catching up' :
       worker ? 'Online · ' + m.chip + ', ' + m.ramGb + ' GB' : s?.current ? 'Online · up to date' : 'Online'
@@ -140,9 +140,9 @@ export function scenario(key) {
       ...(s ? [['Answered in', known(s.answeredMs, n => n + ' ms')]] : []), ['Chip', m.chip + ', ' + m.ramGb + ' GB']]
     return { id: m.id, label: m.name, icon: ['travel', 'pocket', 'guest'].includes(m.id) ? 'laptop' : 'mini',
       state, style, tone: leaving ? 'plan' : !m.online || !m.listed ? 'off' : s?.status === 'syncing' ? 'warn' : 'ok',
-      badge: worker ? { label: 'No vote', icon: 'cpu' } : undefined,
+      badge: style === 'leader' ? { label: 'Leads', icon: 'star' } : worker ? { label: 'No vote', icon: 'cpu' } : undefined,
       services: services(m), summary: m.listed ? jobs(m) : undefined,
-      satellites: m.sites.map(site => ({ id: 'site:' + site.id, label: site.name, icon: 'globe',
+      satellites: m.sites.map(site => ({ id: 'site:' + site.id, label: site.name, value: site.waiting, icon: 'globe',
         details: { facts: [['On', m.name], ...(m.autopilot?.includes(site.id) ? [['Autopilot', 'On']] : [])],
           actions: [{ id: 'site', label: 'Open the site', icon: 'globe' }, details] } })),
       details: { text: state, facts, actions, note: reason || (worker ? 'It has no vote and no copy.' : warning) } }

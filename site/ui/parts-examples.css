@@ -1,5 +1,7 @@
 /* Examples of the entries added since 2.7.0. Loaded with parts-examples.js, when a page that shows one opens.
    ui.css does not import these entry styles yet, so the examples bring them. */
+@import "./lib/agent-field.css";
+@import "./lib/cluster-canvas.css";
 @import "./lib/virtual-list.css";
 @import "./lib/wizard.css";
 @import "./lib/pane-group.css";

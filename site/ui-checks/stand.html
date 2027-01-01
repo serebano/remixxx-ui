@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Field and canvas measurements</title>
+<style>body { margin: 0 } iframe { display: block; border: 0 }</style>
+<body>
+<script type="module">
+import { parts, run } from './stand.mjs'
+
+// As in lib-checks.html, an empty list means success. Run one part per invocation.
+window.__run = async (part = location.hash.slice(1)) => {
+  if (!parts.includes(part)) throw Error('Choose ' + parts.join(', '))
+  let deadline
+  try {
+    const count = await Promise.race([run(part), new Promise((_, reject) => {
+      deadline = setTimeout(() => reject(Error('Suite timed out')), part === 'field' ? 120000 : 50000)
+    })])
+    console.log('Passed', part, count)
+    return { [part]: [] }
+  } catch (error) {
+    return { [part]: [String(error), error.stack || ''] }
+  } finally {
+    clearTimeout(deadline)
+  }
+}
+</script>
+</body>
+</html>

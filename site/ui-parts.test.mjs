@@ -20,7 +20,7 @@ const lib = new URL('./ui/lib/', import.meta.url)
 const read = file => readFileSync(new URL('./ui/' + file, import.meta.url), 'utf8')
 const pkg = JSON.parse(read('lib/package.json'))
 const added = ['virtual-list', 'wizard', 'pane-group', 'four-panes', 'dialog', 'confirm', 'viewer', 'sort-list', 'card-grid', 'page', 'form-field', 'field-result', 'toast', 'tooltip', 'menu', 'thread', 'profile-head', 'tree', 'diff', 'code-editor', 'code-view', 'terminal', 'resource-card', 'markdown-view',
-  'tab-strip', 'status-block', 'progress', 'log-block', 'log-list', 'log-errors', 'preview', 'segment-bar', 'shade-picker', 'symbol-picker', 'prompt-chips', 'list-foot', 'tab-launcher', 'empty-page', 'step-list', 'action-bar', 'spinner', 'code-check', 'command-line', 'status-strip', 'search-button', 'machine-footer', 'metric-tiles', 'insight-card', 'route-flow', 'notice-strip', 'welcome', 'action-card', 'share-slider', 'resource-cards', 'annotation', 'pick-list', 'capacity-cards', 'link-lines', 'machine-panel', 'size-steps', 'zoom', 'fact-list', 'column-list', 'table-looks', 'search-picker', 'settings', 'settings-intro', 'settings-split', 'settings-group', 'settings-output', 'settings-usage', 'settings-below', 'directory', 'date-range', 'time-picker', 'review', 'stat-layout', 'timeline', 'bar-list', 'funnel', 'slider', 'range-slider', 'avatar', 'brand-mark', 'file-drop', 'duo-icon', 'labels']
+  'tab-strip', 'status-block', 'progress', 'log-block', 'log-list', 'log-errors', 'preview', 'segment-bar', 'shade-picker', 'symbol-picker', 'prompt-chips', 'list-foot', 'tab-launcher', 'empty-page', 'step-list', 'action-bar', 'spinner', 'code-check', 'command-line', 'status-strip', 'search-button', 'machine-footer', 'metric-tiles', 'insight-card', 'route-flow', 'notice-strip', 'welcome', 'action-card', 'share-slider', 'resource-cards', 'annotation', 'pick-list', 'capacity-cards', 'link-lines', 'machine-panel', 'size-steps', 'zoom', 'fact-list', 'column-list', 'table-looks', 'search-picker', 'settings', 'settings-intro', 'settings-split', 'settings-group', 'settings-output', 'settings-usage', 'settings-below', 'directory', 'date-range', 'time-picker', 'review', 'stat-layout', 'timeline', 'bar-list', 'funnel', 'slider', 'range-slider', 'avatar', 'brand-mark', 'file-drop', 'duo-icon', 'agent-field', 'cluster-canvas', 'labels']
 // Forms of older entries that have an example of their own.
 const inside = { 'table-looks': '@remixxx/ui/column-list', 'stat-layout': '@remixxx/ui', 'four-panes': '@remixxx/ui/pane-group', 'settings-intro': '@remixxx/ui/settings', 'settings-split': '@remixxx/ui/settings', 'settings-below': '@remixxx/ui/settings', 'settings-usage': '@remixxx/ui/settings', 'field-result': '@remixxx/ui/form-field', 'log-errors': '@remixxx/ui/log-list', 'tab-launcher': '@remixxx/ui/components', 'bar-list': '@remixxx/ui/components', funnel: '@remixxx/ui/components', 'empty-page': '@remixxx/ui', 'settings-group': '@remixxx/ui/settings', 'settings-output': '@remixxx/ui/settings' }
 const reactEntries = ['react', 'react-shell', 'react-dialogs', 'react-status', 'react-settings', 'react-directory', 'react-review']
@@ -52,7 +52,11 @@ test('every entry added since 2.7.0 has one example on a page that exists', () =
     assert.ok(part.note.length > 20 && !part.note.includes('\n'), part.id)
   }
   // The React forms are shown as code for every part that has one.
-  for (const id of added.filter(id => id !== 'labels' && id !== 'tab-launcher')) assert.match(partExamples[id].react, /from '@remixxx\/ui\/react(-(shell|dialogs|status|settings|directory|review))?'/)
+  for (const id of added.filter(id => id !== 'labels' && id !== 'tab-launcher')) if (id === 'cluster-canvas') {
+    assert.match(partExamples[id].react, /react\(definition, React\)/)
+  } else if (id === 'agent-field') {
+    assert.match(partExamples[id].react, /from '@remixxx\/ui\/react-agent-field'/)
+  } else assert.match(partExamples[id].react, /from '@remixxx\/ui\/react(-(shell|dialogs|status|settings|directory|review))?'/)
   // The notes of the version that added a part point at a page that shows it.
   for (const part of parts) {
     assert.ok(releases.some(release => release.changes.some(change => change.kind === 'new' && part.pages.includes(change.page))), part.id)
@@ -130,7 +134,8 @@ test('each React sample compiles against the declarations, names real exports an
         const to = target(entry)
         assert.ok(to?.types, id + ': ' + entry + ' is an entry of the package')
         if (typeOnly) continue
-        assert.ok(reactEntries.includes(entry.slice('@remixxx/ui/'.length)), id + ' takes its components from a React entry')
+        assert.ok((id === 'cluster-canvas' ? ['core', 'cluster-canvas'] :
+          id === 'agent-field' ? ['react-agent-field'] : reactEntries).includes(entry.slice('@remixxx/ui/'.length)), id + ' takes its components from a React entry')
         const module = await import(pathToFileURL(join(temp, 'lib', to.default)).href)
         for (const name of names) assert.ok(module[name], id + ': ' + entry + ' exports ' + name)
       }
@@ -153,6 +158,8 @@ test('each React sample compiles against the declarations, names real exports an
     const React = need('react'), { renderToStaticMarkup } = need('react-dom/server')
     const props = { state: { status: 'pending', progress: 40, hint: 'Connecting' }, onRun() {}, onCreate: async () => {}, onDelete: async () => {}, onSearch() {}, onRetry() {}, onStop() {}, onConnect() {}, onCommand() {} }
     const expected = {
+      'agent-field': /AgentComposer[^]*Atlas[^]*Send/,
+      'cluster-canvas': /Studio Mac[^]*Leads[^]*Harbour[^]*4/,
       'stat-layout': /class="mp-stack"[^]*<section class="mp-section"><header><h2>Macs<\/h2><small>Online machines<\/small><\/header><div class="mp-tiles"[^]*CPU load[^]*45%[^]*GPU \(Metal\)[^]*21.3 GB[^]*Mac Studio · Work[^]*Last 24 hours[^]*GPU time/,
       'four-panes': /Four panels[^]*Draft[^]*Notes[^]*Preview[^]*Review/,
       'brand-mark': /class="ui-brand-mark"[^>]*role="img" aria-label="Aperture"/,

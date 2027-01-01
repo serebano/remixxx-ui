@@ -16,7 +16,7 @@ function icon(h, name, size = 16) {
     h('path', { d: local ? drawings[name] : iconPath(name), style: local ? undefined : iconFill(name) }))
 }
 
-const words = value => value == null || value === '' ? 'Not known' : String(value)
+const words = value => value == null || value === '' ? 'not known' : String(value)
 const flag = yes => yes ? '' : undefined
 const keys = 'Drag or scroll to pan. Pinch or use Control or Command with scroll to zoom. Use arrows between nodes, Alt and arrows to move a node, Enter for details and Escape to close. Plus and minus zoom, 0 fits.'
 

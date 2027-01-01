@@ -6,6 +6,8 @@
 // and `root`, the element of the page that carries the class rx2. The React samples are text: this
 // site ships no React. `site/ui-parts.test.mjs` compiles and renders them on a server.
 import { badge, button, composer, emptyState, icon, iconButton, notice, panel, searchField, segmented, select, setting, statTile, toggle } from './lib/index.js'
+import { agentComposer } from './lib/agent-field.js'
+import { clusterCanvas } from './lib/cluster-canvas.js'
 import { virtualList } from './lib/virtual-list.js'
 import { wizard } from './lib/wizard.js'
 import { paneGroup, paneReflow } from './lib/pane-group.js'
@@ -4396,6 +4398,93 @@ import { DuoIcon } from '@remixxx/ui/react-shell'
 export default function SplitButton({ onRun }: { onRun: () => void }) {
   return <div className="rx2">
     <button className="r-button r-only" aria-label="Switch to split diff" onClick={onRun}><DuoIcon name="diffTile" /></button>
+  </div>
+}`,
+  },
+
+  'agent-field': {
+    uses: { '@remixxx/ui/agent-field': ['agentComposer'] },
+    css: ['agent-field.css'],
+    run(root) {
+      const atlas = {
+        id: 'Atlas', name: 'Atlas', glyph: 'hexagonDot', state: 'ready',
+        context: { used: 31400, size: 258400 },
+        contexts: [{ id: 'base', name: '272k', tokens: 272000 }, { id: 'max', name: '872k', tokens: 872000 }],
+        default_context: 'base', context_choice: 'base', context_note: 'From the next conversation',
+      }
+      const sources = [atlas, {
+        id: 'Studio', name: 'Studio', glyph: 'diamondDot', state: 'ready', context: { used: 9600, size: 10000 },
+      }]
+      const field = agentComposer({
+        sources, chosen: 'Atlas', value: '',
+        onChange({ source, context_choice }) {
+          if (source) field.update({ chosen: source })
+          if (context_choice) field.update({ sources: [{ ...atlas, context_choice }, sources[1]] })
+        },
+        onInput(value) { field.update({ value }) },
+        onSend() { field.update({ value: '' }) },
+      })
+      root.append(field)
+    },
+    react: `import { useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/agent-field.css'
+import { AgentComposer } from '@remixxx/ui/react-agent-field'
+
+export default function Draft() {
+  const [chosen, choose] = useState('Atlas')
+  const [value, setValue] = useState('')
+  const [context, setContext] = useState('base')
+  const sources = [{
+    id: 'Atlas', name: 'Atlas', glyph: 'hexagonDot', state: 'ready',
+    context: { used: 31400, size: 258400 },
+    contexts: [{ id: 'base', name: '272k', tokens: 272000 }, { id: 'max', name: '872k', tokens: 872000 }],
+    default_context: 'base', context_choice: context, context_note: 'From the next conversation',
+  }, {
+    id: 'Studio', name: 'Studio', glyph: 'diamondDot', state: 'ready', context: { used: null, size: 10000 },
+  }] as const
+  return <div className="rx2">
+    <AgentComposer sources={sources} chosen={chosen} value={value}
+      onChange={({ source, context_choice }) => {
+        if (source) choose(source)
+        if (context_choice) setContext(context_choice)
+      }}
+      onInput={setValue} onSend={() => setValue('')} />
+  </div>
+}`,
+  },
+
+  'cluster-canvas': {
+    uses: { '@remixxx/ui/cluster-canvas': ['clusterCanvas'] },
+    css: ['cluster-canvas.css'],
+    run(root) {
+      const frame = document.createElement('div')
+      frame.style.height = '460px'
+      frame.append(clusterCanvas({ label: 'Sample network', nodes: [
+        { id: 'studio', label: 'Studio Mac', state: 'Online', style: 'leader',
+          badge: { label: 'Leads', icon: 'star' },
+          satellites: [{ id: 'site', label: 'Harbour', icon: 'globe', value: 4 }] },
+        { id: 'desk', label: 'Desk Mac', state: 'Online' },
+      ], links: [{ id: 'copy', from: 'studio', to: 'desk', kind: 'copy', label: 'Up to date' }] }))
+      root.append(frame)
+    },
+    react: `import * as React from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/cluster-canvas.css'
+import { react } from '@remixxx/ui/core'
+import { definition } from '@remixxx/ui/cluster-canvas'
+import type { ClusterCanvasOptions } from '@remixxx/ui/cluster-canvas'
+
+const ClusterCanvas: React.ComponentType<ClusterCanvasOptions> = react(definition, React)
+
+export default function Network() {
+  return <div className="rx2" style={{ height: 460 }}>
+    <ClusterCanvas label="Sample network" nodes={[
+      { id: 'studio', label: 'Studio Mac', state: 'Online', style: 'leader',
+        badge: { label: 'Leads', icon: 'star' },
+        satellites: [{ id: 'site', label: 'Harbour', icon: 'globe', value: 4 }] },
+      { id: 'desk', label: 'Desk Mac', state: 'Online' },
+    ]} links={[{ id: 'copy', from: 'studio', to: 'desk', kind: 'copy', label: 'Up to date' }]} />
   </div>
 }`,
   },
