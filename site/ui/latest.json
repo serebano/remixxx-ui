@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.114.0",
-  "build": 194,
+  "version": "2.115.0",
+  "build": 195,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.114.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.115.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "menus",
-      "component": "Spotlight",
-      "summary": "An item of spotlight can be shown without being chosen: disabled: true makes the arrows, Enter and the pointer pass the row, which is read out as unavailable. detail adds a second line under the label, such as an address and a reason, and badge a label at the end of the row, such as Unavailable, with an optional tone."
+      "page": "feedback",
+      "component": "Annotation review",
+      "summary": "A bare dialog that holds annotationReview no longer draws its cross, which lay on the title of the review. Cancel and Escape close it."
     }
   ]
 }

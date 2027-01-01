@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.115.0",
+    "build": 195,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Annotation review",
+        "summary": "A bare dialog that holds annotationReview no longer draws its cross, which lay on the title of the review. Cancel and Escape close it."
+      }
+    ]
+  },
+  {
     "version": "2.114.0",
     "build": 194,
     "date": "2027-01-01",

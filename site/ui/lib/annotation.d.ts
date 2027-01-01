@@ -167,6 +167,7 @@ export const buttonDefinition: Definition<AnnotationButtonOptions>
 export const gripDefinition: Definition<AnnotationGripOptions>
 export const inspectorDefinition: Definition<AnnotationInspectorOptions<unknown>>
 export const editorDefinition: Definition<AnnotationEditorOptions<unknown>>
+/** In a dialog of `surface: 'bare'` the cross of the dialog is left out, as it would lie on the title of the review: Cancel and Escape close it. */
 export function annotationReview(options: AnnotationReviewOptions): Control<AnnotationReviewOptions>
 export const reviewDefinition: Definition<AnnotationReviewOptions>
 export const barDefinition: Definition<AnnotationBarOptions<unknown>>
