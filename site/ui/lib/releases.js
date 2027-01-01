@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.118.0",
+    "build": 198,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "runs",
+        "component": "ReviewCard",
+        "summary": "The summary of a review card keeps its own lines, breaks a long word and can be selected, so that what is approved can be read argument by argument. Past 12 lines it scrolls in place and takes focus, and the buttons stay in reach. The example shows an approval with five arguments, one of 1000 characters."
+      }
+    ]
+  },
+  {
     "version": "2.117.0",
     "build": 197,
     "date": "2027-01-01",
