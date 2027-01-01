@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.125.0",
+    "build": 205,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "colorMark",
+        "summary": "Colour mark: a round mark in a colour of the data, before the name of what has that colour (a workspace, a label, a series). colorMark(color, name, { size }) and ColorMark in @remixxx/ui/react. With a name it is an image with that name; without, it is hidden. 14 px, or 8 px with size small. Only a CSS colour is taken; anything else throws a RangeError."
+      }
+    ]
+  },
+  {
     "version": "2.124.0",
     "build": 204,
     "date": "2027-01-01",

@@ -35,6 +35,25 @@ export function statusPill(label, tone = 'neutral', create = domElement) {
   return create('span', { className: 'rd-status', 'data-tone': tone, 'data-component': 'StatusPill' }, label)
 }
 
+// A colour the host's data gives: '#a78bfa', 'rgb(…)', 'var(--rx-cpu)' or a colour name. Anything else is refused,
+// so that a value from data never writes other style.
+const COLOR = /^(#[0-9a-f]{3,8}|[a-z]+|(?:rgba?|hsla?|oklch|oklab|lab|lch|color-mix|light-dark|var)\([^;{}<>"']*\))$/i
+function markColor(color) {
+  const value = typeof color === 'string' ? color.trim() : ''
+  if (!COLOR.test(value)) throw new RangeError('Expected a CSS colour')
+  return value
+}
+/**
+ * Colour mark: a round mark in a colour of the data, before the name of what has that colour (a workspace, a label,
+ * a series). With `name` it is an image with that name ('Violet'); without, the words beside it say it all and it is hidden.
+ */
+export function colorMark(color, name, { size } = {}, create = domElement) {
+  return create('span', {
+    className: 'rd-color-mark', 'data-component': 'ColorMark', 'data-size': size === 'small' ? 'small' : undefined,
+    style: '--rd-color-mark:' + markColor(color), role: name ? 'img' : undefined, 'aria-label': name || undefined, 'aria-hidden': name ? undefined : 'true',
+  })
+}
+
 export function meterBar(label, value, max = 100, { tone, size } = {}) {
   if (![value, max].every(Number.isFinite) || max <= 0) throw new RangeError('Expected a finite value and positive maximum')
   const meter = named(element('meter', 'rd-meter'), label)

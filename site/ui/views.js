@@ -487,6 +487,11 @@ export function gallery(ctx, page) {
           tile('Storage', '124 GB', 'Of 512 GB available', ui.meterBar('Storage in GB', 124, 512))),
         group('Status', row(ui.statusPill('Online', 'success'), ui.statusPill('Indexing', 'active'),
           ui.statusPill('Waiting'), ui.statusPill('Low space', 'warning'), ui.statusPill('Offline', 'error'))),
+        group('Colour marks', row(...[['Main', '#a78bfa', 'Violet'], ['Shop', '#34d399', 'Green'], ['Blog', '#f59e0b', 'Amber']].map(([name, color, word]) => {
+          const item = document.createElement('span')
+          item.append(ui.colorMark(color, word), ' ' + name)
+          return item
+        })), row(ui.colorMark('#a78bfa', 'Violet', { size: 'small' }), ui.colorMark('#34d399', 'Green', { size: 'small' }), ui.colorMark('#f59e0b', 'Amber', { size: 'small' }))),
         group('Disk allocation', dashboardDemos.stackedMeter(), note('Models · 26 GB   Outputs · 9 GB   Available · 5 GB')),
         group('Progress', ui.progressRow('Indexing models', 62, '31 of 50 files'), ui.progressRow('Waiting for a response')))
       break

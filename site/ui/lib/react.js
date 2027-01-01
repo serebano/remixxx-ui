@@ -464,6 +464,13 @@ export { Choices, CommandPalette, DateRangeControls, ScrollFade, useScrollFade }
 const STATUS = {
     ok: "success", active: "active", neutral: "neutral", caution: "warning", critical: "error",
 };
+/**
+ * A round mark in a colour of the data, before the name of what has that colour. With `name` it is an image with that
+ * name; without, it is hidden and the words beside it say it all. Throws a RangeError for a value that is not a colour.
+ */
+export function ColorMark({ color, name, size }) {
+    return ui.colorMark(color, name, { size }, (tag, { style, ...props }) => createElement(tag, { ...props, style: { "--rd-color-mark": style.slice(style.indexOf(":") + 1) } }));
+}
 /** A state in words. Pass `dot={false}` when an icon already leads the text. */
 export function StatusPill({ tone = "neutral", dot = true, icon, title, children }) {
     return ui.statusPill("", STATUS[tone], (tag, props) => createElement(tag, { ...props, title, "data-dot": dot && !icon ? undefined : "false" }, icon, _jsx("span", { children: children })));

@@ -18,6 +18,9 @@
 }
 .rx2 .rd-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex: none; background: currentColor }
 .rx2 .rd-status[data-tone=active] { color: var(--rx-link) }
+/* Colour mark: a round mark in a colour of the data. A thin ring keeps a pale or a dark colour apart from the ground. */
+.rx2 .rd-color-mark { display: inline-block; flex: none; inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--rd-color-mark); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-ink) 12%, transparent); vertical-align: -2px; forced-color-adjust: none }
+.rx2 .rd-color-mark[data-size=small] { inline-size: 8px; block-size: 8px; vertical-align: 0 }
 .rx2 .rd-tile { padding: 14px; border-radius: var(--rx-radius); background: var(--rx-side); font-variant-numeric: tabular-nums }
 .rx2 .rd-value { font: 500 20px/24px var(--ui-font); font-variant-numeric: tabular-nums }
 .rx2 .rd-trend { width: 120px; max-width: 100%; height: 32px; color: var(--rx-link) }
