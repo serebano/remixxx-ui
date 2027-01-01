@@ -1,16 +1,28 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.118.0",
-  "build": 198,
+  "version": "2.119.0",
+  "build": 199,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.118.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.119.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "runs",
-      "component": "ReviewCard",
-      "summary": "The summary of a review card keeps its own lines, breaks a long word and can be selected, so that what is approved can be read argument by argument. Past 12 lines it scrolls in place and takes focus, and the buttons stay in reach. The example shows an approval with five arguments, one of 1000 characters."
+      "page": "forms",
+      "component": "Settings row",
+      "summary": "A changed setting no longer has a blue outline around its control. Nothing coloured is drawn at rest; the row says it is changed with the action at its end, as Reset to. The row keeps its data-changed mark."
+    },
+    {
+      "kind": "updated",
+      "page": "monitoring",
+      "component": "Status strip",
+      "summary": "In a narrow window only the details of the parts give way, each with an ellipsis and the parts from the start first. The title of a part, its dot and its meter are no longer cut while there is room for them all. The example shows the strip at 430 wide."
+    },
+    {
+      "kind": "updated",
+      "page": "feedback",
+      "component": "Annotation editor",
+      "summary": "In a place that is too low the note editor keeps its writing line and its buttons and only the style inspector scrolls. A host no longer has to restyle the editor for that."
     }
   ]
 }

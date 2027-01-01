@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.119.0",
+    "build": 199,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "Settings row",
+        "summary": "A changed setting no longer has a blue outline around its control. Nothing coloured is drawn at rest; the row says it is changed with the action at its end, as Reset to. The row keeps its data-changed mark."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Status strip",
+        "summary": "In a narrow window only the details of the parts give way, each with an ellipsis and the parts from the start first. The title of a part, its dot and its meter are no longer cut while there is room for them all. The example shows the strip at 430 wide."
+      },
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Annotation editor",
+        "summary": "In a place that is too low the note editor keeps its writing line and its buttons and only the style inspector scrolls. A host no longer has to restyle the editor for that."
+      }
+    ]
+  },
+  {
     "version": "2.118.0",
     "build": 198,
     "date": "2027-01-01",

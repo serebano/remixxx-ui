@@ -36,14 +36,17 @@
 .ui-annotate-unit { flex: none; color: var(--rx-muted) }
 .ui-annotate-field-error, .ui-annotate-editor-error { margin: 0; color: var(--rx-danger); font: 400 12px/16px var(--ui-font) }
 /* The editor of one note: Edit style and the words, the inspector when it is open, then Cancel, Delete, the picture, the microphone and Save. */
-.ui-annotate-editor { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; max-inline-size: 420px; border-radius: 21px; background: var(--rx-bg); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--rx-text) 10%, transparent), 0 5px 14px rgb(0 0 0 / .18); color: var(--rx-text); font: 400 13px/18px var(--ui-font); overflow: hidden }
+.ui-annotate-editor { display: flex; flex-direction: column; min-block-size: 0; box-sizing: border-box; inline-size: 100%; max-inline-size: 420px; border-radius: 21px; background: var(--rx-bg); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--rx-text) 10%, transparent), 0 5px 14px rgb(0 0 0 / .18); color: var(--rx-text); font: 400 13px/18px var(--ui-font); overflow: hidden }
 .ui-annotate-editor[data-busy] { opacity: .6; pointer-events: none }
 .ui-annotate-writing { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px 8px }
 .ui-annotate-text { all: unset; box-sizing: border-box; flex: 1 1 0; min-inline-size: 0; min-block-size: 28px; max-block-size: 82px; padding-block: 5px; color: inherit; font: inherit; overflow-wrap: anywhere; white-space: pre-wrap; overflow: auto; field-sizing: content; resize: none }
 .ui-annotate-text::placeholder { color: var(--rx-dim) }
+/* In a place that is too low the editor keeps its writing line and its buttons: only the style inspector scrolls. */
+.ui-annotate-editor > * { flex: none }
+.ui-annotate-editor > .ui-annotate-editor-inspector { flex: 0 1 auto; min-block-size: 0; overflow: auto }
 .ui-annotate-editor-inspector { border-block-end: .5px solid var(--rx-rule) }
 .ui-annotate-editor-error { padding-inline: 10px }
-.ui-annotate-editor-check { all: unset; justify-self: start; padding: 2px 10px; color: var(--rx-danger); font: 400 12px/16px var(--ui-font); cursor: default }
+.ui-annotate-editor-check { all: unset; align-self: flex-start; padding: 2px 10px; color: var(--rx-danger); font: 400 12px/16px var(--ui-font); cursor: default }
 .ui-annotate-editor-foot { display: flex; align-items: center; gap: 6px; padding: 4px 9px 10px }
 .ui-annotate-editor-inspector + .ui-annotate-editor-foot, .ui-annotate-editor-inspector ~ .ui-annotate-editor-foot { padding-block-start: 9px }
 .ui-annotate-room { flex: 1 1 0 }

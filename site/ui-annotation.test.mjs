@@ -297,3 +297,10 @@ test('a bare dialog around annotationReview has no cross over the title of the r
   assert.match(read('dialog.css'), /\.ui-dialog\[data-surface=bare\] > \.ui-dialog-panel > \.ui-dialog-close \{ inset-inline: 8px auto/)
   assert.match(read('dialog.js'), /className: 'ui-dialog-body' \}, p\.content\)/)
 })
+
+test('the note editor keeps its writing line and its buttons in a low place: only the style inspector scrolls', () => {
+  const css = readFileSync(new URL('./ui/lib/annotation.css', import.meta.url), 'utf8')
+  assert.match(css, /\.ui-annotate-editor \{ display: flex; flex-direction: column; min-block-size: 0;/)
+  assert.match(css, /\.ui-annotate-editor > \* \{ flex: none \}/)
+  assert.match(css, /\.ui-annotate-editor > \.ui-annotate-editor-inspector \{ flex: 0 1 auto; min-block-size: 0; overflow: auto \}/)
+})

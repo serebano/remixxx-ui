@@ -1,21 +1,25 @@
 /* Status strip: one line of 30 at the lower edge of a window. Parts stand from the start with a hairline between
-   them; a part marked `end`, such as Memory, stands at the far edge. Words are never cut in two lines. */
+   them; a part marked `end`, such as Memory, stands at the far edge. Words are never cut in two lines.
+   In a narrow window the details give way, each with an ellipsis, the parts from the start first; the title of a part,
+   its dot and its meter are never cut while there is room for them all. */
 .ui-strip { display: flex; align-items: stretch; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: 30px; padding-inline: 6px; overflow: hidden; border-block-start: .5px solid var(--rx-rule); background: var(--rx-bg); color: var(--rx-muted); font: 400 12px/16px var(--ui-font); white-space: nowrap }
-.ui-strip-part { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; flex: none; padding-inline: 10px; color: inherit; font: inherit; cursor: default }
+.ui-strip-part { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto auto auto minmax(0, auto); align-items: center; flex: 0 1 auto; min-inline-size: min-content; padding-inline: 10px; color: inherit; font: inherit; cursor: default }
 .ui-strip-part:not([data-end]) + .ui-strip-part:not([data-end]) { box-shadow: inset .5px 0 0 var(--rx-rule) }
 [dir=rtl] .ui-strip-part:not([data-end]) + .ui-strip-part:not([data-end]) { box-shadow: inset -.5px 0 0 var(--rx-rule) }
 .ui-strip-part:not(:disabled):hover { background: var(--rx-hover) }
 .ui-strip-part:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px; border-radius: 6px }
-/* The parts from the start give way first: what has no room is cut at their far edge, and the parts at the end stay whole. */
-.ui-strip-lead { display: flex; align-items: stretch; flex: 1 1 0; min-inline-size: 0; overflow: hidden }
-.ui-strip-dot { flex: none; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--rx-dim) }
+/* The parts from the start give way first. Only when not even the titles have room is the row cut at its far edge. */
+.ui-strip-lead { display: flex; align-items: stretch; flex: 1 100 auto; min-inline-size: 0; overflow: hidden }
+.ui-strip-lead > .ui-strip-part { flex-shrink: 1 }
+/* Each thing of a part has its own column, so that only the last one, the detail, can be narrower than its words. */
+.ui-strip-dot { grid-column: 1; margin-inline-end: 6px; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--rx-dim) }
 .ui-strip-part[data-tone=ok] > .ui-strip-dot { background: var(--rx-green) }
 .ui-strip-part[data-tone=caution] > .ui-strip-dot { background: var(--rx-warning) }
 .ui-strip-part[data-tone=critical] > .ui-strip-dot { background: var(--rx-danger) }
 .ui-strip-part[data-tone=active] > .ui-strip-dot { background: var(--rx-ram) }
-.ui-strip-title { color: var(--rx-nav); font-weight: 510 }
-.ui-strip-detail { font-variant-numeric: tabular-nums }
-.ui-strip-meter { flex: none; inline-size: 54px; block-size: 5px; border-radius: 3px; background: linear-gradient(to right, var(--rx-ram) calc(var(--ui-strip-share) * 100%), color-mix(in srgb, var(--rx-ram) 20%, transparent) 0) }
+.ui-strip-title { grid-column: 2; color: var(--rx-nav); font-weight: 510 }
+.ui-strip-detail { grid-column: 4; min-inline-size: 0; margin-inline-start: 6px; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums }
+.ui-strip-meter { grid-column: 3; margin-inline-start: 6px; inline-size: 54px; block-size: 5px; border-radius: 3px; background: linear-gradient(to right, var(--rx-ram) calc(var(--ui-strip-share) * 100%), color-mix(in srgb, var(--rx-ram) 20%, transparent) 0) }
 [dir=rtl] .ui-strip-meter { background: linear-gradient(to left, var(--rx-ram) calc(var(--ui-strip-share) * 100%), color-mix(in srgb, var(--rx-ram) 20%, transparent) 0) }
 @media (forced-colors: active) {
   .ui-strip-dot { forced-color-adjust: none; background: CanvasText }
