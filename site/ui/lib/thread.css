@@ -127,7 +127,8 @@
 /* A message. The column is centred, and the padding belongs to the message, so nothing it draws is cut. */
 .ui-message {
   box-sizing: border-box;
-  padding-inline: max(16px, (100% - var(--ui-thread-column)) / 2);
+  /* --ui-thread-inset: the space at the sides of a thread narrower than its column; a host sets it to the line of its own column. */
+  padding-inline: max(var(--ui-thread-inset, 16px), (100% - var(--ui-thread-column)) / 2);
 }
 /* Off screen a message is skipped. The WebKit 17.4 we test with knows the property, but its find does not look into
    skipped content, so there every message is laid out: slower in a long thread, and complete. No test asks an engine
@@ -163,6 +164,8 @@
 .ui-message-action[data-tone=danger] { color: var(--rx-danger) }
 .ui-message-action[aria-disabled=true] { color: var(--ui-disabled); background: none }
 .ui-message-hint { margin-inline-start: 6px; font: var(--ui-detail) }
+/* Alone in the footer it starts on the line of the text: the footer stands 4 before that line for its round buttons. */
+.ui-message:not([data-from=user]) > .ui-message-foot > .ui-message-hint:first-child { margin-inline-start: 4px }
 /* The footer is drawn for the last message, and for any other while the pointer or the focus is in it. */
 @media (hover: hover) {
   .ui-message:not(:last-child, :hover, :focus-within) > .ui-message-foot,

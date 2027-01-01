@@ -12,7 +12,7 @@
     "./status-block.css"
   ],
   "sizes": {
-    ".": 39530,
+    ".": 43211,
     "./components": 42238,
     "./react": 39960,
     "./react-controls": 36437,

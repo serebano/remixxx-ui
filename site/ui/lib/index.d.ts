@@ -259,9 +259,14 @@ export interface ComposerOptions {
    * The host owns the chips, also after a send.
    */
   chips?: HTMLElement
+  /** A short line beside Send, such as why Send is off. Send is described by it, and it is cut with an ellipsis where the row is narrow. Change it later with `setNote`. */
+  note?: string
 }
 
-export function composer(options?: ComposerOptions): HTMLFormElement
+export function composer(options?: ComposerOptions): HTMLFormElement & {
+  /** Sets or, with '', removes the line beside Send. */
+  setNote(text: string): void
+}
 export function message(content: string | Node, from?: 'assistant' | 'user'): HTMLDivElement
 export interface CodeBlockOptions {
   /** Language ID. Otherwise inferred from the title or a recognisable snippet. */
