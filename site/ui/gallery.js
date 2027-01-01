@@ -242,6 +242,7 @@ function agentGrid(){
 }
 function render(){
   main.querySelector('[data-component=PageTabs]')?.dispose()
+  main.querySelector('[data-component=AgentComposer]')?.dispose()
   const hash=location.hash.slice(1)
   const c=['inventory','changes','agent-kit'].includes(hash)?null:getCase(hash)||getCase(28)
   id=c?String(c.id):hash
@@ -261,6 +262,7 @@ function render(){
     const agent = c.section==='agentkit'
     function resetExample(){
       demo.querySelector('[data-component=PageTabs]')?.dispose()
+      demo.querySelector('[data-component=AgentComposer]')?.dispose()
       demo.replaceChildren(agent ? agentDemos[c.key](language) : example(c))
     }
     const restart=ui.iconButton('Reset example','refresh',resetExample)

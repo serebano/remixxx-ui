@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.133.0 · build 214 · 170 entry points
+Version 2.134.0 · build 215 · 175 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -117,6 +117,8 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/annotation.css` | [annotation.css](site/ui/lib/annotation.css) | — |
 | `@remixxx/ui/capacity-cards` | [capacity-cards.js](site/ui/lib/capacity-cards.js) | [capacity-cards.d.ts](site/ui/lib/capacity-cards.d.ts) |
 | `@remixxx/ui/capacity-cards.css` | [capacity-cards.css](site/ui/lib/capacity-cards.css) | — |
+| `@remixxx/ui/cluster-canvas` | [cluster-canvas.js](site/ui/lib/cluster-canvas.js) | [cluster-canvas.d.ts](site/ui/lib/cluster-canvas.d.ts) |
+| `@remixxx/ui/cluster-canvas.css` | [cluster-canvas.css](site/ui/lib/cluster-canvas.css) | — |
 | `@remixxx/ui/link-lines` | [link-lines.js](site/ui/lib/link-lines.js) | [link-lines.d.ts](site/ui/lib/link-lines.d.ts) |
 | `@remixxx/ui/link-lines.css` | [link-lines.css](site/ui/lib/link-lines.css) | — |
 | `@remixxx/ui/machine-panel` | [machine-panel.js](site/ui/lib/machine-panel.js) | [machine-panel.d.ts](site/ui/lib/machine-panel.d.ts) |
@@ -169,6 +171,9 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/settings.css` | [settings.css](site/ui/lib/settings.css) | — |
 | `@remixxx/ui/directory` | [directory.js](site/ui/lib/directory.js) | [directory.d.ts](site/ui/lib/directory.d.ts) |
 | `@remixxx/ui/directory.css` | [directory.css](site/ui/lib/directory.css) | — |
+| `@remixxx/ui/agent-field` | [agent-field.js](site/ui/lib/agent-field.js) | [agent-field.d.ts](site/ui/lib/agent-field.d.ts) |
+| `@remixxx/ui/agent-field.css` | [agent-field.css](site/ui/lib/agent-field.css) | — |
+| `@remixxx/ui/react-agent-field` | [react-agent-field.js](site/ui/lib/react-agent-field.js) | [react-agent-field.d.ts](site/ui/lib/react-agent-field.d.ts) |
 | `@remixxx/ui/react-review` | [react-review.js](site/ui/lib/react-review.js) | [react-review.d.ts](site/ui/lib/react-review.d.ts) |
 | `@remixxx/ui/react-directory` | [react-directory.js](site/ui/lib/react-directory.js) | [react-directory.d.ts](site/ui/lib/react-directory.d.ts) |
 | `@remixxx/ui/react-settings` | [react-settings.js](site/ui/lib/react-settings.js) | [react-settings.d.ts](site/ui/lib/react-settings.d.ts) |

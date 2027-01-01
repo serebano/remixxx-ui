@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.133.0 · build 214 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.134.0 · build 215 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.133.0.tgz
+npm install ./remixxx-ui-2.134.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -109,6 +109,7 @@ Entries with code:
 | `@remixxx/ui/resource-cards` | `resourceCards`: what a Mac has and what it leaves to others: a card for each resource with a bar of the part in use, the part for other Macs and the limit as a mark, a legend, and the jobs that fit, each with a mark that is also said in words. |
 | `@remixxx/ui/annotation` | `annotationBar`: `annotationBar`, `annotationEditor`, `annotationInspector`, `annotationGrip`, `annotationButton` and `annotationReview`: the floating controls for marking a page shown beside them. A bar for the session (select, hide, compare, undo, delete all, Send, Close), an editor for the note of one element with dictation, an inspector of six style values, a grip that moves a control by keys or by dragging, and a round button with a sign. The host owns every value and every effect. |
 | `@remixxx/ui/capacity-cards` | `capacityCards`: what each of several things holds and how much is in use. One bar shows the share of each in the whole; each has a card with its name, its reading, its own bar, a few facts and an `alert`; `onOpen` makes the cards buttons. Nothing moves. Styles: `capacity-cards.css`. |
+| `@remixxx/ui/cluster-canvas` | [`clusterCanvas`](cluster-canvas.d.ts) displays a graph or its accessible list. Load `cluster-canvas.css` separately after `ui.css`. Give the parent a height. |
 | `@remixxx/ui/link-lines` | `linkLines`: columns of things of the host, each marked with `data-node`, and lines between the pairs named in `edges`; `active` makes a line heavier and coloured, `dashed` marks a way that is only possible. The lines are measured after a render and on a change of size and stand still. `linkPath` gives the curve alone. Styles: `link-lines.css`. |
 | `@remixxx/ui/machine-panel` | `machinePanel`: what the app does and this Mac, as in the panel under the icon of the menu bar. A card with a strip in its tone and one button, meter lines with the part of the app solid and other apps lighter, a legend and lines of plain words. The bar takes its height and shares from `--rx-meter-size`, `--rx-meter-other` and `--rx-meter-track`. Nothing moves. Styles: `machine-panel.css`. |
 | `@remixxx/ui/zoom` | `zoomState`: the size of the whole interface in steps from 80 to 150, with Command and +, - and 0, applied by the page or by the host of an app, once. `zoomControl`: a minus, the size and a plus. `zoomSteps`, `zoomStep`, `zoomNext`. Styles: `zoom.css`. |
@@ -118,6 +119,8 @@ Entries with code:
 | `@remixxx/ui/segment-bar` | `segmentBar`: one choice among icons, or among words with a sign and a count. Each segment speaks its value. `fill: true` makes equal parts in a filled track, `pill: true` a floating pill of icons for the tools of a surface. |
 | `@remixxx/ui/shade-picker` | `shadePicker`: any colour from an area and a hue bar, each a slider for keys, pointer and touch. It stands in a popover of the host. |
 | `@remixxx/ui/symbol-picker` | `symbolPicker`: the mark of a thing, such as a project: a kind (emoji or icons), a search field, a row of colours and a grid of symbols. It stands in a popover of the host. |
+| `@remixxx/ui/agent-field` | `agentComposer`, `sourceButton`, `factsLine`, `usageRing`, `usagePanel`, `meterRow`, `factRow` and `attachmentChip`. Load `agent-field.css` after `ui.css`. |
+| `@remixxx/ui/react-agent-field` | The React 19 forms with the same props, including `AgentComposer`, `SourceButton` and `FactsLine`. |
 | `@remixxx/ui/prompt-chips` | `promptChips`: what goes with the next message, as chips in the message field. Each chip has a body to press and its own cross. Give the row to `composer` or `promptBox` as `chips`. |
 | `@remixxx/ui/list-foot` | `listFoot`: how much of a list is shown, and the button for more. |
 | `@remixxx/ui/date-range` | `dateRange`: a button that shows the chosen period, with the host's presets, a calendar for the first and last day, limits that say why, Cancel and Apply. |
@@ -207,6 +210,35 @@ root.append(button('Delete the notes', {
 - Call `setLabels` before the first component is made to translate Close, Cancel and the other built-in words.
 - The virtual list, the virtual column list, the pane group and the wizard take their size from their container.
 - The wizard, column list, fact list, log list, item list, page, directory, site preview, settings page, data table and a window with `data-window-controls` take the width there is, also in a flex row or a centred container. A width you set wins. Write `inline-size: auto` on one with `flex: auto` beside something that may shrink, and in Safari 17 on one placed between `left` and `right`.
+
+## Cluster canvas
+
+Load the two canvas entries only on the page that uses them. Give the parent a height. Use a stable, unique id for each node, service, summary, satellite, chip and link. The host supplies the text, permitted actions, known endpoints and any plan.
+
+```js
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/cluster-canvas.css'
+import { clusterCanvas } from '@remixxx/ui/cluster-canvas'
+
+let layout
+const graph = clusterCanvas({
+  label: 'Sample network',
+  anchor: 'one',
+  nodes: [
+    { id: 'one', label: 'First', state: 'Ready', tone: 'ok',
+      details: { actions: [{ id: 'inspect', label: 'Inspect' }] } },
+    { id: 'two', label: 'Second', state: null },
+  ],
+  links: [{ id: 'path', from: 'one', to: 'two', label: 'Connection', kind: 'idle' }],
+  onAction(action, part) { console.log(action, part) },
+  onLayout(next) { layout = next },
+})
+document.querySelector('.rx2').append(graph)
+```
+
+Set `selected` and return changes through `onSelect` to control which details are open. Omit `selected` for built-in selection. Use `update` with new arrays for changed data, `plan: null` to remove a plan and `visible: false` for an inactive page. Call `dispose()` on removal.
+
+The host can save the version 1 layout and pass it back through `layout`. Only moved nodes have coordinates. Fit preserves those positions and Arrange clears them. The list starts automatically below 600 CSS pixels and is available from the keyboard or Help at any width. A directed link stays still unless the host sets `moving` for a real transfer. Its single pass respects reduced motion.
 
 ## Statistics layout
 
@@ -450,7 +482,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.133.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.134.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -577,6 +609,20 @@ In React there is no row component. The same rules read this markup:
 ```
 
 With `compact: 'row'` a `promptBox` is one row, 44 high. It opens to two rows when the text needs a second line or a file is attached, and closes when the draft is empty again. With `end` it stays open, also while empty, where one row would leave the text less than 144 px. An empty `approvals` or `levels` list leaves that control out. When the usage is used up, `modelLimit: { text, actions }` says so over the effort slider and locks it, and `levelOnly` shows the effort alone on the button. `model: false` leaves the model button out, and `label` names the text field when the placeholder should not. `end` puts controls of the host before the microphone. `dictate` is your own dictation, or `false` for none: no microphone and no note on system dictation. `files: false` takes no files: no picker entries, no ⌘U, no dropped or pasted files, and no + when nothing else is in it; `box.update({ files })` changes it under a draft. While a reply runs call `box.update({ onStop })`, and `box.update({ onStop: null })` when it ends: Stop stands in the place of Send and the draft stays. `canSend: false` holds Send back although there is text, as while no model is chosen: a press and Enter send nothing; `box.update({ canSend })` changes it. `dictateLabel` and `stopLabel` name the two buttons.
+
+For a conversation with several sources, use the controlled composer in a `.rx2` container. Give it the sources, chosen ID, answering and next choices from one reading. Supply an optional `auto` choice with mode `would` or `chose` if the host has made that decision. The host fills in the chat ID, changes the selection, supplies new readings and clears the draft after sending. Pass display times as text, memory in GB and speed in tokens per second. Omit unknown readings or send null.
+
+```tsx
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/agent-field.css'
+import { AgentComposer } from '@remixxx/ui/react-agent-field'
+
+<AgentComposer {...reading} value={draft} onInput={setDraft} onSend={send}
+  onChange={changeSource} onAction={openProgram} onAdd={pickFile}
+  attachments={attachments} onRemove={removeFile} />
+```
+
+To keep an existing DOM editor, put `sourceButton(options)` in `composer({ actions })` after Add and place `factsLine(options)` immediately after the form in the same dock. Update both with the same snapshot and dispose both when removing the dock. In a custom React editor use `SourceButton` and `FactsLine` in those slots. Tab visits visible facts. Open Usage for folded controls. In the source menu Right moves to a separate row action. Escape returns focus.
 
 For notes or errors that go with the next message, make a row with `promptChips({ label, chips, onPress, onRemove })` and give it to `composer` or `promptBox` as `chips`. The host owns the list and calls `row.update({ chips })`: the text, its caret and its selection stay as they are. While the row holds a chip, Send is on with an empty text too, and `onSend` then gets `''`. Backspace in the empty text goes to the cross of the last chip, and Backspace there removes it. In a form of your own, put the row before the text field and hand it the keys: `field.onkeydown = event => row.fieldKey(event)`.
 

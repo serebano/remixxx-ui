@@ -1,5 +1,36 @@
 export const releases = [
   {
+    "version": "2.134.0",
+    "build": 215,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "chat",
+        "component": "Agent composer",
+        "summary": "agentComposer is a message field with the source of the answer beside it: a source button, a line of facts about the model where each fact opens its own menu or panel, a usage ring, and chips for attached files. The words of the line leave in a set order when the field narrows. sourceButton, factsLine, usageRing, usagePanel, meterRow, factRow and attachmentChip stand alone too; the React forms are in react-agent-field."
+      },
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Cluster canvas",
+        "summary": "clusterCanvas draws machines, their services and the links between them on a canvas that pans, zooms and fits, with details in a panel, a plan bar and actions on a node. Under 600 wide it is a list. Cards move with the pointer and with Option and the arrow keys, and the host keeps the layout. Nothing moves at rest."
+      },
+      {
+        "kind": "updated",
+        "page": "menus",
+        "component": "Menu",
+        "summary": "A menu item takes trailing, a separate action at the end of its row that Right reaches, and a group takes detail, muted text opposite its heading."
+      },
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Tooltip",
+        "summary": "A focus handed back by a popover that is still closing no longer raises an error."
+      }
+    ]
+  },
+  {
     "version": "2.133.0",
     "build": 214,
     "date": "2027-01-01",

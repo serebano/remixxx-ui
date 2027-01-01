@@ -57,6 +57,8 @@ export interface MenuAction extends Omit<Action, 'tone'> {
   endGlyph?: IconName
   /** A character where the glyph would be, for example an emoji as a reaction. `glyph` wins when both are set. */
   char?: string
+  /** Separate action at the end of the row. Right reaches it, Left returns. A glyph replaces the visible label. A pin takes precedence. */
+  trailing?: MenuButton & { glyph?: IconName }
   /**
    * Present: a pin at the end of the row, filled when `checked`. It is a target of its own beside the item, with the role
    * menuitemcheckbox: onSelect gets its ID, never that of the item. Right goes from the item to its pin, left goes back, and
@@ -101,6 +103,8 @@ export interface MenuGroup {
   kind: 'group'
   /** Heading, shown above the items and used as the name of the group. */
   label?: string
+  /** Muted text opposite the heading, when there is no heading action. */
+  detail?: string
   /** A button at the end of the heading, as 'Restore defaults'. It needs `label`. It is reached with the keyboard, but the menu does not start at it. */
   action?: MenuButton & { glyph: IconName }
   /** 'one': the checked items exclude each other, as System, Light and Dark do. @default 'many' */

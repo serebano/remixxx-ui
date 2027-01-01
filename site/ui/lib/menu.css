@@ -330,3 +330,11 @@
 .ui-menu-root[data-rows=large] > .ui-menu { padding: 8px 10px }
 .ui-menu-root[data-rows=large] .ui-menu-sep { margin-block: 8px }
 .ui-menu-root[data-rows=large] .ui-menu-label { block-size: 27px }
+
+.ui-menu-split { display: flex; align-items: center; gap: 4px }
+.ui-menu-split > :first-child { flex: 1; min-inline-size: 0 }
+.ui-menu-split > .ui-menu-cell { inline-size: auto; min-inline-size: var(--ui-control); block-size: var(--ui-control); padding-inline: 6px }
+.ui-menu-split > .ui-menu-cell:not(:has(svg)) { background: var(--ui-faint); font: var(--ui-detail) }
+.ui-menu-split > .ui-menu-cell[data-active] { background: var(--ui-menu-on) }
+.ui-menu-label:has(.ui-menu-caption) { display: flex; gap: 8px; block-size: auto; min-block-size: 26px; white-space: normal }
+.ui-menu-caption { flex: 1; text-align: end; overflow-wrap: anywhere; font-weight: 400 }

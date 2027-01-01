@@ -1,0 +1,87 @@
+@import "./menu.css";
+@import "./tooltip.css";
+@import "./segment-bar.css";
+
+/* A small bar follows the control token, including the larger touch target. */
+.rx2 .ui-agent-field, .rx2 .ui-agent-source, .rx2 .ui-agent-facts { --agent-height: max(28px, var(--ui-control)); min-inline-size: 0 }
+.rx2 .ui-agent-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px }
+.rx2 .ui-agent-field > .r-composer {
+  display: flex; flex-direction: column; gap: 8px; min-inline-size: 0;
+  background: var(--rx-field); border: 1px solid var(--rx-border); border-radius: 22px;
+  padding-block: 13px 11px; padding-inline: 16px 12px; box-shadow: none;
+}
+.rx2 .ui-agent-field > .r-composer:focus-within { border-color: color-mix(in srgb, var(--rx-text) 30%, transparent) }
+.rx2 .ui-agent-field > .r-composer textarea { min-height: 22px; max-height: 88px; padding: 0; line-height: 22px }
+:root[data-ui-input=keys] .ui-agent-field > .r-composer:has(textarea:focus-visible) {
+  outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 1px;
+}
+.rx2 .ui-agent-field .r-tools { flex-wrap: nowrap; margin-block-start: 0; margin-inline-start: -6px; gap: 4px }
+.rx2 .ui-agent-field .r-tools > .r-button.r-only {
+  flex: none; width: var(--agent-height); height: var(--agent-height); margin-inline: 0;
+}
+.rx2 .ui-agent-source { display: flex; flex: 1 1 0; align-items: center }
+.rx2 .ui-agent-source > .r-button {
+  flex: none; height: var(--agent-height); padding: 0 8px; font: 500 var(--rx-label)/18px var(--ui-font);
+}
+.rx2 .ui-agent-source > button > span { white-space: pre }
+.rx2 .ui-agent-source > button > span span { font-weight: 400; color: var(--rx-muted) }
+.rx2 .ui-agent-source:not([data-measuring]) > button { max-inline-size: 100% }
+.rx2 .ui-agent-facts {
+  display: flex; align-items: center; gap: 4px; block-size: var(--agent-height); margin-inline: -6px;
+  font: 400 12px/16px var(--ui-font); color: var(--rx-muted); white-space: nowrap;
+}
+.rx2 .ui-agent-facts > .ui-agent-fact, .rx2 .ui-agent-facts > span {
+  flex: none; display: inline-flex; align-items: center; height: var(--agent-height); gap: 6px;
+  padding: 0 6px; color: inherit; font: inherit; white-space: pre;
+}
+.rx2 .ui-agent-facts > .ui-agent-fact:is(:hover, [aria-expanded=true], [data-level]) { color: var(--rx-text) }
+.rx2 .ui-agent-facts b { font-weight: 500; color: var(--rx-text) }
+.rx2 .ui-agent-facts:not([data-measuring]) > [data-fact=model] { min-inline-size: 0; flex-shrink: 1 }
+.rx2 .ui-agent-facts b, .rx2 .ui-agent-source > button > span { overflow: hidden; text-overflow: ellipsis }
+.rx2 .ui-agent-facts > [data-fact=usage] { margin-inline-start: auto }
+.rx2 .ui-agent-facts [hidden], .rx2 .ui-agent-source [hidden] { display: none }
+.rx2 :is(.ui-agent-facts, .ui-agent-source, .ui-agent-chip, .ui-agent-field .r-tools) svg {
+  flex: none; inline-size: var(--ui-icon); block-size: var(--ui-icon)
+}
+.rx2 .ui-agent-track { stroke: color-mix(in srgb, var(--rx-text) 24%, transparent) }
+.rx2 .ui-agent-attachments { display: flex; flex-wrap: wrap; gap: 6px }
+.rx2 .ui-agent-attachments:empty { display: none }
+.rx2 .ui-agent-attachments > span { min-inline-size: 0; display: flex }
+.rx2 .ui-agent-chip {
+  display: inline-flex; align-items: center; gap: 6px; max-inline-size: 100%; min-block-size: 24px;
+  background: var(--ui-faint); border-radius: 6px; padding-inline: 8px 2px; font: var(--ui-detail); overflow-wrap: anywhere;
+}
+.rx2 .ui-agent-chip [role=status] { color: var(--rx-warn) }
+.rx2 .ui-agent-chip .r-button { --ui-control: 20px; flex: none; border-radius: 5px }
+@media (pointer: coarse) { .rx2 .ui-agent-chip .r-button { --ui-control: 44px } }
+
+.rx2 .rs-card.ui-agent-panel { border-radius: var(--ui-menu-radius); padding: 6px; margin: 0; text-align: start }
+.rx2 .ui-agent-panel > .r-button { max-inline-size: 100%; white-space: normal; font: var(--ui-detail) }
+.rx2 .ui-agent-panel [role=group] button { width: 100%; justify-content: start; white-space: normal; text-align: start }
+.rx2 .ui-agent-panel [aria-pressed=true] { background: var(--rx-selected) }
+.rx2 .ui-agent-panel .ui-segment-bar { display: flex; margin-block: 8px }
+.rx2 .ui-agent-panel small { color: var(--rx-muted) }
+.rx2 .ui-agent-heading, .rx2 .ui-agent-row, .rx2 .ui-agent-meter > :first-child {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px;
+  font: 400 12px/16px var(--ui-font); overflow-wrap: anywhere; color: var(--rx-text);
+}
+.rx2 .ui-agent-heading, .rx2 .ui-agent-row { padding: 4px 8px; min-height: 26px }
+.rx2 .ui-agent-heading { font-weight: 590; flex-wrap: wrap }
+.rx2 .ui-agent-heading span, .rx2 .ui-agent-row > :last-child, .rx2 .ui-agent-meter > div > span:last-child {
+  text-align: end; color: var(--rx-muted); font-weight: 400;
+}
+.rx2 .ui-agent-note { padding: 6px 8px; color: var(--rx-muted); font: var(--ui-detail); border-block-start: 1px solid var(--ui-hairline) }
+.rx2 .ui-agent-meter { display: grid; gap: 5px; padding: 5px 8px }
+.rx2 .ui-agent-meter > :first-child { flex-wrap: wrap }
+.rx2 .ui-agent-meter svg { vertical-align: middle; margin-inline-end: 4px }
+.rx2 .ui-agent-meter [role=meter] { height: var(--rx-meter-size, 6px); border-radius: 3px; background: color-mix(in srgb, var(--rx-text) 14%, transparent) }
+.rx2 .ui-agent-meter i { display: block; height: 100%; border-radius: inherit; background: var(--agent-level, var(--rx-muted)) }
+.rx2 :is(.ui-agent-meter, .ui-agent-fact)[data-level] { --agent-level: var(--rx-danger) }
+.rx2 :is(.ui-agent-meter, .ui-agent-fact)[data-level="near limit"] { --agent-level: var(--rx-warn) }
+.rx2 :is(.ui-agent-meter, .ui-agent-fact)[data-level] svg { color: var(--agent-level) }
+.ui-agent-menu .ui-menu-text { white-space: normal; overflow-wrap: anywhere }
+.ui-agent-menu .ui-menu-item { min-block-size: max(32px, var(--ui-control)) }
+@media (forced-colors: active) {
+  .rx2 .ui-agent-meter i { background: Highlight; forced-color-adjust: none }
+  .rx2 .ui-agent-meter [role=meter] { outline: 1px solid CanvasText }
+}

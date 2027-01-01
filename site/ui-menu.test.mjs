@@ -1363,3 +1363,19 @@ test('a row is as high as its line with 5 above and below, so a long menu ends w
 test('a group title is 26.3125 high, so the rows under it and the end of the menu stand right', () => {
   assert.match(readFileSync(new URL('./ui/lib/menu.css', import.meta.url), 'utf8'), /\n\.ui-menu-label \{[^}]*block-size: 26\.3125px;/)
 })
+
+test('a group caption and a second action beside a disabled choice', { skip }, async () => {
+  const log = [], { open } = setup({ items: [{ kind: 'group', label: 'Accounts', detail: 'On this device',
+    items: [{ id: 'one', label: 'Work', disabled: true, trailing: { id: 'login', label: 'Sign in' } }] }],
+    onSelect: id => log.push(id) })
+  await open()
+  assert.equal($('.ui-menu-caption').textContent, 'On this device')
+  key($('.ui-menu'), 'Home')
+  key(active(), 'Enter')
+  key(active(), 'ArrowRight')
+  assert.equal(active().textContent, 'Sign in')
+  key(active(), 'Enter')
+  key(active(), 'ArrowLeft')
+  assert.equal(active(), item('Work'))
+  assert.deepEqual(log, ['login'])
+})

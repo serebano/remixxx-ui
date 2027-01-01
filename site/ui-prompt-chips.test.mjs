@@ -493,3 +493,32 @@ test('composer: a line beside Send describes it, can change and go, and the row 
   assert.match(thread, /padding-inline: max\(var\(--ui-thread-inset, 16px\), \(100% - var\(--ui-thread-column\)\) \/ 2\)/)
   assert.match(thread, /\.ui-message:not\(\[data-from=user\]\) > \.ui-message-foot > \.ui-message-hint:first-child \{ margin-inline-start: 4px \}/)
 })
+
+test('the controlled source composer renders on the server and keeps its editor, selection and callbacks in StrictMode', { skip }, async () => {
+  const R = await import(pathToFileURL(join(temp, 'lib/react-agent-field.js')).href)
+  const source = { id: 'codex', name: 'Codex', provider: 'OpenAI', state: 'ready', model: 'model',
+    models: [{ id: 'model', name: 'Sample model', abilities: { pictures: false } }],
+    limits: [{ id: 'week', name: 'Week', used_percent: 80 }] }
+  const seen = []
+  const props = { sources: [source], chosen: source.id, onChange() {}, value: 'Draft', onInput() {},
+    onSend: text => seen.push(text), attachments: [{ id: 'photo', kind: 'image', name: 'Example' }], onRemove: id => seen.push(id) }
+  const draw = p => h(React.StrictMode, null, h(R.AgentComposer, p))
+  const html = server.renderToStaticMarkup(draw(props))
+  assert.match(html, /aria-label="Source: Codex \(OpenAI\)"/)
+  assert.match(html, /not read by Sample model/)
+  assert.match(html, /near limit/)
+  for (const name of ['UsageRing', 'UsagePanel', 'MeterRow', 'FactRow', 'AttachmentChip', 'SourceButton', 'FactsLine'])
+    assert.equal(typeof R[name], 'function')
+  const { host, render } = await mount(draw(props))
+  const area = $(host, 'textarea')
+  area.focus()
+  area.setSelectionRange(1, 4)
+  await render(draw({ ...props, sources: [{ ...source, limits: null }], onSend: text => seen.push('send ' + text) }))
+  assert.equal($(host, 'textarea'), area)
+  assert.equal(doc.activeElement, area)
+  assert.deepEqual([area.selectionStart, area.selectionEnd], [1, 4])
+  assert.doesNotMatch(host.textContent, /near limit/)
+  await act(async () => key(area, 'Enter'))
+  await act(async () => press($(host, '[data-remove]')))
+  assert.deepEqual(seen, ['send Draft', 'photo'])
+})

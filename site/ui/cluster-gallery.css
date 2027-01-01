@@ -1,0 +1,8 @@
+body.rx2 { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); font: var(--rx-body)/1.45 var(--rx-font); color: var(--rx-text); background: var(--rx-bg) }
+.sample-bar { display: flex; min-height: 48px; align-items: center; padding: 8px 16px; gap: 12px; background: var(--rx-side); border-bottom: 1px solid var(--rx-border) }
+.sample-bar strong { margin-inline-end: auto }
+.sample-bar select { min-width: 0; max-width: 100%; flex: 0 1 300px; background: var(--rx-panel); border: 1px solid var(--rx-border); min-height: 28px; font: 500 var(--rx-label)/18px var(--rx-font); border-radius: var(--rx-corner); padding: 4px 10px }
+@media (max-width: 760px) {
+  .sample-bar { gap: 8px; padding: 8px; flex-wrap: wrap }
+  .sample-bar select { flex: 1 1 100% }
+}

@@ -48,7 +48,8 @@ function show(state) {
   // Inside a modal dialog everything outside it is inert, so the tooltip lives where its target does.
   const parent = target.closest('dialog[open]') || target.closest('.rx2') || document.body
   if (tip.parentNode !== parent) parent.append(tip)
-  tip.showPopover?.({ source: target })
+  // A focus that a closing popover hands back arrives while that popover is still hiding: nothing can be shown then.
+  try { tip.showPopover?.({ source: target }) } catch { return }
   place(target, o.side)
   open = state
   watch = new AbortController

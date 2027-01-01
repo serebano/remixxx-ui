@@ -1,7 +1,7 @@
 import { blockSource } from './code-block.js'
 import { focusOnOpen } from './held-key.js'
 import { icon } from './icons.js'
-import { grows } from './grow.js'
+import { composerFrame, grows } from './grow.js'
 import { hosted } from './modal.js'
 import { keepSegment, showSegment } from './segment-view.js'
 import { searchBox } from './search-box.js'
@@ -394,7 +394,7 @@ export function composer({ placeholder = 'Write a message', actions = [], onSend
   // A short line beside Send, such as why it is off. Send is described by it; it is cut with an ellipsis where the row is narrow.
   const said = make('span', 'r-tools-note')
   said.id = 'r-tools-note-' + (composerNotes = (composerNotes || 0) + 1)
-  const form = make('form', 'r-composer', chips, area, make('div', 'r-tools', ...actions, said, send))
+  const form = composerFrame(make, chips, area, ...actions, said, send)
   form.setNote = text => {
     said.textContent = said.title = text || ''
     said.hidden = !text
