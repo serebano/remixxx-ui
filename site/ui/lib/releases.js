@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.127.0",
+    "build": 207,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Column list: in a frame",
+        "summary": "Column list in a frame: a row is filled from edge to edge and from rule to rule, with square corners; the frame cuts the first and the last row to its own corner. The rule between two rows keeps its place and the words stand in the middle. The chosen row has a stronger fill and a mark at its start, the row under the pointer a fainter fill, so the two differ without the colour too. Rounded fills stay for lists without a frame."
+      }
+    ]
+  },
+  {
     "version": "2.126.0",
     "build": 206,
     "date": "2027-01-01",

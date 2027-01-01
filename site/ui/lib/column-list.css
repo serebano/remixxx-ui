@@ -2,7 +2,7 @@
 @import "./list-foot.css";
 /* Column list: a table whose rows are grids with the same tracks, so the columns meet without a table layout.
    A row has no position, transform or overflow of its own: in WebKit each of them makes a layer for every row. */
-.ui-columns { --ui-col-gap: 12px; --ui-col-pad: 12px; --ui-col-line: light-dark(color-mix(in srgb, var(--ui-ink) 6%, transparent), #222); --ui-col-on: light-dark(color-mix(in srgb, var(--ui-ink) 5%, transparent), #242424); container: ui-columns / inline-size; position: relative; display: grid; grid-template: auto auto / minmax(0, 1fr); min-inline-size: 0; color: var(--ui-ink); font: 430 13px/20px var(--ui-font) }
+.ui-columns { --ui-col-gap: 12px; --ui-col-pad: 12px; --ui-col-line: light-dark(color-mix(in srgb, var(--ui-ink) 6%, transparent), #222); --ui-col-on: light-dark(color-mix(in srgb, var(--ui-ink) 7%, transparent), #303030); --ui-col-hover: light-dark(color-mix(in srgb, var(--ui-ink) 3%, transparent), #262626); container: ui-columns / inline-size; position: relative; display: grid; grid-template: auto auto / minmax(0, 1fr); min-inline-size: 0; color: var(--ui-ink); font: 430 13px/20px var(--ui-font) }
 .ui-columns[data-framed] { border: 1px solid var(--ui-hairline); border-radius: 16px }
 .ui-col-table, .ui-col-head, .ui-col-body { display: block }
 .ui-col-table { grid-area: 2 / 1; margin: 0; border: 0; font: inherit; text-align: start }
@@ -20,7 +20,16 @@
 .ui-col-row::after { content: ""; grid-column: 1 / -1; block-size: 1px; margin-block: 4px -5px; margin-inline: calc(0px - var(--ui-col-pad)); background: var(--ui-col-line) }
 .ui-columns[data-framed] .ui-col-body:last-child > .ui-col-row:last-child::after, .ui-col-row[data-open]::after { background: none }
 .ui-col-row:is([data-selected], [data-current]) { background-color: var(--ui-col-on) }
-@media (hover: hover) { .ui-col-row[data-press]:hover { background-color: var(--ui-col-on) } }
+/* Under the pointer a row is fainter than the chosen one, so the two never read as two chosen rows. */
+@media (hover: hover) { .ui-col-row[data-press]:hover:not([data-selected], [data-current]) { background-color: var(--ui-col-hover) } }
+/* In a frame a row is filled from edge to edge and from rule to rule, with square corners: the frame cuts the first and the
+   last one to its own corner. A rounded fill belongs to a list without a frame; the two are never mixed. The space that was a
+   clear border is padding here, so the rule keeps its place and the words stand in the middle between two rules. */
+.ui-columns[data-framed] { overflow: clip }
+.ui-columns[data-framed] .ui-col-row { border-width: 0; border-radius: 0; padding-block: 4px 5px }
+/* The chosen row has a mark of its own at its start, so it is told from the pointer's row without the colour. */
+.ui-columns[data-framed] .ui-col-row:is([data-selected], [data-current]) { box-shadow: inset 3px 0 0 var(--ui-accent, var(--rx-link)) }
+.ui-columns[data-framed]:dir(rtl) .ui-col-row:is([data-selected], [data-current]) { box-shadow: inset -3px 0 0 var(--ui-accent, var(--rx-link)) }
 .ui-columns[data-auto] .ui-col-table { display: grid; grid-template-columns: var(--ui-col-tracks); column-gap: var(--ui-col-gap) }
 .ui-columns[data-auto] .ui-col-head, .ui-columns[data-auto] .ui-col-body { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid }
 .ui-columns[data-auto] .ui-col-row, .ui-columns[data-auto] .ui-col-heads, .ui-columns[data-auto] .ui-col-more { grid-column: 1 / -1; grid-template-columns: subgrid }
@@ -86,6 +95,7 @@
 @container ui-columns (max-width: 559.98px) {
   .ui-columns[data-auto] .ui-col-table, .ui-columns[data-auto] .ui-col-head, .ui-columns[data-auto] .ui-col-body { display: block }
   .ui-columns .ui-col-row { display: flex; flex-wrap: wrap; align-content: center; gap: 2px 12px; padding-block: 4px }
+  .ui-columns[data-framed] .ui-col-row { padding-block: 8px 9px }
   .ui-columns[data-pick] .ui-col-row { padding-inline-start: calc(var(--ui-col-pad) * 2 + 16px) }
   .ui-columns[data-pick] .ui-col-row > .ui-col-pick { inline-size: 16px; margin-inline-start: -28px }
   .ui-col-row > .ui-col-name { flex: 1 1 140px }
@@ -124,8 +134,10 @@
   .ui-columns[data-sideways] .ui-col-name, .ui-columns[data-sideways] .ui-col-pick, .ui-columns[data-sideways] .ui-col-heads > .ui-col-label:first-child, .ui-columns[data-sideways] .ui-col-heads > .ui-col-pick + .ui-col-label { position: sticky; z-index: 1; inset-inline-start: 0; align-self: stretch; align-content: center; margin-inline-start: calc(0px - var(--ui-col-pad)); padding-inline-start: var(--ui-col-pad); background: linear-gradient(var(--ui-col-fill, transparent) 0 0), var(--ui-col-surface, var(--rx-bg)); border-start-start-radius: 12px; border-end-start-radius: 12px }
   .ui-columns[data-sideways] .ui-col-pick + .ui-col-name.ui-col-name, .ui-columns[data-sideways] .ui-col-heads > .ui-col-pick + .ui-col-label { inset-inline-start: calc(var(--ui-col-pad) + 16px); border-radius: 0 }
   .ui-columns[data-sideways] .ui-col-row:is([data-selected], [data-current]) { --ui-col-fill: var(--ui-col-on) }
+  .ui-columns[data-framed][data-sideways] .ui-col-name:not(.z), .ui-columns[data-framed][data-sideways] .ui-col-pick:not(.z),
+  .ui-columns[data-framed][data-sideways] .ui-col-heads > .ui-col-label { border-radius: 0 }
   .ui-columns[data-past] .ui-col-name:not(.z.z), .ui-columns[data-past] .ui-col-heads > .ui-col-label:first-child,
   .ui-columns[data-past] .ui-col-heads > .ui-col-pick + .ui-col-label { border-inline-end: 1px solid var(--ui-hairline) }
   .ui-columns[data-sideways] .ui-col-detail { position: sticky; inset-inline-start: var(--ui-col-pad); inline-size: calc(100cqi - var(--ui-col-pad) * 2) }
 }
-@media (hover: hover) { .ui-columns[data-sideways] .ui-col-row[data-press]:hover { --ui-col-fill: var(--ui-col-on) } }
+@media (hover: hover) { .ui-columns[data-sideways] .ui-col-row[data-press]:hover:not([data-selected], [data-current]) { --ui-col-fill: var(--ui-col-hover) } }

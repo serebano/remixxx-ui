@@ -4,7 +4,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { cpSync, existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -405,4 +405,26 @@ test('sideways: the width is known before drawing, and only a list that asks for
   } finally { w.Element.prototype.getBoundingClientRect = real }
   const plain = put(virtualColumnList({ label: 'Values', columns, rows: sites(3) }))
   assert.deepEqual([plain.hasAttribute('data-sideways'), plain.style.getPropertyValue('--ui-col-least'), plain.style.getPropertyValue('--ui-col-tracks')], [false, '', 'minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr)'])
+})
+
+// The stylesheet, read as text: a frame and a rounded fill of a row are never mixed.
+test('in a frame a row is filled from edge to edge with square corners, and the chosen row differs from the pointer\'s', () => {
+  const css = readFileSync(new URL('./ui/lib/column-list.css', import.meta.url), 'utf8')
+  const rule = selector => { const at = css.indexOf('\n' + selector + ' {'); assert.notEqual(at, -1, selector); return css.slice(at, css.indexOf('}', at)) }
+  assert.match(rule('.ui-columns[data-framed]'), /border-radius: 16px/)
+  assert.match(rule('.ui-columns[data-framed]').concat(css), /\n\.ui-columns\[data-framed\] \{ overflow: clip \}/, 'the frame cuts the first and the last row to its corner')
+  const row = rule('.ui-columns[data-framed] .ui-col-row')
+  assert.match(row, /border-radius: 0(;| )/, 'square corners')
+  assert.match(row, /border-width: 0(;| )/, 'no clear border around the fill: it reaches the rules and the frame')
+  assert.match(row, /padding-block: 4px 5px/, 'the space of the border is padding, so the rule keeps its place')
+  // Every rule that rounds a row leaves the framed one alone: none comes after it with a radius for rows in a frame.
+  const later = css.slice(css.indexOf('.ui-columns[data-framed] .ui-col-row {'))
+  assert.doesNotMatch(later.replace(/^[^\n]*\n/, ''), /data-framed[^{]*\.ui-col-row[^{]*\{[^}]*border-radius: (?!0[; ])/, 'a rounded row in a frame')
+  // The pointer's row is fainter and only where nothing is chosen; the chosen row has a mark that is not a colour of the fill.
+  assert.match(css, /\.ui-col-row\[data-press\]:hover:not\(\[data-selected\], \[data-current\]\) \{ background-color: var\(--ui-col-hover\) \}/)
+  assert.match(rule('.ui-col-row:is([data-selected], [data-current])'), /background-color: var\(--ui-col-on\)/)
+  assert.match(rule('.ui-columns[data-framed] .ui-col-row:is([data-selected], [data-current])'), /box-shadow: inset 3px 0 0/)
+  const [on, hover] = ['--ui-col-on', '--ui-col-hover'].map(name => css.match(new RegExp(name + ': light-dark\\(color-mix\\(in srgb, var\\(--ui-ink\\) ([\\d.]+)%, transparent\\), (#[0-9a-f]{6})\\)')))
+  assert.ok(on && hover, 'both fills are tokens of the list')
+  assert.ok(Number(on[1]) >= Number(hover[1]) * 2 && parseInt(on[2].slice(1, 3), 16) - parseInt(hover[2].slice(1, 3), 16) >= 8, 'the chosen fill is clearly the stronger one, light and dark')
 })
