@@ -420,7 +420,16 @@ export function reviewCard(name, summary, actions, onSelect) {
   const buttons = actions.map(item => button(item.label, {
     disabled: item.disabled, tone: item.tone, onPress: () => onSelect(item.value)
   }))
-  const el = stack(title(name), detail(summary), element('div', 'rd-actions', ...buttons))
+  // What is approved must be readable: the summary keeps its own lines, can be selected, and a long one scrolls in
+  // place so that the buttons stay in reach. A long one takes focus, so that the keyboard can scroll it.
+  const words = detail(summary)
+  words.className = 'rd-review-summary'
+  if (String(summary ?? '').length > 400 || String(summary ?? '').split('\n').length > 8) {
+    words.tabIndex = 0
+    words.setAttribute('role', 'group')
+    named(words, 'Details of ' + name)
+  }
+  const el = stack(title(name), words, element('div', 'rd-actions', ...buttons))
   el.classList.add('rd-card')
   return part('ReviewCard', el)
 }

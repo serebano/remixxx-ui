@@ -147,6 +147,9 @@
 .rx2 .rd-log { margin: 0; border-radius: 10px; background: var(--rx-field); padding: 12px; font: var(--ui-mono); white-space: pre-wrap; overflow: auto; max-height: 260px; min-height: 72px }
 .rx2 .rd-card { padding: var(--ui-pad); gap: 12px; background: var(--rx-side); border-radius: var(--rx-radius) }
 .rx2 .rd-card > button { justify-self: start }
+/* The summary of a review card: its lines stay lines, a long word breaks, the text can be selected, and past 12 lines it scrolls in place. */
+.rx2 .rd-review-summary { min-inline-size: 0; max-block-size: min(40vh, 216px); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; cursor: text }
+.rx2 .rd-review-summary:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px; border-radius: 4px }
 .rx2 .rd-settings { padding: 0 13px }
 .rx2 .rd-settings > .rd-title { display: flex; align-items: center; min-height: 38px; font-size: var(--rx-body) }
 .rx2 .rd-settings > * + * { border-top: 1px solid var(--ui-stroke) }

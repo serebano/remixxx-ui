@@ -552,7 +552,12 @@ export function gallery(ctx, page) {
         ], ids => { selection.textContent = ids.length + ' selected' }), selection),
         group('Review', ui.reviewCard('Update README.md', 'Replace the example command in the setup section.', [
           { label: 'Decline', value: 'declined' }, { label: 'Accept preview', value: 'accepted', tone: 'primary' }
-        ], action => { result.textContent = 'Preview ' + action + '. No file was changed.' }), result),
+        ], action => { result.textContent = 'Preview ' + action + '. No file was changed.' }), result,
+          // An approval with its arguments, one per line, one of them 1000 characters long.
+          ui.reviewCard('Write file', ['- path: notes/setup.md', '- mode: replace', '- encoding: utf-8', '- backup: yes',
+            '- content: ' + 'Install the tools, then run the setup command. '.repeat(22).trim().slice(0, 1000)].join('\n'), [
+            { label: 'Decline', value: 'declined' }, { label: 'Approve', value: 'approved', tone: 'primary' }
+          ], action => { result.textContent = 'Write ' + action + '. No file was changed.' })),
         group('Preview', row(ui.reviewThumb('Brand thumbnail', loadMark), 'Remixxx · aperture.svg'),
           ui.reviewPicture('Remixxx brand mark', loadMark),
           ui.reviewChecks('Preview checks', [
