@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.116.0 · build 196 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.117.0 · build 197 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.116.0.tgz
+npm install ./remixxx-ui-2.117.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -109,6 +109,7 @@ Entries with code:
 | `@remixxx/ui/resource-cards` | `resourceCards`: what a Mac has and what it leaves to others: a card for each resource with a bar of the part in use, the part for other Macs and the limit as a mark, a legend, and the jobs that fit, each with a mark that is also said in words. |
 | `@remixxx/ui/annotation` | `annotationBar`: `annotationBar`, `annotationEditor`, `annotationInspector`, `annotationGrip`, `annotationButton` and `annotationReview`: the floating controls for marking a page shown beside them. A bar for the session (select, hide, compare, undo, delete all, Send, Close), an editor for the note of one element with dictation, an inspector of six style values, a grip that moves a control by keys or by dragging, and a round button with a sign. The host owns every value and every effect. |
 | `@remixxx/ui/capacity-cards` | `capacityCards`: what each of several things holds and how much is in use. One bar shows the share of each in the whole; each has a card with its name, its reading, its own bar, a few facts and an `alert`; `onOpen` makes the cards buttons. Nothing moves. Styles: `capacity-cards.css`. |
+| `@remixxx/ui/link-lines` | `linkLines`: columns of things of the host, each marked with `data-node`, and lines between the pairs named in `edges`; `active` makes a line heavier and coloured, `dashed` marks a way that is only possible. The lines are measured after a render and on a change of size and stand still. `linkPath` gives the curve alone. Styles: `link-lines.css`. |
 | `@remixxx/ui/pick-list` | `pickList`: rows to tick in a frame that scrolls, each with its words, small lines, rows of what goes with it and, where it has one, a small picture that `onPicture` asks for when its place comes into view, twenty at most at a time. A tick can be locked with its reason. The host owns the ticks and the pictures. |
 | `@remixxx/ui/code-check` | `codeCheck`: a few large characters to compare with those on another device, selected as one word and spoken one by one, with a slot for the two answers. |
 | `@remixxx/ui/segment-bar` | `segmentBar`: one choice among icons, or among words with a sign and a count. Each segment speaks its value. `fill: true` makes equal parts in a filled track, `pill: true` a floating pill of icons for the tools of a surface. |
@@ -138,7 +139,7 @@ Entries with code:
 | `@remixxx/ui/labels` | `setLabels`, `labels`, `setLocale` and `locale`: the built-in words of the library and its language tag. |
 | `@remixxx/ui/react-shell` | The React forms `VirtualList`, `ColumnList`, `VirtualColumnList`, `Wizard`, `PaneGroup`, `TabStrip`, `Menu`, `Thread`, `Tree`, `Diff`, `CodeView`, `CodeEditor`, `Terminal`, `MarkdownView`, `ResourceCard`, `NavEmpty`, `NavMore`, `ProgressButton`, `DuoIcon`, `ProfileHead`, `Avatar`, `BrandMark`, `SymbolPicker`, `PreviewFrame`, `Pin`, `AnchorCard`, `SegmentBar`, `ShadePicker` and `PromptChips`. |
 | `@remixxx/ui/react-dialogs` | The React forms `Dialog`, `ConfirmDialog`, `FormField`, `Viewer`, `SortList`, `CardGrid`, `DateRange`, `TimePicker`, `Slider`, `RangeSlider`, `FileDrop`, `Toaster` and `Tooltip`, and the same `toast`. |
-| `@remixxx/ui/react-status` | The React forms `MetricTiles`, `InsightCard`, `RouteFlow`, `NoticeStrip`, `WelcomeLayout`, `CheckList`, `ChoiceCards`, `WelcomeActions`, `ActionCard`, `ShareSlider`, `ResourceCards`, `AnnotationBar`, `AnnotationButton`, `AnnotationEditor`, `AnnotationGrip`, `AnnotationInspector`, `PickList`, `CapacityCards`, `StatusBlock`, `Progress`, `LogBlock`, `StepList`, `ActionBar`, `Spinner`, `FactList`, `CodeCheck`, `CommandLine`, `StatusStrip`, `SearchButton` and `MachineFooter`. |
+| `@remixxx/ui/react-status` | The React forms `MetricTiles`, `InsightCard`, `RouteFlow`, `NoticeStrip`, `WelcomeLayout`, `CheckList`, `ChoiceCards`, `WelcomeActions`, `ActionCard`, `ShareSlider`, `ResourceCards`, `AnnotationBar`, `AnnotationButton`, `AnnotationEditor`, `AnnotationGrip`, `AnnotationInspector`, `PickList`, `CapacityCards`, `LinkLines`, `StatusBlock`, `Progress`, `LogBlock`, `StepList`, `ActionBar`, `Spinner`, `FactList`, `CodeCheck`, `CommandLine`, `StatusStrip`, `SearchButton` and `MachineFooter`. |
 | `@remixxx/ui/react-settings` | The React forms `SettingsPage`, `SettingsHeader`, `SettingsSection`, `SettingsRow`, `SettingsText`, `SettingsTable`, `SettingsSplit`, `SettingsIntro`, `SettingsUsage`, `SettingsGroup` and `SettingsOutput`, and `Page`, `PageSection` and `ItemList`. |
 | `@remixxx/ui/react-directory` | The React forms `DirectoryPage`, `DirectoryHead`, `DirectorySection`, `DirectoryList` and `DirectoryPrompts`. |
 | `@remixxx/ui/react-review` | The React form `ReviewDesk`. |
@@ -446,7 +447,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.116.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.117.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

@@ -39,6 +39,7 @@ import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/comp
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
 import { pickList } from './lib/pick-list.js'
+import { linkLines } from './lib/link-lines.js'
 import { capacityCards } from './lib/capacity-cards.js'
 import { annotationBar, annotationEditor, annotationGrip, annotationInspector, annotationReview } from './lib/annotation.js'
 import { resourceCards } from './lib/resource-cards.js'
@@ -3047,6 +3048,48 @@ const sample = [{ id: 'studio', title: 'Studio Mac', used: 38, total: 128 }, { i
 export default function Memory({ macs = sample, open = () => {} }: { macs?: { id: string, title: string, used: number, total: number }[], open?: (id: string) => void }) {
   return <div className="rx2">
     <CapacityCards label="Memory by Mac" items={macs} onOpen={open} />
+  </div>
+}`,
+  },
+
+  'link-lines': {
+    uses: { '@remixxx/ui/link-lines': ['linkLines'] },
+    css: ['link-lines.css'],
+    run(root) {
+      const box = (id, title, detail) => {
+        const el = document.createElement('div')
+        el.dataset.node = id
+        el.style.cssText = 'padding:10px 12px;border:1px solid var(--ui-stroke);border-radius:12px;background:var(--rx-bg)'
+        const name = document.createElement('strong'), more = document.createElement('small')
+        name.textContent = title
+        more.textContent = detail
+        more.style.cssText = 'display:block;color:var(--ui-subtle)'
+        el.append(name, more)
+        return el
+      }
+      const column = (...boxes) => { const el = document.createDocumentFragment(); el.append(...boxes); return el }
+      root.append(linkLines({
+        label: 'Who asks and which Mac answers',
+        columns: [
+          column(box('site', 'Shop site', 'Sends work through the Hub'), box('caller', 'Chat', '4 requests')),
+          column(box('hub', 'Hub', 'connected')),
+          column(box('mac-a', 'Studio Mac', 'Working'), box('mac-b', 'Desk Mac', 'Idle')),
+        ],
+        edges: [
+          { from: 'site', to: 'hub', dashed: true }, { from: 'caller', to: 'hub', active: true, dashed: true },
+          { from: 'hub', to: 'mac-a', active: true }, { from: 'hub', to: 'mac-b' },
+        ],
+      }))
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/link-lines.css'
+import { LinkLines } from '@remixxx/ui/react-status'
+
+export default function Routes({ busy = true }: { busy?: boolean }) {
+  return <div className="rx2">
+    <LinkLines label="Who asks and which Mac answers"
+      columns={[<div data-node="chat">Chat</div>, <div data-node="hub">Hub</div>, <div data-node="mac">Studio Mac</div>]}
+      edges={[{ from: 'chat', to: 'hub', active: busy, dashed: true }, { from: 'hub', to: 'mac', active: busy }]} />
   </div>
 }`,
   },

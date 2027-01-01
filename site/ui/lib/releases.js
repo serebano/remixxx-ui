@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.117.0",
+    "build": 197,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Link lines",
+        "summary": "linkLines lays out columns of things of the host and draws a line between each pair named in edges, as from who asks over a hub to the machine that answers. active makes a line heavier and coloured, dashed marks a way that is only possible. The lines are measured after a render and on a change of size and stand still. React: LinkLines in react-status."
+      }
+    ]
+  },
+  {
     "version": "2.116.0",
     "build": 196,
     "date": "2027-01-01",
