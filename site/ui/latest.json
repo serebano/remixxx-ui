@@ -1,28 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.126.0",
-  "build": 206,
+  "version": "2.127.0",
+  "build": 207,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.126.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.127.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "runs",
-      "component": "logList",
-      "summary": "Log list: the wrap option. With wrap a long line is shown whole, on as many rows as it needs, and its row grows; time, sign and part stay on the first line. Without it a line stays one row and ends in an ellipsis. The host owns it, for example with a toggle button Wrap lines."
-    },
-    {
-      "kind": "updated",
-      "page": "forms",
-      "component": "SettingsCard",
-      "summary": "Settings card and setting row: a bare pre inside them wraps within the card (pre-wrap, breaks anywhere), is at most 22rem high and scrolls beyond that, in the code font and without margin. A long line no longer leaves the card or the window."
-    },
-    {
-      "kind": "updated",
-      "page": "monitoring",
-      "component": "statusPill",
-      "summary": "Status pill: its words stay on one line and are never broken into letters in a narrow place."
+      "page": "collections",
+      "component": "Column list: in a frame",
+      "summary": "Column list in a frame: a row is filled from edge to edge and from rule to rule, with square corners; the frame cuts the first and the last row to its own corner. The rule between two rows keeps its place and the words stand in the middle. The chosen row has a stronger fill and a mark at its start, the row under the pointer a fainter fill, so the two differ without the colour too. Rounded fills stay for lists without a frame."
     }
   ]
 }

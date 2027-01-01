@@ -3269,17 +3269,25 @@ export default function Device() {
         const list = columnList({ label: 'Sample sites', columns: columns.map(column => ({ ...column, sortable: false })), rows: at(1), total: rows.length, onOpen: id => say('Open ' + id) })
         return [list, pagination({ label: 'Pages of sample sites', total: Math.max(1, Math.ceil(rows.length / size)), onChange: page => list.update({ rows: at(page) }) })]
       }
+      // In a frame: rows filled from edge to edge with square corners, the chosen one with a mark at its start.
+      function framed() {
+        const rows = Array.from({ length: 5 }, (_, index) => row(make(index)))
+        let current = rows[0].id
+        const list = columnList({ label: 'Sample sites', framed: true, columns: columns.map(column => ({ ...column, sortable: false })), rows: rows.map(item => ({ ...item, current: item.id === current })),
+          onOpen(id) { current = id; list.update({ rows: rows.map(item => ({ ...item, current: item.id === current })) }); say('Chosen ' + id) } })
+        return list
+      }
       const place = document.createElement('div')
       let parts = []
       const show = kind => {
         for (const part of parts) part.dispose()
-        parts = kind === 'pages' ? paged() : [kind === 'many' ? build(virtualColumnList, 10000) : build(columnList, 5)]
+        parts = kind === 'pages' ? paged() : kind === 'frame' ? [framed()] : [kind === 'many' ? build(virtualColumnList, 10000) : build(columnList, 5)]
         // The virtual list fills a height that its container gives.
         place.style.blockSize = kind === 'many' ? '420px' : ''
         place.replaceChildren(...parts)
       }
       show('few')
-      root.append(segmented('Rows', [{ label: '5 rows', value: 'few' }, { label: 'Pages', value: 'pages' }, { label: '10,000 rows', value: 'many' }], 'few', show), place, status)
+      root.append(segmented('Rows', [{ label: '5 rows', value: 'few' }, { label: 'Pages', value: 'pages' }, { label: 'In a frame', value: 'frame' }, { label: '10,000 rows', value: 'many' }], 'few', show), place, status)
     },
     react: `import { useState } from 'react'
 import '@remixxx/ui/ui.css'
