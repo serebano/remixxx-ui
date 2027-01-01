@@ -1,5 +1,36 @@
 export const releases = [
   {
+    "version": "2.120.0",
+    "build": 200,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Machine panel",
+        "summary": "machinePanel draws what the app does and this Mac as in the panel under the icon of the menu bar: a card with a strip in its tone and one button, meter lines with the part of the app solid and other apps lighter, a legend and lines of plain words. React: MachinePanel."
+      },
+      {
+        "kind": "new",
+        "page": "controls",
+        "component": "Size steps",
+        "summary": "sizeSteps draws a few sizes of one thing as bars that grow, one chosen, as a radio group with arrow keys. React: SizeSteps."
+      },
+      {
+        "kind": "new",
+        "page": "colors",
+        "component": "Meter tokens",
+        "summary": "--rx-meter-size, --rx-meter-other and --rx-meter-track hold the height of a meter bar and the shares of its colour for other apps and for what is free. The machine footer and the machine panel use them."
+      },
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "Settings row",
+        "summary": "In a stacked row the status or action at the end of the title line keeps its words whole; a long description beside it no longer breaks Default between two letters."
+      }
+    ]
+  },
+  {
     "version": "2.119.0",
     "build": 199,
     "date": "2027-01-01",

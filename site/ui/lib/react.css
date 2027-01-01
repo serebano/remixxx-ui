@@ -48,6 +48,9 @@
 /* Stacked with an action: the action stands on the line of the title, at its far end, and the control below has the whole width. */
 .rx2 .rd-settings:where([data-react-settings]) .rd-setting-head { display: flex; align-items: center; gap: var(--ui-gap); min-inline-size: 0 }
 .rx2 .rd-settings:where([data-react-settings]) .rd-setting-head > .r-setting-label { flex: 1 1 auto; min-inline-size: 0 }
+/* What stands at the end of that line keeps its words whole: the label beside it gives way, never "Default" between two letters. */
+.rx2 .rd-settings:where([data-react-settings]) .rd-setting-head > .rd-setting-status,
+.rx2 .rd-settings:where([data-react-settings]) .rd-setting-head > .rd-setting-action { flex: none; white-space: nowrap }
 .rx2 .rd-settings:where([data-react-settings]) .rd-setting-control { min-width: 0; max-width: 100%; display: flex; align-items: center; border-radius: var(--ui-radius) }
 /* A changed setting has no coloured outline at rest: its row says so with the action at its end, as "Reset to …". */
 .rx2 .rd-settings:where([data-react-settings]) .r-field[aria-invalid=true] { box-shadow: 0 0 0 1px var(--rx-danger) }

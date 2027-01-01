@@ -124,7 +124,7 @@ test('MachineFooter: the React form is the same markup, and the styles are the f
   assert.match(css, /\.ui-machine-head \{[^}]*gap: 8px; block-size: 30px; padding-inline: 8px; border-radius: 10px; color: var\(--rx-text\); font: 510 13px\/16px var\(--ui-font\)/)
   assert.match(css, /\.ui-machine-dot \{[^}]*inline-size: 8px; block-size: 8px; margin-inline: 4px/)
   assert.match(css, /\.ui-machine-meter \{[^}]*grid-template-columns: 30px minmax\(0, 1fr\) 94px; align-items: center; gap: 6px; block-size: 16px; font-size: 12px/)
-  assert.match(css, /\.ui-machine-bar \{[^}]*block-size: 6px;[^}]*var\(--ui-machine-tint\) 18%/)
+  assert.match(css, /\.ui-machine-bar \{[^}]*block-size: var\(--rx-meter-size\);[^}]*var\(--ui-machine-tint\) var\(--rx-meter-track\)/)
   assert.match(css, /\.ui-machine-marker \{[^}]*inline-size: 2px; block-size: 10px;[^}]*background: var\(--rx-text\); box-shadow: 0 0 0 \.75px var\(--rx-side\)/)
   assert.match(css, /\.ui-machine-slider \{[^}]*block-size: 24px;[^}]*var\(--rx-side\) 73%[^}]*var\(--rx-green\) calc\(var\(--ui-machine-green\) \* 1%\), var\(--rx-warning\) 0 calc\(var\(--ui-machine-yellow\) \* 1%\), var\(--rx-share-stop\) 0\)/)
   assert.match(css, /::-webkit-slider-thumb \{[^}]*inline-size: 13px; block-size: 13px;[^}]*border: 2px solid #fff; border-radius: 50%; background: var\(--ui-machine-thumb\); box-shadow: 0 1px 2px rgb\(0 0 0 \/ \.24\)/)

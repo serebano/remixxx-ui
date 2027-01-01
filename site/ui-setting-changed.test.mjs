@@ -10,3 +10,7 @@ test('a changed setting draws no coloured outline at rest; the mark stays for th
   // The row still carries the mark, so a host can find its changed settings.
   assert.match(read('react.js'), /"data-changed": changed \|\| (void 0|undefined)/)
 })
+
+test('what stands at the end of a stacked setting keeps its words whole', () => {
+  assert.match(read('react.css'), /\.rd-setting-head > \.rd-setting-status,\n[^{\n]*\.rd-setting-head > \.rd-setting-action \{ flex: none; white-space: nowrap \}/)
+})

@@ -22,7 +22,7 @@
 .ui-machine-meter[data-tint=gpu] { --ui-machine-tint: var(--rx-gpu) }
 .ui-machine-meter[data-tint=none] { --ui-machine-tint: var(--rx-muted) }
 .ui-machine-reading { text-align: end; overflow: hidden; text-overflow: ellipsis }
-.ui-machine-bar { position: relative; block-size: 6px; border-radius: 3px; background: linear-gradient(to right, var(--ui-machine-tint) calc(var(--ui-machine-share) * 100%), color-mix(in srgb, var(--ui-machine-tint) 18%, transparent) 0) }
+.ui-machine-bar { position: relative; block-size: var(--rx-meter-size); border-radius: calc(var(--rx-meter-size) / 2); background: linear-gradient(to right, var(--ui-machine-tint) calc(var(--ui-machine-share) * 100%), color-mix(in srgb, var(--ui-machine-tint) var(--rx-meter-track), transparent) 0) }
 /* The limit of sharing: a line of 2 by 10 in the ink of the page, edged in the colour of the sidebar. */
 .ui-machine-marker { position: absolute; inset-block-start: -2px; inset-inline-start: calc((100% - 2px) * var(--ui-machine-at)); inline-size: 2px; block-size: 10px; border-radius: 1px; background: var(--rx-text); box-shadow: 0 0 0 .75px var(--rx-side) }
 .ui-machine-sharing { display: flex; align-items: center; gap: 5px; block-size: 16px; margin-block-start: 2px }
@@ -40,6 +40,6 @@
 .ui-machine-slider::-moz-range-track { block-size: 6px; border-radius: 3px; background: var(--ui-machine-track) }
 .ui-machine-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; box-sizing: border-box; inline-size: 13px; block-size: 13px; margin-block-start: -3.5px; border: 2px solid #fff; border-radius: 50%; background: var(--ui-machine-thumb); box-shadow: 0 1px 2px rgb(0 0 0 / .24) }
 .ui-machine-slider::-moz-range-thumb { box-sizing: border-box; inline-size: 13px; block-size: 13px; border: 2px solid #fff; border-radius: 50%; background: var(--ui-machine-thumb); box-shadow: 0 1px 2px rgb(0 0 0 / .24) }
-[dir=rtl] .ui-machine-bar { background: linear-gradient(to left, var(--ui-machine-tint) calc(var(--ui-machine-share) * 100%), color-mix(in srgb, var(--ui-machine-tint) 18%, transparent) 0) }
+[dir=rtl] .ui-machine-bar { background: linear-gradient(to left, var(--ui-machine-tint) calc(var(--ui-machine-share) * 100%), color-mix(in srgb, var(--ui-machine-tint) var(--rx-meter-track), transparent) 0) }
 [dir=rtl] .ui-machine-slider { --ui-machine-track: linear-gradient(to left, transparent calc(var(--ui-machine-level) * 1%), color-mix(in srgb, var(--rx-side) 73%, transparent) 0),
     linear-gradient(to left, var(--rx-green) calc(var(--ui-machine-green) * 1%), var(--rx-warning) 0 calc(var(--ui-machine-yellow) * 1%), var(--rx-share-stop) 0) }
