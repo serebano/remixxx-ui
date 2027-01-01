@@ -222,6 +222,31 @@ test('fit: tabs that do not fit leave the row, from sizes that are observed and 
   strip.dispose()
 })
 
+test('fit: a row narrower than one tab lets that tab give way, and under 44 sends it to the list', async () => {
+  const env = page(), { strip, fit, width } = host(env, { tabs: sample(3), selected: 't1' })
+  const css = readFileSync(new URL('./ui/lib/tab-strip.css', import.meta.url), 'utf8')
+  await width(200)
+  assert.deepEqual([order(strip), fit.hasAttribute('data-tight')], [['t1'], false], 'one tab of 88 and two buttons fit in 200')
+  // 150 holds 88 + 2 + 28 + 2 + 28 = 148, so the tab keeps its least width; 140 does not
+  await width(140)
+  assert.deepEqual([order(strip), fit.hasAttribute('data-tight')], [['t1'], true], 'the one tab stays and the row says it is tight')
+  assert.match(css, /\.ui-tab-fit\[data-tight\] \.ui-tab-item \{[^}]*min-inline-size: 0/, 'a tight row takes the least width off its tab')
+  assert.match(css, /\.ui-tab-fit\[data-tight\] > \.ui-tab-button \{ flex: none \}/, 'and its buttons keep theirs')
+  // 44 + 2 + 28 + 2 + 28 = 104
+  await width(104)
+  assert.deepEqual(order(strip), ['t1'], 'a tab of 44 still has room')
+  await width(103)
+  assert.deepEqual([order(strip), fit.hasAttribute('data-tight')], [[], false], 'under 44 the tab leaves the row')
+  assert.deepEqual([all(strip, part('more')).length, all(strip, part('add')).length], [1, 1], 'both buttons stay')
+  assert.equal(all(strip, part('more'))[0].tabIndex, 0, 'the list of the rest is the one Tab stop now')
+  fire(all(strip, part('more'))[0], 'pointerdown')
+  await tick()
+  assert.deepEqual(items(strip).map(item => item.textContent), ['Tab 1', 'Tab 2', 'Tab 3'], 'every tab is in the list')
+  await width(200)
+  assert.deepEqual([order(strip), fit.hasAttribute('data-tight')], [['t1'], false], 'with room again the tab is back')
+  strip.dispose()
+})
+
 test('keyboard: arrows, Home and End move focus, Delete closes, Option and an arrow reorders', async () => {
   const env = page(), { strip, st } = host(env, { tabs: [...sample(3), { id: 'pin', label: 'Pinned', draggable: false }] })
   tab(strip, 't1').focus()

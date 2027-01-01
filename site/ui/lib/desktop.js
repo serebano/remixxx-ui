@@ -550,8 +550,10 @@ export function typedConfirmation({ title: heading, description, phrase, action,
   form.onsubmit = event => {
     event.preventDefault()
     if (!matches()) return
+    // What was typed goes to the caller as it was written, before the field is emptied. It is kept nowhere else.
+    const typed = input.value
     clear()
-    onConfirm()
+    onConfirm(typed)
   }
   form.onkeydown = event => {
     if (event.key === 'Escape' && !event.isComposing) {

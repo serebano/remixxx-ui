@@ -117,7 +117,8 @@ export function textEditor(label: string, value?: string, onInput?: ChangeHandle
   /** Without a frame: the text is the page. It grows with its text where the engine can do that. */
   plain?: boolean
 }): HTMLTextAreaElement
-export function typedConfirmation(options: {title: string, description: string, phrase: string, action: string, onConfirm: () => void, onCancel?: () => void, busy?: boolean}): HTMLFormElement
+/** `onConfirm` gets what the person typed, as written (the match itself ignores case and the spaces around). The field is empty by then. */
+export function typedConfirmation(options: {title: string, description: string, phrase: string, action: string, onConfirm: (typed: string) => void, onCancel?: () => void, busy?: boolean}): HTMLFormElement
 export interface MaskedFieldOptions {
   placeholder?: string
   /**

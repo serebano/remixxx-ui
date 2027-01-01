@@ -33,8 +33,9 @@ export function make(self) {
 export function view(p, h, self) {
   const e = self.e, words = labelsFor(p.labels), said = e.said(), done = said === words.copied
   // The line scrolls sideways where it is longer than its place, so it is a Tab stop: the arrow keys move it.
+  // A stop needs a role and a name: it is a field that is only read, called as the part is.
   return h('div', { ref: self.root, id: p.id, className: cls('ui-command', p), role: 'group', 'aria-label': p.label, 'data-look': p.look === 'plain' ? 'plain' : undefined, 'data-source': p.source, onKeyDown: held },
-    h('code', { key: 'c', className: 'ui-command-text', dir: 'ltr', translate: 'no', tabIndex: 0 }, String(p.text ?? '')),
+    h('code', { key: 'c', className: 'ui-command-text', dir: 'ltr', translate: 'no', tabIndex: 0, role: 'textbox', 'aria-readonly': 'true', 'aria-label': p.label }, String(p.text ?? '')),
     actionButton(h, { id: 'copy', label: done ? words.copied : words.copyText, glyph: done ? 'check' : 'copy', name: done ? undefined : p.copyName }, e.copy, { size: 'small', tone: 'ghost' }),
     h('span', { key: 'n', className: 'ui-spoken', role: 'status' }, said || null))
 }

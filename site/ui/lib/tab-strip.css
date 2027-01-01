@@ -91,6 +91,10 @@
 }
 /* The same tab in the top layer, while it is out of its row. */
 .ui-tab-item[popover] { position: fixed; inset: auto; margin: 0; padding: 0; border: 0; overflow: visible; pointer-events: none }
+/* A row with less room than one tab and its buttons: the tab takes what is left and its label fades; the buttons stay whole. */
+.ui-tab-fit[data-tight] > .ui-tab-list { flex: 1 1 0 }
+.ui-tab-fit[data-tight] .ui-tab-item { flex: 1 1 0; min-inline-size: 0 }
+.ui-tab-fit[data-tight] > .ui-tab-button { flex: none }
 .ui-tab-strip[data-dragging] .ui-tab-item { will-change: transform }
 .ui-tab-strip[data-settle] .ui-tab-item { transition: none }
 .ui-tab, .ui-tab-close, .ui-tab-button {

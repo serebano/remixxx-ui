@@ -17,6 +17,8 @@ import { SIGN, make as makeMenu, view as menuView } from './menu.js'
 import { idPart, panelId } from './tab-panel.js'
 
 const NONE = [], MORE = { more: 1 }, ADD = { add: 1 }
+// The narrowest a single tab gets before it leaves the row: its glyph and a few letters.
+const LEAST = 44
 // How far a press may move before it is a drag, in CSS pixels.
 const SLOP = 4
 const moved = d => Math.abs(d.x - d.x0) + Math.abs(d.y - d.y0) >= SLOP
@@ -64,8 +66,12 @@ function make(self) {
     const free = s.width - (p.onAdd ? button + gap : 0) + gap
     let count = Math.floor(free / (min + gap))
     if (count < n) count = Math.floor((free - button - gap) / (min + gap))
-    return Math.max(1, Math.min(n, count))
+    // Less room than one tab: the tab gives way down to LEAST. Under that it goes to the list with the others, and the buttons stay.
+    if (count < 1) return free - button - gap - gap >= LEAST ? 1 : 0
+    return Math.min(n, count)
   }
+  // The row is narrower than one tab of the least width with its buttons: that tab gives way, so nothing lies on anything.
+  const tight = p => s.width >= 0 && min > 0 && s.shown.length === 1 && s.width < min + (s.hidden.length ? button + gap : 0) + (p.onAdd ? button + gap : 0)
   // Called by the view, with the props being rendered: which tabs are in the row, which panels exist, where the Tab stop is.
   function sync(p) {
     const tabs = p.tabs, n = tabs.length, ids = new Set
@@ -76,7 +82,7 @@ function make(self) {
     }
     held = el && hit(el.ownerDocument.activeElement)
     const count = s.count = room(p)
-    s.shown = count >= n ? tabs : on >= count ? [...tabs.slice(0, count - 1), tabs[on]] : tabs.slice(0, count)
+    s.shown = count >= n ? tabs : !count ? NONE : on >= count ? [...tabs.slice(0, count - 1), tabs[on]] : tabs.slice(0, count)
     s.hidden = count >= n ? NONE : tabs.filter(tab => !s.shown.includes(tab))
     if (!s.hidden.length) s.menu = false
     if (on >= 0 && p.renderPanel && !s.seen.has(p.selected)) s.seen.set(p.selected, self.dom ? p.renderPanel(p.selected) : true)
@@ -90,7 +96,7 @@ function make(self) {
     }
     const roving = s.roving
     s.stop = (roving === MORE ? s.hidden.length : roving === ADD ? p.onAdd : s.shown.some(tab => tab.id === roving)) ? roving
-      : on >= 0 ? p.selected : s.shown[0]?.id ?? (p.onAdd ? ADD : null)
+      : on >= 0 && s.shown.includes(tabs[on]) ? p.selected : s.shown[0]?.id ?? (s.hidden.length ? MORE : p.onAdd ? ADD : null)
     return s
   }
 
@@ -493,7 +499,7 @@ function make(self) {
     if (!width) return // hidden: the row stays as it was
     sizes()
     s.width = width
-    if (room(self.props) !== s.count) self.render()
+    if (room(self.props) !== s.count || tight(self.props) !== fit.hasAttribute('data-tight')) self.render()
     tell()
   }
   // For a pane group: which tabs this strip has, and where the content of the selected one goes.
@@ -507,7 +513,7 @@ function make(self) {
   }
 
   return {
-    s, sync, refs, closable, rest,
+    s, sync, refs, closable, rest, tight,
     attach(root) {
       const stop = new AbortController, options = { signal: stop.signal }, top = root.ownerDocument
       el = root
@@ -587,7 +593,7 @@ function view(p, h, self) {
   return h('div', { ref: self.root, id: p.id, className: p.className ? 'ui-tab-strip ' + p.className : 'ui-tab-strip' },
     h('div', { key: 'row', className: 'ui-tab-row' },
       p.leading != null ? h('div', { key: 'lead', className: 'ui-tab-side' }, p.leading) : null,
-      h('div', { key: 'fit', ref: e.refs.fit, className: 'ui-tab-fit' },
+      h('div', { key: 'fit', ref: e.refs.fit, className: 'ui-tab-fit', 'data-tight': e.tight(p) ? '' : undefined },
         h('div', { key: 'list', ref: e.refs.list, className: 'ui-tab-list', role: 'tablist', 'aria-label': p.label, 'aria-orientation': 'horizontal' }, items),
         s.hidden.length ? h('button', {
           key: 'more', ref: e.refs.more, type: 'button', className: 'ui-tab-button', 'data-part': 'more', 'data-state': heavy, 'aria-label': told ? labels.more + ', ' + told : labels.more,

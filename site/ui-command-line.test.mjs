@@ -68,7 +68,7 @@ test('CommandLine: the React form is the same markup, and the styles keep one li
   const React = need('react'), server = need('react-dom/server')
   const { CommandLine } = await load('react-status')
   const html = server.renderToStaticMarkup(React.createElement(CommandLine, { label: 'Command', text: 'sample join', source: 'join' }))
-  assert.equal(html, '<div class="ui-command" role="group" aria-label="Command" data-source="join"><code class="ui-command-text" dir="ltr" translate="no" tabindex="0">sample join</code>'
+  assert.equal(html, '<div class="ui-command" role="group" aria-label="Command" data-source="join"><code class="ui-command-text" dir="ltr" translate="no" tabindex="0" role="textbox" aria-readonly="true" aria-label="Command">sample join</code>'
     + '<button type="button" class="r-button ui-action" data-tone="ghost" data-size="small" data-action="copy" tabindex="0">' + html.slice(html.indexOf('<svg'), html.indexOf('</svg>') + 6) + 'Copy</button><span class="ui-spoken" role="status"></span></div>')
   const css = read('command-line.css')
   assert.match(css, /^:where\(\.ui-command\) \{ inline-size: 100% \}$/m)
