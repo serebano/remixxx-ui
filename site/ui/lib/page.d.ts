@@ -15,6 +15,12 @@ export interface PageOptions<Content = DomContent> extends RootOptions {
   tools?: Content | Content[]
   /** The main buttons of the page. They stay beside the title on a narrow page too. */
   actions?: Content | Content[]
+  /** PageTabs beside the title. Commands stay in actions. Defaults width to fill. */
+  tabs?: Content
+  /** Edge-to-edge content in a sized page, with a floating status strip and toolbar. */
+  variant?: 'canvas'
+  strip?: Content
+  toolbar?: Content
   /** A row under the title, for the tabs of the page. Page tabs are free pills here. */
   bar?: Content | Content[]
   /** Small controls at the end of that row, such as view buttons. An `hr` element between two of them is a short line. */
@@ -23,7 +29,7 @@ export interface PageOptions<Content = DomContent> extends RootOptions {
   content?: Content | Content[]
   /** 'small' for a page in a side pane: a smaller title and a line under the head. */
   size?: 'small'
-  /** How wide the page is. 'fill': as wide as its frame, 24 (--ui-page-edge) from both sides, for tables, lists, galleries and logs. 'text': a column of
+  /** How wide the page is. 'fill': as wide as its frame, 24 (--ui-page-margin) from both sides, for tables, lists, galleries and logs. 'text': a column of
    * 760 (--ui-text-measure) that starts 24 from the left, for text and forms. Without it the inset follows the width of the page, as before. @since 2.133.0 */
   width?: 'fill' | 'text'
   /** More room above the title and under it: the title stands 23 lower and the tabs 13 under it, not 9. For a page that opens with its name and tabs
@@ -48,6 +54,7 @@ export interface PageSectionOptions<Content = DomContent> extends RootOptions {
 
 export interface ItemColumn {
   id: string
+  tooltip?: string
   /** The name over the column. Without names the list has no heading row. */
   label?: string
   /** Width of a column after the first, in px or as a CSS length. The first column takes the room that is left. */

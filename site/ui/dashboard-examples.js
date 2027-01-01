@@ -6,8 +6,8 @@ export const dashboardDemos = {
   pageTabs() {
     const result = document.createElement('output')
     const choices = [
-      { value: 'overview', label: 'Overview' }, { value: 'models', label: 'Local models' },
-      { value: 'requests', label: 'Requests' }, { value: 'usage', label: 'Resource usage' }
+      { value: 'overview', label: 'Overview' }, { value: 'models', label: 'Local models', count: 2 },
+      { value: 'requests', label: 'Requests' }, { value: 'usage', label: 'Resource usage', disabled: true, reason: 'Connect a monitor first' }
     ]
     const readings = { overview: '2 models online', models: 'Canvas and Draft', requests: '14 requests today', usage: '6 GB in use' }
     const show = key => { result.textContent = readings[key] }

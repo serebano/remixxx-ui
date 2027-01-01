@@ -8,6 +8,7 @@ import { labelsFor } from './labels.js'
 import { view as footView } from './list-foot.js'
 import { inside } from './rows.js'
 import { actionData, cls, spin } from './spinner.js'
+import { headingHint } from './heading-hint.js'
 import { tableKeys } from './table-keys.js'
 
 /** Below this width the cells go under the name. The same number is in column-list.css. */
@@ -452,9 +453,10 @@ function headView(p, h, e, all) {
     }))) : null,
     p.columns.map(column => {
       const sorted = p.sort?.id === column.id ? p.sort.order : undefined
+      const hint = headingHint(!p.headHidden && column.tooltip)
       return h('th', { key: column.id, role: 'columnheader', scope: 'col', className: 'ui-col-label', 'data-align': column.align, 'data-sort': column.sortable ? '' : undefined, 'aria-sort': sorted },
-        column.sortable ? h('button', { type: 'button', tabIndex: 0, className: 'ui-col-sort', ...(column.action || column.args ? actionData(column.action || column.id, column.args) : null), onClick: () => e.sort(column) },
-          h('span', { key: 'text' }, column.label), sorted ? p.loading ? spin(h, 14) : glyph(h, SORT[sorted], 14) : null) : h('span', null, column.label))
+        column.sortable ? h('button', { type: 'button', tabIndex: 0, className: 'ui-col-sort', ...hint, ...(column.action || column.args ? actionData(column.action || column.id, column.args) : null), onClick: () => e.sort(column) },
+          h('span', { key: 'text' }, column.label), sorted ? p.loading ? spin(h, 14) : glyph(h, SORT[sorted], 14) : null) : h('span', hint, column.label))
     }),
     p.actionsColumn ? h('th', { key: ' actions', role: 'columnheader', scope: 'col', className: 'ui-col-label ui-col-actions' }, h('span', { className: 'ui-spoken' }, p.actionsColumn.label || words.rowActions)) : null,
     p.chevron ? h('td', { key: ' go', role: 'cell', className: 'ui-col-go', 'aria-hidden': 'true' }) : null))

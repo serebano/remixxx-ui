@@ -410,3 +410,63 @@ test('one bar, one height: a page line or its actions with a field is a 28 bar, 
   assert.match(block, /& \.r-field:not\(textarea, \[popover\] \*, dialog \*, \.rk-joined \*\) \{\s*box-sizing: border-box; height: var\(--ui-bar-h\); min-height: 0;/)
   assert.ok(ui.includes('.rx2 .r-tools .r-field:not(textarea) { height: var(--ui-control) }'))
 })
+
+test('counts and unavailable destinations survive folding in both forms', { skip }, async () => {
+  const items = [{ label: 'New', value: 'a', count: 0 }, { label: 'Team', value: 'b', disabled: true, reason: 'Join first' }, { label: 'All', value: 'c', count: 12 }]
+  const changes = [], onChange = v => changes.push(v)
+  const tabs = doc.body.appendChild(ui.pageTabs('Filter', items, 'a', onChange))
+  const host = doc.body.appendChild(doc.createElement('div')), root = createRoot(host)
+  await React.act(() => root.render(React.createElement(R.PageTabs, { label: 'Filter', value: 'a', options: items.map(i => ({ ...i, id: i.value })), onChange })))
+  for (const control of [tabs, host]) {
+    const [first, locked] = control.querySelectorAll('button')
+    assert.equal(first.querySelector('.rd-tab-count').textContent, '0')
+    assert.equal(first.getAttribute('aria-label'), 'New (0)')
+    assert.ok(locked.disabled)
+    assert.equal(locked.getAttribute('aria-description'), 'Join first')
+    const options = control.querySelector('select').options
+    assert.equal(control.querySelector('select').getAttribute('aria-description'), 'Team: Join first')
+    assert.ok(options[1].disabled)
+    assert.equal(options[1].label, 'Team — Join first')
+    assert.equal(options[2].label, 'All (12)')
+    locked.click()
+    first.focus()
+    await React.act(() => { first.dispatchEvent(new w.KeyboardEvent('keydown', { bubbles: true, key: 'ArrowRight' })) })
+    assert.equal(doc.activeElement.getAttribute('aria-label'), 'All (12)')
+  }
+  assert.deepEqual(changes, ['c', 'c'])
+  tabs.dispose()
+  tabs.remove()
+  await React.act(() => root.unmount())
+  host.remove()
+})
+
+test('PageHeader owns one header and a separate canvas body', { skip }, async () => {
+  const root = createRoot(doc.body.appendChild(doc.createElement('div')))
+  await React.act(() => root.render(React.createElement(R.PageHeader, {
+    title: 'Map', tabs: 'Views', actions: 'Add', variant: 'canvas', strip: 'Ready', toolbar: 'Fit'
+  }, React.createElement('canvas'))))
+  assert.equal(doc.querySelector('.rd-page-frame > header').textContent, 'MapViewsAdd')
+  assert.ok(doc.querySelector('.rd-page-body > .rd-canvas-bar + canvas'))
+  await React.act(() => root.unmount())
+})
+
+test('an unavailable active page leaves a keyboard route to the other pages', { skip }, async () => {
+  const items = [{ label: 'Drafts', value: 'd', disabled: true, reason: 'Offline' }, ...pages]
+  const tabs = doc.body.appendChild(ui.pageTabs('Views', items, 'd'))
+  const box = doc.body.appendChild(doc.createElement('div')), root = createRoot(box)
+  await React.act(() => root.render(React.createElement(R.PageTabs, {
+    label: 'Views', value: 'd', options: items.map(i => ({ ...i, id: i.value })), onChange() {},
+  })))
+  for (const host of [tabs, box]) {
+    const stops = () => [...host.querySelectorAll('button[tabindex="0"]')].map(el => el.textContent)
+    assert.deepEqual(stops(), ['Overview'])
+    const button = host.querySelector('button[tabindex="0"]')
+    button.focus()
+    await React.act(() => { button.dispatchEvent(new w.KeyboardEvent('keydown', { bubbles: true, key: 'End' })) })
+    assert.deepEqual(stops(), ['Usage'])
+  }
+  tabs.dispose()
+  tabs.remove()
+  await React.act(() => root.unmount())
+  box.remove()
+})

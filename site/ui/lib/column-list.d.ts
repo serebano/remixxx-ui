@@ -4,6 +4,7 @@ import type { Labels } from './labels.js'
 
 export interface ListColumn extends Partial<TypedAction> {
   id: string
+  tooltip?: string
   /** The name over the column. It is read with every cell, so each column has one: with `headHidden` it is only read. */
   label: string
   /**

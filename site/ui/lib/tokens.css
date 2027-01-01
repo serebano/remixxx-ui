@@ -1,4 +1,4 @@
-/* Remixxx UI 2.138.0 • build 219. Load the reviewed base before component roles. */
+/* Remixxx UI 2.140.0 • build 220. Load the reviewed base before component roles. */
 @import "./base.css" layer(remixxx-base);
 
 .rx2 {
@@ -166,7 +166,8 @@
   --ui-gap: var(--rx-gap);
   /* The widest a column of text or of form rows gets, and the edge of a page that states its width. */
   --ui-text-measure: 760px;
-  --ui-page-edge: 24px;
+  --ui-page-margin: 24px;
+  --ui-page-edge: var(--ui-page-margin);
   --ui-pad: var(--rx-pad);
   --ui-panel: 20px;
   --ui-sidebar: 260px;

@@ -36,6 +36,8 @@ export interface SegmentBarOptions<Value = string> extends RootOptions {
   disabled?: boolean
   /** Equal parts in a filled track, as wide as the place there is: two ways to do a thing, in a dialog or a form. For a few short labels. @default false */
   fill?: boolean
+  /** A filled track as wide as its choices, for 2 to 5 ways to see the same view: 24h, 7d, 30d. Its radius is the radius of a choice plus the inset, computed. @default false */
+  track?: boolean
   /** A floating pill of round places for icons alone (give each item `only`): the tools of a surface. @default false */
   pill?: boolean
 }

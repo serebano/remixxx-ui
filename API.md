@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.138.0 · build 219 · 177 entry points
+Version 2.140.0 · build 220 · 184 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -119,6 +119,12 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/capacity-cards.css` | [capacity-cards.css](site/ui/lib/capacity-cards.css) | — |
 | `@remixxx/ui/routing-canvas` | [routing-canvas.js](site/ui/lib/routing-canvas.js) | [routing-canvas.d.ts](site/ui/lib/routing-canvas.d.ts) |
 | `@remixxx/ui/routing-canvas.css` | [routing-canvas.css](site/ui/lib/routing-canvas.css) | — |
+| `@remixxx/ui/list-detail` | [list-detail.js](site/ui/lib/list-detail.js) | [list-detail.d.ts](site/ui/lib/list-detail.d.ts) |
+| `@remixxx/ui/list-detail.css` | [list-detail.css](site/ui/lib/list-detail.css) | — |
+| `@remixxx/ui/provider-row` | [provider-row.js](site/ui/lib/provider-row.js) | [provider-row.d.ts](site/ui/lib/provider-row.d.ts) |
+| `@remixxx/ui/provider-row.css` | [provider-row.css](site/ui/lib/provider-row.css) | — |
+| `@remixxx/ui/tile-canvas` | [tile-canvas.js](site/ui/lib/tile-canvas.js) | [tile-canvas.d.ts](site/ui/lib/tile-canvas.d.ts) |
+| `@remixxx/ui/tile-canvas.css` | [tile-canvas.css](site/ui/lib/tile-canvas.css) | — |
 | `@remixxx/ui/cluster-canvas` | [cluster-canvas.js](site/ui/lib/cluster-canvas.js) | [cluster-canvas.d.ts](site/ui/lib/cluster-canvas.d.ts) |
 | `@remixxx/ui/cluster-canvas.css` | [cluster-canvas.css](site/ui/lib/cluster-canvas.css) | — |
 | `@remixxx/ui/link-lines` | [link-lines.js](site/ui/lib/link-lines.js) | [link-lines.d.ts](site/ui/lib/link-lines.d.ts) |
@@ -145,6 +151,7 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/brand-mark.css` | [brand-mark.css](site/ui/lib/brand-mark.css) | — |
 | `@remixxx/ui/file-drop` | [file-drop.js](site/ui/lib/file-drop.js) | [file-drop.d.ts](site/ui/lib/file-drop.d.ts) |
 | `@remixxx/ui/file-drop.css` | [file-drop.css](site/ui/lib/file-drop.css) | — |
+| `@remixxx/ui/check-combinations` | [check-combinations.js](site/ui/lib/check-combinations.js) | [check-combinations.d.ts](site/ui/lib/check-combinations.d.ts) |
 | `@remixxx/ui/segment-bar` | [segment-bar.js](site/ui/lib/segment-bar.js) | [segment-bar.d.ts](site/ui/lib/segment-bar.d.ts) |
 | `@remixxx/ui/segment-bar.css` | [segment-bar.css](site/ui/lib/segment-bar.css) | — |
 | `@remixxx/ui/shade-picker` | [shade-picker.js](site/ui/lib/shade-picker.js) | [shade-picker.d.ts](site/ui/lib/shade-picker.d.ts) |

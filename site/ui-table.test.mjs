@@ -218,3 +218,31 @@ test('the next page stays under the pointer: room for every number from the star
     const width = at(part, pick), need = row(slot, arrow, digits); assert.ok(width >= need && width < need + 4, `${digits} digits: ${width} for ${need}`)
   }
 })
+
+test('column help describes the sort control or the static heading and closes on Escape', { skip }, async () => {
+  const { dataTable } = await import('./ui/lib/desktop.js')
+  const tooltip = 'Storage in GB'
+  Object.assign(globalThis, { innerWidth: 760, innerHeight: 600 })
+  for (const sort of [false, undefined]) {
+    const table = doc.body.appendChild(dataTable('Files', [{ label: 'Size', tooltip }], [[2], [1]], sort))
+    const heading = table.querySelector(sort === false ? 'th' : 'th button')
+    assert.equal(heading.tabIndex, 0)
+    assert.equal(heading.getAttribute('aria-description'), tooltip)
+    heading.focus()
+    assert.equal(doc.querySelector('[role=tooltip]').textContent, tooltip)
+    await press('Escape')
+    assert.equal(doc.querySelector('[role=tooltip]'), null)
+    if (sort !== false) {
+      heading.click()
+      assert.equal(table.querySelector('th').getAttribute('aria-sort'), 'ascending')
+    }
+    table.dispose()
+    table.remove()
+  }
+  const box = doc.body.appendChild(doc.createElement('div')), root = createRoot(box)
+  await act(() => root.render(h(R.DataTable, { label: 'Files', noun: 'files', rows: [1], rowId: String, total: 1, totalPages: 1, page: 1, onPageChange() {},
+    columns: [{ id: 'size', header: 'Size', tooltip, cell: String }] })))
+  assert.equal(box.querySelector('th[tabindex="0"]').getAttribute('aria-description'), tooltip)
+  await act(() => root.unmount())
+  box.remove()
+})

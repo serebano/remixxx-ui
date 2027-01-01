@@ -323,7 +323,7 @@
 .rx2 .rd-page-header > .rd-head-actions { gap:12px }
 .rx2 .rd-head-actions:has(> :only-child) { display:contents }
 .rx2 .rd-head-actions:empty { display:none }
-.rx2 .rd-page-header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; min-width:0; margin-bottom:14px }
+.rx2 .rd-page-header { display:flex; flex-wrap:nowrap; align-items:flex-end; justify-content:space-between; gap:12px; min-width:0; margin-bottom:0 }
 .rx2 .rd-page-header:not(:has(h1 + p)) { align-items:center }
 .rx2 .rd-page-header > div { min-width:0 }
 .rx2 .rd-page-header h1 { margin:0; font:400 22px/27px var(--ui-font) }
@@ -346,3 +346,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Only the middle slot folds. The commands retain their intrinsic width. */
+.rx2 .rd-inline-tabs { flex: 1 1 140px; min-inline-size: 0 }
+.rx2 .rd-page-header:has(.rd-inline-tabs) > :first-child { flex: 0 1 auto; max-inline-size: 50% }
+.rx2 .rd-page-header h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.rx2 .rd-page-header > .rd-head-actions:not(:empty) { display: flex; flex: none; flex-wrap: nowrap; margin-inline-start: auto }
+.rx2 .rd-page-frame { display: flex; flex-direction: column; min-block-size: 0; block-size: 100%; overflow: auto }
+.rx2 .rd-page-frame > .rd-page-header { flex: none; align-items: flex-start; padding: var(--ui-page-margin) var(--ui-page-margin) 6px }
+.rx2 .rd-page-frame > .rd-page-header h1 { margin-block-start: calc((1cap - 1lh) / 2) }
+.rx2 .rd-page-body { padding: 0 var(--ui-page-margin) var(--ui-page-margin) }
+.rx2 .rd-page-frame[data-variant=canvas] > .rd-page-body,
+.rx2 .ui-page[data-variant=canvas] > .ui-page-body { flex: 1 1 0; position: relative; min-block-size: 0; padding: 0; overflow: clip; isolation: isolate }
+.rx2 .rd-canvas-bar { position: absolute; inset: 12px 12px auto; z-index: 2; display: flex; align-items: center; gap: 8px; pointer-events: none }
+.rx2 .rd-canvas-bar > * { pointer-events: auto; border: 1px solid var(--ui-stroke); border-radius: var(--rx-radius); background: var(--rx-bg); color: var(--ui-ink); white-space: nowrap }
+.rx2 .rd-canvas-strip { min-inline-size: 0; padding: 6px 12px; overflow: hidden; text-overflow: ellipsis; font: var(--ui-label) }
+.rx2 .rd-canvas-tools { flex: none; margin-inline-start: auto; display: flex; align-items: center; gap: 4px; padding: 3px }

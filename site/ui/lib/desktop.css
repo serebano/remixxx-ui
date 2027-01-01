@@ -101,6 +101,14 @@
 .rx2 .rd-page-tabs[data-look=pills] > .r-segments { gap: 4px; padding: 0; border-radius: 0; background: none; box-shadow: none }
 .rx2 .rd-page-tabs[data-look=pills] > .r-segments > .r-button { flex: none; min-height: 32px; padding: 0 12px; border-radius: 16px; background: none; box-shadow: none; color: var(--ui-secondary); font: 400 14px/20px var(--ui-font); letter-spacing: -.15px }
 .rx2 .rd-page-tabs[data-look=pills] > .r-segments > [aria-pressed=true], .rx2 .rd-page-tabs[data-look=pills] > .r-segments > [aria-selected=true] { background: color-mix(in srgb, var(--ui-ink) 5.2%, transparent); color: var(--ui-ink) }
+/* Text on the line of the header (look 'line'): no pill, no fill. The chosen one has a line of 2 in the accent over the line of the header. */
+.rx2 .rd-page-tabs[data-look=line] { box-shadow: inset 0 -1px var(--ui-stroke) }
+.rx2 .rd-page-tabs[data-look=line] > .r-segments { gap: 20px; padding: 0; border-radius: 0; background: none; box-shadow: none }
+.rx2 .rd-page-tabs[data-look=line] > .r-segments > .r-button { flex: none; min-height: 36px; padding: 0 0 1px; border-radius: 0; background: none; box-shadow: none; color: var(--ui-secondary); font: 500 13px/20px var(--ui-font); letter-spacing: normal }
+.rx2 .rd-page-tabs[data-look=line] > .r-segments > .r-button:hover { background: none; color: var(--ui-ink) }
+.rx2 .rd-page-tabs[data-look=line] > .r-segments > [aria-pressed=true],
+.rx2 .rd-page-tabs[data-look=line] > .r-segments > [aria-selected=true] { background: none; color: var(--ui-ink); box-shadow: inset 0 -2px var(--ui-blue) }
+.rx2 .rd-page-tabs[data-look=line] > .r-segments > [data-separated] { margin-inline-start: 20px }
 .rx2 .rd-page-tabs[data-menu] > .r-segments { position: absolute; visibility: hidden; pointer-events: none }
 .rx2 .rd-page-tabs:not([data-menu]) > .r-select { display: none }
 .rx2 .rd-page-tabs > .r-select { width: min(140px, 100%); min-width: 0 }
@@ -195,3 +203,6 @@
 .rx2 .rd-picture img { max-width: 100%; max-height: 520px; object-fit: contain; border-radius: 12px }
 .rx2 .rd-thumb { width: 30px; height: 40px; border-radius: 6px }
 .rx2 .rd-thumb img { width: 30px; height: 40px; object-fit: cover }
+
+.rx2 .rd-tab-count { padding-inline: 5px; border-radius: var(--ui-pill); background: color-mix(in srgb, currentColor 12%, transparent); font: 600 11px/16px var(--ui-font); font-variant-numeric: tabular-nums }
+.rx2 .rd-page-tabs .r-only:has(.rd-tab-count) { inline-size: auto; padding-inline: 6px }

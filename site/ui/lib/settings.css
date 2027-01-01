@@ -61,12 +61,12 @@
 .rx2 .pf-main[data-spacing=close] .pf-section-head:not([data-hint]) { min-height: 32px; padding: 0 0 6px }
 /* With a width: on the lines of page() with the same width. The edge, the title, its line and the buttons beside it are those of a page header,
    and the column starts at the left. */
-.rx2 .pf-main[data-spacing=page][data-width] { padding-inline: var(--ui-page-edge) }
-.rx2 .pf-main[data-spacing=page][data-width] > .pf-content { --pf-top: 5px; max-width: var(--ui-text-measure); margin-inline: 0 }
+.rx2 .pf-main[data-spacing=page][data-width] { padding-inline: var(--ui-page-margin) }
+.rx2 .pf-main[data-spacing=page][data-width] > .pf-content { --pf-top: var(--ui-page-margin); padding-block-end: var(--ui-page-margin); max-width: var(--ui-text-measure); margin-inline: 0 }
 .rx2 .pf-main[data-spacing=page][data-width=fill] > .pf-content { max-width: none }
-.rx2 .pf-main[data-spacing=page][data-width] .pf-head { align-items: center; gap: 12px; min-block-size: 36px }
+.rx2 .pf-main[data-spacing=page][data-width] .pf-head { align-items: flex-start; gap: 12px; min-block-size: 0 }
 .rx2 .pf-main[data-spacing=page][data-width] :is(.pf-content, .pf-head-text) > h1,
-.rx2 .pf-main[data-spacing=page][data-width] :is(.pf-content, .pf-head-text) > h2 { padding-block: 3.5px 4.5px; font: 510 24px/28px var(--ui-font); letter-spacing: 0 }
+.rx2 .pf-main[data-spacing=page][data-width] :is(.pf-content, .pf-head-text) > h2 { padding-block: 0 4.5px; margin-block-start: calc((1cap - 1lh) / 2); font: 510 24px/28px var(--ui-font); letter-spacing: 0 }
 .rx2 .pf-main[data-spacing=page][data-width] .pf-head-text > p { margin-top: 0; color: var(--ui-tertiary); font: 430 13px/20px var(--ui-font) }
 /* Under a directory head, as in the settings of a plugin: 22 between them, a heading of 20, also a large one, with 12 under it and its rule. Its texts
    have lines of 18, 4 apart, so a row is 68 high. In closer rows the two lines touch, and a row with one line is 60 high. */

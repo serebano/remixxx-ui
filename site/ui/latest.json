@@ -1,22 +1,64 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.138.0",
-  "build": 219,
-  "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.138.0.tgz",
+  "version": "2.140.0",
+  "build": 220,
+  "date": "2027-01-02",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.140.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "updated",
-      "page": "monitoring",
-      "component": "Cluster canvas",
-      "summary": "The canvas has the ground of the page instead of the sidebar grey, also in full screen."
+      "kind": "new",
+      "page": "buttons",
+      "component": "Rules for choosers",
+      "summary": "One purpose for each chooser, and the wrong combinations no longer draw. Page tabs are free pills, or with look 'line' plain words on the line of the header with a line of 2 under the chosen one; the bar of a page draws that line itself and never under pills. See rules.html for each rule beside what not to do."
+    },
+    {
+      "kind": "new",
+      "page": "buttons",
+      "component": "check-combinations",
+      "summary": "checkCombinations(root) reads a drawn page and names what breaks a rule, warnCombinations() does it in development, and the command check-combinations fails a build where a host style sheet gives a chooser a radius or a line by hand. It also names a line that says the same words or the same percentage twice, as 'Not installed · Not installed.'"
+    },
+    {
+      "kind": "new",
+      "page": "buttons",
+      "component": "FilterPills",
+      "summary": "filterPills and FilterPills: the filters of a list as free pills with a line each, the chosen one filled. No track and no line under them."
     },
     {
       "kind": "updated",
+      "page": "buttons",
+      "component": "Segmented",
+      "summary": "track: true puts 2 to 5 choices of one view in a filled track. The radius of every track is now the radius of a choice plus the inset, computed from --ui-choice-radius and --ui-track-inset; segmentBar has the same option and its fill and pill tracks are computed the same way."
+    },
+    {
+      "kind": "updated",
+      "page": "navigation",
+      "component": "PageTabs",
+      "summary": "look: 'line' for words on the line of the header. Pills stay the default and never stand on a line. Count shows a number on a tab, zero included; disabled with reason says why a tab cannot be opened, in the compact menu too."
+    },
+    {
+      "kind": "new",
+      "page": "navigation",
+      "component": "ListDetail",
+      "summary": "listDetail: a list that narrows to 320 beside the detail of its chosen row, with no overlap and at most 160 ms, still with reduced motion. Under 900 wide the detail takes the whole place with Back. Escape closes and the list is where it was; the arrows report a step."
+    },
+    {
+      "kind": "new",
       "page": "monitoring",
-      "component": "Routing canvas",
-      "summary": "The same page ground, and arrow heads and the spine line are mixed with it."
+      "component": "ProviderRow",
+      "summary": "providerRow and providerList: an agent or a provider in one row. Icon from the host in the colour of the text, name with a small tag, one more line cut at the end, state with a dot, one action of the same width in every row, and a menu. Work under way stands where the state was, with one percentage."
+    },
+    {
+      "kind": "new",
+      "page": "monitoring",
+      "component": "TileCanvas",
+      "summary": "tileCanvas: 2000 and more tiles on one indexed canvas, with a list for the keyboard and for assistive technology."
+    },
+    {
+      "kind": "updated",
+      "page": "collections",
+      "component": "Page",
+      "summary": "tabs puts the tabs of a page on the line of its title, with the commands at the right edge; variant 'canvas' lets a canvas reach the edges, and --ui-page-margin is the one margin of every page. No header draws a line under itself: only tabs with look 'line' do."
     }
   ]
 }

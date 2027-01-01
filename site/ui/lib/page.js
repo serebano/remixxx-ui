@@ -1,6 +1,7 @@
 // Page: one page of an app beside its sidebar. A title with its tools, a bar for tabs with tools of its own,
 // then the content in one column. Item list: the things of such a page, one per row. One definition each on
 // core.js. Styles are in page.css.
+import { headingHint } from './heading-hint.js'
 import { dom } from './core.js'
 import { glyph } from './glyph.js'
 import { labels } from './labels.js'
@@ -10,20 +11,27 @@ const list = content => content == null || content === false || content === '' ?
 const slot = (h, key, className, content, tag = 'div') => list(content).length ? h(tag, { key, className }, ...list(content)) : null
 
 function pageView(p, h, self) {
+  const canvas = p.variant === 'canvas'
+  const inline = canvas || list(p.tabs).length > 0
   const bar = list(p.bar).length || list(p.barEnd).length
-  return h('section', { ref: rootRef(p, self), id: p.id, className: cls('ui-page', p), 'data-size': p.size, 'data-width': p.width, 'data-head-room': p.headRoom ? '' : undefined, 'aria-label': p.label || (typeof p.title === 'string' ? p.title : undefined) },
+  return h('section', { ref: rootRef(p, self), id: p.id, className: cls('ui-page', p), 'data-size': p.size, 'data-width': canvas ? 'fill' : p.width ?? (inline ? 'fill' : undefined), 'data-variant': p.variant, 'data-inline': inline ? '' : undefined, 'data-head-room': p.headRoom ? '' : undefined, 'aria-label': p.label || (typeof p.title === 'string' ? p.title : undefined) },
     h('header', { key: 'head', className: 'ui-page-head' },
       h('div', { key: 'top', className: 'ui-page-top' },
         slot(h, 'mark', 'ui-page-mark', p.mark, 'span'),
         h('div', { key: 'text', className: 'ui-page-text' },
           h('h' + p.level, { key: 'title', className: 'ui-page-title' }, p.title),
           slot(h, 'hint', 'ui-page-hint', p.hint, 'p')),
+        slot(h, 'tabs', 'rd-inline-tabs', p.tabs),
         slot(h, 'tools', 'ui-page-tools', p.tools),
         slot(h, 'actions', 'ui-page-actions', p.actions)),
       bar ? h('div', { key: 'bar', className: 'ui-page-bar' },
         slot(h, 'main', 'ui-page-bar-main', p.bar),
         slot(h, 'end', 'ui-page-bar-end', p.barEnd)) : null),
-    h('div', { key: 'body', className: 'ui-page-body' }, ...list(p.content)))
+    h('div', { key: 'body', className: 'ui-page-body' },
+      canvas && (p.strip || p.toolbar) ? h('div', { key: 'float', className: 'rd-canvas-bar' },
+        slot(h, 'strip', 'rd-canvas-strip', p.strip),
+        slot(h, 'toolbar', 'rd-canvas-tools', p.toolbar)) : null,
+      ...list(p.content)))
 }
 
 function sectionView(p, h, self) {
@@ -82,9 +90,9 @@ function listView(p, h, self) {
     headed ? h('div', { key: 'head', className: 'ui-items-head' }, columns.map((column, i) =>
       h('div', { key: column.id, className: 'ui-items-col', 'data-column': i ? column.id : undefined },
         column.sortable && p.onSort
-          ? h('button', { type: 'button', tabIndex: 0, 'aria-label': p.sort?.id === column.id ? (p.sortLabel || labels().sortedBy)(column.label, p.sort.order) : undefined, 'data-sorted': p.sort?.id === column.id ? p.sort.order : undefined, onClick: () => p.onSort(column.id) },
+          ? h('button', { type: 'button', tabIndex: 0, ...headingHint(column.tooltip), 'aria-label': p.sort?.id === column.id ? (p.sortLabel || labels().sortedBy)(column.label, p.sort.order) : undefined, 'data-sorted': p.sort?.id === column.id ? p.sort.order : undefined, onClick: () => p.onSort(column.id) },
             column.label, p.sort?.id === column.id ? glyph(h, SORT[p.sort.order] || SORT.descending, 16) : null)
-          : column.label)),
+          : column.tooltip ? h('span', headingHint(column.tooltip), column.label) : column.label)),
       p.hasActions ? h('div', { key: ' a', className: 'ui-items-col ui-items-col-actions' }) : null) : null,
     h('ul', { key: 'list', className: 'ui-items-list', role: 'list', 'aria-label': p.label, 'aria-busy': p.loading ? 'true' : undefined },
       p.items.map(item => item.row || row(h, p, item, 0)),

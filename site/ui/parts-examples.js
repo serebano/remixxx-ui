@@ -5,9 +5,12 @@
 // `uses` and then the body of `run`, unchanged. So a body uses nothing but those imports, the DOM
 // and `root`, the element of the page that carries the class rx2. The React samples are text: this
 // site ships no React. `site/ui-parts.test.mjs` compiles and renders them on a server.
-import { badge, button, composer, emptyState, icon, iconButton, notice, panel, searchField, segmented, select, setting, statTile, toggle } from './lib/index.js'
+import { badge, button, pageTabs, composer, emptyState, icon, iconButton, notice, panel, searchField, segmented, select, setting, statTile, toggle } from './lib/index.js'
 import { agentComposer } from './lib/agent-field.js'
 import { routingCanvas } from './lib/routing-canvas.js'
+import { tileCanvas } from './lib/tile-canvas.js'
+import { listDetail } from './lib/list-detail.js'
+import { providerList } from './lib/provider-row.js'
 import { clusterCanvas } from './lib/cluster-canvas.js'
 import { virtualList } from './lib/virtual-list.js'
 import { wizard } from './lib/wizard.js'
@@ -747,12 +750,12 @@ export default function Templates() {
   },
 
   page: {
-    uses: { '@remixxx/ui': ['button', 'iconButton', 'searchField'], '@remixxx/ui/page': ['itemList', 'page'] },
+    uses: { '@remixxx/ui': ['button', 'pageTabs'], '@remixxx/ui/page': ['itemList', 'page'] },
     css: ['page.css'],
     run(root) {
       const tasks = [['digest', 'Weekly digest', 'Monday at 9:00', 'Weekly'], ['backup', 'Back up the notes', 'Today at 18:00', 'Daily'], ['links', 'Check the links', 'Paused', 'Hourly']]
-      let order = 'ascending', open
-      const rows = () => [...tasks].sort((a, b) => a[1].localeCompare(b[1]) * (order === 'ascending' ? 1 : -1))
+      let order = 'ascending', open, filter = 'all'
+      const rows = () => tasks.filter(task => filter === 'all' || task[2] === 'Paused').sort((a, b) => a[1].localeCompare(b[1]) * (order === 'ascending' ? 1 : -1))
         .map(([id, title, next, repeats]) => ({ id, title, cells: [next, repeats], current: id === open }))
       const list = itemList({
         label: 'Scheduled tasks', kind: 'table', whole: true, items: rows(), sort: { id: 'task', order },
@@ -768,8 +771,9 @@ export default function Templates() {
         },
       })
       const view = page({
-        title: 'Scheduled', level: 3, content: list,
-        tools: [iconButton('Filter tasks', 'filter', null, { size: 'medium' }), searchField('Search tasks', { placeholder: 'Search' })],
+        title: 'Scheduled', level: 3, width: 'fill', content: list,
+        tabs: pageTabs('Tasks', [{ label: 'All', value: 'all', count: tasks.length }, { label: 'Paused', value: 'paused', count: 1 }], 'all',
+          value => { filter = value; list.update({ items: rows() }) }),
         actions: button('Add', { tone: 'solid', size: 'medium', glyph: 'plus' }),
       })
       view.style.blockSize = '320px'
@@ -779,6 +783,7 @@ export default function Templates() {
 import '@remixxx/ui/ui.css'
 import '@remixxx/ui/page.css'
 import { ItemList, Page } from '@remixxx/ui/react-settings'
+import { PageTabs } from '@remixxx/ui/react'
 
 const files = [
   { id: 'plan', title: 'Plan for spring', meta: ['Page', '2d ago'] },
@@ -787,9 +792,10 @@ const files = [
 
 export default function Files() {
   const [chosen, setChosen] = useState<string[]>([])
+  const [view, setView] = useState('All')
   return <div className="rx2">
-    <Page title="Files" level={3} actions={<button className="r-button" data-tone="solid" data-size="medium">New</button>}
-      content={<ItemList label="Files" onOpen={() => {}} items={files.map(file => ({
+    <Page title="Files" level={3} tabs={<PageTabs label="Files" value={view} options={['All', 'Selected']} onChange={setView} />} actions={<button className="r-button" data-tone="solid" data-size="medium">New</button>}
+      content={<ItemList label="Files" onOpen={() => {}} items={files.filter(f => view === 'All' || chosen.includes(f.id)).map(file => ({
         ...file, cells: ['You'], selected: chosen.includes(file.id), selectLabel: 'Select ' + file.title,
       }))} columns={[{ id: 'name' }, { id: 'owner', width: 120 }]}
         onSelect={(id, on) => setChosen(on ? [...chosen, id] : chosen.filter(other => other !== id))} />} />
@@ -3256,7 +3262,7 @@ export default function Device() {
 
   'column-list': {
     uses: { '@remixxx/ui': ['emptyState', 'segmented'], '@remixxx/ui/components': ['pagination'], '@remixxx/ui/column-list': ['columnList', 'virtualColumnList'] },
-    css: ['column-list.css'],
+    css: ['column-list.css', 'tooltip.css'],
     run(root) {
       const number = value => value.toLocaleString('en-US')
       const words = ['Garden', 'Bakery', 'Harbor', 'Orchard', 'Library', 'Workshop']
@@ -3273,7 +3279,7 @@ export default function Device() {
       })
       const columns = [
         { id: 'name', label: 'Site', sortable: true },
-        { id: 'posts', label: 'Posts', align: 'end', width: 90, sortable: true, first: 'descending' },
+        { id: 'posts', label: 'Posts', tooltip: 'Published posts, excluding drafts', align: 'end', width: 90, sortable: true, first: 'descending' },
         { id: 'state', label: 'State', width: 110 },
       ]
       function build(factory, count) {
@@ -4451,6 +4457,125 @@ export default function Draft() {
         if (context_choice) setContext(context_choice)
       }}
       onInput={setValue} onSend={() => setValue('')} />
+  </div>
+}`,
+  },
+
+  'list-detail': {
+    uses: { '@remixxx/ui/list-detail': ['listDetail'], '@remixxx/ui': ['button'] },
+    css: ['list-detail.css'],
+    run(root) {
+      const sites = ['North', 'Harbour', 'Orchard', 'Quarry', 'Meadow', 'Ridge', 'Delta', 'Summit']
+      let chosen = -1
+      const list = document.createElement('div')
+      const rows = sites.map((name, i) => {
+        const row = button(name, { tone: 'ghost', onPress: () => choose(i) })
+        list.append(row)
+        return row
+      })
+      list.style.display = 'grid'
+      const detail = document.createElement('p')
+      detail.style.padding = '16px'
+      const view = listDetail({ label: 'Sites', list, detail, onClose: () => choose(-1), onStep: step => choose(Math.min(sites.length - 1, Math.max(0, chosen + step))) })
+      function choose(i) {
+        const from = chosen
+        chosen = i
+        rows.forEach((row, at) => row.setAttribute('aria-pressed', String(at === i)))
+        detail.textContent = i < 0 ? '' : sites[i] + ': 12 pages, published today.'
+        view.update({ open: i >= 0, detailLabel: sites[i] })
+        rows[i < 0 ? Math.max(0, from) : i].focus({ preventScroll: true })
+      }
+      view.style.height = '320px'
+      root.append(view)
+    },
+    react: `import * as React from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/list-detail.css'
+import { react } from '@remixxx/ui/core'
+import { definition } from '@remixxx/ui/list-detail'
+import type { ListDetailOptions } from '@remixxx/ui/list-detail'
+import { Button } from '@remixxx/ui/react'
+
+const ListDetail: React.ComponentType<ListDetailOptions<React.ReactNode>> = react(definition, React)
+const sites = ['North', 'Harbour', 'Orchard', 'Quarry']
+
+export default function Sites() {
+  const [chosen, setChosen] = React.useState(1)
+  return <div className="rx2" style={{ height: 320 }}>
+    <ListDetail label="Sites" open={chosen >= 0} detailLabel={sites[chosen]} onClose={() => setChosen(-1)}
+      onStep={step => setChosen(Math.min(sites.length - 1, Math.max(0, chosen + step)))}
+      list={<div style={{ display: 'grid' }}>{sites.map((name, i) =>
+        <Button key={name} tone="ghost" aria-pressed={i === chosen} onClick={() => setChosen(i)}>{name}</Button>)}</div>}
+      detail={<p style={{ padding: 16 }}>{sites[chosen]}: 12 pages, published today.</p>} />
+  </div>
+}`,
+  },
+
+  'provider-row': {
+    uses: { '@remixxx/ui/provider-row': ['providerList'], '@remixxx/ui': ['icon', 'iconButton'] },
+    css: ['provider-row.css'],
+    run(root) {
+      let done = 0.42
+      const rows = () => [
+        { id: 'a', icon: icon('terminal', 20), name: 'Northwind Agent', tag: 'Pro', detail: 'sam@example.com', state: { label: 'Signed in', tone: 'ok' }, action: { label: 'Sign out' }, menu: iconButton('More for Northwind Agent', 'more') },
+        { id: 'b', icon: icon('sparkles', 20), name: 'Harbour Assistant', detail: 'Writes and reviews code in a folder you choose, with a very long description that is cut at the end', progress: { label: 'Installing', value: done }, action: { label: 'Cancel', onPress() { done = 0; list.update({ rows: rows() }) } } },
+        { id: 'c', icon: icon('globe', 20), name: 'Orchard API', detail: 'Key ending in 4f2a', state: { label: 'Not installed' }, action: { label: 'Install', tone: 'primary' } },
+      ]
+      const list = providerList({ label: 'Agents', rows: rows() })
+      root.append(list)
+    },
+    react: `import * as React from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/provider-row.css'
+import { react } from '@remixxx/ui/core'
+import { definition } from '@remixxx/ui/provider-row'
+import type { ProviderListOptions } from '@remixxx/ui/provider-row'
+// The mark of each provider comes from the host as an SVG in currentColor.
+const mark = <svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor"><circle cx="10" cy="10" r="7" /></svg>
+const ProviderList: React.ComponentType<ProviderListOptions<React.ReactNode>> = react(definition, React)
+
+export default function Agents() {
+  return <div className="rx2">
+    <ProviderList label="Agents" rows={[
+      { id: 'a', icon: mark, name: 'Northwind Agent', tag: 'Pro', detail: 'sam@example.com', state: { label: 'Signed in', tone: 'ok' }, action: { label: 'Sign out' } },
+      { id: 'b', icon: mark, name: 'Harbour Assistant', detail: 'Writes and reviews code', progress: { label: 'Installing', value: 0.42 }, action: { label: 'Cancel' } },
+    ]} />
+  </div>
+}`,
+  },
+
+  'tile-canvas': {
+    uses: { '@remixxx/ui/tile-canvas': ['tileCanvas'] },
+    css: ['tile-canvas.css'],
+    run(root) {
+      const tiles = Array.from({ length: 10000 }, (_, i) => ({
+        id: String(i), label: 'Image ' + (i + 1), detail: i % 7 ? 'Ready' : 'In review',
+      }))
+      const grid = tileCanvas({ label: 'Image library', tiles })
+      grid.style.height = '440px'
+      root.append(grid)
+    },
+    react: `import * as React from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/tile-canvas.css'
+import { react } from '@remixxx/ui/core'
+import { definition } from '@remixxx/ui/tile-canvas'
+import type { TileCanvasOptions } from '@remixxx/ui/tile-canvas'
+import { PageHeader, PageTabs } from '@remixxx/ui/react'
+
+const TileCanvas: React.ComponentType<TileCanvasOptions> = react(definition, React)
+const tiles = Array.from({ length: 2000 }, (_, i) => ({
+  id: String(i), label: 'Image ' + (i + 1), detail: i % 7 ? 'Ready' : 'In review',
+}))
+const review = tiles.filter(tile => tile.detail === 'In review')
+
+export default function Images() {
+  const [view, setView] = React.useState('All')
+  return <div className="rx2" style={{ height: 480 }}>
+    <PageHeader title="Images" variant="canvas" tabs={
+      <PageTabs label="Images" value={view} options={['All', 'In review']} onChange={setView} />}>
+      <TileCanvas label="Image library" tiles={view === 'All' ? tiles : review} />
+    </PageHeader>
   </div>
 }`,
   },

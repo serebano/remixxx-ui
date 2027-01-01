@@ -1,6 +1,7 @@
 /* Examples of the entries added since 2.7.0. Loaded with parts-examples.js, when a page that shows one opens.
    ui.css does not import these entry styles yet, so the examples bring them. */
 @import "./lib/agent-field.css";
+@import "./lib/tile-canvas.css";
 @import "./lib/cluster-canvas.css";
 @import "./lib/routing-canvas.css";
 @import "./lib/virtual-list.css";
@@ -72,6 +73,8 @@
 @import "./lib/list-foot.css";
 @import "./lib/column-list.css";
 @import "./lib/review.css";
+@import "./lib/list-detail.css";
+@import "./lib/provider-row.css";
 
 /* The box of a sample. Not the explorer's .sample: that class restyles every h2 inside it, and a wizard has its own heading. */
 .part { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 14px; margin-top: 24px; padding: var(--ui-panel); border: 1px solid var(--ui-stroke); border-radius: 16px }

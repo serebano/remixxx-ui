@@ -43,7 +43,7 @@ test('Simultaneous opens share one import and a failed attempt can be retried', 
 })
 
 test('field and canvas code maps match the DOM and React catalogue sources', async () => {
-  for (const id of ['agent-field', 'cluster-canvas', 'routing-canvas']) {
+  for (const id of ['agent-field', 'cluster-canvas', 'routing-canvas', 'tile-canvas']) {
     for (const [kind, source] of [['part', partCode(id)], ['react', partExamples[id].react]]) {
       const ranges = await syntax(kind + '/' + id, source)
       assert.ok(ranges?.some(([a, b, token]) => token === 'kw' && source.slice(a, b) === 'import'))

@@ -36,7 +36,7 @@ export function view(p, h, self) {
   }
   return h('div', {
     ref: rootRef(p, self), id: p.id, className: cls('r-segments ui-segment-bar', p), role: 'radiogroup', 'aria-label': p.label,
-    'aria-disabled': p.disabled ? 'true' : undefined, 'data-fill': p.fill ? '' : undefined, 'data-pill': p.pill ? '' : undefined, onKeyDown: move,
+    'aria-disabled': p.disabled ? 'true' : undefined, 'data-fill': p.fill ? '' : undefined, 'data-track': p.track && !p.fill && !p.pill ? '' : undefined, 'data-pill': p.pill ? '' : undefined, onKeyDown: move,
   }, items.map((item, i) => {
     const typed = typedOf(item), sign = SIGN[item.tone], marked = item.count != null || sign
     return h('button', {

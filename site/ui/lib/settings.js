@@ -1,6 +1,7 @@
 // Settings page, its header bar, section, row and text. One definition each on core.js, so the DOM factory and
 // the React component are the same markup. They draw the classes that settingsPage, settingsSection and setting
 // of the main entry draw too; those keep their positional form. Styles: ui.css, then settings.css.
+import { headingHint } from './heading-hint.js'
 import { dom } from './core.js'
 import { glyph } from './glyph.js'
 import { labels } from './labels.js'
@@ -203,7 +204,7 @@ function tableView(p, h, self) {
     h('span', { key: 'size', ref: e.size, className: 'pf-table-size', 'aria-hidden': 'true' }),
     h('div', { key: 'scroll', ref: e.box, className: 'pf-table-scroll', role: 'region', 'aria-label': p.label, tabIndex: e.over ? 0 : undefined, onScroll: e.measure },
       h('table', { 'aria-label': p.label, style: { minWidth: 'calc(var(--pf-first) + ' + (total(p.columns) - wide(p.columns[0], 0) + (e.over ? ARROWS : 0)) + 'px)' } },
-        h('thead', { key: 'head' }, h('tr', null, p.columns.map((column, i) => h('th', { key: column.id, scope: 'col', style: { width: i ? wide(column, i) + 'px' : 'var(--pf-first)' } }, column.title)),
+        h('thead', { key: 'head' }, h('tr', null, p.columns.map((column, i) => h('th', { key: column.id, scope: 'col', style: { width: i ? wide(column, i) + 'px' : 'var(--pf-first)' } }, column.tooltip ? h('span', headingHint(column.tooltip), column.title) : column.title)),
           e.over ? h('td', { key: 'arrows', className: 'pf-table-end', style: { width: ARROWS + 'px' } }, h('div', null,
             arrow('previous', 'chevronLeft', labels().previousColumns, e.first, -1),
             arrow('next', 'chevronRight', labels().nextColumns, e.last, 1))) : null)),

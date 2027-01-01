@@ -1,6 +1,7 @@
 // Small DOM controls for the shared application surfaces. All effects belong to the host.
 import { icon, button, field, segmented, select, panel, disclosure } from './index.js'
 import { locale } from './labels.js'
+import { tooltip } from './tooltip.js'
 import { tableKeys } from './table-keys.js'
 
 function element(tag, cls, ...items) {
@@ -188,9 +189,15 @@ export function dataTable(label, columns, rows, onSort, { grid = false } = {}) {
     keys?.settle()
     onSort?.({ index, order })
   }
+  const hints = []
   columns.forEach((column, i) => {
     const spoken = column.spoken, key = column.label ?? column
     const th = element('th', spoken ? 'rd-spoken' : '', spoken ? element('span', '', key) : onSort === false ? key : named(button(key, { tone: 'ghost', onPress: () => sort(i) }), key))
+    if (column.tooltip && !spoken) {
+      const target = th.querySelector('button') || th
+      if (target === th) th.tabIndex = 0
+      hints.push(tooltip(target, { text: column.tooltip }))
+    }
     th.scope = 'col'
     if (column.width) th.style.width = column.width
     head.append(th)
@@ -206,6 +213,7 @@ export function dataTable(label, columns, rows, onSort, { grid = false } = {}) {
   }
   const container = named(element('div', 'rd-scroll', table), label)
   // Filtering never changes the order, source indices or identity of mounted rows.
+  container.dispose = () => hints.splice(0).forEach(hint => hint.dispose())
   container.setFilter = predicate => {
     let matches = 0
     for (const { row, index, tr } of records) {
@@ -240,23 +248,44 @@ export function pageTabs(label, items, value, onChange, { panel, look } = {}) {
     throw new RangeError('Provide distinct page values and select an existing page')
   }
   const root = part('PageTabs', element('div', 'rd-page-tabs'))
-  if (look === 'pills') root.dataset.look = 'pills'
+  if (look === 'pills' || look === 'line') root.dataset.look = look
   const bar = segmented(label, items, value, choose)
   const state = panel ? 'aria-selected' : 'aria-pressed'
-  const menu = select(label, items, value, choose)
+  const options = items.map(({ label, value, count, disabled, reason }, i) => {
+    const tab = bar.children[i]
+    tab.disabled = !!disabled
+    if (count != null) {
+      label += ' (' + count + ')'
+      tab.append(element('span', 'rd-tab-count', String(count)))
+      tab.setAttribute('aria-label', label)
+    }
+    if (disabled && reason) {
+      tab.title = reason
+      tab.setAttribute('aria-description', reason)
+      label += ' — ' + reason
+    }
+    return { label, value }
+  })
+  const reasons = items.filter(item => item.disabled && item.reason).map(item => item.label + ': ' + item.reason).join('. ')
+  if (reasons) bar.setAttribute('aria-description', reasons)
+  const menu = select(label, options, value, choose)
   const input = menu.querySelector('select')
+  if (reasons) input.setAttribute('aria-description', reasons)
+  items.forEach((item, i) => { input.options[i].disabled = !!item.disabled })
   const list = menu.querySelector('.r-options')
   root.append(bar, menu)
   function closeMenu() {
     if (list?.matches(':popover-open')) list.hidePopover()
   }
   function choose(next) {
+    if (items[keys.get(next)]?.disabled) { input.value = value; return }
     if (next === value) return
     root.setValue(next)
     onChange?.(next)
   }
   let active = keys.get(value)
-  for (let i = 0; i < bar.children.length; i++) bar.children[i].tabIndex = i === active ? 0 : -1
+  let stop = items[active].disabled ? items.findIndex(item => !item.disabled) : active
+  for (let i = 0; i < bar.children.length; i++) bar.children[i].tabIndex = i === stop ? 0 : -1
   // An element gets its attributes here. A host that draws the panel itself gives its ID and spreads tabPanel().
   const drawn = typeof panel === 'string'
   if (panel) {
@@ -277,7 +306,7 @@ export function pageTabs(label, items, value, onChange, { panel, look } = {}) {
   root.setValue = next => {
     const index = keys.get(next)
     if (index === undefined) throw new RangeError('Select an existing page')
-    if (active === index) return
+    if (active === index || items[index].disabled) return
     const focusMenu = list?.contains(document.activeElement)
     closeMenu()
     if (focusMenu) input.focus({ preventScroll: true })
@@ -286,16 +315,18 @@ export function pageTabs(label, items, value, onChange, { panel, look } = {}) {
     if (previous.getAttribute(state) !== 'false') previous.setAttribute(state, 'false')
     if (current.getAttribute(state) !== 'true') current.setAttribute(state, 'true')
     if (panel && !drawn) panel.setAttribute('aria-labelledby', current.id)
-    previous.tabIndex = -1
+    if (stop >= 0) bar.children[stop].tabIndex = -1
     current.tabIndex = 0
-    active = index
+    active = stop = index
     if (bar.contains(document.activeElement)) current.focus({ preventScroll: true })
   }
   bar.onkeydown = event => {
-    const index = navigationIndex(event, input.selectedIndex, items.length)
+    const enabled = [...bar.children].filter(tab => !tab.disabled)
+    if (!enabled.length) return
+    const index = navigationIndex(event, enabled.indexOf(bar.children[stop]), enabled.length)
     if (index === undefined) return
     event.stopPropagation()
-    bar.children[index].click()
+    enabled[index].click()
   }
   const observer = new ResizeObserver(() => {
     if (!root.isConnected) return root.dispose()
@@ -305,8 +336,8 @@ export function pageTabs(label, items, value, onChange, { panel, look } = {}) {
     if (!narrow) closeMenu()
     root.toggleAttribute('data-menu', narrow)
     if (focused) {
-      const active = narrow ? input : bar.children[input.selectedIndex]
-      active.focus({ preventScroll: true })
+      const target = narrow ? input : bar.children[stop]
+      target?.focus({ preventScroll: true })
     }
   })
   root.dispose = () => {

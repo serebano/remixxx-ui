@@ -49,10 +49,11 @@ export function emptyState(label: string, message: string, glyph?: IconName, act
 /** `picture`: each row is a disc of 32 and two bars, as people or notifications that load, 62 apart. The label is announced; the rows are silent. */
 export function skeleton(label: string, rows?: number, options?: { picture?: boolean, layout?: 'cards' | 'tiles' | 'grid' }): HTMLDivElement
 export type TableSort = { index: number, order: 'ascending' | 'descending' }
-export function dataTable(label: string, columns: readonly (string | { label: string; width?: string; spoken?: boolean })[], rows: readonly (readonly (string | number | Element)[])[], onSort?: ChangeHandler<TableSort> | false, options?: {
+export function dataTable(label: string, columns: readonly (string | { label: string; width?: string; spoken?: boolean; tooltip?: string })[], rows: readonly (readonly (string | number | Element)[])[], onSort?: ChangeHandler<TableSort> | false, options?: {
   /** Arrow keys between the cells, with the rows as one tab stop: for a table with controls in its cells. The same keys as `grid` of the React DataTable. @default false */
   grid?: boolean
 }): HTMLDivElement & {
+  dispose(): void
   /** Keep the current sort. Omit the predicate to restore all rows. Returns the visible count. */
   setFilter(predicate?: (row: readonly (string | number)[], sourceIndex: number) => boolean): number
 }
@@ -63,9 +64,11 @@ export function tabPanel(id: string, value: string): { id: string, role: 'tabpan
  * `panel`: the element the choice changes, or its ID when the host draws it. With it the choices are tabs of that panel
  * for a screen reader. With an ID, put the attributes of `tabPanel(id, value)` on the element.
  * `look: 'pills'`: free pills of 32 in the middle of the line, as the sections of a profile in a narrow pane.
- * An item with a `glyph` has its icon before the label. Where the bar has no room, a select with the labels alone stands for all of it.
+ * `look: 'line'`: words on the line of the header; the chosen one has a line of 2 in the accent. Pills never stand on a line:
+ * the bar of a page draws the line of the header for 'line' alone.
+ * An item with a `glyph` has its icon before the label. Where the bar has no room, the select includes counts and reasons. Start with an enabled value.
  */
-export function pageTabs<const T extends string>(label: string, items: readonly Segment<T>[], value: T, onChange?: ChangeHandler<T>, options?: { panel?: HTMLElement | string, look?: 'pills' }): HTMLDivElement & {
+export function pageTabs<const T extends string>(label: string, items: readonly (Segment<T> & { count?: number, disabled?: boolean, reason?: string })[], value: T, onChange?: ChangeHandler<T>, options?: { panel?: HTMLElement | string, look?: 'pills' | 'line' }): HTMLDivElement & {
   setValue(next: T): void
   dispose(): void
 }

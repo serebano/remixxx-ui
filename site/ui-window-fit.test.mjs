@@ -23,7 +23,7 @@ test('the measures are those of the macOS app', () => {
   assert.match(ui, /\.rx2 \.r-nav\[data-filled\] \{ background: var\(--rx-selected\) \}/)
   assert.match(ui, /\.rx2 \.r-nav-section\[data-spacing=label\] > h3 \{ margin-bottom: 1px \}/)
   assert.match(ui, /\.rx2 \.r-nav-section\[data-spacing=label\] \.r-nav-title \{ color: var\(--rx-muted\); font: 510 12px\/16px var\(--ui-font\) \}/)
-  assert.match(ui, /\.rx2 \.r-segments\[data-tone=accent\] \{ gap: 0; padding: 2px; border-radius: 8px; background: var\(--rx-panel\)/)
+  assert.match(ui, /\.rx2 \.r-segments\[data-tone=accent\] \{ --ui-choice-radius: 6px; --ui-track-inset: 2px; gap: 0; background: var\(--rx-panel\)/)
   assert.match(settings, /\.rx2 \.pf-main\[data-spacing=window\] > \.pf-content \{ --pf-top: 18px; --pf-apart: 14px; max-width: 760px/)
   assert.match(settings, /\.rx2 \.pf-main\[data-spacing=window\] \.pf-head-text > p \{ max-width: 500px; margin-top: 4px; color: var\(--rx-muted\); font: 400 13px\/16px/)
   assert.match(react, /\.rx2 \.rd-page-header h1 \{ margin:0; font:400 22px\/27px var\(--ui-font\) \}/)

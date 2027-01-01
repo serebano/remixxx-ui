@@ -1,0 +1,20 @@
+/* Only the viewport bitmap and one page of options occupy space. */
+.rx2 .ui-tile-canvas { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(32%, 220px); gap: 8px; width: 100%; height: 100%; min-height: 0; color: var(--ui-ink); font: var(--ui-control-text); background: var(--rx-bg); container: tiles / inline-size }
+.rx2 .ui-tile-controls, .rx2 .ui-tile-pages { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.rx2 .ui-tile-controls { grid-column: 1 / -1 }
+.rx2 .ui-tile-controls input { min-width: 80px; flex: 1 1 120px }
+.rx2 .ui-tile-level { text-align: center; min-width: 68px }
+.rx2 .ui-tile-viewport { overflow: hidden auto; overscroll-behavior: contain; min-height: 0; direction: ltr }
+.rx2 .ui-tile-canvas canvas { display: block; position: sticky; top: 0; width: 100%; color: var(--ui-ink); outline-color: var(--rx-link); background: var(--rx-bg); font: var(--ui-control-text); cursor: pointer }
+.rx2 .ui-tile-side { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0 }
+.rx2 .ui-tile-side [role=listbox] { position: relative; overflow: auto; overscroll-behavior: contain }
+.rx2 .ui-tile-side [role=option] { padding: 6px; border-radius: var(--rx-corner); cursor: pointer; overflow-wrap: anywhere }
+.rx2 .ui-tile-side [role=option]:hover { background: var(--rx-hover) }
+.rx2 .ui-tile-side [aria-selected=true] { background: var(--rx-tint) }
+.rx2 .ui-tile-side [aria-selected=true]::before { content: '✓ ' }
+.rx2 .ui-tile-side [data-current] { outline: 1px solid var(--rx-link); outline-offset: -2px }
+.rx2 .ui-tile-side [role=listbox]:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -2px }
+@container tiles (max-width: 520px) {
+  .rx2 .ui-tile-viewport { grid-column: 1 / -1; grid-row: 2; margin-bottom: 128px }
+  .rx2 .ui-tile-side { grid-column: 1 / -1; grid-row: 2; align-self: end; height: 120px }
+}
