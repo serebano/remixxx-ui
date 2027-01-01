@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.129.0",
+    "build": 209,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "Composer: a line beside Send",
+        "summary": "composer: note, a short line beside Send such as why it is off. Send is described by it, setNote changes or removes it, and it is cut with an ellipsis where the row is narrow. Every button of the row of tools is as tall as Send. A notice inside a composer fills the line, with a sign of 16."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Thread: the line of its column",
+        "summary": "thread: --ui-thread-inset sets the space at the sides of a thread narrower than its column, so a host can put the text on the line of its own column. A line alone under a reply, such as a duration, starts on the line of the text."
+      }
+    ]
+  },
+  {
     "version": "2.128.0",
     "build": 208,
     "date": "2027-01-01",

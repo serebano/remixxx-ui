@@ -2271,7 +2271,7 @@ export default function Marker() {
         onRemove(id) { row.update({ chips: chips = chips.filter(chip => chip.id !== id) }) },
       })
       const field = composer({
-        chips: row, placeholder: 'Apply these notes.',
+        chips: row, placeholder: 'Apply these notes.', note: 'Sends the notes as they are',
         onSend(text) {
           said.textContent = 'Would send “' + (text || 'Apply these notes.') + '” with ' + chips.length + (chips.length === 1 ? ' chip' : ' chips')
           row.update({ chips: chips = [] })

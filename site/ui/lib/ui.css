@@ -1083,6 +1083,15 @@ html[data-rx-shell="true"][data-rx-docked]::after {
 .rx2 .r-composer textarea::placeholder { color: var(--ui-subtle) }
 .rx2 .r-tools { display: flex; gap: 5px; align-items: center; margin-top: 8px; flex-wrap: wrap }
 .rx2 .r-tools > button:last-child { margin-left: auto; border-radius: 50%; width: var(--ui-control) }
+/* Every button of the row is as tall as Send, so the row has one height. */
+.rx2 .r-composer > .r-tools > .r-button { min-height: var(--ui-control) }
+/* A line beside Send: it takes the free space before it and is cut where the row is narrow. */
+.rx2 .r-tools-note { flex: 1; min-width: 0; margin-left: auto; overflow: hidden; color: var(--ui-tertiary); font: var(--ui-small); text-align: end; text-overflow: ellipsis; white-space: nowrap }
+.rx2 .r-tools-note[hidden] { display: none }
+.rx2 .r-tools-note:not([hidden]) + button:last-child { margin-left: 3px }
+/* A notice above the text of a composer fills the line, with a sign of 16. */
+.rx2 .r-composer .r-notice, .rx2 .r-dock > .r-notice { box-sizing: border-box; inline-size: auto; align-self: stretch }
+.rx2 .r-composer .r-notice:not([data-parts]) > svg { flex: none; inline-size: 16px; block-size: 16px }
 /* A select among the tools of a composer is as high as the buttons beside it. */
 .rx2 .r-tools .r-field:not(textarea) { height: var(--ui-control) }
 .rx2 .r-tools > button:last-child:disabled { background: var(--ui-strong-stroke); color: var(--ui-subtle); opacity: 1 }

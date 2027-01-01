@@ -383,14 +383,24 @@ export function message(content, from = 'assistant') {
   el.dataset.from = from
   return part(el, 'Message')
 }
-export function composer({ placeholder = 'Write a message', actions = [], onSend, value = '', onInput, chips } = {}) {
+let composerNotes
+export function composer({ placeholder = 'Write a message', actions = [], onSend, value = '', onInput, chips, note = '' } = {}) {
   const area = label(make('textarea', ''), placeholder)
   area.placeholder = placeholder
   area.rows = 1
   area.value = value
   const send = iconButton('Send', 'arrowUp', undefined, { tone: 'solid' })
   send.type = 'submit'
-  const form = make('form', 'r-composer', chips, area, make('div', 'r-tools', ...actions, send))
+  // A short line beside Send, such as why it is off. Send is described by it; it is cut with an ellipsis where the row is narrow.
+  const said = make('span', 'r-tools-note')
+  said.id = 'r-tools-note-' + (composerNotes = (composerNotes || 0) + 1)
+  const form = make('form', 'r-composer', chips, area, make('div', 'r-tools', ...actions, said, send))
+  form.setNote = text => {
+    said.textContent = said.title = text || ''
+    said.hidden = !text
+    if (text) send.setAttribute('aria-describedby', said.id); else send.removeAttribute('aria-describedby')
+  }
+  form.setNote(note)
   grows(area, form)
   // Chips alone can be sent: the host says in the placeholder what the empty message will be.
   const empty = () => !area.value.trim() && !chips?.querySelector('.ui-prompt-chip')
