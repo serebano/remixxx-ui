@@ -11,7 +11,7 @@
 .rx2 .hc-stage button.hc-main { background: var(--rx-action); border-color: var(--rx-action); color: #fff }
 .rx2 .hc-stage button.hc-danger { color: var(--rx-danger) }
 
-.rx2 .hc-stage { --hc-in: 12px; position: relative; overflow: clip; min-height: 0; background-color: var(--rx-side); background-image: radial-gradient(circle, color-mix(in srgb, var(--rx-muted) 34%, transparent) 1px, transparent 1.4px); background-size: var(--hc-grid, 24px) var(--hc-grid, 24px); background-position: var(--hc-x, 0) var(--hc-y, 0); user-select: none; -webkit-user-select: none; cursor: grab }
+.rx2 .hc-stage { --hc-in: 12px; position: relative; overflow: clip; min-height: 0; background-color: var(--rx-bg); background-image: radial-gradient(circle, color-mix(in srgb, var(--rx-muted) 34%, transparent) 1px, transparent 1.4px); background-size: var(--hc-grid, 24px) var(--hc-grid, 24px); background-position: var(--hc-x, 0) var(--hc-y, 0); user-select: none; -webkit-user-select: none; cursor: grab }
 .rx2 .hc-stage[data-panning] { cursor: grabbing }
 html:has(.rx2 .hc-stage:popover-open) { overflow: hidden }
 .rx2 .hc-stage[popover]:popover-open {

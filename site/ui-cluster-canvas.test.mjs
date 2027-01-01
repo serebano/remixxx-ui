@@ -200,3 +200,11 @@ test('motion needs an explicit transfer and host visibility, and stops on update
   await Promise.resolve()
   assert.equal(get('[data-edge]'), null)
 })
+
+test('a canvas has the ground of the page, never the sidebar ground', () => {
+  for (const file of ['canvas-base.css', 'routing-canvas.css']) {
+    const css = readFileSync(new URL('./ui/lib/' + file, import.meta.url), 'utf8')
+    assert.doesNotMatch(css.replace(/button:disabled \{[^}]*\}/, ''), /--rx-side/, file)
+  }
+  assert.match(readFileSync(new URL('./ui/lib/canvas-base.css', import.meta.url), 'utf8'), /\.rx2 \.hc-stage \{[^}]*background-color: var\(--rx-bg\)/)
+})

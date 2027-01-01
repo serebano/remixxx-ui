@@ -210,6 +210,15 @@ export async function checkFullScreen(page, assert, list) {
     }
     const escape = () => document.activeElement.dispatchEvent(new win.KeyboardEvent('keydown',
       { key: 'Escape', bubbles: true, cancelable: true }))
+    // The canvas has the ground of the page, not a ground of its own.
+    const ground = () => {
+      const probe = host.appendChild(document.createElement('i'))
+      probe.style.background = 'var(--rx-bg)'
+      const page = win.getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return win.getComputedStyle(stage).backgroundColor === page && page === win.getComputedStyle(document.body).backgroundColor
+    }
+    check(ground(), 'ground of the page')
     Object.assign(host.style, { width: '84%', height: '80%', transform: 'translate(5px, 7px)', contain: 'paint' })
     host.style.setProperty('--ui-window-controls', '113px')
     const chrome = document.createElement('button')
@@ -227,6 +236,7 @@ export async function checkFullScreen(page, assert, list) {
     await frames()
     const r = rect(stage)
     check(stage.matches(':popover-open') && host === stage.parentElement, 'original stage in top layer')
+    check(ground(), 'ground of the page in full screen')
     check(r.left === 0 && r.top === 0 && r.width === win.innerWidth && r.height === win.innerHeight, 'viewport')
     for (const x of [2, r.right - 2]) for (const y of [2, r.bottom - 2]) check(stage.contains(hit(x, y)), 'clipped corner')
     check(stage.hasAttribute('data-list') === list && find('.hc-world') === world, 'same view')
