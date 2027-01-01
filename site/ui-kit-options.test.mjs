@@ -55,8 +55,9 @@ test('notice: controls at the end of the row stand inside the note, and the word
   const sheet = css('ui.css')
   // The controls keep the first line whatever their size: a box as high as a control, centred on one line of text.
   assert.match(sheet, /\.rx2 \.r-notice-end \{[^}]*flex: none;[^}]*block-size: var\(--ui-control\); margin-block: calc\(\(1lh - var\(--ui-control\)\) \/ 2\)/)
-  assert.ok(sheet.includes('.rx2 .r-notice[data-end] > .r-notice-text, .rx2 .r-notice[data-end] > .r-notice-body { flex: 1; min-inline-size: 0 }'))
-  assert.ok(sheet.includes('.rx2 .r-notice[data-end], .rx2 .r-notice[data-plain][data-end] { display: flex; align-items: flex-start }'))
+  assert.ok(sheet.includes('.rx2 .r-notice[data-end] > .r-notice-text, .rx2 .r-notice[data-end] > .r-notice-body { flex: 1 1 160px; min-inline-size: 0 }'))
+  assert.ok(sheet.includes('.rx2 .r-notice[data-end] > .r-notice-end { margin-inline-start: auto }'))
+  assert.ok(sheet.includes('.rx2 .r-notice[data-end], .rx2 .r-notice[data-plain][data-end] { display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: 13px }'))
 })
 
 test('callout: a tone has its sign and its role, a second line, buttons under the text, and a close button', { skip }, () => {

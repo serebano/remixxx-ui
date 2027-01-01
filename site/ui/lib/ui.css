@@ -228,9 +228,11 @@
 .rx2 .r-notice-body > strong + span { color: var(--ui-secondary) }
 .rx2 .r-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
 /* Controls at the end of the row, inside the note: the words wrap beside them, the controls keep the first line and do not make the note taller. */
-.rx2 .r-notice[data-end], .rx2 .r-notice[data-plain][data-end] { display: flex; align-items: flex-start }
+.rx2 .r-notice[data-end], .rx2 .r-notice[data-plain][data-end] { display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: 13px }
 .rx2 .r-notice[data-end] > svg { block-size: 1lh }
-.rx2 .r-notice[data-end] > .r-notice-text, .rx2 .r-notice[data-end] > .r-notice-body { flex: 1; min-inline-size: 0 }
+/* Where the words would be left less than 160 wide, the controls go under them, at the end of a line of their own. */
+.rx2 .r-notice[data-end] > .r-notice-text, .rx2 .r-notice[data-end] > .r-notice-body { flex: 1 1 160px; min-inline-size: 0 }
+.rx2 .r-notice[data-end] > .r-notice-end { margin-inline-start: auto }
 .rx2 .r-notice[data-end]:not([data-plain]) > .r-notice-text { color: inherit }
 .rx2 .r-notice-end { flex: none; display: inline-flex; align-items: center; gap: var(--ui-unit); block-size: var(--ui-control); margin-block: calc((1lh - var(--ui-control)) / 2); margin-inline-end: -4px }
 .rx2 .r-window { display: flex; height: 100dvh; overflow: hidden; background: var(--ui-side) }

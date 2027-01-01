@@ -12,9 +12,31 @@ import { tableKeys } from './table-keys.js'
 
 /** Below this width the cells go under the name. The same number is in column-list.css. */
 const NARROW = 560
-/** The heads of a virtual list, in CSS pixels. */
-const HEAD = 44
+/** The height of a row for each density, in CSS pixels: the least in a list that draws every row, the exact one in a virtual list. */
+const ROW = { compact: 36, regular: 44, roomy: 56 }
+/**
+ * A look is a set of six settings and nothing else: a frame, a fill behind the heads, heads in the weight of a heading, the name of
+ * a row in that weight, the density, and where the second line of a row stands. Each setting can be given by itself and wins.
+ */
+const LOOKS = {
+  plain: [false, false, true, false, 'compact', 'column'],
+  framed: [true, false, false, false, 'regular', 'under'],
+  'framed-strong': [true, false, true, true, 'roomy', 'under'],
+  'framed-header': [true, true, true, true, 'roomy', 'under'],
+}
+const NOTE = ' note'
+/** The props with the look worked out: every setting has its value, and the second line has its column when it stands in one. */
+function shaped(p) {
+  const [framed, headFill, headStrong, nameStrong, density, meta] = LOOKS[p.look] || LOOKS.plain
+  const dense = ROW[p.density] ? p.density : density, note = (p.meta || meta) === 'column' && p.metaColumn
+  return {
+    ...p, framed: p.framed ?? framed, headFill: p.headFill ?? headFill, headStrong: p.headStrong ?? headStrong, nameStrong: p.nameStrong ?? nameStrong, density: dense,
+    rowHeight: p.rowHeight ?? ROW[dense], headHeight: dense === 'compact' ? 36 : 44, note: !!note,
+    columns: note && p.columns.length ? [p.columns[0], { id: NOTE, label: note.label, width: note.width ?? 'minmax(0, 2fr)', narrow: 'plain', note: true }, ...p.columns.slice(1)] : p.columns,
+  }
+}
 const NOBODY = { ids: new Set }
+export const columnListLooks = /* @__PURE__ */ Object.freeze(Object.keys(LOOKS))
 const SORT = { ascending: 'arrowUp', descending: 'arrowDown' }
 const CONTROL = 'a, button, input, select, textarea, label, summary, [tabindex], [contenteditable]'
 
@@ -37,9 +59,9 @@ const nameOf = row => row.label || (typeof row.title === 'string' ? row.title : 
 
 /** `within` is the virtual list inside the component, or nothing: then every row is drawn. */
 function make(self, within) {
-  const inner = within?.(self, { count: 0, rowHeight: 60, initialRows: 30 }), virtual = inner?.e
+  const inner = within?.(self, { count: 0, rowHeight: ROW.compact, initialRows: 30 }), virtual = inner?.e
   // `units`: what the virtual list counts. Row i is 2i, what is folded open under it is 2i + 1. Null: every row is one unit.
-  let p = self.props, rows, units = null, folds = false, sort, resort = false, narrow = false, el = null, words
+  let p = shaped(self.props), rows, units = null, folds = false, sort, resort = false, narrow = false, el = null, words
   let drawn = new Map, next, sign = '', last, shift = false, chosen = {}, box = null
   // The control that has focus, so it keeps it when its row moves, and its neighbour gets it when the row goes.
   let focus = null, at = -1, drawing = false
@@ -99,7 +121,7 @@ function make(self, within) {
     sort = order
     if (p.rows !== rows || !units !== !folds) { rows = p.rows; units = count() }
     // What every row depends on. When it changes, all rows are drawn again.
-    const now = [p.columns.map(column => [column.id, column.label, column.align, column.narrow]), folds, !!p.grid, !!p.onSelect, !!p.onOpen, !!p.actionsColumn, !!p.chevron, words.selectRow(''), words.rowDetails(''), words.loading].join('\n')
+    const now = [p.columns.map(column => [column.id, column.label, column.align, column.narrow]), p.note, folds, !!p.grid, !!p.onSelect, !!p.onOpen, !!p.actionsColumn, !!p.chevron, words.selectRow(''), words.rowDetails(''), words.loading].join('\n')
     if (now !== sign) { sign = now; drawn = new Map }
     if (!virtual) return void (keys && before && before !== rows && follow(before, old))
     const rowHeight = narrow ? p.rowHeightNarrow : p.rowHeight, resized = inner.props.rowHeight !== rowHeight
@@ -107,7 +129,7 @@ function make(self, within) {
     const { focus: kept, top: from, view } = virtual.s, start = virtual.offsetOf(kept)
     const seen = p.grid && changed && resized && kept >= 0 && start >= from - 1 && start + virtual.sizeOf(kept) <= from + view + 1
     inner.props = {
-      ...inner.props, count: (units || rows).length, rowKey: key, rowHeight, measured: folds, known: u => unit(u) & 1 ? 0 : rowHeight, exact: true, head: headed() ? HEAD : 0,
+      ...inner.props, count: (units || rows).length, rowKey: key, rowHeight, measured: folds, known: u => unit(u) & 1 ? 0 : rowHeight, exact: true, head: headed() ? p.headHeight : 0,
       onRangeChange: p.onRangeChange && ((from, to) => p.onRangeChange(unit(from) >> 1, unit(to) >> 1)),
     }
     if (!changed) return
@@ -313,6 +335,27 @@ function make(self, within) {
         })
         watch.observe(root)
         detach = virtual.attach(scroll, scroll.querySelector('tbody'))
+      } else if (ResizeObserver) {
+        // Columns as wide as their widest cell share one grid. When such a list gets another width, WebKit keeps its rows at the
+        // height they had, so the table is laid out anew. Only on another width, and only for such a list.
+        let wide = -1, due = 0
+        const view = root.ownerDocument.defaultView
+        watch = new ResizeObserver(entries => {
+          const now = Math.round(entries.at(-1).contentRect.width)
+          if (now === wide) return
+          wide = now
+          if (due || !root.hasAttribute('data-auto')) return
+          // In the next frame, so the size this gives the list is not reported inside the same round of the observer.
+          due = view.requestAnimationFrame(() => {
+            due = 0
+            const table = el?.querySelector('.ui-col-table')
+            if (!table) return
+            table.style.display = 'none'
+            void table.offsetHeight
+            table.style.display = ''
+          })
+        })
+        watch.observe(root)
       }
       return () => { stop.abort(); keys?.release(); keys = null; watch?.disconnect(); detach?.(); el = focus = null }
     },
@@ -384,10 +427,12 @@ function line(h, p, row, on, place, words, e, root) {
     h('th', { key: ' name', role: 'rowheader', scope: 'row', className: 'ui-col-name' },
       opens && folds ? h('button', { key: 'fold', className: 'ui-col-fold', ...state, 'aria-label': words.rowDetails(name), onClick: () => e.fold(row) }, arrow) : null,
       slot(h, 'lead', 'ui-col-lead', row.leading, 'span'),
-      h('div', { key: 'text', className: 'ui-col-text' }, main, slot(h, 'meta', 'ui-col-meta', row.meta))),
-    p.columns.slice(1).map((column, i) => cell(h, column.id, 'ui-col-cell', row.cells?.[i], {
-      role,      'data-align': column.align, 'data-narrow': column.narrow || (column.align === 'end' ? 'label' : undefined), 'data-label': column.label,
-    })),
+      h('div', { key: 'text', className: 'ui-col-text' }, main, p.note ? null : slot(h, 'meta', 'ui-col-meta', row.meta))),
+    // The second line in a column of its own: one line, cut with an ellipsis, and whole in the tooltip when it is a text.
+    p.columns.slice(1).map((column, i) => column.note ? cell(h, NOTE, 'ui-col-cell ui-col-note', row.meta, { role, 'data-narrow': 'plain', title: typeof row.meta === 'string' ? row.meta : undefined })
+      : cell(h, column.id, 'ui-col-cell', row.cells?.[p.note ? i - 1 : i], {
+        role, 'data-align': column.align, 'data-narrow': column.narrow || (column.align === 'end' ? 'label' : undefined), 'data-label': column.label,
+      })),
     p.actionsColumn ? h('td', { key: ' actions', role, className: 'ui-col-actions' },
       (row.actions || []).map(a => actionButton(h, a, (...pressed) => e.action(row, pressed), { size: 'small' }))) : null,
     p.chevron ? h('td', { key: ' go', role: 'cell', className: 'ui-col-go', 'aria-hidden': 'true' }, opens ? glyph(h, 'chevronRight', 14) : null) : null)
@@ -424,15 +469,17 @@ function barView(p, h, e, all, count) {
     actionButton(h, { id: 'select-none', label: words.clearSelection, tone: 'ghost' }, () => e.chooseAll(false), { size: 'small' }))
 }
 
-function view(p, h, self) {
-  const e = self.e
+function view(given, h, self) {
+  const e = self.e, p = shaped(given)
   e.sync(p, h)
   const { words, virtual } = e, count = p.onSelect ? e.amount() : 0, all = !!p.onSelect && e.every(), bare = !p.rows.length
   const state = p.error != null && p.error !== '' ? 'error' : bare && !p.loading ? 'empty' : undefined
   const wide = p.actionsColumn?.width ?? 96, auto = !virtual && (wide === 'auto' || p.columns.some(column => column.width === 'auto'))
   const side = !!virtual && !!p.sideways, parts = side ? p.columns.map((column, i) => wideTrack(column.width, !i)) : null
   const ends = [p.actionsColumn && track(wide), p.chevron && '14px'].filter(Boolean)
-  const tracks = [p.onSelect && '16px', ...(parts ? parts.map(part => part.track) : p.columns.map((column, i) => track(column.width, !i))), ...ends].filter(Boolean).join(' ')
+  // One line in a cell can be cut with dots, so a column of a set width gives way before the row leaves the list.
+  const give = p.density === 'compact' && !parts
+  const tracks = [p.onSelect && '16px', ...(parts ? parts.map(part => part.track) : p.columns.map((column, i) => auto && column.width === undefined ? `minmax(${i ? 72 : 140}px, ${i ? 1 : 2}fr)` : give && typeof column.width === 'number' ? `minmax(0, ${column.width}px)` : track(column.width, !i))), ...ends].filter(Boolean).join(' ')
   const least = parts && `calc(${[p.onSelect && '16px', ...parts.map(part => part.least), ...ends].filter(Boolean).join(' + ')} + ${(p.columns.length + ends.length + (p.onSelect ? 1 : 0) - 1) * 12 + 24}px)`
   const say = state && slot(h, 'state', 'ui-col-state', state === 'error' ? p.error : p.empty)
   const rows = e.rows(h), holes = bare && p.loading ? typeof p.loading === 'number' ? p.loading : 5 : 0
@@ -441,8 +488,9 @@ function view(p, h, self) {
     key: 'table', role: p.grid ? 'grid' : 'table', 'aria-readonly': p.grid ? 'true' : undefined, 'aria-multiselectable': p.grid && p.onSelect ? 'true' : undefined, className: 'ui-col-table', 'aria-label': p.label, 'aria-busy': p.loading ? 'true' : undefined, 'aria-rowcount': virtual ? p.rows.length + 1 : undefined, 'aria-describedby': p.describedBy,
   }, headView(p, h, e, all), h('tbody', { key: 'body', role: 'rowgroup', className: 'ui-col-body', onKeyDown: p.grid ? e.cellKeys : undefined }, rows))
   return h('div', {
-    ref: self.root, id: p.id, className: cls('ui-columns', p), 'data-virtual': virtual ? '' : undefined, 'data-sideways': side ? '' : undefined, 'data-auto': auto ? '' : undefined, 'data-framed': p.framed ? '' : undefined, 'data-tools': e.tools() ? '' : undefined, 'data-pick': p.onSelect ? '' : undefined, 'data-headless': p.headHidden ? '' : undefined,
-    'data-state': bare ? state : undefined, style: { '--ui-col-tracks': tracks, '--ui-col-row': (virtual && e.narrow ? p.rowHeightNarrow : p.rowHeight) + 'px', '--ui-col-head': HEAD + 'px', ...(side ? { '--ui-col-least': least } : null) },
+    ref: self.root, id: p.id, className: cls('ui-columns', p), 'data-virtual': virtual ? '' : undefined, 'data-sideways': side ? '' : undefined, 'data-auto': auto ? '' : undefined, 'data-framed': p.framed ? '' : undefined, 'data-look': LOOKS[p.look] ? p.look : 'plain',
+    'data-head-fill': p.headFill ? '' : undefined, 'data-head-strong': p.headStrong ? '' : undefined, 'data-name-strong': p.nameStrong ? '' : undefined, 'data-density': p.density, 'data-note': p.note ? '' : undefined, 'data-tools': e.tools() ? '' : undefined, 'data-pick': p.onSelect ? '' : undefined, 'data-headless': p.headHidden ? '' : undefined,
+    'data-state': bare ? state : undefined, style: { '--ui-col-tracks': tracks, '--ui-col-row': (virtual && e.narrow ? p.rowHeightNarrow : p.rowHeight) + 'px', '--ui-col-head': p.headHeight + 'px', ...(side ? { '--ui-col-least': least } : null) },
     onClick: e.press, onAuxClick: e.press, onKeyDown: e.keys,
   },
     h('span', { key: 'say', className: 'ui-spoken', role: 'status' }, p.loading ? words.loading : count ? words.selectedRows(count) : null),
@@ -453,7 +501,7 @@ function view(p, h, self) {
     p.foot ? h('div', { key: 'foot', className: 'ui-col-foot' }, footView({ ...p.foot, onAction: e.foot }, h, null)) : null)
 }
 
-const defaults = { rows: [], rowHeight: 60, rowHeightNarrow: 80 }
+const defaults = { rows: [], rowHeightNarrow: 80 }
 export const definition = { view, make: self => make(self), defaults }
 export const virtualDefinition = { view, make: self => make(self, inside), defaults }
 export const columnList = /* @__PURE__ */ dom(definition)

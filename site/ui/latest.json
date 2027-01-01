@@ -1,34 +1,40 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.131.0",
-  "build": 211,
+  "version": "2.132.0",
+  "build": 213,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.131.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.132.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
+      "page": "collections",
+      "component": "ColumnList",
+      "summary": "Four looks behind one option, `look`: plain (the default), framed, framed-strong and framed-header. Each is a set of settings that can be given one by one: framed, headFill, headStrong, nameStrong, density and meta with metaColumn. Changing the look keeps the rows, the chosen row, the order and what is open. A list with columns as wide as their cells no longer lets text leave a row when its page gets narrower."
+    },
+    {
+      "kind": "new",
+      "page": "collections",
+      "component": "Table looks",
+      "summary": "Table looks: the four looks side by side, when each fits, and a list whose settings can be switched."
+    },
+    {
+      "kind": "updated",
+      "page": "feedback",
+      "component": "StatusBlock",
+      "summary": "A compact block grows with its text when the page gets narrower, in WebKit too."
+    },
+    {
+      "kind": "updated",
+      "page": "collections",
+      "component": "CardGrid",
+      "summary": "A row of cards is as tall as its tallest card after the page gets narrower, in WebKit too."
+    },
+    {
+      "kind": "updated",
       "page": "controls",
       "component": "Notice",
-      "summary": "`end` puts controls inside the note at the end of its row, as a Reconnect button and a cross; the words wrap beside them and the controls keep the first line."
-    },
-    {
-      "kind": "updated",
-      "page": "collections",
-      "component": "TabStrip",
-      "summary": "A title that fits is shown whole: the fade at the end of a label is only for words that do not fit. Tabs have one width in whole pixels, so the lines between them are all as thick."
-    },
-    {
-      "kind": "updated",
-      "page": "collections",
-      "component": "Thread",
-      "summary": "Even rhythm: a footer with only words of the host stays in view, and the hidden row of buttons under an answer counts as room before the next message (50 instead of 74)."
-    },
-    {
-      "kind": "updated",
-      "page": "controls",
-      "component": "Window",
-      "summary": "With `--ui-zoom` set by a host that zooms the page, the first sign of the top row keeps its place beside the macOS window buttons."
+      "summary": "Controls at the end of a note go under its words, on a line of their own, where the words would be left less than 160 wide."
     }
   ]
 }

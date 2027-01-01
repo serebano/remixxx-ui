@@ -45,7 +45,10 @@ export interface ListRow<Content = DomContent> extends Partial<TypedAction> {
   opens?: boolean
   /** A mark or a picture before the name. It is decoration: say in the text what it means. */
   leading?: Cell<Content>
-  /** A second line under the name. */
+  /**
+   * What the row is, in a few words. It stands under the name, or with `metaColumn` in a column of its own after the name: one
+   * line there, cut with an ellipsis, and a text is whole in the tooltip.
+   */
   meta?: Cell<Content>
   /** One for each column after the first. */
   cells?: readonly Cell<Content>[]
@@ -67,6 +70,19 @@ export interface ListRow<Content = DomContent> extends Partial<TypedAction> {
  */
 export interface RowSelection { all?: boolean, ids: ReadonlySet<string> }
 
+/**
+ * The four looks of a list. Each is a set of the six settings below and nothing else, so a list behaves the same in all of them.
+ *
+ * 'plain': no frame and no fill, heads in the weight of a heading, a rule under every row, one line in a cell, `meta` in its
+ * column. For a table on a page and in an answer: it starts on the line of the heading over it.
+ * 'framed': a frame, quiet heads, rows of two lines. For a list that stands among other framed blocks.
+ * 'framed-strong': 'framed' with heads and names in the weight of a heading and roomy rows.
+ * 'framed-header': 'framed-strong' with a fill behind the heads, for a long list whose heads stay in view.
+ */
+export type ColumnListLook = 'plain' | 'framed' | 'framed-strong' | 'framed-header'
+/** The names of the looks, in their order. */
+export const columnListLooks: readonly ColumnListLook[]
+
 export interface ColumnListOptions<Content = DomContent> extends RootOptions {
   /** Accessible name of the table. */
   label: string
@@ -80,8 +96,36 @@ export interface ColumnListOptions<Content = DomContent> extends RootOptions {
   rows: readonly (ListRow<Content> | undefined)[]
   /** The names of the columns are read but not drawn. @default false */
   headHidden?: boolean
-  /** A line around the list. @default false */
+  /**
+   * One of four ready looks. Changing it moves no data and keeps what is chosen, sorted and folded open. @default 'plain'
+   * @since 2.132.0
+   */
+  look?: ColumnListLook
+  /** A line around the list. Without one the words start on the edge of the list. @default by the look: false in 'plain' */
   framed?: boolean
+  /** A quiet fill behind the heads. @default by the look: true in 'framed-header' @since 2.132.0 */
+  headFill?: boolean
+  /** Heads in the weight of a heading and in the colour of the words, with a rule under them. @default by the look: false in 'framed' @since 2.132.0 */
+  headStrong?: boolean
+  /** The name of a row in the weight of a heading. @default by the look: true in 'framed-strong' and 'framed-header' @since 2.132.0 */
+  nameStrong?: boolean
+  /**
+   * 'compact': rows of 36 with one line in every cell, cut with an ellipsis. 'regular': rows of 44 for two lines. 'roomy': rows
+   * of 56. `rowHeight` replaces the number. @default by the look: 'compact' in 'plain', 'regular' in 'framed', else 'roomy'
+   * @since 2.132.0
+   */
+  density?: 'compact' | 'regular' | 'roomy'
+  /**
+   * Where `meta` of a row stands: 'column' in the column that `metaColumn` names, 'under' the name. Below 560 px it is
+   * under the name in both. @default by the look: 'column' in 'plain', else 'under' @since 2.132.0
+   */
+  meta?: 'column' | 'under'
+  /**
+   * The column for `meta`, after the first one: `label` is its name over the column, `width` as for a column. It takes two
+   * shares of the room and is the first to give way, so give the other columns a length. Without it `meta` stays under the
+   * name. @default none @since 2.132.0
+   */
+  metaColumn?: { label: string, width?: number | string }
   /** An arrow at the end of each row that opens a page. @default false */
   chevron?: boolean
   /** Room for the buttons of the rows. `label` is the spoken name of the column, `width` as for a column. @default none, 96 wide */
@@ -129,7 +173,7 @@ export interface ColumnListOptions<Content = DomContent> extends RootOptions {
    */
   grid?: boolean
 
-  /** Height of a row in pixels: the least in columnList, the exact one in virtualColumnList. @default 60 */
+  /** Height of a row in pixels: the least in columnList, the exact one in virtualColumnList. @default by `density`: 36, 44 or 56 */
   rowHeight?: number
   labels?: Partial<Pick<Labels, 'loading' | 'rowActions' | 'rowDetails' | 'selectRow' | 'selectAll' | 'selectEvery' | 'selectedRows' | 'clearSelection'>>
 }

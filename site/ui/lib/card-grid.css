@@ -1,5 +1,6 @@
 /* Card grid: a picture on a quiet box of 7 by 5, the name under it and a word on its kind. As many columns as fit. */
-.ui-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ui-card-min, 240px)), var(--ui-card-max, 1fr))); gap: 40px 24px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; color: var(--ui-ink); font: 400 14px/20px var(--ui-font); text-align: center }
+/* Rows as high as their cards: WebKit keeps a row of `auto` at the height it had when a grid that is already drawn gets narrower. */
+.ui-cards { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ui-card-min, 240px)), var(--ui-card-max, 1fr))); gap: 40px 24px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; color: var(--ui-ink); font: 400 14px/20px var(--ui-font); text-align: center }
 .ui-card { position: relative; display: flex; flex-direction: column; min-inline-size: 0 }
 .ui-card-main { display: block; inline-size: 100%; margin: 0; padding: 0 0 8px; border: 0; border-radius: 20px; background: none; color: inherit; font: inherit; text-align: inherit; cursor: default }
 .ui-card-main:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 2px }

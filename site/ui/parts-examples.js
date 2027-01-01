@@ -3315,6 +3315,79 @@ export default function Sites({ onDelete }: { onDelete(ids: ReadonlySet<string>)
 }`,
   },
 
+  'table-looks': {
+    uses: { '@remixxx/ui': ['segmented', 'toggle'], '@remixxx/ui/column-list': ['columnList'] },
+    css: ['column-list.css'],
+    run(root) {
+      const stacks = [
+        ['next', 'Next.js', 'Pages and posts from one program, drawn on the server', 'Full stack', 'Node 20'],
+        ['svelte', 'Svelte', 'Small pages that load fast, with a server part', 'Full stack', 'Node 20'],
+        ['fastapi', 'FastAPI', 'A Python program that answers the posts and serves the pages', 'Server', 'Python 3.12'],
+        ['go', 'Go', 'One small program, no runtime to install', 'Server', 'Go 1.23'],
+      ]
+      const when = {
+        plain: 'A table on a page or in an answer. It starts on the line of the heading over it and has one line in a cell.',
+        framed: 'A list among other framed blocks, with a second line under each name.',
+        'framed-strong': 'A framed list that is read row by row: the names stand out and the rows have more air.',
+        'framed-header': 'A long framed list whose heads stay in view: the fill tells them from the rows.',
+      }
+      let current = 'next', sort = { id: 'name', order: 'ascending' }, order = stacks
+      const rows = () => order.map(([id, title, meta, kind, needs]) => ({ id, title, meta, cells: [kind, needs], current: id === current, actions: [{ id: 'guide', label: 'Guide', name: 'Guide to ' + title, tone: 'ghost' }] }))
+      const lists = []
+      const all = patch => { for (const list of lists) list.update(patch) }
+      const make = more => {
+        const list = columnList({
+          label: 'Sample stacks', columns: [{ id: 'name', label: 'Stack', width: 'minmax(96px, 1fr)', sortable: true }, { id: 'kind', label: 'Kind', width: 110 }, { id: 'needs', label: 'Needs', width: 110 }],
+          metaColumn: { label: 'What it is' }, actionsColumn: { label: 'Documentation', width: 64 }, rows: rows(), sort, ...more,
+          onOpen(id) { current = id; all({ rows: rows() }) },
+          onSort(id, way) { sort = { id, order: way }; order = stacks.toSorted((a, b) => (way === 'ascending' ? 1 : -1) * a[1].localeCompare(b[1], 'en')); all({ rows: rows(), sort }) },
+        })
+        lists.push(list)
+        return list
+      }
+      // The four looks, one under the other, with the same rows: what is chosen and how they are sorted is the same in all.
+      for (const look of Object.keys(when)) {
+        const part = document.createElement('section'), name = document.createElement('h3'), text = document.createElement('p')
+        part.className = 'ex-look'
+        name.textContent = look === 'plain' ? 'plain (default)' : look
+        text.textContent = when[look]
+        part.append(name, text, make({ look }))
+        root.append(part)
+      }
+      // One list more whose settings are set one by one. A look is only a set of them.
+      const own = make({ look: 'plain' }), settings = { look: 'plain' }
+      const set = patch => { Object.assign(settings, patch); own.update(patch) }
+      const box = (label, key, on = false) => { const line = document.createElement('label'); line.append(toggle(label, on, now => set({ [key]: now })), label); return line }
+      const bar = document.createElement('div'), part = document.createElement('section'), name = document.createElement('h3'), text = document.createElement('p')
+      part.className = 'ex-look'
+      bar.className = 'ex-look-settings'
+      name.textContent = 'Your own'
+      text.textContent = 'Start from plain and change one setting at a time. The rows, the chosen one and the order stay.'
+      bar.append(box('Frame', 'framed'), box('Fill behind the heads', 'headFill'), box('Strong heads', 'headStrong', true), box('Strong names', 'nameStrong'),
+        segmented('Density', [{ label: 'Compact', value: 'compact' }, { label: 'Regular', value: 'regular' }, { label: 'Roomy', value: 'roomy' }], 'compact', density => set({ density })),
+        segmented('Second line', [{ label: 'In a column', value: 'column' }, { label: 'Under the name', value: 'under' }], 'column', meta => set({ meta })))
+      part.append(name, text, bar, own)
+      root.append(part)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/column-list.css'
+import { ColumnList } from '@remixxx/ui/react-shell'
+
+const columns = [{ id: 'name', label: 'Stack', width: 'minmax(96px, 1fr)' }, { id: 'kind', label: 'Kind', width: 110 }]
+const rows = [
+  { id: 'next', title: 'Next.js', meta: 'Pages and posts from one program', cells: ['Full stack'] },
+  { id: 'go', title: 'Go', meta: 'One small program, no runtime to install', cells: ['Server'] },
+]
+
+// 'plain' is the default. The other looks: 'framed', 'framed-strong', 'framed-header'. A setting given by itself wins over the look.
+export default function Stacks() {
+  return <div className="rx2">
+    <ColumnList label="Sample stacks" look="plain" columns={columns} rows={rows} metaColumn={{ label: 'What it is' }} />
+    <ColumnList label="Sample stacks" look="framed-header" density="regular" columns={columns} rows={rows} />
+  </div>
+}`,
+  },
+
   'search-picker': {
     uses: { '@remixxx/ui': ['button'], '@remixxx/ui/components': ['popover'], '@remixxx/ui/search-picker': ['searchPicker'] },
     css: ['search-picker.css'],

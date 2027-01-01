@@ -20,9 +20,11 @@
 .ui-status-slot, .ui-status-body > .ui-progress { min-inline-size: 0; margin-block-start: var(--ui-unit) }
 .ui-status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap); margin-block-start: var(--ui-unit) }
 /* Compact: one row inside a list or above a message field. The buttons go under the text, in line with it, when there is no room. */
-.ui-status[data-compact] { gap: 0 var(--ui-gap); font: var(--ui-small) }
+/* A row of flex, not a grid: WebKit keeps the rows of a grid at the height they had when a block that is already drawn gets
+   narrower and its words wrap. */
+.ui-status[data-compact] { display: flex; align-items: flex-start; gap: 0 var(--ui-gap); font: var(--ui-small) }
 .ui-status[data-compact] > .ui-status-mark { block-size: var(--ui-control); font: inherit }
-.ui-status[data-compact] > .ui-status-text { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--ui-gap); min-block-size: var(--ui-control) }
+.ui-status[data-compact] > .ui-status-text { flex: 1 1 0; min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--ui-gap); min-block-size: var(--ui-control) }
 /* The first line stands on the middle of the mark, also over more lines, a progress or buttons that went under. */
 .ui-status[data-compact] .ui-status-body { flex: 1 1 calc(var(--ui-sidebar)); gap: var(--ui-unit); padding-block: calc((var(--ui-control) - 1lh) / 2) }
 .ui-status[data-compact] .ui-status-say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--ui-gap) }
