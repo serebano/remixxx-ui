@@ -354,6 +354,8 @@ export interface UsageOptions extends RootOptions {
   labels?: AgentFieldLabels
   source: Source
   note?: string
+  /** The ring as the facts line shows it: the name of the limit and the percentage stay, the warning words leave first. */
+  inline?: boolean
 }
 export interface FactRowOptions extends RootOptions {
   labels?: AgentFieldLabels
