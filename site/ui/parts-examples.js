@@ -39,6 +39,7 @@ import { buttonGroup, chart, pagination, popover, tabLauncher } from './lib/comp
 import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
 import { pickList } from './lib/pick-list.js'
+import { capacityCards } from './lib/capacity-cards.js'
 import { annotationBar, annotationEditor, annotationGrip, annotationInspector, annotationReview } from './lib/annotation.js'
 import { resourceCards } from './lib/resource-cards.js'
 import { shareSlider } from './lib/share-slider.js'
@@ -3016,6 +3017,36 @@ export default function Posts({ posts = sample }: { posts?: { id: string, text: 
   return <div className="rx2">
     <PickList label="Posts of this Mac" items={posts.map(post => ({ ...post, checked: ticked.includes(post.id) }))}
       onToggle={(id, on) => setTicked(on ? [...ticked, id] : ticked.filter(one => one !== id))} />
+  </div>
+}`,
+  },
+
+  'capacity-cards': {
+    uses: { '@remixxx/ui/capacity-cards': ['capacityCards'] },
+    css: ['capacity-cards.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Press a card to open its Mac.'
+      root.append(capacityCards({
+        label: 'Memory by Mac',
+        items: [
+          { id: 'studio', title: 'Studio Mac', used: 38, total: 128, facts: ['GPU 21.4 GB', '12 jobs · 40 images (1 h)'] },
+          { id: 'desk', title: 'Desk Mac', used: 20, total: 64, facts: ['GPU 6.0 GB', '3 jobs · 9 images (1 h)'], alert: '2 errors' },
+          { id: 'book', title: 'MacBook', used: 11, total: 32, facts: ['GPU 0.0 GB', '0 jobs · 0 images (1 h)'] },
+        ],
+        onOpen(id) { said.textContent = 'The host opens ' + id + '.' },
+      }), said)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/capacity-cards.css'
+import { CapacityCards } from '@remixxx/ui/react-status'
+
+const sample = [{ id: 'studio', title: 'Studio Mac', used: 38, total: 128 }, { id: 'desk', title: 'Desk Mac', used: 20, total: 64 }]
+
+export default function Memory({ macs = sample, open = () => {} }: { macs?: { id: string, title: string, used: number, total: number }[], open?: (id: string) => void }) {
+  return <div className="rx2">
+    <CapacityCards label="Memory by Mac" items={macs} onOpen={open} />
   </div>
 }`,
   },
