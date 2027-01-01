@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.132.0 · build 213 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.133.0 · build 214 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.132.0.tgz
+npm install ./remixxx-ui-2.133.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -111,6 +111,7 @@ Entries with code:
 | `@remixxx/ui/capacity-cards` | `capacityCards`: what each of several things holds and how much is in use. One bar shows the share of each in the whole; each has a card with its name, its reading, its own bar, a few facts and an `alert`; `onOpen` makes the cards buttons. Nothing moves. Styles: `capacity-cards.css`. |
 | `@remixxx/ui/link-lines` | `linkLines`: columns of things of the host, each marked with `data-node`, and lines between the pairs named in `edges`; `active` makes a line heavier and coloured, `dashed` marks a way that is only possible. The lines are measured after a render and on a change of size and stand still. `linkPath` gives the curve alone. Styles: `link-lines.css`. |
 | `@remixxx/ui/machine-panel` | `machinePanel`: what the app does and this Mac, as in the panel under the icon of the menu bar. A card with a strip in its tone and one button, meter lines with the part of the app solid and other apps lighter, a legend and lines of plain words. The bar takes its height and shares from `--rx-meter-size`, `--rx-meter-other` and `--rx-meter-track`. Nothing moves. Styles: `machine-panel.css`. |
+| `@remixxx/ui/zoom` | `zoomState`: the size of the whole interface in steps from 80 to 150, with Command and +, - and 0, applied by the page or by the host of an app, once. `zoomControl`: a minus, the size and a plus. `zoomSteps`, `zoomStep`, `zoomNext`. Styles: `zoom.css`. |
 | `@remixxx/ui/size-steps` | `sizeSteps`: a few sizes of one thing as bars that grow, one chosen, as a radio group with arrow keys. Styles: `size-steps.css`. |
 | `@remixxx/ui/pick-list` | `pickList`: rows to tick in a frame that scrolls, each with its words, small lines, rows of what goes with it and, where it has one, a small picture that `onPicture` asks for when its place comes into view, twenty at most at a time. A tick can be locked with its reason. The host owns the ticks and the pictures. |
 | `@remixxx/ui/code-check` | `codeCheck`: a few large characters to compare with those on another device, selected as one word and spoken one by one, with a slot for the two answers. |
@@ -449,7 +450,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.132.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.133.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

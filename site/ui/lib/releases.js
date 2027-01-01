@@ -1,5 +1,36 @@
 export const releases = [
   {
+    "version": "2.133.0",
+    "build": 214,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "controls",
+        "component": "Zoom",
+        "summary": "zoomState holds the size of the whole interface in steps from 80% to 150%: Command with +, = and - step it, Command with 0 puts 100% back, and at a last step nothing happens. Without a host the page is zoomed on its root and --ui-zoom says by how much; the host of an app passes apply and does it once, and sync takes over a size the host changed itself. zoomControl (ZoomControl in react-status) shows the size between a minus and a plus."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Page and item list",
+        "summary": "page takes width: 'fill' keeps 24 at each side at every window width, and 'text' keeps the text and the forms 760 wide at the left with the room at the right. The measure is --ui-text-measure and the edge --ui-page-edge. Without width the page is as before."
+      },
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "Settings page",
+        "summary": "settingsPage with spacing 'page' takes the same width. With it the page starts 24 from the left, is 760 wide and no longer centred, and its title, hint and button stand on the lines of the page header: title 24/28 at weight 510, hint 13/20."
+      },
+      {
+        "kind": "updated",
+        "page": "chat",
+        "component": "Conversation thread",
+        "summary": "The time at the end of a step ends on one line on every row. On a step that opens, the arrow stands right after the words."
+      }
+    ]
+  },
+  {
     "version": "2.132.0",
     "build": 213,
     "date": "2027-01-01",

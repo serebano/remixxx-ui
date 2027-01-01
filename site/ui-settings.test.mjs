@@ -52,6 +52,17 @@ test('a page names its region and puts each slot in its place, in both forms', {
   assert.equal(html(React.createElement(forms.SettingsPage, options((tag, text) => React.createElement(tag, null, text)))).replace(/ style="[^"]*"/g, ''), plain(page))
   // A slot that is not given draws no box.
   assert.equal(ui.settingsPage({ title: 'Empty' }).querySelectorAll('.pf-top, .pf-tools, .pf-tabs, .pf-bar, p').length, 0)
+  // With a width the page stands on the lines of page(): the same edge, title, line under it and row for its buttons, and the column at the left.
+  assert.equal(ui.settingsPage({ title: 'Empty' }).hasAttribute('data-width'), false)
+  assert.equal(ui.settingsPage({ title: 'General', spacing: 'page', width: 'text' }).getAttribute('data-width'), 'text')
+  const lines = readFileSync(new URL('./ui/lib/settings.css', import.meta.url), 'utf8'), pageLines = readFileSync(new URL('./ui/lib/page.css', import.meta.url), 'utf8')
+  assert.ok(lines.includes('.rx2 .pf-main[data-spacing=page][data-width] { padding-inline: var(--ui-page-edge) }'))
+  assert.ok(lines.includes('.rx2 .pf-main[data-spacing=page][data-width] > .pf-content { --pf-top: 5px; max-width: var(--ui-text-measure); margin-inline: 0 }'))
+  assert.ok(lines.includes('.rx2 .pf-main[data-spacing=page][data-width=fill] > .pf-content { max-width: none }'))
+  assert.ok(lines.includes('.rx2 .pf-main[data-spacing=page][data-width] .pf-head { align-items: center; gap: 12px; min-block-size: 36px }'))
+  assert.ok(lines.includes('> h2 { padding-block: 3.5px 4.5px; font: 510 24px/28px var(--ui-font); letter-spacing: 0 }') && pageLines.includes('.ui-page-title { margin: 0; padding-block: 3.5px 4.5px; overflow: hidden; font: 510 24px/28px var(--ui-font)'))
+  assert.ok(lines.includes('.pf-head-text > p { margin-top: 0; color: var(--ui-tertiary); font: 430 13px/20px var(--ui-font) }') && pageLines.includes('.ui-page-hint { margin: 0; overflow: hidden; color: var(--ui-tertiary); font: 430 13px/20px var(--ui-font)'))
+  assert.ok(pageLines.includes('.ui-page-head { position: sticky; z-index: 2; inset-block-start: 0; flex: none; padding: 5px var(--ui-page-inset) 6px;') && pageLines.includes('.ui-page-top { display: flex; align-items: center; gap: 12px; min-block-size: 36px }'))
 })
 
 test('a section has a heading of its level, or a name', { skip }, () => {

@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.132.0 · build 213 · 168 entry points
+Version 2.133.0 · build 214 · 170 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -123,6 +123,8 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/machine-panel.css` | [machine-panel.css](site/ui/lib/machine-panel.css) | — |
 | `@remixxx/ui/size-steps` | [size-steps.js](site/ui/lib/size-steps.js) | [size-steps.d.ts](site/ui/lib/size-steps.d.ts) |
 | `@remixxx/ui/size-steps.css` | [size-steps.css](site/ui/lib/size-steps.css) | — |
+| `@remixxx/ui/zoom` | [zoom.js](site/ui/lib/zoom.js) | [zoom.d.ts](site/ui/lib/zoom.d.ts) |
+| `@remixxx/ui/zoom.css` | [zoom.css](site/ui/lib/zoom.css) | — |
 | `@remixxx/ui/pick-list` | [pick-list.js](site/ui/lib/pick-list.js) | [pick-list.d.ts](site/ui/lib/pick-list.d.ts) |
 | `@remixxx/ui/pick-list.css` | [pick-list.css](site/ui/lib/pick-list.css) | — |
 | `@remixxx/ui/code-check` | [code-check.js](site/ui/lib/code-check.js) | [code-check.d.ts](site/ui/lib/code-check.d.ts) |

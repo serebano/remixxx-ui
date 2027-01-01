@@ -55,6 +55,13 @@ test('a page names its region and puts each slot in its place, in both forms', {
     bar: make('nav', 'Tabs'), barEnd: [make('button', 'Grid'), make('i', '|'), make('button', 'List')], content: [make('p', 'One'), make('p', 'Two')],
   })
   const page = ui.page(options(el))
+  // A page that states its width has the same edge as every other one; without it nothing is set.
+  assert.equal(page.hasAttribute('data-width'), false)
+  assert.deepEqual(['fill', 'text'].map(width => ui.page({ title: 'Files', width }).getAttribute('data-width')), ['fill', 'text'])
+  const sheet = readFileSync(new URL('./ui/lib/page.css', import.meta.url), 'utf8'), tokens = readFileSync(new URL('./ui/lib/tokens.css', import.meta.url), 'utf8')
+  assert.ok(sheet.includes('.ui-page[data-width] { --ui-page-inset: var(--ui-page-edge) }'))
+  assert.ok(sheet.includes('.ui-page[data-width=text] > * { padding-inline-end: max(var(--ui-page-inset), 100cqi - var(--ui-page-inset) - var(--ui-text-measure)) }'))
+  assert.match(tokens, /--ui-text-measure: 760px;\n  --ui-page-edge: 24px;/)
   assert.equal(page.tagName, 'SECTION')
   assert.equal(page.getAttribute('aria-label'), 'Files')
   assert.deepEqual([...page.children].map(child => child.className), ['ui-page-head', 'ui-page-body'])
