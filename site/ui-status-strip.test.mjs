@@ -81,10 +81,10 @@ test('StatusStrip: the React form is the same markup, and the styles are the str
     + '<span class="ui-strip-meter" aria-hidden="true" style="--ui-strip-share:0.5"></span><span class="ui-strip-detail">1 of 2 GB</span></button></div>')
   const css = read('status-strip.css'), tokens = read('tokens.css')
   assert.match(css, /\.ui-strip \{[^}]*block-size: 30px; padding-inline: 6px; overflow: hidden; border-block-start: \.5px solid var\(--rx-rule\); background: var\(--rx-bg\); color: var\(--rx-muted\); font: 400 12px\/16px var\(--ui-font\); white-space: nowrap/)
-  assert.match(css, /\.ui-strip-part \{[^}]*gap: 6px; flex: none; padding-inline: 10px/)
-  assert.match(css, /\.ui-strip-lead \{[^}]*flex: 1 1 0; min-inline-size: 0; overflow: hidden/)
+  assert.match(css, /\.ui-strip-part \{[^}]*flex: 0 1 auto; min-inline-size: min-content; padding-inline: 10px/)
+  assert.match(css, /\.ui-strip-lead \{[^}]*flex: 1 100 auto; min-inline-size: 0; overflow: hidden/)
   assert.match(css, /\.ui-strip-dot \{[^}]*inline-size: 7px; block-size: 7px; border-radius: 50%; background: var\(--rx-dim\)/)
-  assert.match(css, /\.ui-strip-title \{ color: var\(--rx-nav\); font-weight: 510 \}/)
+  assert.match(css, /\.ui-strip-title \{ grid-column: 2; color: var\(--rx-nav\); font-weight: 510 \}/)
   assert.match(css, /\.ui-strip-meter \{[^}]*inline-size: 54px; block-size: 5px;[^}]*var\(--rx-ram\) 20%/)
   for (const [name, dot] of [['ok', 'green'], ['caution', 'warning'], ['critical', 'danger'], ['active', 'ram']]) assert.ok(css.includes(`.ui-strip-part[data-tone=${name}] > .ui-strip-dot { background: var(--rx-${dot}) }`), name)
   // The palette of the macOS app, light and dark.
@@ -92,4 +92,16 @@ test('StatusStrip: the React form is the same markup, and the styles are the str
     '--rx-warning:light-dark(#c58a00,#f6ba23)', '--rx-share-stop:light-dark(#c74545,#fa605c)', '--rx-ram:light-dark(#1766c8,#549fff)', '--rx-cpu:light-dark(#7749c8,#b08bff)', '--rx-gpu:light-dark(#007f78,#38c8be)', '--rx-orange:light-dark(#ff9500,#ff9f0a)']) assert.ok(tokens.includes(token), token)
   const pkg = JSON.parse(read('package.json'))
   assert.deepEqual(pkg.exports['./status-strip'], { types: './status-strip.d.ts', default: './status-strip.js' })
+})
+
+test('in a narrow window only the details of the parts give way: a title, a dot and a meter keep their columns', () => {
+  const css = read('status-strip.css')
+  // The last column alone may be narrower than its words, and a part is never narrower than the others together.
+  assert.match(css, /\.ui-strip-part \{[^}]*display: grid; grid-template-columns: auto auto auto minmax\(0, auto\);[^}]*flex: 0 1 auto; min-inline-size: min-content;/)
+  assert.match(css, /\.ui-strip-detail \{ grid-column: 4; min-inline-size: 0;[^}]*overflow: hidden; text-overflow: ellipsis;/)
+  assert.match(css, /\.ui-strip-title \{ grid-column: 2;/)
+  assert.doesNotMatch(css, /\.ui-strip-title \{[^}]*(overflow|ellipsis)/)
+  // The parts from the start give way before the one at the end.
+  assert.match(css, /\.ui-strip-lead \{[^}]*flex: 1 100 auto;/)
+  assert.doesNotMatch(css, /animation|transition/)
 })

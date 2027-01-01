@@ -2581,7 +2581,11 @@ export default function Join() {
           strip.update({ segments: segments() })
         },
       })
-      root.append(strip, said)
+      // The same strip in a small window with its sidebar open: the details give way, the titles stay whole.
+      const narrow = document.createElement('div')
+      narrow.style.cssText = 'inline-size:430px;max-inline-size:100%;margin-block-start:12px'
+      narrow.append(statusStrip({ label: 'Status of the sample Mac, in a narrow window', segments: segments() }))
+      root.append(strip, said, narrow)
     },
     react: `import '@remixxx/ui/ui.css'
 import '@remixxx/ui/status-strip.css'
