@@ -131,6 +131,12 @@ export interface Labels {
   /** @default 'Choose the last day.' */
   chooseLastDay: string
   /** Read after the name of the first day of the period. @default 'first day' */
+  /** The names of the two fields of a date range. */
+  firstDayField: string
+  lastDayField: string
+  /** A date range: what was typed is no day; `example` is today in the figures of the language. */
+  dateInvalid(example: string): string
+  lastBeforeFirst: string
   firstDay: string
   /** @default 'last day' */
   lastDay: string

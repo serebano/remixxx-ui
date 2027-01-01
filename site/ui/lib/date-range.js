@@ -17,6 +17,8 @@ function make(self) {
   // months shown, `point` the day under the pointer. `want` is where the focus goes after the next render.
   let own = self.props.defaultValue ?? null, open = false, wide = false, media = null, want = null, said = ''
   let draft = {}, cursor, first, point = null
+  // What stands in the two fields while a person types there; null shows the day of the draft.
+  let text = { from: null, to: null }
   // The options of the last view: React renders one before self.props has the new options. DOM code may act before a render.
   const given = () => self.dom ? self.props : e.p
   const value = () => given().value !== undefined ? given().value : own
@@ -26,6 +28,25 @@ function make(self) {
   const now = () => given().today || today()
   const count = () => wide ? 2 : 1
   const full = day => dateFormat(tag(), { dateStyle: 'long' }).format(parse(day))
+  // A day in figures, in the order of the language: what the fields show and read.
+  const figures = () => dateFormat(tag(), { year: 'numeric', month: '2-digit', day: '2-digit', numberingSystem: 'latn' })
+  const short = day => figures().format(parse(day))
+  // The day a person wrote, or null: YYYY-MM-DD, or three numbers in the order of the language with anything between them.
+  // A year of two figures is of this century. A day that does not exist (31 April) is no day.
+  const read = written => {
+    const value = written.trim()
+    let parts = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(value)?.slice(1)
+    if (!parts) {
+      const numbers = value.split(/\D+/).filter(Boolean)
+      if (numbers.length !== 3 || /[^\d\s./\-,]/.test(value)) return null
+      const order = figures().formatToParts(parse('2024-01-07')).map(part => part.type).filter(type => type === 'year' || type === 'month' || type === 'day')
+      parts = ['year', 'month', 'day'].map(type => numbers[order.indexOf(type)])
+      if (parts[0].length <= 2) parts[0] = String(2000 + +parts[0])
+    }
+    const day = parts[0].padStart(4, '0') + '-' + parts[1].padStart(2, '0') + '-' + parts[2].padStart(2, '0')
+    try { parse(day) } catch { return null }
+    return day
+  }
   const show = () => { self.render(); self.flush() }
 
   // The preset with the days of a period: the one it names, else the first with these days.
@@ -97,8 +118,8 @@ function make(self) {
   }
 
   const e = {
-    p: self.props, value, matching, words, tag, start, now, why, problem, outside, full,
-    state: () => ({ open, wide, draft, cursor, first, point, said, lowest: lowest(), highest: highest() }),
+    p: self.props, value, matching, words, tag, start, now, why, problem, outside, full, short, read,
+    state: () => ({ open, wide, draft, cursor, first, point, said, text, lowest: lowest(), highest: highest() }),
     open() {
       // A pop-up of an element that is not on the page cannot open.
       if (open || given().disabled || !self.el?.isConnected) return
@@ -110,6 +131,7 @@ function make(self) {
       draft = range ? { from: range.from, to: range.to, preset: matching(range)?.id === range.preset ? range.preset : undefined } : {}
       point = null
       said = ''
+      text = { from: null, to: null }
       reveal(draft.to || draft.from || now())
       open = true
       want = 'day'
@@ -125,13 +147,43 @@ function make(self) {
       if (!said) {
         if (!draft.from || draft.to) draft = { from: day }
         else draft = day < draft.from ? { from: day, to: draft.from } : { from: draft.from, to: day }
+        text = { from: null, to: null }
       }
       show()
+    },
+    // The fields. While a person types, the field keeps what they wrote.
+    typing(which, written) { text = { ...text, [which]: written }; show() },
+    // Leaving a field or Return there takes the day, by the rules of the calendar: the limits, the longest period, and
+    // the first day before the last. A day that cannot be taken changes nothing, stays in the field and says why.
+    typed(which) {
+      const written = text[which]
+      if (written === null) return
+      const day = written.trim() ? read(written) : null
+      if (!written.trim() || day === draft[which]) { text = { ...text, [which]: null }; said = ''; return void show() }
+      let next = which === 'from' ? { from: day, to: draft.to } : { from: draft.from, to: day }
+      // A new first day that the last day does not fit starts a new period, as a press on a day does.
+      if (day && which === 'from' && next.to && (next.to < day || tooLong(day, next.to))) next = { from: day }
+      said = !day ? words().dateInvalid(short(now()))
+        : outside(day) || (which === 'to' && !next.from ? words().chooseFirstDay
+          : next.to && next.to < next.from ? words().lastBeforeFirst : next.to ? tooLong(next.from, next.to) : '')
+      if (!said) {
+        draft = next.to ? next : { from: next.from }
+        text = { ...text, [which]: null }
+        point = null
+        reveal(day)
+      }
+      show()
+    },
+    fieldKey(which, event) {
+      if (event.key !== 'Enter' || event.isComposing) return
+      event.preventDefault()
+      if (!event.repeat) e.typed(which)
     },
     preset(item) {
       said = problem(item)
       if (!said) {
         draft = { from: item.from, to: item.to, preset: item.id }
+        text = { from: null, to: null }
         reveal(item.to)
       }
       show()
@@ -314,11 +366,22 @@ export function view(p, h, self) {
           }, item.label)
         })) : null,
       h('div', { key: 'c', className: 'ui-date-main' },
+        p.fields === false ? null : h('div', { key: 'f0', className: 'ui-date-fields' }, ...['from', 'to'].map(which => {
+          const name = which === 'from' ? words.firstDayField : words.lastDayField, written = state.text[which]
+          return h('label', { key: which, className: 'ui-date-field' },
+            h('span', { key: 'n', className: 'ui-date-field-name' }, name),
+            h('input', {
+              key: 'i', type: 'text', className: 'r-field ui-date-input', 'data-end': which, inputMode: 'numeric', autoComplete: 'off', spellCheck: 'false',
+              value: written ?? (draft[which] ? e.short(draft[which]) : ''), placeholder: e.short(e.now()),
+              'aria-invalid': written !== null && state.said ? 'true' : undefined, 'aria-describedby': self.id + '-s',
+              onChange: event => e.typing(which, event.target.value), onBlur: () => e.typed(which), onKeyDown: event => e.fieldKey(which, event),
+            }))
+        })),
         h('div', { key: 'm', className: 'ui-date-months' }, ...Array.from({ length: of.count }, (_, i) => month(h, e, state, i, of))),
         // Read with the name of the day already: this line is for the eyes.
         h('div', { key: 'w', className: 'ui-date-why', 'aria-hidden': 'true' }, reason !== summary ? reason : ''),
         h('div', { key: 'f', className: 'ui-date-foot' },
-          h('div', { key: 's', className: 'ui-date-summary', role: 'status' }, summary),
+          h('div', { key: 's', id: self.id + '-s', className: 'ui-date-summary', role: 'status' }, summary),
           h('div', { key: 'b', className: 'ui-date-actions' },
             h('button', { key: 'n', type: 'button', className: 'r-button ui-date-cancel', 'data-tone': 'outline', tabIndex: 0, onClick: e.close }, words.cancel),
             h('button', {
