@@ -24,7 +24,7 @@ function pageView(p, h, self) {
   const headed = [p.title, p.hint, p.status, p.actions].some(slot => list(slot).length)
   return h('div', {
     ref: rootRef(p, self), id: p.id, className: cls('pf-main', p), 'data-component': 'SettingsPage',
-    'data-rows': p.rows, 'data-spacing': p.spacing, tabIndex: 0, role: 'region', 'aria-label': p.label || (typeof p.title === 'string' ? p.title : undefined),
+    'data-rows': p.rows, 'data-spacing': p.spacing, 'data-width': p.width, tabIndex: 0, role: 'region', 'aria-label': p.label || (typeof p.title === 'string' ? p.title : undefined),
     onFocus: list(p.tabs).length || list(p.bar).length ? clearBar : undefined,
   },
     slot(h, 'header', 'pf-top', p.header),

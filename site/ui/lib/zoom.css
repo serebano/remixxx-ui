@@ -1,0 +1,11 @@
+/* Zoom: two small buttons with the size between them, in one row of one height. The size is the button that puts 100% back;
+   its digits have one width, so the row does not move from 90% to 100%. Nothing moves. */
+.ui-zoom { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle }
+.rx2 .ui-zoom > .r-button { flex: none; min-block-size: var(--ui-zoom-row, 24px); block-size: var(--ui-zoom-row, 24px) }
+.rx2 .ui-zoom > .r-only { min-inline-size: var(--ui-zoom-row, 24px); inline-size: var(--ui-zoom-row, 24px) }
+.rx2 .ui-zoom > .ui-zoom-reset { min-inline-size: 46px; padding-inline: 6px; justify-content: center; font-variant-numeric: tabular-nums }
+.rx2 .ui-zoom > .r-button[aria-disabled=true] { cursor: default }
+.rx2 .ui-zoom > .r-only[aria-disabled=true] { opacity: .4 }
+.rx2 .ui-zoom > .ui-zoom-reset[aria-disabled=true] { color: var(--ui-secondary) }
+.rx2 .ui-zoom > .ui-zoom-reset[aria-disabled=true]:hover { background: none }
+.ui-zoom[aria-disabled=true] { opacity: .45 }

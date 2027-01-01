@@ -42,6 +42,7 @@ import { pickList } from './lib/pick-list.js'
 import { linkLines } from './lib/link-lines.js'
 import { machinePanel } from './lib/machine-panel.js'
 import { sizeSteps } from './lib/size-steps.js'
+import { zoomControl, zoomState } from './lib/zoom.js'
 import { capacityCards } from './lib/capacity-cards.js'
 import { annotationBar, annotationEditor, annotationGrip, annotationInspector, annotationReview } from './lib/annotation.js'
 import { resourceCards } from './lib/resource-cards.js'
@@ -3174,6 +3175,44 @@ export default function MonitorSize() {
   const [size, setSize] = useState('standard')
   return <div className="rx2">
     <SizeSteps label="Monitor size" steps={steps} value={size} onChange={setSize} />
+  </div>
+}`,
+  },
+
+  zoom: {
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/zoom': ['zoomControl', 'zoomState'] },
+    css: ['zoom.css'],
+    run(root) {
+      // The sample zooms this card alone. An app leaves out root and the whole window follows; its host passes apply.
+      const card = document.createElement('div'), title = document.createElement('strong'), text = document.createElement('p'), said = document.createElement('p')
+      card.className = 'ex-zoom-card'
+      title.textContent = 'Everything grows together'
+      text.textContent = 'Text, icons, buttons and the room between them, in steps from 80% to 150%.'
+      card.append(title, text, button('A button'))
+      said.setAttribute('role', 'status')
+      const zoom = zoomState({ root: card, keys: false })
+      const control = zoomControl({ percent: zoom.percent, onChange: percent => zoom.set(percent) })
+      zoom.subscribe(({ percent, atLimit }) => {
+        control.update({ percent })
+        said.textContent = percent + '%' + (atLimit ? ', the last step' : '')
+      })
+      root.append(control, card, said)
+    },
+    react: `import { useEffect, useMemo, useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/zoom.css'
+import { ZoomControl, zoomState } from '@remixxx/ui/react-status'
+
+// One state for the whole window. Command with +, - and 0 step it; a host with its own menu passes apply and keys: false.
+export default function InterfaceSize() {
+  const zoom = useMemo(() => zoomState(), [])
+  const [percent, setPercent] = useState(zoom.percent)
+  useEffect(() => {
+    const stop = zoom.subscribe(change => setPercent(change.percent))
+    return () => { stop(); zoom.destroy() }
+  }, [zoom])
+  return <div className="rx2">
+    <ZoomControl percent={percent} onChange={next => zoom.set(next)} />
   </div>
 }`,
   },

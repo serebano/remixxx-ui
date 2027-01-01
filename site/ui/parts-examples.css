@@ -40,6 +40,7 @@
 @import "./lib/link-lines.css";
 @import "./lib/machine-panel.css";
 @import "./lib/size-steps.css";
+@import "./lib/zoom.css";
 @import "./lib/capacity-cards.css";
 @import "./lib/resource-cards.css";
 @import "./lib/share-slider.css";
@@ -83,3 +84,5 @@
 .ex-look > p { margin: 0 0 10px; color: var(--ui-secondary); font: var(--ui-small) }
 .ex-look-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-block-end: 12px; font: var(--ui-small) }
 .ex-look-settings > label { display: inline-flex; align-items: center; gap: 8px }
+.ex-zoom-card { display: grid; justify-items: start; gap: 8px; max-inline-size: 360px; margin-block: 12px; padding: 12px; border: 1px solid var(--ui-hairline); border-radius: 12px }
+.ex-zoom-card > p { margin: 0; color: var(--ui-secondary) }

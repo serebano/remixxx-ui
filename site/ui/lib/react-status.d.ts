@@ -21,6 +21,7 @@ import type { PickListOptions } from './pick-list.js'
 import type { LinkLinesOptions } from './link-lines.js'
 import type { MachinePanelOptions } from './machine-panel.js'
 import type { SizeStepsOptions } from './size-steps.js'
+import type { ZoomControlOptions } from './zoom.js'
 import type { CapacityCardsOptions } from './capacity-cards.js'
 import type { AnnotationBarOptions, AnnotationButtonOptions, AnnotationEditorOptions, AnnotationGripOptions, AnnotationInspectorOptions, AnnotationReviewOptions } from './annotation.js'
 import type { FactListOptions } from './fact-list.js'
@@ -66,6 +67,11 @@ export type MachinePanelProps = Props<MachinePanelOptions>
 export declare function MachinePanel(props: MachinePanelProps): JSX.Element
 export type SizeStepsProps<Value = string> = Props<SizeStepsOptions<Value>>
 export declare function SizeSteps<Value = string>(props: SizeStepsProps<Value>): JSX.Element
+export { zoomNext, zoomState, zoomStep, zoomSteps } from './zoom.js'
+export type { ZoomChange, ZoomState, ZoomStateOptions } from './zoom.js'
+export type ZoomControlProps = Props<ZoomControlOptions>
+/** The size of the interface with a button at each side. The state and the keys are zoomState of '@remixxx/ui/zoom'. */
+export declare function ZoomControl(props: ZoomControlProps): JSX.Element
 export type PickListProps = Props<PickListOptions>
 export declare function PickList(props: PickListProps): JSX.Element
 export type AnnotationBarProps = Props<AnnotationBarOptions<ReactNode>>

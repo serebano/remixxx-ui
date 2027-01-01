@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.132.0",
-  "build": 213,
+  "version": "2.133.0",
+  "build": 214,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -123,6 +123,8 @@
     "./machine-panel.css": "./machine-panel.css",
     "./size-steps": { "types": "./size-steps.d.ts", "default": "./size-steps.js" },
     "./size-steps.css": "./size-steps.css",
+    "./zoom": { "types": "./zoom.d.ts", "default": "./zoom.js" },
+    "./zoom.css": "./zoom.css",
     "./pick-list": { "types": "./pick-list.d.ts", "default": "./pick-list.js" },
     "./pick-list.css": "./pick-list.css",
     "./code-check": { "types": "./code-check.d.ts", "default": "./code-check.js" },

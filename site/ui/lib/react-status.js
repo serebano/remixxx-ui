@@ -61,6 +61,10 @@ import { definition as sizeStepsPart } from "./size-steps.js";
 export const SizeSteps = /* @__PURE__ */ react(sizeStepsPart, React);
 import { definition as pickListPart } from "./pick-list.js";
 export const PickList = /* @__PURE__ */ react(pickListPart, React);
+import { definition as zoomControlPart } from "./zoom.js";
+// The state of the size is no component: the same functions as in the zoom entry, for an app that takes all from here.
+export { zoomNext, zoomState, zoomStep, zoomSteps } from "./zoom.js";
+export const ZoomControl = /* @__PURE__ */ react(zoomControlPart, React);
 export const AnnotationBar = /* @__PURE__ */ react(annotationBarPart, React);
 export const AnnotationButton = /* @__PURE__ */ react(annotationButtonPart, React);
 export const AnnotationEditor = /* @__PURE__ */ react(annotationEditorPart, React);

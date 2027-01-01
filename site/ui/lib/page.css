@@ -1,6 +1,9 @@
 /* Page: the title with its tools, a bar for tabs, the content. One column with the same inset at both sides.
    Dark values are measured from the reference, the light ones follow the ink. */
 .ui-page { --ui-page-inset: clamp(16px, 100cqi - 640px, 48px); container: ui-page / inline-size; justify-self: stretch; display: flex; flex: 1; flex-direction: column; min-inline-size: 0; min-block-size: 0; overflow: hidden auto; color: var(--ui-ink); font: 430 14px/20px var(--ui-font) }
+/* A page that states its width: the same edge on every page, so a title does not move from one page to the next. 'text' keeps its column at the left. */
+.ui-page[data-width] { --ui-page-inset: var(--ui-page-edge) }
+.ui-page[data-width=text] > * { padding-inline-end: max(var(--ui-page-inset), 100cqi - var(--ui-page-inset) - var(--ui-text-measure)) }
 .ui-page-head { position: sticky; z-index: 2; inset-block-start: 0; flex: none; padding: 5px var(--ui-page-inset) 6px; background: var(--rx-bg) }
 .ui-page-top { display: flex; align-items: center; gap: 12px; min-block-size: 36px }
 .ui-page-text { flex: 1; min-inline-size: 0; margin-inline-end: 4px }

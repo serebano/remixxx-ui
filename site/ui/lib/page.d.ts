@@ -23,6 +23,9 @@ export interface PageOptions<Content = DomContent> extends RootOptions {
   content?: Content | Content[]
   /** 'small' for a page in a side pane: a smaller title and a line under the head. */
   size?: 'small'
+  /** How wide the page is. 'fill': as wide as its frame, 24 (--ui-page-edge) from both sides, for tables, lists, galleries and logs. 'text': a column of
+   * 760 (--ui-text-measure) that starts 24 from the left, for text and forms. Without it the inset follows the width of the page, as before. @since 2.133.0 */
+  width?: 'fill' | 'text'
   /** More room above the title and under it: the title stands 23 lower and the tabs 13 under it, not 9. For a page that opens with its name and tabs
    * alone, such as a gallery. */
   headRoom?: boolean

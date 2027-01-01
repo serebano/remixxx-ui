@@ -11,7 +11,7 @@ const slot = (h, key, className, content, tag = 'div') => list(content).length ?
 
 function pageView(p, h, self) {
   const bar = list(p.bar).length || list(p.barEnd).length
-  return h('section', { ref: rootRef(p, self), id: p.id, className: cls('ui-page', p), 'data-size': p.size, 'data-head-room': p.headRoom ? '' : undefined, 'aria-label': p.label || (typeof p.title === 'string' ? p.title : undefined) },
+  return h('section', { ref: rootRef(p, self), id: p.id, className: cls('ui-page', p), 'data-size': p.size, 'data-width': p.width, 'data-head-room': p.headRoom ? '' : undefined, 'aria-label': p.label || (typeof p.title === 'string' ? p.title : undefined) },
     h('header', { key: 'head', className: 'ui-page-head' },
       h('div', { key: 'top', className: 'ui-page-top' },
         slot(h, 'mark', 'ui-page-mark', p.mark, 'span'),
