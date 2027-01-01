@@ -144,6 +144,12 @@
 /* After a finished answer, one with its row of actions or with a note at its end, the next question keeps more room. */
 .ui-message:not([data-from=user]):has(> .ui-message-foot, > .ui-message-body > .ui-thread-note:last-child) + .ui-message[data-from=user] { margin-block-start: 32px }
 .ui-message:not([data-from=user]):has(> .ui-message-foot, > .ui-message-body > .ui-thread-note:last-child) + .ui-message > .ui-message-origin:first-child { padding-block-start: 4px }
+/* The buttons under an answer that is not the last come with the pointer, and until then their row is empty. It counts as part of
+   the room before the next message: 8 more, and the words of the answer and the next message stand 50 apart, as after a footer
+   with words (47), where the whole 32 after an empty row left 74 beside the 26 between a message and its answer. */
+@media (hover: hover) {
+  .ui-thread .ui-message:not([data-from=user]):has(> .ui-message-foot > button:first-child) + .ui-message[data-from=user] { margin-block-start: 8px }
+}
 .ui-message-label { margin-block-end: 4px; color: var(--ui-tertiary); font: var(--ui-small); line-height: 15px }
 /* When the conversation goes on after a break: a line of its own before the message. */
 .ui-message-time { display: flex; align-items: center; justify-content: center; gap: .3em; box-sizing: border-box; block-size: 52px; color: var(--ui-tertiary); font: 430 13px/20px var(--ui-font) }
