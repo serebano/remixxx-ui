@@ -109,7 +109,7 @@ export const blockDemos={
   chip:()=>interactive(show=>row(chip('In review',false,v=>show(v?'Only reviews':'All items')))),
   checkbox:()=>row(el('label','rk-row',ui.checkbox('Keep a copy',true),'Keep a copy')),
   close:()=>{const root=row();function draw(){root.replaceChildren(title('Preview'),ui.iconButton('Close preview','close',()=>root.replaceChildren(button('Reopen',draw))))}draw();return root},
-  command:()=>interactive(show=>dialogButton('Open Spotlight',ui.spotlight({items:['New chat','Show files','Open settings'].map(label=>({label,value:label,group:'Quick actions'})),onSelect:show}),'search')),
+  command:()=>interactive(show=>dialogButton('Open Spotlight',ui.spotlight({items:[...['New chat','Show files','Open settings'].map(label=>({label,value:label,group:'Quick actions'})),{label:'Main store',value:'main',group:'Stores',glyph:'database',detail:'db.example.com',badge:{text:'Open',tone:'success'}},{label:'Archive store',value:'archive',group:'Stores',glyph:'database',detail:'archive.example.com\nNot set up on this Mac',badge:'Unavailable',disabled:true}],onSelect:show}),'search')),
   counter:()=>row(title('Versions'),counter('versions',2)),
   divider:()=>stack('Pinned items',divider('Recent'),'Release review'),
   dropdown:()=>interactive(show=>row(ui.menu(button('Sort by',null,'chevronDown'),choices(['Name','Last edited','Size']),show))),

@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.114.0",
+    "build": 194,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "menus",
+        "component": "Spotlight",
+        "summary": "An item of spotlight can be shown without being chosen: disabled: true makes the arrows, Enter and the pointer pass the row, which is read out as unavailable. detail adds a second line under the label, such as an address and a reason, and badge a label at the end of the row, such as Unavailable, with an optional tone."
+      }
+    ]
+  },
+  {
     "version": "2.113.0",
     "build": 193,
     "date": "2027-01-01",

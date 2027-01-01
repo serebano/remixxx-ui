@@ -27,6 +27,8 @@ function node(tag, className, text) {
 /** The group a tab name stands for: 'Actions' shows the group 'Quick actions'. */
 const groupOf = short => [...categories].find(([, name]) => name === short)?.[0] ?? short
 
+const badgeOf = item => !item.badge ? null : typeof item.badge === 'string' ? { text: item.badge } : item.badge
+
 /**
  * Append within .rx2 and call showModal(). Only supplied results are searchable.
  * The dialog has update({ items, busy }): new results keep the text, the tab and the marked row.
@@ -73,12 +75,14 @@ export function spotlight({ items = [], onSelect, onQuery, placeholder = 'Search
   function sort(item) {
     const group = item.group || 'Quick actions'
     if (!groups.has(group)) groups.set(group, [])
-    const shown = searchable([item.label, item.hint, group, categories.get(group), item.shortcut].join(' '))
+    const shown = searchable([item.label, item.detail, item.hint, badgeOf(item)?.text, group, categories.get(group), item.shortcut].join(' '))
     groups.get(group).push({ item, shown, search: item.keywords?.length ? shown + ' ' + searchable(item.keywords.join(' ')) : shown })
   }
   let tab
   let entries = []
   let active = -1
+  // Every row drawn, also one that cannot be chosen: the list is empty only without any of them.
+  let drawn = 0
 
   function choose(i) {
     if (!entries[i]) return
@@ -99,11 +103,15 @@ export function spotlight({ items = [], onSelect, onQuery, placeholder = 'Search
   }
 
   function option(item, group) {
-    const index = entries.length
+    // A row that cannot be chosen is shown and read out, and is no entry: the arrows, Enter and the pointer pass it.
+    const off = !!item.disabled
+    const index = off ? -1 : entries.length
     const row = node('div', 'r-spot-row')
-    row.id = id + '-row-' + index
+    row.id = off ? id + '-off-' + drawn : id + '-row-' + index
+    drawn++
     row.setAttribute('role', 'option')
-    row.setAttribute('aria-selected', 'false')
+    if (off) row.setAttribute('aria-disabled', 'true')
+    else row.setAttribute('aria-selected', 'false')
     let glyph = item.glyph
     if (!glyph) glyph = group === 'Recent files' ? 'file' : group === 'Chats' ? 'message' : 'command'
     if (item.unread) {
@@ -117,7 +125,13 @@ export function spotlight({ items = [], onSelect, onQuery, placeholder = 'Search
       if (glyph === 'link' && group === 'Chats') symbol.classList.add('r-spot-link')
       row.append(symbol)
     }
-    row.append(node('span', 'r-spot-title', item.label))
+    const title = node('span', 'r-spot-title', item.label)
+    if (item.detail) {
+      const words = node('span', 'r-spot-words')
+      words.append(title, node('span', 'r-spot-detail', item.detail))
+      row.dataset.lines = ''
+      row.append(words)
+    } else row.append(title)
     if (item.hint) {
       const hint = node('span', 'r-spot-hint', item.hint)
       if (group === 'Recent files') hint.classList.add('r-spot-path')
@@ -130,7 +144,14 @@ export function spotlight({ items = [], onSelect, onQuery, placeholder = 'Search
       mark.classList.add('r-spot-after')
       row.append(mark)
     }
+    const label = badgeOf(item)
+    if (label) {
+      const pill = node('span', 'r-badge r-spot-badge', label.text)
+      pill.dataset.tone = label.tone || 'neutral'
+      row.append(pill)
+    }
     row.addEventListener('mousedown', event => event.preventDefault())
+    if (off) return row
     row.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse') return
       delete dialog.dataset.keys
@@ -144,6 +165,7 @@ export function spotlight({ items = [], onSelect, onQuery, placeholder = 'Search
   function renderResults() {
     entries = []
     active = -1
+    drawn = 0
     input.removeAttribute('aria-activedescendant')
     const query = searchable(input.value).trim()
     const terms = query.split(/\s+/)
@@ -172,7 +194,7 @@ export function spotlight({ items = [], onSelect, onQuery, placeholder = 'Search
     }
     // A tab can say what to do before anything is typed, or nothing at all.
     const note = !query && tab.empty != null ? tab.empty : 'No matching results'
-    if (!entries.length && note) {
+    if (!drawn && note) {
       const empty = node('div', note === tab.empty ? 'r-spot-empty r-spot-start' : 'r-spot-empty', note)
       empty.setAttribute('role', 'option')
       empty.setAttribute('aria-disabled', 'true')

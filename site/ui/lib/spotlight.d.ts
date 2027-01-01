@@ -6,6 +6,15 @@ export interface SpotlightItem<Value = string> {
   group?: string
   glyph?: IconName
   hint?: string
+  /** A second line under the label, such as an address and a reason. A line break in it is kept; at most two lines show. */
+  detail?: string
+  /** A label at the end of the row, such as 'Unavailable'. With a tone: { text: 'Open', tone: 'success' }. */
+  badge?: string | { text: string; tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'error' }
+  /**
+   * The row is shown and cannot be chosen: the arrows, Enter and the pointer pass it, and onSelect never gets its value.
+   * It is read out as unavailable (aria-disabled). Say why in `detail`.
+   */
+  disabled?: boolean
   shortcut?: string
   /** A mark at the end of the row, such as 'arrowUpRight' for a page that opens in the browser. */
   after?: IconName

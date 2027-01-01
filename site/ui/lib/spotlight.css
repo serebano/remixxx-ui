@@ -99,6 +99,18 @@
 .rx2 .r-spot-link { color: var(--spot-muted, light-dark(var(--spot-soft), color-mix(in srgb, var(--ui-ink) 38%, transparent))) }
 /* The hint of a row is as captured in dark, under 4.5 to 1; with more contrast asked for it is in full ink (below). */
 .rx2 .r-spot-hint { max-width: 50%; color: var(--spot-muted, light-dark(var(--spot-soft), color-mix(in srgb, var(--ui-ink) 38%, transparent))); font: var(--ui-small); }
+/* A second line under the title, such as an address and a reason: up to two lines, and the row grows for it. */
+.rx2 .r-spot-row[data-lines] { height: auto; min-height: 42px; padding-block: 5px; box-sizing: border-box }
+.rx2 .r-spot-words { display: grid; gap: 1px; min-width: 0 }
+.rx2 .r-spot-detail {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  white-space: pre-line; overflow-wrap: anywhere;
+  color: var(--spot-muted, light-dark(var(--spot-soft), color-mix(in srgb, var(--ui-ink) 38%, transparent))); font: var(--ui-small);
+}
+/* A label at the end of the row, such as Unavailable. */
+.rx2 .r-spot-row > .r-spot-badge { flex: none; margin-inline-start: auto }
+/* A row that cannot be chosen: quieter, never marked, the pointer stays an arrow. */
+.rx2 .r-spot-row[aria-disabled=true] { color: var(--rx-muted); cursor: default }
 /* A path gives way before the name it belongs to. */
 .rx2 .r-spot-path { flex: 0 1000 auto; max-width: none }
 /* The project of a chat stands at the end of the row. Every other hint follows the title. */
@@ -181,5 +193,5 @@
   .rx2 .r-spotlight { background: var(--rx-bg); --spot-muted: var(--ui-ink); }
   .rx2 .r-spot-row[aria-selected="true"] { outline: 2px solid var(--rx-link); outline-offset: -2px }
   .rx2 .r-spotlight .r-spot-query:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: -4px }
-  .rx2 .r-spot-link, .rx2 .r-spot-hint, .rx2 .r-spot-row, .rx2 .r-spot-row kbd { color: var(--ui-ink); }
+  .rx2 .r-spot-link, .rx2 .r-spot-hint, .rx2 .r-spot-detail, .rx2 .r-spot-row, .rx2 .r-spot-row kbd { color: var(--ui-ink); }
 }

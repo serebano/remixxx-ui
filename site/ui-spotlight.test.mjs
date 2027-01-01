@@ -93,3 +93,52 @@ test('command menu: tabs with several groups, their own words and controls, and 
   assert.equal(spotlight({ items, resizable: false }).hasAttribute('data-fixed'), true)
   assert.deepEqual([...spotlight({ items, tabs: [{ label: 'Toate', groups: 'all' }, 'Files'] }).querySelectorAll('[role=tab]')].map(tab => tab.textContent), ['Toate', 'Files'])
 })
+
+test('command menu: a row that cannot be chosen is shown, read out as unavailable and passed by the keys and the pointer', { skip: deps ? false : 'jsdom not found: set UI_DEPS' }, async () => {
+  const { window } = new (createRequire(join(deps, 'x.js'))('jsdom').JSDOM)('<!doctype html><body class="rx2">')
+  globalThis.document = window.document
+  window.HTMLElement.prototype.scrollIntoView ??= () => {}
+  window.HTMLDialogElement.prototype.close ??= function () { this.dispatchEvent(new window.Event('close')) }
+  const { spotlight } = await import('./ui/lib/spotlight.js')
+  const picked = []
+  const items = [
+    { label: 'Main store', value: 'main', group: 'Stores', detail: 'db.example.com', badge: { text: 'Open', tone: 'success' } },
+    { label: 'Archive store', value: 'archive', group: 'Stores', detail: 'archive.example.com\nNot set up on this Mac', badge: 'Unavailable', disabled: true },
+    { label: 'Manage stores', value: 'manage', group: 'Stores' },
+  ]
+  const el = spotlight({ items, onSelect: value => picked.push(value) })
+  document.body.append(el)
+  const input = el.querySelector('input'), rows = () => [...el.querySelectorAll('.r-spot-row')]
+  const key = name => input.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true }))
+  const marked = () => rows().filter(row => row.getAttribute('aria-selected') === 'true').map(row => row.querySelector('.r-spot-title').textContent)
+  const [main, off, manage] = rows()
+  // Shown with its reason and its label; said to be unavailable, and never a marked option.
+  assert.deepEqual([off.getAttribute('role'), off.getAttribute('aria-disabled'), off.hasAttribute('aria-selected')], ['option', 'true', false])
+  assert.deepEqual([off.querySelector('.r-spot-detail').textContent, off.querySelector('.r-badge').textContent, off.querySelector('.r-badge').dataset.tone], ['archive.example.com\nNot set up on this Mac', 'Unavailable', 'neutral'])
+  assert.deepEqual([main.querySelector('.r-badge').dataset.tone, main.hasAttribute('data-lines'), manage.hasAttribute('data-lines')], ['success', true, false])
+  assert.equal(new Set(rows().map(row => row.id)).size, 3)
+  // The arrows go from the row before it to the row after it, both ways.
+  assert.deepEqual(marked(), ['Main store'])
+  key('ArrowDown')
+  assert.deepEqual([marked(), input.getAttribute('aria-activedescendant')], [['Manage stores'], manage.id])
+  key('ArrowUp')
+  assert.deepEqual(marked(), ['Main store'])
+  // The pointer neither marks nor chooses it.
+  off.dispatchEvent(new window.MouseEvent('pointermove', { bubbles: true }))
+  off.dispatchEvent(new window.MouseEvent('click', { bubbles: true }))
+  assert.deepEqual([marked(), picked], [['Main store'], []])
+  // Its words find it; alone in the list it is still shown, without "No matching results", and Enter chooses nothing.
+  input.value = 'not set up'
+  input.dispatchEvent(new window.Event('input', { bubbles: true }))
+  assert.deepEqual([rows().map(row => row.querySelector('.r-spot-title').textContent), el.querySelector('.r-spot-empty'), input.hasAttribute('aria-activedescendant')], [['Archive store'], null, false])
+  key('Enter')
+  assert.deepEqual(picked, [])
+  input.value = ''
+  input.dispatchEvent(new window.Event('input', { bubbles: true }))
+  key('ArrowDown')
+  key('Enter')
+  assert.deepEqual(picked, ['manage'])
+  const css = (await import('node:fs')).readFileSync(new URL('./ui/lib/spotlight.css', import.meta.url), 'utf8')
+  assert.match(css, /\.r-spot-row\[aria-disabled=true\] \{ color: var\(--rx-muted\); cursor: default \}/)
+  assert.match(css, /\.r-spot-row\[data-lines\] \{ height: auto; min-height: 42px/)
+})
