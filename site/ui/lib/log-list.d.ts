@@ -11,7 +11,7 @@ export interface LogLine {
   level?: 'error' | 'warn' | 'info'
   /** Which part wrote it. Left out of the row where the list is narrower than 420 px. */
   part?: string
-  /** One line. The host shows the rest, for example under the list, when the line is chosen. */
+  /** One line, cut with an ellipsis where it is longer than the row; with `wrap` it is shown whole, line breaks included. */
   text: string
   /** At the end of the row: '28 times, last at 14:32', '+ 3 lines'. Left out where the list is narrow. */
   note?: string
@@ -52,6 +52,11 @@ export interface LogListOptions extends RootOptions {
   lines: readonly LogLine[]
   /** The log grows: the foot says Live or Paused, has Pause or Continue, and new lines are counted. @default false */
   live?: boolean
+  /**
+   * Long lines wrap and their rows grow, so that nothing is cut; without it a line is one row and ends in an ellipsis.
+   * The host owns it: a toggle button of its bar ('Wrap lines', `pressed`) sets it. @default false
+   */
+  wrap?: boolean
   /** Present: the host owns whether it is paused, and changes it in onPausedChange. */
   paused?: boolean
   onPausedChange?: (paused: boolean) => void

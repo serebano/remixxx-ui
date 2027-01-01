@@ -10,6 +10,10 @@
 .ui-log-part { flex: none; inline-size: var(--ui-log-part, 9ch); overflow: hidden; text-overflow: ellipsis; color: var(--ui-subtle) }
 .ui-log-text { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre }
 .ui-log-note { flex: none; color: var(--ui-subtle) }
+/* Wrapped: a long line goes on under its own start and the row grows with it; time, sign and part stay on the first line. */
+.ui-log-list[data-wrap] .ui-log-row { align-items: start; block-size: auto; min-block-size: 24px }
+.ui-log-list[data-wrap] .ui-log-sign { block-size: 24px }
+.ui-log-list[data-wrap] .ui-log-text { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere }
 .ui-log-row[data-level=error] .ui-log-sign { color: var(--rx-danger) }
 .ui-log-row[data-level=warn] .ui-log-sign { color: var(--rx-warn) }
 .ui-virtual-row[aria-selected=true] .ui-log-time, .ui-virtual-row[aria-selected=true] .ui-log-part,
