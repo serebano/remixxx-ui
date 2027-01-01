@@ -1,3 +1,4 @@
+import { text } from './agent-labels.js'
 // The menu owns selection and keyboard navigation. A native popover holds readouts or a draft
 // model selection. Only Use commits the latter. Both stay outside the measured flex rows.
 import { measureDraft } from './grow.js'
@@ -10,28 +11,29 @@ import { follow, position } from './popover-place.js'
 import { busy, choices, modelDetail, selection, sourceOf } from './agent-choices.js'
 import { fullName, modelOf, usageRows, usageView } from './agent-usage.js'
 
-const labels = { usage: 'Usage', context: 'Context', abilities: 'Abilities', plan: 'Plan and limits',
-  speed: 'Speed', memory: 'Memory', load: 'Load', queue: 'Queue', cost: 'Cost', configure: 'Model and effort' }
+const labels = { usage: 'usage', abilities: 'abilities', plan: 'planAndLimits',
+  speed: 'speed', memory: 'memory', load: 'load', queue: 'queue', cost: 'cost', configure: 'modelAndEffort' }
 const width = { usage: 380, abilities: 280, configure: 430 }
-const panel = dom({ view({ keyName, source, draft, setDraft, submit, note, close, more }, h) {
+const panel = dom({ view(p, h) {
+  const { keyName, source, draft, setDraft, submit, note, close, more } = p
   const heading = (title, detail) => h('div', { className: 'ui-agent-heading' }, title, h('span', null, detail))
   let body
   if (keyName === 'configure') {
     const model = source.models?.find(m => m.id === draft.model)
     body = h('div', null, heading(fullName(source), source.program?.version),
-      h('div', { role: 'group', 'aria-label': 'Model' }, (source.models || []).map(m =>
+      h('div', { role: 'group', 'aria-label': text(p, 'model') }, (source.models || []).map(m =>
         h('button', { key: m.id, type: 'button', tabIndex: 0, className: 'r-button', 'data-tone': 'ghost',
           'aria-pressed': m.id === draft.model, onClick: () => {
             if (m !== model) setDraft({ model: m.id, effort: m.default_effort })
-          } }, m.name, h('small', null, modelDetail(m))))),
-      model?.efforts?.length ? segments({ label: 'Effort', value: draft.effort,
+          } }, m.name, h('small', null, modelDetail(m, p))))),
+      model?.efforts?.length ? segments({ label: text(p, 'effort'), value: draft.effort,
         items: model.efforts.map(e => ({ label: e.name, value: e.id })),
         onChange: effort => setDraft({ ...draft, effort }) }, h) : null,
-      actionButton(h, { id: 'use', label: 'Use ' + source.name, tone: 'primary', disabled: !model }, submit))
-  } else if (keyName === 'usage') body = usageView({ source }, h)
-  else body = h('div', null, heading(labels[keyName], modelOf(source)?.name || source.name), usageRows(h, source, keyName))
+      actionButton(h, { id: 'use', label: text(p, 'use', source.name), tone: 'primary', disabled: !model }, submit))
+  } else if (keyName === 'usage') body = usageView({ source, labels: p.labels }, h)
+  else body = h('div', null, heading(text(p, labels[keyName]), modelOf(source)?.name || source.name), usageRows(h, source, keyName, p))
   return h('div', { className: 'rs-root rs-float rs-card ui-agent-panel', popover: 'auto', role: 'dialog', tabIndex: -1,
-    'aria-label': labels[keyName], style: { width: (width[keyName] || 320) + 'px' },
+    'aria-label': text(p, labels[keyName]), style: { width: (width[keyName] || 320) + 'px' },
     onKeyDown: event => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(true) }
     } }, body, more, note && h('div', { className: 'ui-agent-note' }, note))
@@ -65,6 +67,7 @@ export function fit(row) {
 }
 
 export function overlays(self) {
+  let send, sendTip, context, contextTip
   let root, observer, active, list, tip, ring, seen, chip, replacing, panelId, rows, area
   const source = () => self.props.source || selection(self.props).effective
   const fallback = () => root.querySelector('[data-fact="model"]') || root.querySelector('[data-fact="source"]') || root.querySelector('textarea')
@@ -114,7 +117,7 @@ export function overlays(self) {
       return actionButton(h, { id: name, label: button.getAttribute('aria-label') || button.textContent },
         () => open(anchor, name), { tone: 'ghost' })
     }
-    return { source: s, keyName: key, draft, close, note: p.note || busy(p), more,
+    return { labels: p.labels, source: s, keyName: key, draft, close, note: p.note || busy(p), more,
       setDraft: next => { state.draft = next; state.panel.update(options(state)) },
       submit() {
         close(true)
@@ -191,6 +194,10 @@ export function overlays(self) {
         close(false)
         list?.dispose()
         tip?.dispose()
+        contextTip?.dispose()
+        context = contextTip = null
+        sendTip?.dispose()
+        send = sendTip = null
         ring = tip = list = null
       }
     },
@@ -202,6 +209,18 @@ export function overlays(self) {
         ring = el
         tip = el ? tooltip(el, { text: el.dataset.summary }) : null
       } else if (el) tip.update({ text: el.dataset.summary })
+      const fact = root.querySelector('[data-fact="context"]')
+      if (fact !== context) {
+        contextTip?.dispose()
+        context = fact
+        contextTip = fact ? tooltip(fact, { text: fact.dataset.summary }) : null
+      } else if (fact) contextTip.update({ text: fact.dataset.summary })
+      const unavailable = root.querySelector('[data-send-reason]')
+      if (send !== unavailable) {
+        sendTip?.dispose()
+        send = unavailable
+        sendTip = send ? tooltip(send, { text: send.getAttribute('data-send-reason') }) : null
+      } else if (send) sendTip.update({ text: send.getAttribute('data-send-reason') })
       const next = source()?.id
       if (active && (active.edit ? sourceOf(self.props, active.edit)?.state !== 'ready'
         : !['source', 'add'].includes(active.key) && next !== seen)) close(true)

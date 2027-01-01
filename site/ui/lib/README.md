@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.134.0 · build 215 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.135.0 · build 216 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.134.0.tgz
+npm install ./remixxx-ui-2.135.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -239,6 +239,16 @@ document.querySelector('.rx2').append(graph)
 Set `selected` and return changes through `onSelect` to control which details are open. Omit `selected` for built-in selection. Use `update` with new arrays for changed data, `plan: null` to remove a plan and `visible: false` for an inactive page. Call `dispose()` on removal.
 
 The host can save the version 1 layout and pass it back through `layout`. Only moved nodes have coordinates. Fit preserves those positions and Arrange clears them. The list starts automatically below 600 CSS pixels and is available from the keyboard or Help at any width. A directed link stays still unless the host sets `moving` for a real transfer. Its single pass respects reduced motion.
+
+## Agent field labels and sources
+
+All field controls accept partial [AgentFieldLabels](agent-field.d.ts). For example, pass `labels: { send: 'Enviar', sourceValue: 'Origen {0}', thisMac: 'Local' }`. Values replace numbered slots as literal text. Omitted labels use English. Use `sendDisabledReason` to explain a host restriction.
+
+Set a source’s `kind` to choose its behavior independently of its ID. Without it the four original IDs keep their behavior and other IDs denote agents. A source can supply `recovery` or `settings` as `{ label, run(sourceId) { … } }`, or null to hide the action. Omission preserves the legacy `onAction` callbacks.
+
+Supply `glyph` on each agent, for example `hexagonDot` or `diamondDot`. Omit it for the general icon.
+
+Pass the live `context: { used, size }` separately from `contexts: [{ id, name, tokens, note }]`. Use null for an automatic token count or an unknown reading. With two or more distinct options the field opens a menu. Arrow keys move between sizes, Enter selects and Escape returns focus. Set `default_context` and `context_choice` to option IDs. Handle `onChange({ context_choice })` and return the updated source. An option's optional note overrides its default or maximum hint. Use `context_note` for a footer such as “From the next conversation”. Only update the live reading when the host reports it.
 
 ## Statistics layout
 
@@ -482,7 +492,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.134.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.135.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

@@ -1,4 +1,256 @@
-import type { Control, RootOptions } from './shell-types.js'
+import type { Control, IconName, RootOptions } from './shell-types.js'
+
+/** English defaults. Numbered slots may be reordered. */
+export interface AgentFieldLabels {
+  /** Source: {0} */
+  sourceValue?: string
+  /** {0}. Show usage */
+  showUsage?: string
+  /** resets {0} */
+  resets?: string
+  /** Plan {0} */
+  planValue?: string
+  /** {0} tokens/s */
+  tokensPerSecond?: string
+  /** {0} GB */
+  memoryValue?: string
+  /** {0} waiting */
+  waiting?: string
+  /** {0} this chat */
+  thisChat?: string
+  /** Model: {0} */
+  modelValue?: string
+  /** Effort: {0} */
+  effortValue?: string
+  /** Permissions: {0} */
+  permissionsValue?: string
+  /** Remove {0} */
+  remove?: string
+  /** not read by {0} */
+  notReadBy?: string
+  /** Message {0} */
+  messageValue?: string
+  /** {0} of {1} busy */
+  busyPlaces?: string
+  /** Choose source */
+  chooseSource?: string
+  /** Not loaded */
+  notLoaded?: string
+  /** About the model */
+  aboutTheModel?: string
+  /** Auto chooses when you send */
+  autoChoosesWhenYouSend?: string
+  /** Model */
+  model?: string
+  /** Not reported */
+  notReported?: string
+  /** Effort */
+  effort?: string
+  /** Permissions */
+  permissions?: string
+  /** Abilities */
+  abilities?: string
+  /** Sending is unavailable */
+  sendingIsUnavailable?: string
+  /** Enter a message or add an attachment */
+  emptyDraft?: string
+  /** reading not reported */
+  readingNotReported?: string
+  /** Message */
+  message?: string
+  /** Message your model */
+  messageYourModel?: string
+  /** Add files or pictures */
+  addFilesOrPictures?: string
+  /** Stop */
+  stop?: string
+  /** Send */
+  send?: string
+  /** Signed out */
+  signedOut?: string
+  /** Not installed */
+  notInstalled?: string
+  /** Update needed */
+  updateNeeded?: string
+  /** Limit reached */
+  limitState?: string
+  /** limit reached */
+  limitReached?: string
+  /** Offline */
+  offline?: string
+  /** Turned off */
+  turnedOff?: string
+  /** Unknown */
+  unknown?: string
+  /** Asks first */
+  asksFirst?: string
+  /** Ask before every change and command */
+  askDetail?: string
+  /** Asks before commands */
+  asksBeforeCommands?: string
+  /** Edit its copy, ask before commands */
+  editDetail?: string
+  /** Project access */
+  projectAccess?: string
+  /** Edit and run project commands without asking */
+  projectDetail?: string
+  /** Counts from the next message */
+  countsFromTheNextMessage?: string
+  /** Context {0} */
+  contextValue?: string
+  /** chose {0} */
+  chose?: string
+  /** would choose {0} */
+  wouldChoose?: string
+  /** Model and effort of {0} */
+  modelAndEffortOf?: string
+  /** Not reported by {0} */
+  notReportedBy?: string
+  /** An answer is being written. A change counts from the next message. */
+  answering?: string
+  /** Settings › Agents */
+  settingsAgents?: string
+  /** Sign in */
+  signIn?: string
+  /** Set up */
+  setUp?: string
+  /** This Mac */
+  thisMac?: string
+  /** stays on this Mac */
+  staysOnThisMac?: string
+  /** Hub */
+  hub?: string
+  /** stays on your Macs */
+  staysOnYourMacs?: string
+  /** API connections */
+  apiConnections?: string
+  /** goes to the service you connected */
+  goesToTheServiceYouConnected?: string
+  /** Agents on this Mac */
+  agentsOnThisMac?: string
+  /** with your account in the program */
+  withYourAccountInTheProgram?: string
+  /** Source */
+  source?: string
+  /** Without asking */
+  withoutAsking?: string
+  /** Add a file… */
+  addAFile?: string
+  /** Add a picture… */
+  addAPicture?: string
+  /** default */
+  default?: string
+  /** Writing outside the copy and using the network always ask. */
+  permissionsNote?: string
+  /** Usage */
+  usage?: string
+  /** Default */
+  contextDefault?: string
+  /** Maximum */
+  maximum?: string
+  /** Tokens used not reported */
+  unknownUsed?: string
+  /** Context size not reported */
+  unknownSize?: string
+  /** — */
+  unknownPercent?: string
+  /** Context */
+  context?: string
+  /** Plan and limits */
+  planAndLimits?: string
+  /** Speed */
+  speed?: string
+  /** Memory */
+  memory?: string
+  /** Load */
+  load?: string
+  /** Queue */
+  queue?: string
+  /** Cost */
+  cost?: string
+  /** Model and effort */
+  modelAndEffort?: string
+  /** Use {0} */
+  use?: string
+  /** M */
+  million?: string
+  /** k */
+  thousand?: string
+  /** {0} % */
+  percent?: string
+  /** Pictures */
+  pictures?: string
+  /** Files */
+  files?: string
+  /** Tools */
+  tools?: string
+  /** Thinking */
+  thinking?: string
+  /** Web */
+  web?: string
+  /** almost used */
+  almostUsed?: string
+  /** near limit */
+  nearLimit?: string
+  /** Context {0} of {1} */
+  contextOf?: string
+  /** {0} used */
+  used?: string
+  /** {0} of {1} {2} */
+  quantity?: string
+  /** {0} tokens */
+  tokens?: string
+  /** Your limit */
+  yourLimit?: string
+  /** estimated */
+  estimated?: string
+  /** Account limits */
+  accountLimits?: string
+  /** Plan */
+  plan?: string
+  /** Credits */
+  credits?: string
+  /** Tokens in */
+  tokensIn?: string
+  /** Tokens out */
+  tokensOut?: string
+  /** This conversation */
+  thisConversation?: string
+  /** Account limit */
+  accountLimit?: string
+  /** Answers from */
+  answersFrom?: string
+  /** Load of that Mac */
+  loadOfThatMac?: string
+  /** places busy */
+  placesBusy?: string
+  /** Nobody waiting */
+  nobodyWaiting?: string
+  /** Memory of this Mac */
+  memoryOfThisMac?: string
+  /** GB */
+  gigabytes?: string
+  /** State */
+  state?: string
+  /** Loaded */
+  loaded?: string
+  /** Quantization */
+  quantization?: string
+  /** Context of this conversation */
+  contextOfThisConversation?: string
+  /** tokens */
+  tokenUnit?: string
+  /** Size */
+  size?: string
+  /** Yes */
+  yes?: string
+  /** No */
+  no?: string
+  /** Context size */
+  contextSize?: string
+  /** Last reported */
+  lastReported?: string
+}
 
 /** The four built-in routes or an agent program ID from the host. */
 export type SourceId = 'auto' | 'mac' | 'hub' | 'api' | (string & {})
@@ -22,9 +274,19 @@ export interface UsageLimit {
   /** Display time supplied by the host. */
   resets_at?: string | null
 }
+export interface SourceAction {
+  label: string
+  run: (source: SourceId) => void
+}
 export interface Source {
+  /** Overrides legacy route detection by id, including for the four built-in ids. */
+  kind?: 'auto' | 'mac' | 'hub' | 'api' | 'agent'
+  /** Omit for legacy onAction behavior, null to suppress. */
+  recovery?: SourceAction | null
+  settings?: SourceAction | null
   id: SourceId
   name: string
+  glyph?: IconName
   provider?: string | null
   program?: { version?: string | null } | null
   state: SourceState
@@ -32,6 +294,11 @@ export interface Source {
   models?: readonly Model[] | null
   model?: string | null
   effort?: string | null
+  /** Distinct host options. A null token count denotes an automatic setting. */
+  contexts?: readonly { id: string, name: string, tokens: number | null, note?: string | null }[] | null
+  default_context?: string | null
+  context_choice?: string | null
+  context_note?: string | null
   context?: { used?: number | null, size?: number | null } | null
   limits?: readonly UsageLimit[] | null
   plan?: string | null
@@ -64,12 +331,15 @@ export interface SourceChoice {
   effort?: string | null
 }
 export interface SourceChange {
+  /** Chosen option id. The host reports the effective context separately. */
+  context_choice?: string
   source?: SourceId
   model?: string
   effort?: string
   permissions?: Permission
 }
 export interface SourceOptions extends RootOptions {
+  labels?: AgentFieldLabels
   sources: readonly Source[]
   chosen: SourceId
   answering?: SourceChoice | null
@@ -81,10 +351,12 @@ export interface SourceOptions extends RootOptions {
   onAction?: (action: 'sign_in' | 'setup', source: SourceId) => void
 }
 export interface UsageOptions extends RootOptions {
+  labels?: AgentFieldLabels
   source: Source
   note?: string
 }
 export interface FactRowOptions extends RootOptions {
+  labels?: AgentFieldLabels
   label: string
   value?: string | number | null
   /** Who did not report a missing value. */
@@ -105,6 +377,7 @@ export interface Attachment {
   warning?: string | null
 }
 export interface AttachmentChipOptions extends RootOptions, Omit<Attachment, 'id'> {
+  labels?: AgentFieldLabels
   onRemove: () => void
 }
 export interface AgentComposerOptions extends SourceOptions {
@@ -114,6 +387,8 @@ export interface AgentComposerOptions extends SourceOptions {
   onInput: (text: string) => void
   onSend: (text: string) => void
   canSend?: boolean
+  /** Reason shown on focus and hover while Send is unavailable. */
+  sendDisabledReason?: string
   /** Replaces Send. Enter keeps the draft while an answer runs. */
   onStop?: (() => void) | null
   onAdd?: (kind: Attachment['kind']) => void
@@ -124,7 +399,9 @@ export interface AgentComposerOptions extends SourceOptions {
 /** Source menu. Enter, Space or vertical arrows open. Right reaches a row action, Left returns.
  * Arrow keys move through effort levels. Use commits a draft. Escape cancels and returns focus. */
 export function sourceButton(options: SourceOptions): Control<SourceOptions>
-/** About the model. Tab visits visible facts. Each opens its own menu or panel. Usage also reaches folded facts. */
+/** Tab visits visible facts. Context announces the live reading on focus.
+ * With multiple sizes, Enter or a vertical arrow opens the menu and Escape restores focus.
+ * Usage also reaches folded facts when a usage ring is present. */
 export function factsLine(options: SourceOptions): Control<SourceOptions>
 /** Show usage. Hover or keyboard focus gives a summary. Enter opens details, Escape returns focus. */
 export function usageRing(options: UsageOptions): Control<UsageOptions>
@@ -134,5 +411,6 @@ export function meterRow(options: MeterRowOptions): Control<MeterRowOptions>
 /** Remove followed by the attachment name. Delete and Backspace also request removal. */
 export function attachmentChip(options: AttachmentChipOptions): Control<AttachmentChipOptions>
 /** Message. Enter sends, Shift+Enter adds a line. Backspace on an empty draft focuses the last chip.
+ * Tab reaches unavailable Send. Its description explains why activation does nothing.
  * The host owns the draft and attachments, including after a send. */
 export function agentComposer(options: AgentComposerOptions): Control<AgentComposerOptions>

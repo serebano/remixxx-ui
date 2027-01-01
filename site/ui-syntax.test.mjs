@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { syntax, decode } from './ui/syntax.mjs'
-import { partExamples } from './ui/parts-examples.js'
+import { partCode, partExamples } from './ui/parts-examples.js'
 
 test('Syntax offsets are UTF-16 boundaries, bounded and ordered', () => {
   assert.deepEqual(decode('0h01','🌐x'), [[0,2,'kw'],[2,3,'kw']])
@@ -40,4 +40,14 @@ test('Simultaneous opens share one import and a failed attempt can be retried', 
   assert.equal(await request('y'), null)
   assert.deepEqual(await request(), [[0,1,'kw']])
   assert.equal(module.attempts, 2)
+})
+
+test('field and canvas code maps match the DOM and React catalogue sources', async () => {
+  for (const id of ['agent-field', 'cluster-canvas']) {
+    for (const [kind, source] of [['part', partCode(id)], ['react', partExamples[id].react]]) {
+      const ranges = await syntax(kind + '/' + id, source)
+      assert.ok(ranges?.some(([a, b, token]) => token === 'kw' && source.slice(a, b) === 'import'))
+      assert.ok(ranges.some(([a, b, token]) => token === 'str' && source.slice(a, b).includes(id + '.css')))
+    }
+  }
 })

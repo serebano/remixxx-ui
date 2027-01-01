@@ -139,6 +139,8 @@ export const parts = [
   ['brand-mark', 'Brand mark', 'icons', 'Use brandMark for an uncropped logo on a fixed square. Try a different background or remove the image to see the fallback.', '2.77.0'],
   ['file-drop', 'File drop', 'forms', 'Use this fileDrop where the host decides what happens with a file and nothing of it may show, such as a key. fileDrop of the components entry lists the chosen files.', '2.69.0'],
   ['duo-icon', 'Two-colour signs', 'icons', 'Use duoIcon for the signs whose second colour is their meaning: the red and green bars of a split diff, the dot on the sidebar and the dot on the eraser. icon draws every other sign in the colour of the text.'],
+  ['agent-field', 'Agent field', 'chat', 'Use agentComposer to choose a source, model, effort and available context size. The bar shows conversation context and the ring shows account usage. Use composer for a plain message.', '2.134.0'],
+  ['cluster-canvas', 'Cluster canvas', 'monitoring', 'Use clusterCanvas to explore machines and sites on a movable map. Use linkLines for fixed columns.', '2.134.0'],
   ['labels', 'Words and language', 'guide', 'The built-in words of dialogs, confirmations and toasts. Set them once, before the first component is made.']
 ].map(([id, title, pages, note, since = '2.7.0', entry = id]) => ({ id, title, pages: pages.split(' '), note, since, entry: '@remixxx/ui' + (entry && '/' + entry) }))
 

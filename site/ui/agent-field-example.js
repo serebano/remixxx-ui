@@ -13,10 +13,15 @@ export function sampleSources() {
   const week = { id: 'week', name: 'Week', minutes: 10080, used_percent: 41, resets_at: 'Monday at 09:00' }
   return [
     { id: 'auto', name: 'Auto', state: 'ready', message: 'Type to preview a sample choice.' },
-    { ...agent, id: 'atlas', name: 'Atlas', provider: 'Sample', program: { version: '0.180.0' },
+    { ...agent, id: 'atlas', glyph: 'hexagonDot', name: 'Atlas', provider: 'Northwind',
+      contexts: [272, 500, 872].map(k => ({ id: String(k), name: k + 'k', tokens: k * 1000 })),
+      default_context: '272', context_choice: '272', context_note: 'From the next conversation', program: { version: '0.180.0' },
       model: 'astra', models: [model('astra', 'GPT-6.3 Astra', 258400, true, 4), model('mini', 'GPT-6.3 Astra Mini', 258400, true, 3)],
       plan: 'Pro', credits: 'None', limits: [week] },
-    { ...agent, id: 'studio', name: 'Studio Code', provider: 'Example AI', program: { version: '2.2.0' },
+    { ...agent, id: 'studio', glyph: 'diamondDot', name: 'Claude Code', provider: 'Anthropic',
+      contexts: [{ id: 'auto', name: 'Auto', tokens: null }, { id: '200', name: '200k', tokens: 200000 },
+        { id: '400', name: '400k', tokens: 400000 }, { id: '1m', name: '1M', tokens: 1000000, note: '' }],
+      default_context: 'auto', context_choice: 'auto', program: { version: '2.2.0' },
       model: 'sonnet', models: [model('sonnet', 'Sonnet 5.6', 1000000, null, 5), model('opus', 'Opus 5.6', 1000000, null, 5)],
       plan: null, limits: [{ id: 'short', name: '5 hours', minutes: 300, used_percent: 23, resets_at: 'today at 17:40' }, { ...week, used_percent: 36 }] },
     { id: 'mac', name: 'This Mac', state: 'ready', model: 'local',
@@ -29,7 +34,7 @@ export function sampleSources() {
       models: [model('large-2', 'large-2', 128000, true, 0, 'Example Cloud')],
       spend: { tokens_in: 12100, tokens_out: 1900, cost: 1.12, currency: 'USD', estimate: true },
       limits: [{ id: 'own', name: 'Your own spending limit', used_percent: 22 }] },
-  ].map(s => ({ ...s, context: s.models ? { used: 14200, size: s.models[0].context } : null }))
+  ].map(s => ({ ...s, context: s.models ? { used: s.contexts ? 31400 : 14200, size: s.models[0].context } : null }))
 }
 
 const messages = {
@@ -43,7 +48,7 @@ export function fieldExample() {
   const caption = document.createElement('small'), result = document.createElement('output')
   root.className = 'gx-agent-sample'
   tools.className = 'gx-agent-controls'
-  caption.textContent = 'Sample data. Names, models, usage and reset times are fictional. Nothing is sent.'
+  caption.textContent = 'Sample data. Model options, usage and reset times are simulated. Nothing is sent.'
   let sources = sampleSources(), chosen = 'atlas', state = 'ready', value = '', answering = null, next = null, attachments = []
   const get = id => sources.find(s => s.id === id)
   const current = () => get(chosen === 'auto' ? 'atlas' : chosen)
@@ -54,6 +59,10 @@ export function fieldExample() {
       if (s.limits) shown.limits = s.limits.map(l => l === s.limits.at(-1) ? { ...l, used_percent: levels[state] } : l)
       else shown.context = { ...s.context, used: Math.ceil(s.context.size * levels[state] / 100) }
     }
+    if (state === 'fixed') shown.contexts = null
+    if (state === 'noUsed') shown.context = { ...s.context, used: null }
+    if (state === 'noSize') shown.context = { ...s.context, size: null }
+    if (state === 'full') shown.context = { ...s.context, used: s.id === 'atlas' ? 248000 : Math.round(s.context.size * .96) }
     if (state === 'unreported') shown = { ...shown, limits: null, context: null, run: null, plan: null, credits: null, spend: null }
     return { sources: sources.map(item => item === s ? shown : item), chosen, value, answering, next, attachments,
       auto: chosen === 'auto' && (value || answering) ? { ...choice(s), mode: answering ? 'chose' : 'would' } : null,
@@ -86,6 +95,13 @@ export function fieldExample() {
       if (s.id === 'mac') s.run = s.model === 'small' ? { loaded: false, quantization: '4-bit · MLX' } : sampleSources().find(x => x.id === 'mac').run
       if (s.id === 'hub') s.run = s.model === 'desk' ? { mac: 'Desk Mac', busy: 0, places: 2, waiting: 0 } : sampleSources().find(x => x.id === 'hub').run
     }
+    if (delta.context_choice) {
+      s.context_choice = delta.context_choice
+      if (!s.context_note) {
+        const option = s.contexts.find(o => o.id === s.context_choice)
+        s.context = { ...s.context, size: option.tokens ?? s.models.find(m => m.id === s.model).context }
+      }
+    }
     if (delta.effort) s.effort = delta.effort
     if (delta.permissions) s.permissions = { ...s.permissions, value: delta.permissions }
     if (answering) { next = choice(s); tabs.setValue('next') }
@@ -93,7 +109,8 @@ export function fieldExample() {
   }
   const tabs = pageTabs('Message state', [{ value: 'idle', label: 'Draft' }, { value: 'running', label: 'Answering' }, { value: 'next', label: 'Next message' }], 'idle', mode, { panel })
   const source = select('Sample source', sources.map(s => ({ value: s.id, label: s.name })), chosen, id => change({ source: id }))
-  const status = select('Sample state', Object.entries({ ready: 'Normal', near: '82 %', almost: '96 %', limit: 'Limit reached',
+  const status = select('Sample state', Object.entries({ ready: 'Normal', fixed: 'Fixed context',
+    noUsed: 'Unknown tokens used', noSize: 'Unknown context size', full: 'Context nearly full', near: '82 %', almost: '96 %', limit: 'Limit reached',
     signed_out: 'Signed out', missing: 'Missing', too_old: 'Update needed', offline: 'Offline', off: 'Off', unknown: 'Unknown', unreported: 'Not reported' })
     .map(([value, label]) => ({ value, label })), state, id => { state = id; paint() })
   const size = select('Chat width', ['Full', '640', '480', '370', '320'].map(value => ({ value, label: value === 'Full' ? 'Full width' : value + ' px' })),

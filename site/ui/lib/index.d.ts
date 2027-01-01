@@ -8,7 +8,7 @@ export const names: readonly [
   'undo', 'reset', 'redo', 'file', 'filePlain', 'fileCode', 'fileTile', 'dollar', 'target', 'braces', 'terminal', 'gitBranch', 'diff', 'changes',
   'settings', 'moreVertical', 'external', 'eye', 'keyboard', 'pointer', 'toggle',
   'bell', 'info', 'alert', 'circleCheck', 'loader', 'send', 'trash',
-  'lock', 'shield', 'shieldAlert', 'globe', 'expand', 'shrink', 'box', 'components',
+  'lock', 'shield', 'shieldAlert', 'globe', 'expand', 'shrink', 'hexagonDot', 'diamondDot', 'box', 'components',
   'clock', 'command', 'link', 'refresh', 'filter', 'wrench', 'sparkles',
   'play', 'image', 'images', 'condense', 'checklist', 'route', 'corners', 'list', 'text', 'wrap', 'cursor', 'history', 'stop',
   'activity', 'cpu', 'database', 'server', 'table', 'chart', 'user', 'users', 'inbox', 'archive', 'upload', 'pause', 'pin', 'package', 'branchMerge', 'calendar', 'tag', 'circleAlert', 'bookmark',

@@ -19,12 +19,15 @@
 .rx2 .ui-agent-field .r-tools > .r-button.r-only {
   flex: none; width: var(--agent-height); height: var(--agent-height); margin-inline: 0;
 }
+.rx2 .ui-agent-field .r-tools > .r-button[aria-disabled=true] {
+  background: var(--ui-faint); color: var(--rx-muted); opacity: 1; box-shadow: none; cursor: default;
+}
 .rx2 .ui-agent-source { display: flex; flex: 1 1 0; align-items: center }
 .rx2 .ui-agent-source > .r-button {
   flex: none; height: var(--agent-height); padding: 0 8px; font: 500 var(--rx-label)/18px var(--ui-font);
 }
 .rx2 .ui-agent-source > button > span { white-space: pre }
-.rx2 .ui-agent-source > button > span span { font-weight: 400; color: var(--rx-muted) }
+.rx2 .ui-agent-source > button > span span:not([data-maker]) { font-weight: 400; color: var(--rx-muted) }
 .rx2 .ui-agent-source:not([data-measuring]) > button { max-inline-size: 100% }
 .rx2 .ui-agent-facts {
   display: flex; align-items: center; gap: 4px; block-size: var(--agent-height); margin-inline: -6px;
@@ -74,14 +77,15 @@
 .rx2 .ui-agent-meter { display: grid; gap: 5px; padding: 5px 8px }
 .rx2 .ui-agent-meter > :first-child { flex-wrap: wrap }
 .rx2 .ui-agent-meter svg { vertical-align: middle; margin-inline-end: 4px }
-.rx2 .ui-agent-meter [role=meter] { height: var(--rx-meter-size, 6px); border-radius: 3px; background: color-mix(in srgb, var(--rx-text) 14%, transparent) }
-.rx2 .ui-agent-meter i { display: block; height: 100%; border-radius: inherit; background: var(--agent-level, var(--rx-muted)) }
+.rx2 .ui-agent-facts .ui-agent-bar { width: 40px; height: 4px; flex: none }
+.rx2 .ui-agent-bar { display: block; height: var(--rx-meter-size, 6px); border-radius: 3px; background: color-mix(in srgb, var(--rx-text) 14%, transparent) }
+.rx2 .ui-agent-bar i { display: block; height: 100%; border-radius: inherit; background: var(--agent-level, var(--rx-muted)) }
 .rx2 :is(.ui-agent-meter, .ui-agent-fact)[data-level] { --agent-level: var(--rx-danger) }
 .rx2 :is(.ui-agent-meter, .ui-agent-fact)[data-level="near limit"] { --agent-level: var(--rx-warn) }
-.rx2 :is(.ui-agent-meter, .ui-agent-fact)[data-level] svg { color: var(--agent-level) }
+.rx2 :is(.ui-agent-meter, .ui-agent-fact)[data-level]:not([data-fact=context]) svg { color: var(--agent-level) }
 .ui-agent-menu .ui-menu-text { white-space: normal; overflow-wrap: anywhere }
 .ui-agent-menu .ui-menu-item { min-block-size: max(32px, var(--ui-control)) }
 @media (forced-colors: active) {
-  .rx2 .ui-agent-meter i { background: Highlight; forced-color-adjust: none }
-  .rx2 .ui-agent-meter [role=meter] { outline: 1px solid CanvasText }
+  .rx2 .ui-agent-bar i { background: Highlight; forced-color-adjust: none }
+  .rx2 .ui-agent-bar { outline: 1px solid CanvasText }
 }

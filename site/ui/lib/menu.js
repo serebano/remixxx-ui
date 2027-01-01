@@ -659,7 +659,7 @@ function surface(h, self, m, entries, d, rows, label, busy, key, ground) {
     if (x.kind === 'note') {
       const about = id + '-n' + lines
       notes.push(about)
-      return h('div', { key: 'n' + lines++, id: about, className: 'ui-menu-about', 'aria-hidden': 'true' }, x.label)
+      return h('div', { key: 'n' + lines++, id: about, className: x.renderNote ? undefined : 'ui-menu-about', 'aria-hidden': 'true' }, x.renderNote ? x.renderNote(h) : x.label)
     }
     if (x.kind === 'separator') return h('div', { key: 's' + lines++, className: 'ui-menu-sep', role: 'separator' })
     if (x.kind !== 'group') return item(x, false)

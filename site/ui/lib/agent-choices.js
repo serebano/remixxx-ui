@@ -1,57 +1,65 @@
-import { compact, fullName, isAgent, join, modelOf, usage } from './agent-usage.js'
+import { text } from './agent-labels.js'
+import { compact, contextReading, meterView, fullName, isAgent, kindOf, join, modelOf, usage } from './agent-usage.js'
 
-export const iconFor = (p, s) => isAgent(s) ? p.sources.find(isAgent) === sourceOf(p, s.id) ? 'box' : 'layers'
-  : { auto: 'sparkles', mac: 'cpu', hub: 'globe', api: 'plug' }[s.id]
-export const states = { signed_out: 'Signed out', missing: 'Not installed', too_old: 'Update needed',
-  limit: 'Limit reached', offline: 'Offline', off: 'Turned off', unknown: 'Unknown' }
+export const iconFor = (p, s) => isAgent(s) ? s.glyph ?? 'box'
+  : { auto: 'sparkles', mac: 'cpu', hub: 'globe', api: 'plug' }[kindOf(s)]
+export const states = { signed_out: 'signedOut', missing: 'notInstalled', too_old: 'updateNeeded',
+  limit: 'limitState', offline: 'offline', off: 'turnedOff', unknown: 'unknown' }
 export const permissions = {
-  ask: ['Asks first', 'Ask before every change and command'],
-  edit: ['Asks before commands', 'Edit its copy, ask before commands'],
-  project: ['Project access', 'Edit and run project commands without asking'],
+  ask: ['asksFirst', 'askDetail'],
+  edit: ['asksBeforeCommands', 'editDetail'],
+  project: ['projectAccess', 'projectDetail'],
 }
-export const pending = 'Counts from the next message'
-export const busy = p => p.next ? pending : p.answering ? 'An answer is being written. A change counts from the next message.' : ''
+export const pending = 'countsFromTheNextMessage'
+export const busy = p => p.next ? text(p, pending) : p.answering ? text(p, 'answering') : ''
 export const effortOf = s => modelOf(s)?.efforts?.find(e => e.id === s.effort)
-export const modelDetail = m => join(m.id, m.version, m.detail, m.context != null && 'Context ' + compact(m.context) || null)
-export const actionFor = s => s.state === 'signed_out' ? 'Sign in' : ['missing', 'too_old'].includes(s.state) ? 'Set up' : null
+export const modelDetail = (m, p) => join(m.id, m.version, m.detail, m.context != null && text(p, 'contextValue', compact(m.context, p)) || null)
+export function actionFor(p, s, slot = 'recovery') {
+  if (s[slot] !== undefined) return s[slot]
+  if (!p.onAction) return null
+  const legacy = (label, id) => ({ label, run: source => p.onAction(id, source) })
+  if (slot === 'settings') return legacy(text(p, 'settingsAgents'), 'setup')
+  if (s.state === 'signed_out') return legacy(text(p, 'signIn'), 'sign_in')
+  return ['missing', 'too_old'].includes(s.state) ? legacy(text(p, 'setUp'), 'setup') : null
+}
 export const sourceOf = (p, id) => p.sources.find(s => s.id === id)
 
 // The host supplies both the Auto decision and the identities in flight. Keep their snapshots separate.
 export function selection(p) {
   const chosen = sourceOf(p, p.chosen)
-  const auto = p.chosen === 'auto'
+  const auto = chosen ? kindOf(chosen) === 'auto' : p.chosen === 'auto'
   const target = p.next || (auto ? p.auto || p.answering : null)
   const source = target ? sourceOf(p, target.source) : chosen
   const effective = target && source ? { ...source, model: target.model, effort: target.effort } : source
-  const explanation = auto && effective && effective.id !== 'auto'
-    ? (p.auto?.mode === 'chose' || !p.auto && p.answering ? 'chose ' : 'would choose ') + fullName(effective) : ''
+  const explanation = auto && effective && kindOf(effective) !== 'auto'
+    ? text(p, p.auto?.mode === 'chose' || !p.auto && p.answering ? 'chose' : 'wouldChoose', fullName(effective)) : ''
   return { chosen: auto ? chosen : effective, effective, explanation }
 }
 
 export function sourceMenu(p) {
   const items = [], actions = new Map()
   const { chosen, explanation } = selection(p)
-  const group = (ids, label, detail) => {
+  const group = (kind, label, detail) => {
     const rows = []
-    for (const id of ids) {
-      const s = sourceOf(p, id)
-      if (!s) continue
+    for (const s of p.sources) {
+      if (kindOf(s) !== kind) continue
+      const { id } = s
       const ready = s.state === 'ready', agent = isAgent(s)
       const models = !agent && ready && s.models?.length ? s.models : [null]
       for (const m of models) {
         const key = 'pick-' + id + '-' + rows.length, checked = chosen?.id === id && (!m || m.id === chosen.model)
         const row = { id: key, glyph: iconFor(p, s), checked, disabled: !ready,
-          label: m?.name || fullName(s), detail: ready ? undefined : states[s.state] || states.unknown }
+          label: m?.name || fullName(s), detail: ready ? undefined : text(p, states[s.state] || states.unknown) }
         if (ready && !checked) actions.set(key, () => p.onChange(m ? { source: id, model: m.id } : { source: id }))
-        if (id === 'auto') row.hint = join(explanation, s.message) || undefined
+        if (kind === 'auto') row.hint = join(explanation, s.message) || undefined
         else if (ready) row.note = m?.detail || join(modelOf(s)?.name, effortOf(s)?.name) || undefined
-        else if (s.state === 'limit' && usage(s).reset) row.note = 'resets ' + usage(s).reset
-        const action = actionFor(s)
-        if (action && p.onAction) {
-          row.trailing = { id: 'action-' + id, label: action }
-          actions.set(row.trailing.id, () => p.onAction(action === 'Sign in' ? 'sign_in' : 'setup', id))
+        else if (s.state === 'limit' && usage(s).reset) row.note = text(p, 'resets', usage(s).reset)
+        const action = actionFor(p, s)
+        if (action) {
+          row.trailing = { id: 'action-' + id, label: action.label }
+          actions.set(row.trailing.id, () => action.run(id))
         } else if (ready && agent && s.models?.length) {
-          row.trailing = { id: 'edit-' + id, label: 'Model and effort of ' + s.name, glyph: 'chevronRight' }
+          row.trailing = { id: 'edit-' + id, label: text(p, 'modelAndEffortOf', s.name), glyph: 'chevronRight' }
           actions.set(row.trailing.id, open => open(id))
         }
         rows.push(row)
@@ -59,48 +67,66 @@ export function sourceMenu(p) {
     }
     if (rows.length) items.push({ kind: 'group', label, detail, select: 'one', items: rows })
   }
-  group(['auto'])
-  group(['mac'], 'This Mac', 'stays on this Mac')
-  group(['hub'], 'Hub', 'stays on your Macs')
-  group(['api'], 'API connections', 'goes to the service you connected')
-  group(p.sources.filter(isAgent).map(s => s.id), 'Agents on this Mac', 'with your account in the program')
-  for (const s of p.sources) if (s.message && s.state !== 'ready') items.push({ kind: 'note', label: s.name + ' — ' + s.message })
+  group('auto')
+  group('mac', text(p, 'thisMac'), text(p, 'staysOnThisMac'))
+  group('hub', text(p, 'hub'), text(p, 'staysOnYourMacs'))
+  group('api', text(p, 'apiConnections'), text(p, 'goesToTheServiceYouConnected'))
+  group('agent', text(p, 'agentsOnThisMac'), text(p, 'withYourAccountInTheProgram'))
+  for (const s of p.sources) if (s.message && s.state !== 'ready') items.push({ kind: 'note', label: join(s.name, s.message) })
   if (busy(p)) items.push({ kind: 'note', label: busy(p) })
-  return { label: 'Source', width: 430, items, actions }
+  return { label: text(p, 'source'), width: 430, items, actions }
 }
 
 export function choices(p, key) {
   if (key === 'source') return sourceMenu(p)
   const s = selection(p).effective, m = s && modelOf(s)
   const actions = new Map(), rows = [], items = []
-  const labels = { model: 'Model', effort: 'Effort', permissions: 'Without asking', add: 'Add files or pictures' }
+  if (key === 'context') {
+    const label = text(p, 'context')
+    const { options, current, value, detail } = contextReading(s, p)
+    const maximum = Math.max(...options.map(o => o.tokens ?? 0))
+    for (const o of options) {
+      const checked = o === current
+      const note = o.note ?? (o.id === s.default_context ? text(p, 'contextDefault')
+        : o.tokens === maximum ? text(p, 'maximum') : undefined)
+      rows.push({ id: o.id, label: o.name, checked, note })
+      if (!checked) actions.set(o.id, () => p.onChange({ context_choice: o.id }))
+    }
+    items.push({ kind: 'note', label: join(label, detail), renderNote: value == null ? undefined
+      : h => meterView({ label, detail, value, detailOnly: true, labels: p.labels }, h) },
+      { kind: 'separator' }, { kind: 'group', select: 'one', items: rows })
+    if (s.context_note) items.push({ kind: 'separator' }, { kind: 'note', label: s.context_note })
+    return { label, width: 292, items, actions }
+  }
+  const labels = { model: text(p, 'model'), effort: text(p, 'effort'), permissions: text(p, 'withoutAsking'), add: text(p, 'addFilesOrPictures') }
   const add = (id, label, hint, extra) => {
     const checked = key === 'permissions' ? id === s.permissions.value : id === s[key]
     rows.push({ id, label, checked, hint, ...extra })
     if (!checked) actions.set(id, () => p.onChange({ [key]: id }))
   }
   if (key === 'add') {
-    for (const [id, label] of [['file', 'Add a file…'], ['image', 'Add a picture…']]) {
+    for (const [id, label] of [['file', text(p, 'addAFile')], ['image', text(p, 'addAPicture')]]) {
       items.push({ id, label, glyph: id })
       actions.set(id, () => p.onAdd(id))
     }
   } else {
     items.push({ kind: 'group', label: labels[key], detail: key === 'effort' ? m?.name : fullName(s), select: 'one', items: rows })
     if (key === 'model') {
-      for (const model of s.models || []) add(model.id, model.name, modelDetail(model), { glyph: iconFor(p, s) })
+      for (const model of s.models || []) add(model.id, model.name, modelDetail(model, p), { glyph: iconFor(p, s) })
       if (s.program?.version) items.push({ kind: 'note', label: s.name + ' ' + s.program.version })
-      if (!rows.length) items.push({ kind: 'note', label: 'Not reported by ' + s.name })
+      if (!rows.length) items.push({ kind: 'note', label: text(p, 'notReportedBy', s.name) })
     } else if (key === 'effort') {
-      for (const e of m?.efforts || []) add(e.id, e.name, undefined, { note: e.id === m.default_effort ? 'default' : undefined })
+      for (const e of m?.efforts || []) add(e.id, e.name, undefined, { note: e.id === m.default_effort ? text(p, 'default') : undefined })
     } else if (key === 'permissions') {
       for (const option of s.permissions?.options || []) {
         const id = typeof option === 'string' ? option : option.value
-        if (permissions[id]) add(id, permissions[id][1])
+        if (permissions[id]) add(id, text(p, permissions[id][1]))
       }
-      items.push({ kind: 'note', label: 'Writing outside the copy and using the network always ask.' })
-      if (p.onAction) {
-        items.push({ id: 'settings', label: 'Settings › Agents', glyph: 'settings' })
-        actions.set('settings', () => p.onAction('setup', s.id))
+      items.push({ kind: 'note', label: text(p, 'permissionsNote') })
+      const settings = actionFor(p, s, 'settings')
+      if (settings) {
+        items.push({ id: 'settings', label: settings.label, glyph: 'settings' })
+        actions.set('settings', () => settings.run(s.id))
       }
     }
   }

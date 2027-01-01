@@ -1,34 +1,26 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.134.0",
-  "build": 215,
+  "version": "2.135.0",
+  "build": 216,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.134.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.135.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "new",
+      "kind": "updated",
       "page": "chat",
       "component": "Agent composer",
-      "summary": "agentComposer is a message field with the source of the answer beside it: a source button, a line of facts about the model where each fact opens its own menu or panel, a usage ring, and chips for attached files. The words of the line leave in a set order when the field narrows. sourceButton, factsLine, usageRing, usagePanel, meterRow, factRow and attachmentChip stand alone too; the React forms are in react-agent-field."
+      "summary": "The context bar shows how much of the current conversation window is in use. When the host offers multiple sizes, open the bar to choose one. An unknown reading has a tooltip and no bar. The ring shows account usage. Agent names and their makers share the same text style."
     },
     {
       "kind": "new",
-      "page": "monitoring",
-      "component": "Cluster canvas",
-      "summary": "clusterCanvas draws machines, their services and the links between them on a canvas that pans, zooms and fits, with details in a panel, a plan bar and actions on a node. Under 600 wide it is a list. Cards move with the pointer and with Option and the arrow keys, and the host keeps the layout. Nothing moves at rest."
-    },
-    {
-      "kind": "updated",
-      "page": "menus",
-      "component": "Menu",
-      "summary": "A menu item takes trailing, a separate action at the end of its row that Right reaches, and a group takes detail, muted text opposite its heading."
-    },
-    {
-      "kind": "updated",
-      "page": "feedback",
-      "component": "Tooltip",
-      "summary": "A focus handed back by a popover that is still closing no longer raises an error."
+      "page": "icons",
+      "component": "Agent glyphs",
+      "icons": [
+        "hexagonDot",
+        "diamondDot"
+      ],
+      "summary": "Use hexagonDot or diamondDot as the glyph of an agent source."
     }
   ]
 }

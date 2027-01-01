@@ -1,5 +1,28 @@
 export const releases = [
   {
+    "version": "2.135.0",
+    "build": 216,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "chat",
+        "component": "Agent composer",
+        "summary": "The context bar shows how much of the current conversation window is in use. When the host offers multiple sizes, open the bar to choose one. An unknown reading has a tooltip and no bar. The ring shows account usage. Agent names and their makers share the same text style."
+      },
+      {
+        "kind": "new",
+        "page": "icons",
+        "component": "Agent glyphs",
+        "icons": [
+          "hexagonDot",
+          "diamondDot"
+        ],
+        "summary": "Use hexagonDot or diamondDot as the glyph of an agent source."
+      }
+    ]
+  },
+  {
     "version": "2.134.0",
     "build": 215,
     "date": "2027-01-01",

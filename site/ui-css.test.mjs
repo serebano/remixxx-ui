@@ -108,3 +108,10 @@ test('no rule fixes the height of a textarea.r-field, so its rows and a height o
   assert.deepEqual(found, [])
   assert.match(bare('ui.css'), /^\.rx2 :where\(textarea\.r-field\) \{ min-height: var\(--ui-field\) \}/m, 'one row is still a target of the size of a field')
 })
+
+test('unavailable Send retains its focus outline and hover target', () => {
+  const css = readFileSync(new URL('./ui/lib/agent-field.css', import.meta.url), 'utf8')
+  const rule = css.match(/\.ui-agent-field \.r-tools > \.r-button\[aria-disabled=true\] \{([^}]+)\}/)
+  assert.match(rule[1], /color: var\(--rx-muted\)/)
+  assert.doesNotMatch(rule[1], /pointer-events: none|outline: none/)
+})
