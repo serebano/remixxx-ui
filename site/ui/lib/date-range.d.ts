@@ -34,6 +34,15 @@ export interface DateRangeOptions extends RootOptions {
   max?: string
   /** The longest period in days, both ends counted: 1 allows single days only. */
   maxDays?: number
+  /**
+   * Two fields over the calendar, the first and the last day, for a person who types: YYYY-MM-DD, or day, month and year in
+   * the order of the language ('24/12/2026' in en-GB, '12/24/2026' in en-US), with a year of two or four figures. Return or
+   * leaving the field takes the day by the rules of the calendar (min, max, maxDays, first before last). A day that cannot
+   * be taken changes nothing, stays in the field and says why. A new first day that the last day does not fit starts a new
+   * period, as a press on a day does. Apply is still what hands the period over.
+   * @default true
+   */
+  fields?: boolean
   /** The day marked as today. @default the local day of the device */
   today?: string
   /** Language tag of names, dates and the first day of the week. @default locale() of labels */

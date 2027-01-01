@@ -3692,7 +3692,7 @@ export default function Tools() {
         day.setDate(day.getDate() - days)
         return day.toLocaleDateString('sv-SE')
       }
-      const chosen = notice('Press the button to choose another period.')
+      const chosen = notice('Press the button to choose another period: in the calendar, or by typing the first and the last day.')
       root.append(dateRange({
         label: 'Period', min: ago(400), max: ago(0), maxDays: 90, defaultValue: { from: ago(6), to: ago(0), preset: 'week' },
         presets: [

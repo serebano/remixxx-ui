@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.123.0",
+    "build": 203,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "dateRange",
+        "summary": "Two fields over the calendar, First day and Last day, for a person who types: YYYY-MM-DD, or day, month and year in the order of the language, with a year of two or four figures. Return or leaving the field takes the day by the rules of the calendar (min, max, maxDays, first before last); a day that cannot be taken changes nothing, stays in the field and says why. New labels firstDayField, lastDayField, dateInvalid, lastBeforeFirst. fields: false leaves them out."
+      }
+    ]
+  },
+  {
     "version": "2.122.0",
     "build": 202,
     "date": "2027-01-01",

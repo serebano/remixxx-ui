@@ -387,3 +387,84 @@ test('the page scrolls behind the open pop-up: it follows the button and stays i
   doc.dispatchEvent(new w.Event('scroll'))
   assert.equal(pop.style.top, '8px', 'nothing listens once it is closed')
 })
+
+test('fields: a typed day changes the period by the rules of the calendar, a wrong one is not taken', { skip }, async () => {
+  const seen = []
+  const view = put(lib['date-range'].dateRange({ ...base, onChange: range => seen.push(range) }))
+  await press($(view, '.ui-date-button'))
+  const field = end => $(view, `.ui-date-input[data-end="${end}"]`)
+  const type = async (end, text, how = 'Enter') => {
+    const input = field(end)
+    input.focus(); input.value = text
+    input.dispatchEvent(new w.Event('input', { bubbles: true })); await tick()
+    if (how === 'Enter') await key(field(end), 'Enter')
+    else { field(end).blur(); await tick() }
+  }
+  assert.deepEqual(all(view, '.ui-date-field-name').map(node => node.textContent), ['First day', 'Last day'])
+  assert.deepEqual([field('from').value, field('to').value, field('from').placeholder], ['', '', '22/12/2026'])
+  assert.equal(doc.activeElement, day(view, '2026-12-22'), 'the focus still opens on the day')
+
+  await type('to', '10/12/2026')
+  assert.equal(summary(view), 'Choose the first day.', 'a last day needs a first one')
+  assert.equal(field('to').value, '10/12/2026', 'what was typed stays to be corrected')
+  assert.equal(field('to').getAttribute('aria-invalid'), 'true')
+  await type('to', '')
+
+  await type('from', '8/12/26')
+  assert.equal(field('from').value, '08/12/2026', 'day first in en-GB, a year of two figures')
+  assert.equal(summary(view), 'Choose the last day.')
+  assert.equal(day(view, '2026-12-08').parentNode.getAttribute('aria-selected'), 'true')
+  await type('to', '2026-12-13', 'blur')
+  assert.match(summary(view), /^8.+13 Dec 2026 · 6 days$/)
+  assert.deepEqual(marked(view), ['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'])
+  assert.equal($(view, '.ui-date-apply').hasAttribute('aria-disabled'), false)
+
+  for (const [end, text, says] of [
+    ['to', '31/11/2026', /^This is not a day\. Type it like 22\/12\/2026\.$/], ['to', 'soon', /^This is not a day/], ['to', '12/2026', /^This is not a day/],
+    ['to', '07/12/2026', /^Not available: the last day is before the first\.$/], ['to', '25/12/2026', /the last day that can be chosen is 22 December 2026/],
+    ['from', '01/10/2026', /the first day that can be chosen is 5 October 2026/], ['to', '20/01/2027', /the last day that can be chosen/],
+  ]) {
+    await type(end, text)
+    assert.match(summary(view), says, text)
+    assert.equal(field(end).value, text, 'kept in the field: ' + text)
+    assert.deepEqual(marked(view).length, 6, 'the period did not change: ' + text)
+    await type(end, '')
+    assert.equal(field(end).value, end === 'to' ? '13/12/2026' : '08/12/2026', 'an emptied field shows the day again')
+    assert.equal(field(end).hasAttribute('aria-invalid'), false)
+  }
+
+  // A day chosen in the calendar shows in the fields, and a typed day moves the months.
+  // A first day that the last day does not fit (after it, or too far before it) starts a new period.
+  await type('from', '10/11/2026')
+  assert.deepEqual([field('to').value, summary(view)], ['', 'Choose the last day.'])
+  await type('to', '12/12/2026')
+  assert.match(summary(view), /30 days at most/); await type('to', '')
+  await type('to', '12/11/2026')
+  assert.deepEqual(titles(view), ['November 2026'])
+  await press(day(view, '2026-11-20'))
+  assert.deepEqual([field('from').value, field('to').value], ['20/11/2026', ''])
+  await press(day(view, '2026-11-18'))
+  assert.deepEqual([field('from').value, field('to').value], ['18/11/2026', '20/11/2026'])
+
+  // Typed and then Apply, without Return: leaving the field takes the day first.
+  await type('to', '21.11.2026', 'blur')
+  await press($(view, '.ui-date-apply'))
+  assert.deepEqual(seen, [{ from: '2026-11-18', to: '2026-11-21' }])
+  assert.equal($(view, 'dialog').open, false)
+
+  // A preset fills both, and the order of the figures is that of the language.
+  await press($(view, '.ui-date-button'))
+  await press($(view, '[data-preset="week"]'))
+  assert.deepEqual([field('from').value, field('to').value], ['16/12/2026', '22/12/2026'])
+  const us = put(lib['date-range'].dateRange({ ...base, locale: 'en-US' }))
+  await press($(us, '.ui-date-button'))
+  const from = $(us, '.ui-date-input[data-end="from"]')
+  from.value = '12/8/2026'; from.dispatchEvent(new w.Event('input', { bubbles: true })); await tick()
+  await key($(us, '.ui-date-input[data-end="from"]'), 'Enter')
+  assert.equal($(us, '.ui-date-input[data-end="from"]').value, '12/08/2026')
+  assert.equal(day(us, '2026-12-08').parentNode.getAttribute('aria-selected'), 'true', 'month first in en-US')
+
+  const without = put(lib['date-range'].dateRange({ ...base, fields: false }))
+  await press($(without, '.ui-date-button'))
+  assert.equal($(without, '.ui-date-fields'), null)
+})

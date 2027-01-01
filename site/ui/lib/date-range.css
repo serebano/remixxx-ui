@@ -25,6 +25,11 @@
 .rx2 .ui-date-preset[aria-pressed=true] { background: var(--ui-date-band) }
 .rx2 .ui-date-preset[aria-disabled=true], .rx2 .ui-date-apply[aria-disabled=true] { opacity: .4; cursor: default }
 .ui-date-main { display: flex; flex-direction: column; gap: var(--ui-unit); min-inline-size: 0 }
+/* The two fields for a person who types the days: side by side, as wide as the months under them. */
+.ui-date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ui-gap); padding-block-end: var(--ui-unit) }
+.ui-date-field { display: grid; gap: 4px; min-inline-size: 0; font: var(--ui-detail); color: var(--ui-subtle) }
+.rx2 .ui-date-input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: var(--ui-control); padding-inline: 8px; font: var(--ui-small); font-variant-numeric: tabular-nums; color: var(--ui-ink) }
+.rx2 .ui-date-input[aria-invalid=true] { border-color: var(--rx-danger) }
 .ui-date-months { display: flex; gap: 16px }
 .ui-date-head { display: grid; grid-template-columns: var(--ui-control) minmax(0, 1fr) var(--ui-control); align-items: center; min-block-size: var(--ui-control) }
 .ui-date-title { text-align: center; font: var(--ui-label) }
