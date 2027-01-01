@@ -13,6 +13,10 @@ import type { Changes } from './shell-types.js'
  * then they keep their fixed English.
  */
 export interface Labels {
+  /** Canvas view controls. @default 'Full screen' */
+  fullScreen: string
+  /** @default 'Exit full screen' */
+  exitFullScreen: string
   /** Close button of a dialog. @default 'Close' */
   close: string
   /** The button that leaves a confirmation. @default 'Cancel' */
@@ -238,7 +242,7 @@ export interface Labels {
 
 /** Replaces the given words. undefined restores the English default of that key. */
 export function setLabels(next: Changes<Labels>): void
-/** The words in use now. Those of the review desk are among them once `review` or `react-review` is imported; they can be set before that. */
+/** The words in use now. Canvas and review words load with their components and can be set beforehand. */
 export function labels(): Readonly<Labels>
 
 /**

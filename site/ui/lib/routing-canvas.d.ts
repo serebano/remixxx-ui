@@ -95,6 +95,7 @@ export type RoutingLabels = Partial<Record<
   | 'own' | 'name' | 'preview' | 'open' | 'use' | 'everywhere' | 'inherit'
   | 'cancel' | 'close' | 'undo' | 'redo' | 'reset' | 'help' | 'keys'
   | 'tools' | 'canvas' | 'list' | 'arrange' | 'fit' | 'in' | 'out'
+  | 'fullScreen' | 'exitFullScreen'
   | 'zoom' | 'noLine' | 'first' | 'answers' | 'cannot' | 'next' | 'none'
   | 'allow' | 'off' | 'always' | 'keep' | 'add' | 'remove' | 'moveUp'
   | 'moveDown' | 'addRule' | 'any' | 'destination' | 'custom' | 'phrases' | 'project'
@@ -103,6 +104,8 @@ export type RoutingLabels = Partial<Record<
 export interface RoutingCanvasOptions extends RootOptions {
   label: string
   labels?: RoutingLabels
+  /** Reports entry into and exit from the in-page full screen view, including cleanup. */
+  onFullScreen?: (fullScreen: boolean) => void
   state: RoutingState
   onChange: (change: RoutingChange) => void
   visible?: boolean
@@ -113,6 +116,7 @@ export interface RoutingCanvasOptions extends RootOptions {
 }
 /** A sized .rx2 host with ui.css then routing-canvas.css. Tab to all controls, Enter opens,
  * Escape closes and returns focus. Arrows navigate, Alt+Up/Down reorders, +/- zoom, 0 fits.
+ * Outside fields, F toggles Full screen. Escape closes a menu first, then restores the prior view and focus.
  * Replace state on change. Call dispose() on removal. */
 export function routingCanvas(options: RoutingCanvasOptions): Control<RoutingCanvasOptions>
 export const definition: Definition<RoutingCanvasOptions>

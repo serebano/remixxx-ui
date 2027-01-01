@@ -1,4 +1,4 @@
-/* Remixxx UI 2.136.0 • build 217. Load the reviewed base before component roles. */
+/* Remixxx UI 2.137.0 • build 218. Load the reviewed base before component roles. */
 @import "./base.css" layer(remixxx-base);
 
 .rx2 {
@@ -69,8 +69,8 @@
   --ui-drawer-md: 400px;
   --ui-drawer-lg: 600px;
   --ui-rail: light-dark(#f4f4f4, #282828);
-  /* Menus. */
-  --ui-menu-surface: var(--ui-solid-menu, light-dark(#ffffffe6, #2d2d2de6));
+  /* Menus. The surface is opaque: what lies under an open menu must not read through it. */
+  --ui-menu-surface: var(--ui-solid-menu, light-dark(#fff, #2d2d2d));
   --ui-menu-solid: light-dark(#fff, #2d2d2d); /* a menu with a ground of its own */
   --ui-menu-blur: 8px;
   --ui-menu-ring: light-dark(color-mix(in srgb, var(--ui-ink) 15%, transparent), color-mix(in srgb, var(--ui-ink) 15.6%, transparent)); /* light: not measured */

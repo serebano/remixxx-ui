@@ -66,10 +66,14 @@ const tints = ['.ui-card-picture', '.ui-card-main:not(:disabled):hover > .ui-car
   // The current and the marked rows of the review desk, and its marked cards: the accent over the page or over the card.
   '.ui-desk-list .ui-item-row[data-current]:not(.z)', '.ui-desk-list .ui-item-row[data-selected]:not([data-current])', '.rx2 .ui-desk-card[data-marked]']
 
+// A menu is opaque with or without the setting: what lies under an open menu must not read through it.
+const opaque = ['.ui-menu', '.ui-menu-search', '.rx2 .r-select .r-options, .rx2 .r-menu:not(.z), .rx2 .rs-menu:not(.z)', '.rx2 .rr-menu']
+
 test('every see-through surface is solid under the setting and as it was without it', () => {
   for (const [file, names] of Object.entries(surfaces)) for (const name of names) {
     const found = rules.filter(rule => rule[0] === file && rule[1] === name).flatMap(rule => drawn(rule[2]))
-    assert.ok(found.some(([, value, own]) => clear.test(ground(put(value, false, own)))), `${file} ${name}: see-through without the setting`)
+    assert.ok(found.length, `${file} ${name}`)
+    assert.equal(found.some(([, value, own]) => clear.test(ground(put(value, false, own)))), !opaque.includes(name), `${file} ${name}: ${opaque.includes(name) ? 'opaque' : 'see-through'} without the setting`)
     for (const [key, value, own] of found) {
       const on = put(value, true, own)
       assert.ok(on && !clear.test(ground(on)) && !/blur\((?!0)/.test(on), `${file} ${name} { ${key}: ${on} }`)

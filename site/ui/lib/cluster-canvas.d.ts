@@ -79,6 +79,9 @@ export interface ClusterCanvasOptions extends RootOptions {
   /** Accessible name of the view. */
   label: string
   nodes: readonly ClusterNode[] | null
+  labels?: Partial<Record<'fullScreen' | 'exitFullScreen' | 'fit' | 'arrange' | 'canvas' | 'list' | 'zoom' | 'in' | 'out' | 'keys', string>>
+  /** Reports entry into and exit from the in-page full screen view, including cleanup. */
+  onFullScreen?: (fullScreen: boolean) => void
   /** Node placed above the others. Defaults to the first. */
   anchor?: string
   links?: readonly ClusterLink[]
@@ -109,6 +112,7 @@ export interface ClusterCanvasOptions extends RootOptions {
  * Load cluster-canvas.css after ui.css inside a sized .rx2 host. Tab to the view controls
  * or nodes. Arrows navigate, Alt+arrows move, Enter opens, Escape closes and restores focus.
  * Arrows on the ground pan, +/- zoom and 0 fits. List view starts below 600 CSS pixels.
+ * Outside fields, F toggles Full screen. Escape closes details first, then restores the prior view and focus.
  * The host supplies all content and handles permissions, data updates and persistence.
  * Call dispose() before removing the view.
  */

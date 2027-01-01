@@ -13,7 +13,7 @@ const defaults = {
   own: 'Yours', name: 'Name', preview: 'What changes on the canvas', open: 'Only open',
   use: 'Use', everywhere: 'Everywhere', inherit: 'Same as everywhere', cancel: 'Cancel',
   close: 'Close', undo: 'Undo', redo: 'Redo', reset: 'Reset', help: 'Keys and lines',
-  keys: 'Drag the ground or scroll to pan. Use +, − and 0 to zoom and fit. Arrows navigate, Alt with arrows moves cards or orders rows. Choose a destination beside a row or drag its dot. Escape closes. Control or Command Z undoes, Shift redoes.',
+  keys: 'Drag the ground or scroll to pan. Use +, − and 0 to zoom and fit. F toggles full screen. Arrows navigate, Alt with arrows moves cards or orders rows. Choose a destination beside a row or drag its dot. Escape closes. Control or Command Z undoes, Shift redoes.',
   tools: 'Canvas', canvas: 'Canvas view', list: 'List view', arrange: 'Tidy', fit: 'Fit',
   in: 'Zoom in', out: 'Zoom out', zoom: 'Zoom', noLine: 'No line', first: 'Asked first',
   answers: 'answers', cannot: 'cannot', next: 'next can', none: 'No one can answer',
