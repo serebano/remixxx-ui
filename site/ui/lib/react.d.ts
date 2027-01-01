@@ -1,6 +1,6 @@
 import * as ui from "./index.js";
 import "./icons-more.js";
-import { type ComponentPropsWithRef, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
+import { type ComponentPropsWithRef, type CSSProperties, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
 import { type ButtonOptions, type IconName, type StatusTone } from "./index.js";
 import type { PaginationOptions } from "./surfaces.js";
 import { type TimelineOptions } from "./timeline.js";
@@ -264,6 +264,23 @@ export { Kbd, Skeleton, SkeletonText, StatusDot, Toast, Toaster, toast, type Toa
 export { Dropdown, DropdownTrigger, DropdownPopover, DropdownGroup, DropdownDivider, DropdownItem, Drawer, DrawerHeader, DrawerBody } from "./react-overlays.js";
 export { Choices, CommandPalette, DateRangeControls, ScrollFade, useScrollFade, type CommandResult } from "./react-navigation.js";
 export type Tone = "ok" | "active" | "neutral" | "caution" | "critical";
+/**
+ * A round mark in a colour of the data, before the name of what has that colour. With `name` it is an image with that
+ * name; without, it is hidden and the words beside it say it all. Throws a RangeError for a value that is not a colour.
+ */
+export declare function ColorMark({ color, name, size }: {
+    color: string;
+    name?: string;
+    size?: "small";
+}): import("react").DetailedReactHTMLElement<{
+    style: CSSProperties;
+    className: string;
+    'data-component': string;
+    'data-size'?: "small";
+    role?: "img";
+    'aria-label'?: string;
+    'aria-hidden'?: "true";
+}, HTMLElement>;
 /** A state in words. Pass `dot={false}` when an icon already leads the text. */
 export declare function StatusPill({ tone, dot, icon, title, children }: {
     tone?: Tone;

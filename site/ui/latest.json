@@ -1,40 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.124.0",
-  "build": 204,
+  "version": "2.125.0",
+  "build": 205,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.124.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.125.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "updated",
-      "page": "panels",
-      "component": "Surface",
-      "summary": "A surface without a title, hint or actions keeps its content 12 px from the upper edge, the distance a heading has. Before, the content touched the edge."
-    },
-    {
-      "kind": "updated",
+      "kind": "new",
       "page": "monitoring",
-      "component": "ResourceCards",
-      "summary": "The cards have their own root class, ui-resources-card. Before they shared ui-resource with the resource card, whose frame and 480 px limit reached them when both style sheets were loaded."
-    },
-    {
-      "kind": "updated",
-      "page": "collections",
-      "component": "ItemList",
-      "summary": "Table in a narrow place: a cell with nothing in it takes no place, the dot stands only between two cells that say something, and under a title with a mark the cells start where the title starts."
-    },
-    {
-      "kind": "updated",
-      "page": "monitoring",
-      "component": "StatTile",
-      "summary": "A tile with a mark before it starts at the top as the others do, so the names in one row stand on one line however high the row is."
-    },
-    {
-      "kind": "updated",
-      "page": "code",
-      "component": "CommandLine",
-      "summary": "look: plain ends in an ellipsis where the place is too narrow, so a clipped value does not look whole. It still scrolls and copies whole."
+      "component": "colorMark",
+      "summary": "Colour mark: a round mark in a colour of the data, before the name of what has that colour (a workspace, a label, a series). colorMark(color, name, { size }) and ColorMark in @remixxx/ui/react. With a name it is an image with that name; without, it is hidden. 14 px, or 8 px with size small. Only a CSS colour is taken; anything else throws a RangeError."
     }
   ]
 }

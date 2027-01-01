@@ -5,6 +5,21 @@ export function statusPill(label: string, tone?: Tone): HTMLSpanElement
 export function statusPill<T>(label: string, tone: Tone, create: (
   tag: 'span', props: { className: string, 'data-tone': Tone, 'data-component': string }, text: string
 ) => T): T
+export interface ColorMarkOptions {
+  /** 'small' is 8 px, for a dense row or a legend. Default: 14 px. */
+  size?: 'small'
+}
+/**
+ * Colour mark: a round mark in a colour of the data, before the name of what has that colour (a workspace, a label,
+ * a series). With `name` it is an image with that name ('Violet'); without a name it is hidden from assistive
+ * technology, for a place where the words beside it say it all. The colour never stands alone for a state: use a
+ * status pill for that. The colour is a hex colour, a colour name, or rgb(), hsl(), oklch(), color-mix(), light-dark()
+ * or var(); anything else throws a RangeError, so that a value from data never writes other style.
+ */
+export function colorMark(color: string, name?: string, options?: ColorMarkOptions): HTMLSpanElement
+export function colorMark<T>(color: string, name: string | undefined, options: ColorMarkOptions, create: (
+  tag: 'span', props: { className: string, 'data-component': string, 'data-size'?: 'small', style: string, role?: 'img', 'aria-label'?: string, 'aria-hidden'?: 'true' }
+) => T): T
 export interface MeterOptions {
   /** 'warning' for nearly full, 'full' for no room left. Default: the action colour. */
   tone?: 'warning' | 'full'

@@ -714,6 +714,15 @@ const STATUS = {
   ok: "success", active: "active", neutral: "neutral", caution: "warning", critical: "error",
 } as const;
 
+/**
+ * A round mark in a colour of the data, before the name of what has that colour. With `name` it is an image with that
+ * name; without, it is hidden and the words beside it say it all. Throws a RangeError for a value that is not a colour.
+ */
+export function ColorMark({ color, name, size }: { color: string; name?: string; size?: "small" }) {
+  return ui.colorMark(color, name, { size }, (tag, { style, ...props }) =>
+    createElement(tag, { ...props, style: { "--rd-color-mark": style.slice(style.indexOf(":") + 1) } as CSSProperties }));
+}
+
 /** A state in words. Pass `dot={false}` when an icon already leads the text. */
 export function StatusPill({ tone = "neutral", dot = true, icon, title, children }: {
   tone?: Tone; dot?: boolean; icon?: ReactNode; title?: string; children: ReactNode;
