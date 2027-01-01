@@ -31,6 +31,9 @@
 }
 .rx2 .rd-settings:where([data-react-settings]) { container-type: inline-size; overflow-wrap: anywhere }
 .rx2 .rd-settings:where([data-react-settings]) + .rd-settings:where([data-react-settings]) { margin-top: 14px }
+/* A bare pre in a card or a row (a request, a result): it wraps within the card and scrolls past 22rem, so a long line never leaves the card.
+   The pre of a code block or of another part keeps its own look. */
+.rx2 .rd-settings:where([data-react-settings]) pre:where(:not([class], [data-language], .r-code pre)) { margin: 0; min-inline-size: 0; max-inline-size: 100%; max-block-size: 22rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: var(--ui-mono); tab-size: 2 }
 .rx2 .rd-settings:where([data-react-settings]) > .rd-title { gap: 10px; flex-wrap: wrap; padding-block: 6px; font: var(--ui-detail); color: var(--ui-subtle) }
 .rx2 .rd-settings:where([data-react-settings]) .rd-title > h2, .rx2 .rd-settings:where([data-react-settings]) .rd-title > h3 { margin: 0; flex: 1; font: var(--ui-label); color: var(--ui-ink) }
 .rx2 .rd-settings:where([data-react-settings]) > summary { list-style: none }

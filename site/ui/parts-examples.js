@@ -1944,7 +1944,7 @@ export default function Output({ lines = ['Ready', 'Checked 12 files'] }: { line
       const line = () => {
         count += 1
         const level = count % 17 === 0 ? 'error' : count % 7 === 0 ? 'warn' : 'info'
-        return { id: String(count), time: '14:' + String(Math.floor(count / 60)).padStart(2, '0') + ':' + String(count % 60).padStart(2, '0'), level, part: count % 3 ? 'Sample' : 'Pages', text: 'Step ' + count + ' of the sample job' }
+        return { id: String(count), time: '14:' + String(Math.floor(count / 60)).padStart(2, '0') + ':' + String(count % 60).padStart(2, '0'), level, part: count % 3 ? 'Sample' : 'Pages', text: 'Step ' + count + ' of the sample job' + (count % 5 ? '' : ': the sample page was read again, its pictures were made smaller and every link in it was followed once') }
       }
       let lines = Array.from({ length: 300 }, line)
       const log = logList({ label: 'Lines of the sample log, oldest first', lines, live: true, foot: 'Sample lines', onSelect(id) { log.update({ selected: id }) } })
@@ -1954,7 +1954,10 @@ export default function Output({ lines = ['Ready', 'Checked 12 files'] }: { line
           log.update({ lines })
         },
       })
-      root.append(log, add)
+      // The host owns wrapping: a toggle button sets it.
+      let wrap = false
+      const toggle = button('Wrap lines', { pressed: false, onPress() { wrap = !wrap; toggle.setAttribute('aria-pressed', String(wrap)); log.update({ wrap }) } })
+      root.append(log, add, toggle)
     },
     react: `import '@remixxx/ui/ui.css'
 import '@remixxx/ui/log-list.css'

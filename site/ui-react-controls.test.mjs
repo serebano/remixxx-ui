@@ -481,6 +481,15 @@ test("a path: the step '…' is text in the width of an icon, says its name and 
   assert.match(css, /\.rk-path > \[data-ellipsis\] > \.r-button\.r-button \{ inline-size: 24px \}/)
 })
 
+test('a bare pre in a settings card wraps within the card and scrolls past 22rem; a status pill stays on one line', () => {
+  const react = readFileSync(new URL('./ui/lib/react.css', import.meta.url), 'utf8'), desktop = readFileSync(new URL('./ui/lib/desktop.css', import.meta.url), 'utf8')
+  const rule = react.match(/^\.rx2 \.rd-settings:where\(\[data-react-settings\]\) pre:where\(:not\(\[class\], \[data-language\], \.r-code pre\)\) \{([^}]*)\}$/m)
+  assert.ok(rule, 'only a pre without a class, outside a code block')
+  for (const part of ['white-space: pre-wrap', 'overflow-wrap: anywhere', 'max-inline-size: 100%', 'max-block-size: 22rem', 'overflow: auto', 'margin: 0']) assert.ok(rule[1].includes(part), part)
+  const pill = desktop.match(/^\.rx2 \.rd-status \{([^}]*)\}/m)[1]
+  assert.ok(pill.includes('white-space: nowrap') && !pill.includes('overflow-wrap: anywhere'), 'never broken into letters')
+})
+
 test('Button: a sign after the words is the element and the marks of button(), on the server too, so one rule draws the chevron as captured', { skip }, async () => {
   const attributes = svg => [...svg.attributes].flatMap(a => a.name === 'style' ? a.value.split(';').filter(Boolean).map(part => part.replace(/:\s*/, '=').trim()) : a.name + '=' + a.value).sort()
   const host = doc.createElement('div')

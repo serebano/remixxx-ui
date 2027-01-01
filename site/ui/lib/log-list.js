@@ -1,4 +1,4 @@
-// Log list: lines with time, level, part and text in a virtual list, live or paused. One definition on
+// Log list: lines with time, level, part and text in a virtual list, live or paused, cut or wrapped. One definition on
 // core.js that composes the virtual list and the list foot. Styles are in log-list.css.
 import { dom } from './core.js'
 import { glyph } from './glyph.js'
@@ -124,7 +124,7 @@ export function make(self, List) {
     options() {
       const p = now(), choose = !!p.onSelect
       return {
-        label: p.label, count: p.lines.length, rowHeight: ROW, initialRows: 30, rowKey: e.rowKey, renderRow: e.renderRow, rowState: e.rowState, followEnd: !stopped(), trimmed: trim(), reveal,
+        label: p.label, count: p.lines.length, rowHeight: ROW, measured: !!p.wrap, initialRows: 30, rowKey: e.rowKey, renderRow: e.renderRow, rowState: e.rowState, followEnd: !stopped(), trimmed: trim(), reveal,
         role: choose ? 'listbox' : 'list', active: choose && p.lines.length ? active() : undefined,
         onActiveChange: choose ? e.move : undefined, onSelect: choose ? e.pick : undefined,
       }
@@ -197,7 +197,7 @@ export function view(p, h, self) {
   e.watch()
   const stopped = e.stopped(), fresh = e.fresh()
   const bar = p.live || p.foot
-  return h('div', { ref: self.root, id: p.id, className: cls('ui-log-list', p), 'data-paused': stopped ? '' : undefined },
+  return h('div', { ref: self.root, id: p.id, className: cls('ui-log-list', p), 'data-paused': stopped ? '' : undefined, 'data-wrap': p.wrap ? '' : undefined },
     p.errors?.length ? errorsView(p, h, self, words) : null,
     h('div', { key: 'l', className: 'ui-log-rows' },
       e.list(h),
@@ -216,5 +216,5 @@ export function view(p, h, self) {
     }, h, null) : null)
 }
 
-export const definition = { view, make: self => make(self, virtualList), defaults: { live: false } }
+export const definition = { view, make: self => make(self, virtualList), defaults: { live: false, wrap: false } }
 export const logList = /* @__PURE__ */ dom(definition)

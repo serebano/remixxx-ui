@@ -482,6 +482,24 @@ test('log list: a line has its time, level, part and text, and only the lines in
   assert.deepEqual(picked, ['l495'])
 })
 
+test('log list: with wrap the rows are measured and a long line is shown whole; without, one row per line', { skip }, async () => {
+  const view = put(lib['log-list'].logList({ label: 'Lines', lines: logLines(0, 50) }))
+  await frame()
+  const list = () => $(view, '.ui-virtual-list')
+  assert.deepEqual([view.hasAttribute('data-wrap'), list().hasAttribute('data-measured')], [false, false])
+  view.update({ wrap: true })
+  await frame()
+  assert.deepEqual([view.hasAttribute('data-wrap'), list().hasAttribute('data-measured')], [true, true], 'the same list, now with rows of their own height')
+  assert.ok($(view, '.ui-log-text'), 'the lines stay')
+  view.update({ wrap: false })
+  await frame()
+  assert.deepEqual([view.hasAttribute('data-wrap'), list().hasAttribute('data-measured')], [false, false])
+  const css = readFileSync(new URL('./ui/lib/log-list.css', import.meta.url), 'utf8')
+  assert.match(css, /^\.ui-log-list\[data-wrap\] \.ui-log-row \{ align-items: start; block-size: auto; min-block-size: 24px \}$/m)
+  assert.match(css, /^\.ui-log-list\[data-wrap\] \.ui-log-text \{ overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere \}$/m)
+  assert.match(css, /^\.ui-log-text \{[^}]*text-overflow: ellipsis; white-space: pre \}$/m, 'unwrapped, a line is cut with an ellipsis')
+})
+
 test('log list: paused, new lines are counted, and a press follows again', { skip }, async () => {
   const seen = []
   const view = put(lib['log-list'].logList({ label: 'Lines', lines: logLines(0, 50), live: true, foot: '50 lines today', followAction: 'logs.follow', onPausedChange: value => seen.push(value) }))

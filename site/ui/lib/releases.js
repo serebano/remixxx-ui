@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.126.0",
+    "build": 206,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "runs",
+        "component": "logList",
+        "summary": "Log list: the wrap option. With wrap a long line is shown whole, on as many rows as it needs, and its row grows; time, sign and part stay on the first line. Without it a line stays one row and ends in an ellipsis. The host owns it, for example with a toggle button Wrap lines."
+      },
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "SettingsCard",
+        "summary": "Settings card and setting row: a bare pre inside them wraps within the card (pre-wrap, breaks anywhere), is at most 22rem high and scrolls beyond that, in the code font and without margin. A long line no longer leaves the card or the window."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "statusPill",
+        "summary": "Status pill: its words stay on one line and are never broken into letters in a narrow place."
+      }
+    ]
+  },
+  {
     "version": "2.125.0",
     "build": 205,
     "date": "2027-01-01",
