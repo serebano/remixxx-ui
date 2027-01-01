@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.120.0 · build 200 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.121.0 · build 201 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.120.0.tgz
+npm install ./remixxx-ui-2.121.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -96,7 +96,7 @@ Entries with code:
 | `@remixxx/ui/log-list` | `logList`: a page of log lines with time, level and part, live or paused, with a count of new lines. `errors` puts the errors in front: a block above the lines that stays in view, each error with its part, its count and one button. |
 | `@remixxx/ui/preview` | `previewFrame`, `pin` and `anchorCard`: a running page scaled to the room it has, with its scale said and its exact place reported for a native view; round numbered pins in three looks; a small card that stays beside a point and inside its container. |
 | `@remixxx/ui/command-line` | `commandLine`: one short line in the code font with a Copy button that says 'Copied', for a command or a value a person takes elsewhere. `onCopy` copies through the host. |
-| `@remixxx/ui/status-strip` | `statusStrip`: one line at the lower edge of a window with the state of its parts: a dot in the colour of the state, the name, an optional bar and a few words. Each part is a button that opens the page behind it. |
+| `@remixxx/ui/status-strip` | `statusStrip`: one line at the lower edge of a window with the state of its parts: a dot in the colour of the state, the name, an optional bar and a few words. Each part is a button that opens the page behind it. Too narrow for all of them, whole parts give way in a set order, first their words and then the parts: no word is cut. `keep` of a part says how long it stays. |
 | `@remixxx/ui/search-button` | `searchButton`: the look of a search field in the bar of a window, with its words and its key. A press opens the search of the host, such as `spotlight`. `compact` is the sign alone. |
 | `@remixxx/ui/machine-footer` | `machineFooter`: this Mac at the foot of a sidebar. A row with its state and name opens its meters, and a slider in green, yellow and red sets how much of the Mac is shared. Nothing is saved until the release. |
 | `@remixxx/ui/metric-tiles` | `metricTiles`: a few figures of a page as tiles, one of them chosen for the graph or table under them. Each tile is a button with a coloured dot, its name, the figure and a quiet note. |
@@ -449,7 +449,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.120.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.121.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -776,6 +776,8 @@ An action inside a sentence takes the tone `text`; the tone `inline`, with its d
 An option can have a `glyph`, an icon before its label: `{ value, label, glyph }` in `pageTabs` and `segmented`, `{ id, label, glyph }` in the React `PageTabs` and `Segments`. The icon counts in the width of the bar. A bar that does not fit turns into a select as a whole, and that shows the labels without icons.
 
 React consumers can import `PageTabs`, `FilterSelect`, `FilterSearch`, `LocalTable`, `EmptyState` and the settings controls from `@remixxx/ui/react`. `Search` and `FilterSearch` look as `searchField()`: `glyph={false}` leaves the icon out, and `Field` with `onSubmit` is a plain search input. A search field is 32 px high, 28 on a compact page and 44 on touch, and buttons have a height of their own: put a row of fields, selects and buttons in `r-controls`, there all of them have one height. The compatibility entry `@remixxx/ui/react-controls` re-exports the same components. Use a client boundary for interactive controls. Empty states provide their title and hint in server HTML. The host retains its data APIs, action permissions and streaming lifecycle.
+
+`RXSettingsCard` holds rows (`RXSettingRow` in a list), and two more things as direct children. An element with `data-inset` holds free content on the line of the title: a `SettingsUsage`, `SettingsText`, a `Progress`, a `StatusBlock`. They stand 8 apart in the sizes of a row; the legend of the usage bar has each amount under its name, and the status block says its headline in 13. A `SettingsGroup` is a row that opens: a rule above it, its mark before the name and inside the card, and its rows are rows of the card. A box that holds rows takes no `data-inset`.
 
 `RXSettingSelect` is a native `select` with the look and the list of `select()`. Give it `option` and `optgroup` children and the props of a select: `value` and `onChange` with `event.target.value`, `name`, `disabled`, `ref`. A `value` without an option is shown as it is, not as the first option. It fills its place, as a field does; with a width class or `style.width` it takes that width.
 

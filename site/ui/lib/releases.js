@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.121.0",
+    "build": 201,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Status strip",
+        "summary": "Too narrow for all its parts, the strip no longer cuts their words. Whole parts give way in a set order, first their words and then the parts themselves; the words stay in the tooltip and the spoken name. The part at the far edge stays longest, then the first part, then a part that warns. New: keep on a part says how long it stays, and fitParts is the rule without a document."
+      },
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "Settings card",
+        "summary": "Free content in an element with data-inset stands 8 apart in the sizes of a row: the usage bar is 16 high with each amount under its name, sentences are 12 without an inset of their own, and a status block says its headline in 13. A SettingsGroup placed in the card is a row of the card: a rule above it, its mark before the name and inside the card."
+      }
+    ]
+  },
+  {
     "version": "2.120.0",
     "build": 200,
     "date": "2027-01-01",

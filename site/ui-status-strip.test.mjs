@@ -105,3 +105,62 @@ test('in a narrow window only the details of the parts give way: a title, a dot 
   assert.match(css, /\.ui-strip-lead \{[^}]*flex: 1 100 auto;/)
   assert.doesNotMatch(css, /animation|transition/)
 })
+
+test('too narrow for all, whole parts give way in a set order: first their words, then the parts, and never half a word', async () => {
+  const { fitParts } = await import('./ui/lib/status-strip.js')
+  // Engine, Hub, Jobs and Memory at the far edge, as the engine weighs them: Memory 3, the first part 2, a part that warns 1.
+  const parts = [{ full: 90, short: 50, keep: 2 }, { full: 130, short: 46, keep: 1 }, { full: 150, short: 50, keep: 1 }, { full: 200, short: 120, keep: 3 }]
+  assert.deepEqual(fitParts(parts, 570), ['full', 'full', 'full', 'full'])
+  assert.deepEqual(fitParts(parts, 569), ['full', 'short', 'full', 'full'], 'of equals the part nearer the start gives way first')
+  assert.deepEqual(fitParts(parts, 400), ['full', 'short', 'short', 'full'])
+  assert.deepEqual(fitParts(parts, 385), ['short', 'short', 'short', 'full'])
+  assert.deepEqual(fitParts(parts, 345), ['short', 'short', 'short', 'short'], 'the part at the far edge loses its words last')
+  assert.deepEqual(fitParts(parts, 265), ['short', 'away', 'short', 'short'], 'parts leave only when every part is short')
+  assert.deepEqual(fitParts(parts, 100), ['away', 'away', 'away', 'short'], 'the last one stays')
+  assert.deepEqual(fitParts(parts.map((part, i) => ({ ...part, keep: i === 1 ? 9 : part.keep })), 400), ['short', 'full', 'short', 'short'], 'keep of a part overrules the order')
+  assert.deepEqual(fitParts([], 10), [])
+  const css = readFileSync(new URL('./ui/lib/status-strip.css', import.meta.url), 'utf8')
+  assert.match(css, /\.ui-strip\[data-fit\] \.ui-strip-part \{ flex: none \}/)
+  assert.match(css, /\.ui-strip-part\[data-fit=short\] > \.ui-strip-detail \{ display: none \}/)
+  assert.match(css, /\.ui-strip-part\[data-fit=away\] \{ display: none \}/)
+})
+
+test('the strip fits itself where it can be measured, says the words it took in a tooltip, and is left alone where it cannot', { skip }, async () => {
+  const { JSDOM } = createRequire(join(deps, 'x.js'))('jsdom')
+  const { window } = new JSDOM('<!doctype html><body class="rx2">')
+  globalThis.document = window.document
+  const { statusStrip } = await import('./ui/lib/status-strip.js')
+  const segments = [
+    { id: 'engine', title: 'Engine', detail: 'Ready', tone: 'ok' },
+    { id: 'hub', title: 'Hub', detail: 'Disconnected', tone: 'caution' },
+    { id: 'jobs', title: 'Jobs', detail: 'New jobs paused', tone: 'caution' },
+    { id: 'code', title: 'Code', detail: 'No model' },
+    { id: 'memory', title: 'Memory', detail: '58.4 of 64 GB', fraction: .9, end: true },
+  ]
+  const strip = statusStrip({ label: 'Status', segments })
+  document.body.append(strip)
+  const tick = () => new Promise(resolve => setTimeout(resolve))
+  const state = () => [...strip.querySelectorAll('.ui-strip-part')].map(part => part.dataset.fit || 'full')
+  // No layout here: nothing is measured, and the styles alone decide.
+  strip.update({ segments: [...segments] })
+  await tick()
+  assert.deepEqual([strip.dataset.fit, state()], [undefined, ['full', 'full', 'full', 'full', 'full']])
+  // With sizes: a part is 40 and its words 60 more, in a strip of 400 with 6 at each side.
+  const rect = width => ({ width, left: 0, right: width, top: 0, bottom: 0, height: 0 })
+  window.HTMLElement.prototype.getBoundingClientRect = function () { return rect(this.classList.contains('ui-strip-detail') ? 54 : this.classList.contains('ui-strip-part') ? 100 : 0) }
+  Object.defineProperty(strip, 'clientWidth', { value: 400, configurable: true })
+  const style = window.getComputedStyle.bind(window)
+  window.getComputedStyle = el => el === strip ? { paddingInlineStart: '6px', paddingInlineEnd: '6px' } : el.classList.contains('ui-strip-detail') ? { marginInlineStart: '6px' } : style(el)
+  strip.update({ segments: [...segments] })
+  await tick()
+  // 500 in 388: the part without a warning loses its words first, then Hub, the warning nearer the start.
+  assert.deepEqual([strip.dataset.fit, state()], ['on', ['full', 'short', 'full', 'short', 'full']])
+  const parts = [...strip.querySelectorAll('.ui-strip-part')]
+  assert.deepEqual(parts.map(part => part.getAttribute('title')), [null, 'Hub: Disconnected', null, 'Code: No model', null])
+  assert.equal(parts[1].getAttribute('aria-label'), 'Hub, Disconnected', 'the spoken name keeps the words')
+  Object.defineProperty(strip, 'clientWidth', { value: 700, configurable: true })
+  strip.update({ segments: [...segments] })
+  await tick()
+  assert.deepEqual([state(), parts.map(part => part.getAttribute('title'))], [['full', 'full', 'full', 'full', 'full'], [null, null, null, null, null]], 'with room again every part is whole')
+  strip.dispose()
+})
