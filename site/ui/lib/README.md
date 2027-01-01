@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.131.0 · build 211 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.132.0 · build 213 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.131.0.tgz
+npm install ./remixxx-ui-2.132.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -121,7 +121,7 @@ Entries with code:
 | `@remixxx/ui/list-foot` | `listFoot`: how much of a list is shown, and the button for more. |
 | `@remixxx/ui/date-range` | `dateRange`: a button that shows the chosen period, with the host's presets, a calendar for the first and last day, limits that say why, Cancel and Apply. |
 | `@remixxx/ui/time-picker` | `timePicker`: a field that takes a typed time, with an arrow for the list of times. The clock of 12 or 24 hours and the writing follow the language; the value is always `HH:MM`. |
-| `@remixxx/ui/column-list` | `columnList` and `virtualColumnList`: rows with columns that hold links and buttons. A row opens a page or folds open, boxes choose several, heads sort. The second one draws only the rows in view. |
+| `@remixxx/ui/column-list` | `columnList` and `virtualColumnList`: rows with columns that hold links and buttons. A row opens a page or folds open, boxes choose several, heads sort. The second one draws only the rows in view. `look` picks one of four looks (`columnListLooks`): `plain` (the default), `framed`, `framed-strong`, `framed-header`. A look is a set of settings that can also be given one by one: `framed`, `headFill`, `headStrong`, `nameStrong`, `density` and `meta` with `metaColumn`. |
 | `@remixxx/ui/review` | `reviewDesk`: waiting items as a list with the current one beside it, or as cards, with their decisions, a text where a decision asks for one, marks for several at once, filters and Undo. Plain items; the host decides and says what is left. |
 | `@remixxx/ui/progress-button` | `progressButton`: a small button that shows how far a job is. |
 | `@remixxx/ui/profile-head` | `profileHead`: the picture and the name of the other party as one button, over a conversation (`thread` takes it as `head`) or, with `size: 'large'`, over a profile. The picture is the host's own. |
@@ -449,7 +449,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.131.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.132.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

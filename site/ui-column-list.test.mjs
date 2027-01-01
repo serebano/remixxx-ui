@@ -15,7 +15,8 @@ const deps = [process.env.UI_DEPS, join(here, 'node_modules'), resolve(here, '..
 const skip = deps ? false : 'jsdom and React 19 not found: set UI_DEPS to a node_modules folder with jsdom, react and react-dom'
 const tick = () => new Promise(done => setTimeout(done, 30))
 
-let w, doc, React, act, createRoot, server, temp, columnList, virtualColumnList, R, watchers = []
+const TALL = { density: 'regular', rowHeight: 60 }
+let drawAll, drawSome, w, doc, React, act, createRoot, server, temp, columnList, virtualColumnList, columnListLooks, R, watchers = []
 if (deps) {
   temp = mkdtempSync(join(tmpdir(), 'remixxx-columns-'))
   symlinkSync(deps, join(temp, 'node_modules'), 'dir')
@@ -36,7 +37,11 @@ if (deps) {
     MutationObserver: w.MutationObserver, getComputedStyle: w.getComputedStyle.bind(w), AbortController: w.AbortController, AbortSignal: w.AbortSignal, IS_REACT_ACT_ENVIRONMENT: true,
   })
   React = need('react'); act = React.act; createRoot = need('react-dom/client').createRoot; server = need('react-dom/server')
-  ;({ columnList, virtualColumnList } = await import(pathToFileURL(join(temp, 'lib/column-list.js')).href))
+
+  ;({ columnList: drawAll, virtualColumnList: drawSome, columnListLooks } = await import(pathToFileURL(join(temp, 'lib/column-list.js')).href))
+  // The tests of how rows are drawn, kept and moved are written for rows of 60 under heads of 44. The looks have their own tests.
+  columnList = options => drawAll({ ...TALL, ...options })
+  virtualColumnList = options => drawSome({ ...TALL, ...options })
   R = await import(pathToFileURL(join(temp, 'lib/react-shell.js')).href)
   test.after(() => { rmSync(temp, { recursive: true, force: true }); w.close() })
 }
@@ -253,7 +258,7 @@ test('react: the server draws the markup of the DOM form, and both sizes work', 
   const shape = node => node.nodeType === 3 ? node.data : [node.localName, Object.fromEntries([...node.attributes].map(({ name, value }) => [name, ['id', 'aria-controls'].includes(name) ? '#' : name === 'style' ? value.replace(/\s|;$/g, '') : value]).sort()), ...[...node.childNodes].filter(kid => kid.nodeType === 1 || kid.data).map(shape)]
   for (const [make, form] of [[columnList, R.ColumnList], [virtualColumnList, R.VirtualColumnList]]) {
     const holder = doc.createElement('div'), el = make(props); made.push(el)
-    holder.innerHTML = server.renderToStaticMarkup(h(form, props))
+    holder.innerHTML = server.renderToStaticMarkup(h(form, { ...TALL, ...props }))
     for (const box of holder.querySelectorAll('[checked]')) box.removeAttribute('checked') // a property in the DOM form
     assert.deepEqual(shape(holder.firstChild), shape(el))
   }
@@ -263,7 +268,7 @@ test('react: choosing, opening and removing in StrictMode', { skip }, async () =
   const seen = [], ref = { current: null }, all = sites(3000, { href: '#a' })
   function Host({ rows }) {
     const [selection, setSelection] = React.useState({ ids: new Set })
-    return h(R.VirtualColumnList, { ref, label: 'Sites', columns, rows, selection, onSelect: setSelection, onOpen: id => seen.push(id) })
+    return h(R.VirtualColumnList, { ...TALL, ref, label: 'Sites', columns, rows, selection, onSelect: setSelection, onOpen: id => seen.push(id) })
   }
   const warned = [], error = console.error; console.error = (...args) => warned.push(args.join(' '))
   try {
@@ -304,7 +309,7 @@ test('grid: roles, one tab stop, and a list without it is as before', { skip }, 
 test('grid: keys reach rows that are not drawn, and no key of a held one is lost', { skip }, async () => {
   for (const form of ['dom', 'react']) {
     const opened = [], props = gridOf({ onOpen: id => opened.push(id) })
-    const el = form === 'dom' ? put(virtualColumnList(props)) : (await mount(h(React.StrictMode, null, h(R.VirtualColumnList, props)))).el
+    const el = form === 'dom' ? put(virtualColumnList(props)) : (await mount(h(React.StrictMode, null, h(R.VirtualColumnList, { ...TALL, ...props })))).el
     await tick()
     const box = $(el, '.ui-col-scroll'), lost = []
     const go = async (name, more) => { await (form === 'dom' ? key(name, more) : act(() => key(name, more))); if (doc.activeElement === doc.body) lost.push(name) }
@@ -415,16 +420,151 @@ test('in a frame a row is filled from edge to edge with square corners, and the 
   assert.match(rule('.ui-columns[data-framed]').concat(css), /\n\.ui-columns\[data-framed\] \{ overflow: clip \}/, 'the frame cuts the first and the last row to its corner')
   const row = rule('.ui-columns[data-framed] .ui-col-row')
   assert.match(row, /border-radius: 0(;| )/, 'square corners')
-  assert.match(row, /border-width: 0(;| )/, 'no clear border around the fill: it reaches the rules and the frame')
-  assert.match(row, /padding-block: 4px 5px/, 'the space of the border is padding, so the rule keeps its place')
+  assert.doesNotMatch(css, /\.ui-col-row \{[^}]*border(-width)?:/, 'no clear border around the fill: it reaches the rules and the frame')
+  assert.match(rule('.ui-col-row'), /--ui-col-air: 4px;.*padding-block: var\(--ui-col-air\) calc\(var\(--ui-col-air\) \+ 1px\)/, 'the air of a row is padding, so the rule keeps its place')
   // Every rule that rounds a row leaves the framed one alone: none comes after it with a radius for rows in a frame.
   const later = css.slice(css.indexOf('.ui-columns[data-framed] .ui-col-row {'))
   assert.doesNotMatch(later.replace(/^[^\n]*\n/, ''), /data-framed[^{]*\.ui-col-row[^{]*\{[^}]*border-radius: (?!0[; ])/, 'a rounded row in a frame')
   // The pointer's row is fainter and only where nothing is chosen; the chosen row has a mark that is not a colour of the fill.
-  assert.match(css, /\.ui-col-row\[data-press\]:hover:not\(\[data-selected\], \[data-current\]\) \{ background-color: var\(--ui-col-hover\) \}/)
+  assert.match(css, /\.ui-col-row\[data-press\]:hover:not\(\[data-selected\], \[data-current\]\) \{ --ui-col-fill: var\(--ui-col-hover\); background-color: var\(--ui-col-hover\) \}/)
   assert.match(rule('.ui-col-row:is([data-selected], [data-current])'), /background-color: var\(--ui-col-on\)/)
   assert.match(rule('.ui-columns[data-framed] .ui-col-row:is([data-selected], [data-current])'), /box-shadow: inset 3px 0 0/)
   const [on, hover] = ['--ui-col-on', '--ui-col-hover'].map(name => css.match(new RegExp(name + ': light-dark\\(color-mix\\(in srgb, var\\(--ui-ink\\) ([\\d.]+)%, transparent\\), (#[0-9a-f]{6})\\)')))
   assert.ok(on && hover, 'both fills are tokens of the list')
   assert.ok(Number(on[1]) >= Number(hover[1]) * 2 && parseInt(on[2].slice(1, 3), 16) - parseInt(hover[2].slice(1, 3), 16) >= 8, 'the chosen fill is clearly the stronger one, light and dark')
+})
+
+// ---- Looks
+const SETTINGS = {
+  plain: { framed: null, 'head-fill': null, 'head-strong': '', 'name-strong': null, density: 'compact', note: '', row: '36px', head: '36px' },
+  framed: { framed: '', 'head-fill': null, 'head-strong': null, 'name-strong': null, density: 'regular', note: null, row: '44px', head: '44px' },
+  'framed-strong': { framed: '', 'head-fill': null, 'head-strong': '', 'name-strong': '', density: 'roomy', note: null, row: '56px', head: '44px' },
+  'framed-header': { framed: '', 'head-fill': '', 'head-strong': '', 'name-strong': '', density: 'roomy', note: null, row: '56px', head: '44px' },
+}
+const stacks = () => [['next', 'Next.js', 'Pages and posts from one program'], ['go', 'Go', 'One small program']].map(([id, title, meta]) => ({ id, title, meta, cells: ['Server'], href: '#' + id }))
+const looked = more => ({ label: 'Stacks', columns: [{ id: 'name', label: 'Stack', sortable: true }, { id: 'kind', label: 'Kind' }], metaColumn: { label: 'What it is' }, rows: stacks(), ...more })
+const read = el => Object.fromEntries(['framed', 'head-fill', 'head-strong', 'name-strong', 'density', 'note'].map(name => [name, el.getAttribute('data-' + name)]).concat([['row', el.style.getPropertyValue('--ui-col-row')], ['head', el.style.getPropertyValue('--ui-col-head')]]))
+
+test('looks: four names, plain first and by default, each a set of the same six settings', { skip }, () => {
+  assert.deepEqual([...columnListLooks], Object.keys(SETTINGS))
+  const bare = put(drawAll(looked()))
+  assert.equal(bare.getAttribute('data-look'), 'plain')
+  assert.deepEqual(read(bare), SETTINGS.plain)
+  assert.deepEqual(read(put(drawAll(looked({ look: 'no such look' })))), SETTINGS.plain, 'a name that is not a look is plain')
+  for (const [make, kind] of [[drawAll, 'all rows'], [drawSome, 'virtual']]) for (const look of columnListLooks) {
+    const el = put(make(looked({ look })))
+    assert.equal(el.getAttribute('data-look'), look)
+    assert.deepEqual(read(el), SETTINGS[look], look + ', ' + kind)
+  }
+})
+
+test('looks: the second line has a column of its own in plain and stands under the name in the framed ones', { skip }, () => {
+  for (const look of columnListLooks) {
+    const el = put(drawAll(looked({ look }))), heads = [...el.querySelectorAll('thead th')].map(th => th.textContent), row = $(el, 'tbody tr')
+    const inColumn = look === 'plain'
+    assert.deepEqual(heads, inColumn ? ['Stack', 'What it is', 'Kind'] : ['Stack', 'Kind'], look)
+    assert.equal(row.children.length, heads.length, 'as many cells as heads: ' + look)
+    assert.equal(!!row.querySelector('.ui-col-name .ui-col-meta'), !inColumn)
+    assert.equal(row.querySelector('.ui-col-note')?.textContent, inColumn ? 'Pages and posts from one program' : undefined)
+    if (inColumn) assert.equal(row.querySelector('.ui-col-note').title, 'Pages and posts from one program', 'a text that is cut is whole in the tooltip')
+    assert.equal(row.lastElementChild.textContent, 'Server', 'the cells keep their columns')
+    assert.match(el.style.getPropertyValue('--ui-col-tracks'), inColumn ? /^minmax\(0, 2fr\) minmax\(0, 2fr\) minmax\(0, 1fr\)$/ : /^minmax\(0, 2fr\) minmax\(0, 1fr\)$/)
+  }
+  // Without a name for the column there is no column, and the line stays under the name.
+  const el = put(drawAll(looked({ metaColumn: undefined })))
+  assert.equal(el.getAttribute('data-note'), null)
+  assert.ok(el.querySelector('.ui-col-name .ui-col-meta'))
+})
+
+test('looks: a setting given by itself wins over the look, and a height over the density', { skip }, () => {
+  const el = put(drawAll(looked({ look: 'framed-header', framed: false, headFill: false, headStrong: false, nameStrong: false, density: 'compact', meta: 'column' })))
+  assert.deepEqual(read(el), { ...SETTINGS.plain, 'head-strong': null })
+  const high = put(drawAll(looked({ rowHeight: 50, framed: true, meta: 'under' })))
+  assert.deepEqual(read(high), { ...SETTINGS.plain, framed: '', note: null, row: '50px' })
+})
+
+test('looks: another look moves no data and keeps what is chosen, sorted and folded open, in every look', { skip }, async () => {
+  for (const make of [drawAll, drawSome]) {
+    const rows = stacks().map((row, i) => ({ ...row, current: i === 1, expanded: i === 0, detail: 'More about it' }))
+    const props = looked({ rows, sort: { id: 'name', order: 'descending' }, selection: { ids: new Set(['go']) }, onSelect() {}, onToggle() {}, grid: true })
+    const view = make(props), el = put(view)
+    await tick()
+    const state = () => ({
+      rows: [...el.querySelectorAll('tbody tr.ui-col-row')].map(row => row.id), chosen: [...el.querySelectorAll('tbody input:checked')].length, current: el.querySelectorAll('[data-current]').length,
+      open: el.querySelectorAll('.ui-col-more').length, sort: $(el, '[aria-sort]').getAttribute('aria-sort'), role: $(el, 'table').getAttribute('role'), tabs: el.querySelectorAll('tbody [tabindex="0"]').length,
+    })
+    const first = state()
+    assert.deepEqual([first.rows.length, first.chosen, first.current, first.open, first.sort, first.role], [2, 1, 1, 1, 'descending', 'grid'])
+    const kept = el.querySelector('tbody tr')
+    for (const look of [...columnListLooks].reverse()) {
+      view.update({ look })
+      await tick()
+      assert.deepEqual(state(), first, look)
+      assert.equal(el.querySelector('tbody tr').id, kept.id, 'the same first row: ' + look)
+    }
+  }
+})
+
+test('looks: the styles of each setting hang on its attribute and on no name of a look', () => {
+  const css = readFileSync(new URL('./ui/lib/column-list.css', import.meta.url), 'utf8')
+  assert.doesNotMatch(css, /data-look/, 'a look is only a set of settings: no rule names one')
+  for (const rule of [
+    '.ui-columns[data-head-strong] .ui-col-heads { color: var(--ui-ink); font-weight: 590 }',
+    '.ui-columns[data-name-strong] .ui-col-main, .ui-columns[data-name-strong] .ui-col-title { font-weight: 590 }',
+    '.ui-columns[data-density=roomy] .ui-col-row { --ui-col-air: 9px }',
+    '.ui-columns:not([data-framed]) { --ui-col-pad: 0px;',
+    '.ui-columns:not([data-framed]) .ui-col-row { box-shadow: -8px 0 0 var(--ui-col-fill, transparent), 8px 0 0 var(--ui-col-fill, transparent) }',
+    '.ui-col-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }',
+    '.ui-columns:not([data-framed]) .ui-col-row:is([data-selected], [data-current])::after, .ui-columns:not([data-framed]) .ui-col-row:has(+ .ui-col-row:is([data-selected], [data-current]))::after { background: none }',
+    '.ui-columns:not([data-framed]) .ui-col-actions:last-child > .r-button[data-tone=ghost]:last-child { margin-inline-end: calc(0px - var(--ui-col-end, 8px)) }',
+    '.ui-columns:not([data-framed]) .ui-col-go > svg { margin-inline-end: -5px }',
+    '.ui-columns .ui-col-row > .ui-col-note { flex: 1 0 100%; color: var(--ui-tertiary); white-space: normal }',
+    '.ui-columns .ui-col-scroll .ui-col-row > .ui-col-cell.ui-col-note { flex: 1 0 100%; max-inline-size: 100%; white-space: nowrap }',
+  ]) assert.ok(css.includes(rule), rule)
+  assert.match(css, /\.ui-columns\[data-head-fill\] \.ui-col-head \{ background: [^}]*var\(--ui-col-surface, var\(--rx-bg\)\) \}/, 'heads that stay in view cover the rows under them')
+  assert.match(css, /\.ui-columns\[data-density=compact\] \.ui-col-cell, [^{]*\{ display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap \}/, 'one line in a cell')
+})
+
+// WebKit keeps the rows of a grid at the height they had when something that is already drawn gets narrower and its words wrap.
+test('narrowing what is drawn: no row of a grid may be lower than its words', () => {
+  const sheet = name => readFileSync(new URL('./ui/lib/' + name, import.meta.url), 'utf8')
+  assert.match(sheet('column-list.css'), /\n\.ui-col-row, \.ui-col-heads \{ display: grid; grid-template: minmax\(max-content, 1fr\) auto \/ var\(--ui-col-tracks\);/)
+  assert.match(sheet('card-grid.css'), /\n\.ui-cards \{ display: grid; grid-auto-rows: max-content;/)
+  assert.match(sheet('status-block.css'), /\n\.ui-status\[data-compact\] \{ display: flex; align-items: flex-start;/)
+  assert.match(sheet('status-block.css'), /\n\.ui-status\[data-compact\] > \.ui-status-text \{ flex: 1 1 0; min-inline-size: 0;/)
+})
+
+test('columns as wide as their widest cell: the name keeps a least width, and another width lays the table out anew', { skip }, async () => {
+  const el = put(drawAll({ label: 'Servers', columns: [{ id: 'name', label: 'Server' }, { id: 'state', label: 'State', width: 'auto' }, { id: 'who', label: 'Account' }], rows: stacks().map(row => ({ ...row, cells: ['Answers', 'Own'] })) }))
+  assert.equal(el.getAttribute('data-auto'), '')
+  assert.equal(el.style.getPropertyValue('--ui-col-tracks'), 'minmax(140px, 2fr) auto minmax(72px, 1fr)')
+  await tick()
+  const table = $(el, 'table'), seen = []
+  new w.MutationObserver(list => { for (const change of list) seen.push(table.style.display) }).observe(table, { attributes: true, attributeFilter: ['style'] })
+  const mine = watchers.filter(watcher => watcher.on.has(el))
+  assert.equal(mine.length, 1, 'one observer of its width')
+  mine[0].say(el, 864); mine[0].say(el, 864)
+  await tick()
+  assert.equal(table.style.display, '', 'shown again')
+  assert.ok(seen.length >= 1, 'laid out anew')
+  const before = seen.length
+  mine[0].say(el, 864)
+  await tick()
+  assert.equal(seen.length, before, 'the same width does nothing')
+  // A list without such a column has nothing to lay out anew.
+  const plain = put(drawAll(looked())), other = watchers.filter(watcher => watcher.on.has(plain))
+  const quiet = []
+  new w.MutationObserver(list => quiet.push(list.length)).observe($(plain, 'table'), { attributes: true })
+  other[0]?.say(plain, 700)
+  await tick()
+  assert.deepEqual(quiet, [])
+})
+
+
+test('a column of a set width gives way where a cell holds one line, and keeps its width where it holds two', { skip }, () => {
+  const columns = [{ id: 'name', label: 'Server', width: 'minmax(110px, 1fr)' }, { id: 'state', label: 'State', width: 170 }], rows = stacks().map(row => ({ ...row, cells: ['Answers'] }))
+  const tracks = more => put(drawAll({ label: 'Servers', columns, rows, ...more })).style.getPropertyValue('--ui-col-tracks')
+  assert.equal(tracks({ actionsColumn: { width: 64 } }), 'minmax(110px, 1fr) minmax(0, 170px) 64px', 'the buttons keep their room')
+  assert.equal(tracks({ metaColumn: { label: 'Address' } }), 'minmax(110px, 1fr) minmax(0, 2fr) minmax(0, 170px)', 'the note has no least width, so it gives way first')
+  assert.equal(tracks({ look: 'framed' }), 'minmax(110px, 1fr) 170px')
 })

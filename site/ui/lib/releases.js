@@ -1,5 +1,42 @@
 export const releases = [
   {
+    "version": "2.132.0",
+    "build": 213,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "ColumnList",
+        "summary": "Four looks behind one option, `look`: plain (the default), framed, framed-strong and framed-header. Each is a set of settings that can be given one by one: framed, headFill, headStrong, nameStrong, density and meta with metaColumn. Changing the look keeps the rows, the chosen row, the order and what is open. A list with columns as wide as their cells no longer lets text leave a row when its page gets narrower."
+      },
+      {
+        "kind": "new",
+        "page": "collections",
+        "component": "Table looks",
+        "summary": "Table looks: the four looks side by side, when each fits, and a list whose settings can be switched."
+      },
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "StatusBlock",
+        "summary": "A compact block grows with its text when the page gets narrower, in WebKit too."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "CardGrid",
+        "summary": "A row of cards is as tall as its tallest card after the page gets narrower, in WebKit too."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Notice",
+        "summary": "Controls at the end of a note go under its words, on a line of their own, where the words would be left less than 160 wide."
+      }
+    ]
+  },
+  {
     "version": "2.131.0",
     "build": 211,
     "date": "2027-01-01",

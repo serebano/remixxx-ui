@@ -14,25 +14,71 @@
 .ui-columns[data-state] .ui-col-table, .ui-columns[data-state] .ui-col-scroll { display: none }
 
 /* One grid per row. The first border is the space around the fill of a row, the last pixel of the second one is the rule. */
-.ui-col-row, .ui-col-heads { display: grid; grid-template: minmax(0, 1fr) auto / var(--ui-col-tracks); align-items: center; column-gap: var(--ui-col-gap); padding-inline: var(--ui-col-pad) }
+/* The first row of the grid is never lower than its words: WebKit keeps a row that may be lower at the height it had when a list that
+   is already drawn gets narrower and its words wrap, and the words then lie over the next row. */
+.ui-col-row, .ui-col-heads { display: grid; grid-template: minmax(max-content, 1fr) auto / var(--ui-col-tracks); align-items: center; column-gap: var(--ui-col-gap); padding-inline: var(--ui-col-pad) }
 .ui-col-heads { min-block-size: var(--ui-col-head); color: var(--ui-secondary); font: 430 13px/18px var(--ui-font) }
-.ui-col-row { box-sizing: border-box; min-block-size: var(--ui-col-row); border: solid transparent; border-width: 4px 0 5px; border-radius: 12px / 17px; background-clip: padding-box }
-.ui-col-row::after { content: ""; grid-column: 1 / -1; block-size: 1px; margin-block: 4px -5px; margin-inline: calc(0px - var(--ui-col-pad)); background: var(--ui-col-line) }
-.ui-columns[data-framed] .ui-col-body:last-child > .ui-col-row:last-child::after, .ui-col-row[data-open]::after { background: none }
-.ui-col-row:is([data-selected], [data-current]) { background-color: var(--ui-col-on) }
+.ui-col-row { --ui-col-air: 4px; box-sizing: border-box; min-block-size: var(--ui-col-row); padding-block: var(--ui-col-air) calc(var(--ui-col-air) + 1px); border-radius: 8px }
+.ui-col-row::after { content: ""; grid-column: 1 / -1; block-size: 1px; margin-block: var(--ui-col-air) calc(-1px - var(--ui-col-air)); margin-inline: calc(0px - var(--ui-col-pad)); background: var(--ui-col-line) }
+.ui-col-body:last-child > .ui-col-row:last-child::after, .ui-col-row[data-open]::after { background: none }
+.ui-col-row:is([data-selected], [data-current]) { --ui-col-fill: var(--ui-col-on); background-color: var(--ui-col-on) }
 /* Under the pointer a row is fainter than the chosen one, so the two never read as two chosen rows. */
-@media (hover: hover) { .ui-col-row[data-press]:hover:not([data-selected], [data-current]) { background-color: var(--ui-col-hover) } }
+@media (hover: hover) { .ui-col-row[data-press]:hover:not([data-selected], [data-current]) { --ui-col-fill: var(--ui-col-hover); background-color: var(--ui-col-hover) } }
+/* Without a frame the words start on the edge of the list, on the line of the heading over it, and the rules are as long as the
+   words. The fill of a row reaches 8 past them on both sides; it is a shadow, so it takes no room and moves nothing. */
+.ui-columns:not([data-framed]) { --ui-col-pad: 0px; --ui-col-line: color-mix(in srgb, var(--ui-ink) 10%, transparent) }
+.ui-columns:not([data-framed], [data-sideways]) { --ui-col-gap: 24px }
+.ui-columns:not([data-framed]) .ui-col-row { box-shadow: -8px 0 0 var(--ui-col-fill, transparent), 8px 0 0 var(--ui-col-fill, transparent) }
+.ui-columns:not([data-framed]) .ui-col-heads { box-shadow: inset 0 -1px 0 var(--ui-col-line) }
+.ui-columns:not([data-framed]) > .ui-col-state { padding-inline: 0 }
+/* The rule under a filled row and the one over it would cross its rounded fill, so both are left out. */
+.ui-columns:not([data-framed]) .ui-col-row:is([data-selected], [data-current])::after, .ui-columns:not([data-framed]) .ui-col-row:has(+ .ui-col-row:is([data-selected], [data-current]))::after { background: none }
+@media (hover: hover) { .ui-columns:not([data-framed]) .ui-col-row[data-press]:hover::after, .ui-columns:not([data-framed]) .ui-col-row:has(+ .ui-col-row[data-press]:hover)::after { background: none } }
+/* What a row ends with ends where its rule ends: a button without a ground by its words, the arrow by its stroke. */
+.ui-columns:not([data-framed]) .ui-col-actions:last-child > .r-button[data-tone=ghost]:last-child { margin-inline-end: calc(0px - var(--ui-col-end, 8px)) }
+.ui-columns:not([data-framed]) .ui-col-go { justify-items: end }
+.ui-columns:not([data-framed]) .ui-col-go > svg { margin-inline-end: -5px }
+/* A virtual list cuts what is painted outside it, so the list itself is 8 wider on each side and the rows stay where they were. */
+.ui-columns:not([data-framed], [data-sideways]) > .ui-col-scroll { margin-inline: -8px; padding-inline: 8px }
 /* In a frame a row is filled from edge to edge and from rule to rule, with square corners: the frame cuts the first and the
    last one to its own corner. A rounded fill belongs to a list without a frame; the two are never mixed. The space that was a
    clear border is padding here, so the rule keeps its place and the words stand in the middle between two rules. */
 .ui-columns[data-framed] { overflow: clip }
-.ui-columns[data-framed] .ui-col-row { border-width: 0; border-radius: 0; padding-block: 4px 5px }
+.ui-columns[data-framed] .ui-col-row { border-radius: 0 }
 /* The chosen row has a mark of its own at its start, so it is told from the pointer's row without the colour. */
 .ui-columns[data-framed] .ui-col-row:is([data-selected], [data-current]) { box-shadow: inset 3px 0 0 var(--ui-accent, var(--rx-link)) }
 .ui-columns[data-framed]:dir(rtl) .ui-col-row:is([data-selected], [data-current]) { box-shadow: inset -3px 0 0 var(--ui-accent, var(--rx-link)) }
 .ui-columns[data-auto] .ui-col-table { display: grid; grid-template-columns: var(--ui-col-tracks); column-gap: var(--ui-col-gap) }
 .ui-columns[data-auto] .ui-col-head, .ui-columns[data-auto] .ui-col-body { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid }
 .ui-columns[data-auto] .ui-col-row, .ui-columns[data-auto] .ui-col-heads, .ui-columns[data-auto] .ui-col-more { grid-column: 1 / -1; grid-template-columns: subgrid }
+
+/* The settings of a look. Each is one attribute, and a look is only a set of them.
+   Heads in the weight of a heading and in the colour of the words, with a rule under them. */
+.ui-columns[data-head-strong] .ui-col-heads { color: var(--ui-ink); font-weight: 590 }
+.ui-columns[data-framed][data-head-strong] .ui-col-heads { box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 14%, transparent) }
+/* A quiet fill behind the heads, from edge to edge; a frame cuts it to its corners. Over the ground of the list, so heads that stay
+   in view cover the rows under them. */
+.ui-columns[data-head-fill] .ui-col-head { background: linear-gradient(color-mix(in srgb, var(--ui-ink) 4%, transparent) 0 0) var(--ui-col-surface, var(--rx-bg)) }
+.ui-columns[data-name-strong] .ui-col-main, .ui-columns[data-name-strong] .ui-col-title { font-weight: 590 }
+/* Roomy: more air over and under the two lines of a row. */
+.ui-columns[data-density=roomy] .ui-col-row { --ui-col-air: 9px }
+.ui-columns[data-density=roomy] .ui-col-meta { margin-block-start: 1px }
+/* Compact: one line in every cell, cut with an ellipsis, so every row has the same height. There is no second line to set the
+   first one off from, so every cell is in the colour and the size of the words of a page. */
+.ui-columns[data-density=compact] { font: 430 14px/21px var(--ui-font) }
+.ui-columns[data-density=compact] .ui-col-heads { font-size: 14px; line-height: 21px }
+.ui-columns[data-density=compact] .ui-col-cell { color: inherit }
+.ui-columns[data-density=compact] .ui-col-cell, .ui-columns[data-density=compact] .ui-col-main:not(:has(> *)), .ui-columns[data-density=compact] .ui-col-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-columns[data-density=compact] .ui-col-main > span:not(.ui-col-arrow) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ui-columns[data-density=compact] .ui-col-actions { flex-wrap: nowrap }
+/* A head is cut with its column, so two heads never stand on each other. */
+.ui-columns[data-density=compact] .ui-col-label { overflow: hidden; white-space: nowrap }
+.ui-columns[data-density=compact] .ui-col-label > span:not(.ui-spoken), .ui-columns[data-density=compact] .ui-col-sort > span { display: block; overflow: hidden; text-overflow: ellipsis }
+.ui-columns[data-density=compact] .ui-col-sort { max-inline-size: 100% }
+.ui-columns[data-density=compact] .ui-col-sort:focus-visible { outline-offset: -2px }
+.ui-columns[data-density=compact] .ui-col-cell :focus-visible { outline-offset: -2px }
+/* The second line of a row in a column of its own: one line, and the first to give way. */
+.ui-col-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 
 /* Heads. */
 .ui-col-label { min-inline-size: 0 }
@@ -94,9 +140,8 @@
 /* Narrow: the name with the buttons on the first line, the cells under it, a number with the name of its column. */
 @container ui-columns (max-width: 559.98px) {
   .ui-columns[data-auto] .ui-col-table, .ui-columns[data-auto] .ui-col-head, .ui-columns[data-auto] .ui-col-body { display: block }
-  .ui-columns .ui-col-row { display: flex; flex-wrap: wrap; align-content: center; gap: 2px 12px; padding-block: 4px }
-  .ui-columns[data-framed] .ui-col-row { padding-block: 8px 9px }
-  .ui-columns[data-pick] .ui-col-row { padding-inline-start: calc(var(--ui-col-pad) * 2 + 16px) }
+  .ui-columns .ui-col-row { display: flex; flex-wrap: wrap; align-content: center; gap: 2px 12px; padding-block: 8px 9px }
+  .ui-columns[data-pick] .ui-col-row { padding-inline-start: calc(var(--ui-col-pad) + 28px) }
   .ui-columns[data-pick] .ui-col-row > .ui-col-pick { inline-size: 16px; margin-inline-start: -28px }
   .ui-col-row > .ui-col-name { flex: 1 1 140px }
   /* A virtual row has one height, so each of its two lines stays one line: the cells share theirs and are cut,
@@ -110,6 +155,10 @@
   .ui-col-row > .ui-col-actions, .ui-col-row > .ui-col-go { order: 1 }
   .ui-col-row::before { content: ""; order: 2; flex: 1 0 100% }
   .ui-col-row > .ui-col-cell { order: 3; font: 430 12px/16px var(--ui-font) }
+  /* The second line goes back under the name, on a line of its own, and may wrap there. */
+  .ui-columns .ui-col-row > .ui-col-note { flex: 1 0 100%; color: var(--ui-tertiary); white-space: normal }
+  /* A virtual row has one height: the line stays one line there. */
+  .ui-columns .ui-col-scroll .ui-col-row > .ui-col-cell.ui-col-note { flex: 1 0 100%; max-inline-size: 100%; white-space: nowrap }
   .ui-col-row::after { order: 4; flex: 1 0 100%; margin-block: 6px -9px }
   .ui-columns .ui-col-row > .ui-col-cell[data-align=end] { text-align: start }
   .ui-col-row > .ui-col-cell:is([data-narrow=hide], :empty) { display: none }
