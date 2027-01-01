@@ -1,34 +1,22 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.120.0",
-  "build": 200,
+  "version": "2.121.0",
+  "build": 201,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.120.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.121.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "new",
+      "kind": "updated",
       "page": "monitoring",
-      "component": "Machine panel",
-      "summary": "machinePanel draws what the app does and this Mac as in the panel under the icon of the menu bar: a card with a strip in its tone and one button, meter lines with the part of the app solid and other apps lighter, a legend and lines of plain words. React: MachinePanel."
-    },
-    {
-      "kind": "new",
-      "page": "controls",
-      "component": "Size steps",
-      "summary": "sizeSteps draws a few sizes of one thing as bars that grow, one chosen, as a radio group with arrow keys. React: SizeSteps."
-    },
-    {
-      "kind": "new",
-      "page": "colors",
-      "component": "Meter tokens",
-      "summary": "--rx-meter-size, --rx-meter-other and --rx-meter-track hold the height of a meter bar and the shares of its colour for other apps and for what is free. The machine footer and the machine panel use them."
+      "component": "Status strip",
+      "summary": "Too narrow for all its parts, the strip no longer cuts their words. Whole parts give way in a set order, first their words and then the parts themselves; the words stay in the tooltip and the spoken name. The part at the far edge stays longest, then the first part, then a part that warns. New: keep on a part says how long it stays, and fitParts is the rule without a document."
     },
     {
       "kind": "updated",
       "page": "forms",
-      "component": "Settings row",
-      "summary": "In a stacked row the status or action at the end of the title line keeps its words whole; a long description beside it no longer breaks Default between two letters."
+      "component": "Settings card",
+      "summary": "Free content in an element with data-inset stands 8 apart in the sizes of a row: the usage bar is 16 high with each amount under its name, sentences are 12 without an inset of their own, and a status block says its headline in 13. A SettingsGroup placed in the card is a row of the card: a rule above it, its mark before the name and inside the card."
     }
   ]
 }

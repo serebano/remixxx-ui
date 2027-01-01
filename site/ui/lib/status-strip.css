@@ -1,7 +1,7 @@
 /* Status strip: one line of 30 at the lower edge of a window. Parts stand from the start with a hairline between
    them; a part marked `end`, such as Memory, stands at the far edge. Words are never cut in two lines.
-   In a narrow window the details give way, each with an ellipsis, the parts from the start first; the title of a part,
-   its dot and its meter are never cut while there is room for them all. */
+   In a narrow window whole parts give way in a set order (the engine in status-strip.js): first their words, then the
+   parts themselves. Before it has measured, and where nothing can be measured, the details give way with an ellipsis. */
 .ui-strip { display: flex; align-items: stretch; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; block-size: 30px; padding-inline: 6px; overflow: hidden; border-block-start: .5px solid var(--rx-rule); background: var(--rx-bg); color: var(--rx-muted); font: 400 12px/16px var(--ui-font); white-space: nowrap }
 .ui-strip-part { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto auto auto minmax(0, auto); align-items: center; flex: 0 1 auto; min-inline-size: min-content; padding-inline: 10px; color: inherit; font: inherit; cursor: default }
 .ui-strip-part:not([data-end]) + .ui-strip-part:not([data-end]) { box-shadow: inset .5px 0 0 var(--rx-rule) }
@@ -25,3 +25,10 @@
   .ui-strip-dot { forced-color-adjust: none; background: CanvasText }
   .ui-strip-meter { forced-color-adjust: none; background: linear-gradient(to right, Highlight calc(var(--ui-strip-share) * 100%), GrayText 0) }
 }
+/* Fitted by the engine (status-strip.js): a part is whole, without its words, or away. No word is cut. */
+.ui-strip[data-fit] .ui-strip-part { flex: none }
+.ui-strip[data-fit] .ui-strip-lead { flex: 1 1 auto }
+.ui-strip[data-fit] .ui-strip-detail { overflow: visible }
+.ui-strip[data-fit=measure] .ui-strip-lead { flex: none; overflow: visible }
+.ui-strip-part[data-fit=short] > .ui-strip-detail { display: none }
+.ui-strip-part[data-fit=away] { display: none }
