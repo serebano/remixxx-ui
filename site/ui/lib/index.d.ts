@@ -157,6 +157,11 @@ export interface NoticeOptions {
   title?: Child | Child[]
   /** Buttons under the text. They wrap when there is no room. */
   actions?: HTMLElement[]
+  /**
+   * Controls inside the note at the end of its row, as a 'Reconnect' button and a cross that dismisses it. The words take the
+   * room that is left and wrap; the controls stay on the first line. @since 2.131.0
+   */
+  end?: HTMLElement[]
 }
 /** A string is plain text, never HTML. For a link or code give a list of strings and elements. @since 2.75.0 lists and elements */
 export function notice(text: Child | Child[], tone?: 'info' | StatusTone, options?: NoticeOptions): HTMLDivElement

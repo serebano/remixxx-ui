@@ -227,6 +227,12 @@
 .rx2 .r-notice-body > strong { font: var(--ui-label) }
 .rx2 .r-notice-body > strong + span { color: var(--ui-secondary) }
 .rx2 .r-notice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px }
+/* Controls at the end of the row, inside the note: the words wrap beside them, the controls keep the first line and do not make the note taller. */
+.rx2 .r-notice[data-end], .rx2 .r-notice[data-plain][data-end] { display: flex; align-items: flex-start }
+.rx2 .r-notice[data-end] > svg { block-size: 1lh }
+.rx2 .r-notice[data-end] > .r-notice-text, .rx2 .r-notice[data-end] > .r-notice-body { flex: 1; min-inline-size: 0 }
+.rx2 .r-notice[data-end]:not([data-plain]) > .r-notice-text { color: inherit }
+.rx2 .r-notice-end { flex: none; display: inline-flex; align-items: center; gap: var(--ui-unit); block-size: var(--ui-control); margin-block: calc((1lh - var(--ui-control)) / 2); margin-inline-end: -4px }
 .rx2 .r-window { display: flex; height: 100dvh; overflow: hidden; background: var(--ui-side) }
 body.rx2 { margin: 0 }
 .rx2 .r-spacer { flex: 1 }
@@ -260,6 +266,9 @@ body.rx2 { margin: 0 }
    sidebar stands where Hide sidebar stood. In full screen macOS hides its buttons: data-window-controls="hidden" starts the row where
    the words of the sidebar start. */
 .rx2 .r-window[data-window-controls] { --ui-window-last: 71px; --ui-window-gap: 33px; --ui-window-step: 28px; --ui-window-apart: 11px; --ui-window-line: 22.5px; --ui-window-sign: 20px; --ui-window-controls: calc(var(--ui-window-last) + var(--ui-window-gap) - var(--ui-window-step) / 2) }
+/* A host that zooms the page sets --ui-zoom on the root (1 is 100%). The buttons of macOS do not grow with the page, so the only
+   distance measured from them is divided by it; the signs of the row, its line and its steps grow with the page. */
+.rx2 .r-window[data-window-controls]:not([data-window-controls=hidden]) { --ui-window-controls: calc(var(--ui-window-last) / var(--ui-zoom, 1) + var(--ui-window-gap) - var(--ui-window-step) / 2) }
 .rx2 .r-window[data-window-controls=hidden] { --ui-window-controls: calc(var(--ui-side-inset) + 4px) }
 .rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child { padding-inline-start: calc(var(--ui-window-controls) - var(--ui-side-inset)); margin-bottom: -1px }
 .rx2 .r-window[data-window-controls] > .r-sidebar > .r-toolbar:first-child, .rx2 .r-window[data-window-controls] > .r-window-body > .r-toolbar:first-child { gap: 0; box-sizing: border-box; block-size: calc(var(--ui-window-line) * 2); min-block-size: 0; padding-block: 0; align-items: center }

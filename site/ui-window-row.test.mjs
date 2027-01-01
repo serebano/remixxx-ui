@@ -110,3 +110,9 @@ test('the notice strip is hidden while all is well and opens the part that is pr
   assert.match(sheet, /\.ui-notice-strip\[hidden\] \{ display: none \}/)
   for (const [tone, colour] of [['busy', 'link'], ['warn', 'warning']]) assert.ok(sheet.includes(`.ui-notice-part[data-tone=${tone}] > svg { color: var(--rx-${colour}) }`), tone)
 })
+
+test('a host that zooms the page: only the distance from the macOS buttons is divided by the zoom', () => {
+  // The buttons of macOS keep their size, so on the screen the first sign stands at 71 + 33 x zoom, as the host moves the buttons to the line of the row.
+  assert.ok(css.includes(win + ':not([data-window-controls=hidden]) { --ui-window-controls: calc(var(--ui-window-last) / var(--ui-zoom, 1) + var(--ui-window-gap) - var(--ui-window-step) / 2) }'))
+  assert.equal(css.split('--ui-zoom').length - 1, 2, 'once in the rule and once in its comment: nothing else is multiplied or divided by the zoom')
+})

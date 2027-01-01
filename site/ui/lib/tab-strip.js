@@ -34,7 +34,7 @@ function markOf(tab, labels) {
 function make(self) {
   const s = { width: -1, count: 0, shown: NONE, hidden: NONE, seen: new Map, stop: null, roving: null, menu: false, live: '' }
   let el = null, view = null, list = null, fit = null, more = null, add = null, marker = null, place = null
-  let min = 0, gap = 0, button = 0, read = false, down = null, drag = null, over = null, settle = null, observer = null, frame = 0, after = 0
+  let min = 0, max = 0, gap = 0, button = 0, read = false, down = null, drag = null, over = null, settle = null, observer = null, frame = 0, after = 0
   let moving = null, told = null
   // Focus: the part that had it when the view ran, the tabs shown to the host's last commit, and a tab chosen in the menu that the host has not selected yet.
   let held = null, known = NONE, chosen = null
@@ -72,6 +72,37 @@ function make(self) {
   }
   // The row is narrower than one tab of the least width with its buttons: that tab gives way, so nothing lies on anything.
   const tight = p => s.width >= 0 && min > 0 && s.shown.length === 1 && s.width < min + (s.hidden.length ? button + gap : 0) + (p.onAdd ? button + gap : 0)
+  // The width of a tab in whole pixels: the tabs share the row evenly, and the lines between them fall on whole pixels, all as thick.
+  // What is left, less than a pixel for each tab, stays at the end of the row. Before the row is measured the styles decide.
+  function size(p) {
+    const n = s.shown.length
+    if (s.width < 0 || !min || !n || tight(p)) return undefined
+    const free = s.width - (s.hidden.length ? button + gap : 0) - (p.onAdd ? button + gap : 0) - gap * (n - 1)
+    return Math.max(min, Math.min(max || Infinity, Math.floor(free / n))) + 'px'
+  }
+  // The width the view last gave the tabs.
+  let sized
+  const sizeOf = p => (sized = size(p))
+  // A label fades at its end only where its words do not fit: at rest, and with the button that closes the tab over its end.
+  const CLOSE = 23
+  let cutFor = ''
+  function cuts(again) {
+    const doc = el?.ownerDocument, p = self.props
+    if (!doc?.createRange || !list?.querySelectorAll) return
+    // Only when a label, the selection or the room changed: at rest nothing is measured.
+    const now = s.width + '\n' + p.selected + '\n' + s.shown.map(tab => tab.id + ' ' + tab.label + ' ' + (tab.state ?? '')).join('\n')
+    if (!again && now === cutFor) return
+    cutFor = now
+    for (const label of list.querySelectorAll('.ui-tab-label')) {
+      const item = label.closest('.ui-tab-item'), short = item.matches('[data-closable]:is([data-selected], :hover, :focus-within)')
+      // scrollWidth is never less than the box: the width of the words themselves is what a range over them measures.
+      const range = doc.createRange()
+      range.selectNodeContents(label)
+      const words = Math.ceil(range.getBoundingClientRect?.().width ?? label.scrollWidth), room = label.clientWidth + (short ? CLOSE : 0)
+      label.toggleAttribute('data-cut', words > room)
+      label.toggleAttribute('data-cut-close', words > room - CLOSE)
+    }
+  }
   // Called by the view, with the props being rendered: which tabs are in the row, which panels exist, where the Tab stop is.
   function sync(p) {
     const tabs = p.tabs, n = tabs.length, ids = new Set
@@ -490,6 +521,7 @@ function make(self) {
     if (read) return
     const css = view.getComputedStyle?.(el), px = name => parseFloat(css?.getPropertyValue(name)) || 0
     min = px('--ui-tab-min')
+    max = px('--ui-tab-max')
     gap = px('--ui-tab-gap')
     button = px('--ui-tab-button')
     read = min > 0
@@ -499,7 +531,8 @@ function make(self) {
     if (!width) return // hidden: the row stays as it was
     sizes()
     s.width = width
-    if (room(self.props) !== s.count || tight(self.props) !== fit.hasAttribute('data-tight')) self.render()
+    if (room(self.props) !== s.count || tight(self.props) !== fit.hasAttribute('data-tight') || size(self.props) !== sized) self.render()
+    else cuts(true)
     tell()
   }
   // For a pane group: which tabs this strip has, and where the content of the selected one goes.
@@ -513,7 +546,7 @@ function make(self) {
   }
 
   return {
-    s, sync, refs, closable, rest, tight,
+    s, sync, refs, closable, rest, tight, size: sizeOf,
     attach(root) {
       const stop = new AbortController, options = { signal: stop.signal }, top = root.ownerDocument
       el = root
@@ -556,6 +589,7 @@ function make(self) {
     commit() {
       if (!el) return
       rest.e.commit()
+      cuts()
       if (settle) land()
       if (drag?.on) redrag()
       if (over && (over.ids.length !== s.shown.length || s.shown.some((tab, i) => tab.id !== over.ids[i]))) aim()
@@ -593,7 +627,7 @@ function view(p, h, self) {
   return h('div', { ref: self.root, id: p.id, className: p.className ? 'ui-tab-strip ' + p.className : 'ui-tab-strip' },
     h('div', { key: 'row', className: 'ui-tab-row' },
       p.leading != null ? h('div', { key: 'lead', className: 'ui-tab-side' }, p.leading) : null,
-      h('div', { key: 'fit', ref: e.refs.fit, className: 'ui-tab-fit', 'data-tight': e.tight(p) ? '' : undefined },
+      h('div', { key: 'fit', ref: e.refs.fit, className: 'ui-tab-fit', 'data-tight': e.tight(p) ? '' : undefined, style: (size => size ? { '--ui-tab-size': size } : undefined)(e.size(p)) },
         h('div', { key: 'list', ref: e.refs.list, className: 'ui-tab-list', role: 'tablist', 'aria-label': p.label, 'aria-orientation': 'horizontal' }, items),
         s.hidden.length ? h('button', {
           key: 'more', ref: e.refs.more, type: 'button', className: 'ui-tab-button', 'data-part': 'more', 'data-state': heavy, 'aria-label': told ? labels.more + ', ' + told : labels.more,

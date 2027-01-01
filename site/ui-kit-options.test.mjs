@@ -41,6 +41,24 @@ test('notice: a title and buttons give the text its own column, and the plain li
   assert.ok(css('ui.css').includes('.rx2 .r-notice-actions { display: flex; flex-wrap: wrap;'))
 })
 
+test('notice: controls at the end of the row stand inside the note, and the words wrap beside them', { skip }, () => {
+  const again = ui.button('Reconnect', { size: 'small' }), close = ui.iconButton('Dismiss error', 'close', () => {}, { tone: 'ghost' })
+  const el = ui.notice('The model did not answer.', 'error', { end: [again, close] })
+  assert.deepEqual([...el.children].map(node => node.className.baseVal ?? node.className).slice(1), ['r-notice-text', 'r-notice-end'])
+  assert.deepEqual([el.hasAttribute('data-end'), el.getAttribute('role'), el.querySelector('.r-notice-text').textContent], [true, 'alert', 'The model did not answer.'])
+  assert.deepEqual([...el.lastChild.children], [again, close], 'the controls of the host, in order, not copies')
+  const titled = ui.notice('Nothing was sent twice.', 'error', { title: 'Connection lost', end: [ui.button('Reconnect')] })
+  assert.deepEqual([...titled.children].map(node => node.localName), ['svg', 'div', 'span'], 'with a title the column stays and the controls follow it')
+  const plain = ui.notice('Read only', 'warning', { plain: true, end: [ui.button('Retry')] })
+  assert.deepEqual([...plain.children].map(node => node.className), ['r-notice-text', 'r-notice-end'])
+  assert.equal(ui.notice('Saved', 'success').hasAttribute('data-end'), false)
+  const sheet = css('ui.css')
+  // The controls keep the first line whatever their size: a box as high as a control, centred on one line of text.
+  assert.match(sheet, /\.rx2 \.r-notice-end \{[^}]*flex: none;[^}]*block-size: var\(--ui-control\); margin-block: calc\(\(1lh - var\(--ui-control\)\) \/ 2\)/)
+  assert.ok(sheet.includes('.rx2 .r-notice[data-end] > .r-notice-text, .rx2 .r-notice[data-end] > .r-notice-body { flex: 1; min-inline-size: 0 }'))
+  assert.ok(sheet.includes('.rx2 .r-notice[data-end], .rx2 .r-notice[data-plain][data-end] { display: flex; align-items: flex-start }'))
+})
+
 test('callout: a tone has its sign and its role, a second line, buttons under the text, and a close button', { skip }, () => {
   const closed = []
   const a = ui.button('Restart now'), b = ui.button('Later')
