@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.138.0",
+    "build": 219,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Cluster canvas",
+        "summary": "The canvas has the ground of the page instead of the sidebar grey, also in full screen."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Routing canvas",
+        "summary": "The same page ground, and arrow heads and the spine line are mixed with it."
+      }
+    ]
+  },
+  {
     "version": "2.137.0",
     "build": 218,
     "date": "2027-01-01",

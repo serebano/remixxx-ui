@@ -33,8 +33,8 @@
 .rx2 .hc-stage[data-routing] .chip[aria-pressed=true] { background:var(--rx-selected); color:var(--rx-text); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rx-text) 28%,transparent) }
 .rx2 .hc-stage[data-routing] .chip.warnable[aria-pressed=true] { background:color-mix(in srgb,var(--rx-warn) 16%,transparent); color:var(--rx-warn); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rx-warn) 50%,transparent) }
 .rx2 .hc-stage[data-routing] .hc-link { fill:none; stroke:color-mix(in srgb,var(--rx-muted) 46%,transparent); stroke-width:1.5; stroke-linecap:round }
-.rx2 .hc-stage[data-routing] .hc-head { fill:color-mix(in srgb,var(--rx-muted) 60%,var(--rx-side)); stroke:none }
-.rx2 .hc-stage[data-routing] .hc-link.spine { stroke:color-mix(in srgb,var(--rx-muted) 60%,var(--rx-side)); stroke-width:2 }
+.rx2 .hc-stage[data-routing] .hc-head { fill:color-mix(in srgb,var(--rx-muted) 60%,var(--rx-bg)); stroke:none }
+.rx2 .hc-stage[data-routing] .hc-link.spine { stroke:color-mix(in srgb,var(--rx-muted) 60%,var(--rx-bg)); stroke-width:2 }
 .rx2 .hc-stage[data-routing] .hc-link[data-t=on] { stroke:var(--rx-link); stroke-width:2.5 }
 .rx2 .hc-stage[data-routing] .hc-head[data-t=on] { fill:var(--rx-link) }
 .rx2 .hc-stage[data-routing] .hc-link[data-t=skip] { stroke:var(--rx-warn); stroke-width:2; stroke-dasharray:7 6 }
