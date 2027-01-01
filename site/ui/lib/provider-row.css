@@ -1,0 +1,25 @@
+/* Provider row. One line of 56: icon 28, the name with its tag over one more line, the state, one action, the menu.
+   The action has one width in every row (--ui-provider-action), so a column of them is straight. */
+.rx2 .ui-provider-list { display: grid; margin: 0; padding: 0; list-style: none }
+.rx2 .ui-provider-list > .ui-provider-row + .ui-provider-row { border-block-start: 1px solid var(--ui-stroke) }
+.rx2 .ui-provider-row { display: flex; align-items: center; gap: 12px; min-block-size: 56px; min-inline-size: 0; padding-block: 8px; color: var(--ui-ink); font: var(--ui-body) }
+.rx2 .ui-provider-icon { display: grid; flex: none; place-items: center; inline-size: 28px; block-size: 28px; color: var(--ui-ink) }
+.rx2 .ui-provider-icon > svg, .rx2 .ui-provider-icon > img { inline-size: 20px; block-size: 20px }
+.rx2 .ui-provider-text { flex: 1 1 0; min-inline-size: 0 }
+.rx2 .ui-provider-name { display: flex; align-items: center; gap: 8px; min-inline-size: 0 }
+.rx2 .ui-provider-title { min-inline-size: 0; overflow: hidden; font: 500 13px/20px var(--ui-font); white-space: nowrap; text-overflow: ellipsis }
+.rx2 .ui-provider-tag { flex: none; padding: 0 6px; border-radius: 9px; background: var(--ui-segment); color: var(--ui-secondary); font: 500 11px/18px var(--ui-font) }
+.rx2 .ui-provider-detail { overflow: hidden; color: var(--ui-secondary); font: 400 12px/16px var(--ui-font); white-space: nowrap; text-overflow: ellipsis }
+.rx2 .ui-provider-state, .rx2 .ui-provider-work { display: flex; flex: none; align-items: center; gap: 6px; max-inline-size: 40%; color: var(--ui-secondary); font: 400 12px/16px var(--ui-font); white-space: nowrap }
+.rx2 .ui-provider-dot { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--ui-tertiary) }
+.rx2 .ui-provider-state[data-tone=ok] > .ui-provider-dot { background: var(--rx-ok) }
+.rx2 .ui-provider-state[data-tone=warning] > .ui-provider-dot { background: var(--rx-warn) }
+.rx2 .ui-provider-state[data-tone=error] > .ui-provider-dot { background: var(--rx-danger) }
+.rx2 .ui-provider-work-label { overflow: hidden; text-overflow: ellipsis }
+.rx2 .ui-provider-track { flex: none; inline-size: 72px; block-size: 4px; overflow: hidden; border-radius: 2px; background: var(--ui-segment) }
+.rx2 .ui-provider-bar { display: block; block-size: 100%; border-radius: 2px; background: var(--ui-blue); transition: inline-size .16s ease-out }
+.rx2 .ui-provider-percent { flex: none; min-inline-size: 4ch; color: var(--ui-ink); font-variant-numeric: tabular-nums; text-align: end }
+.rx2 .ui-provider-row > .ui-provider-action { flex: none; box-sizing: border-box; inline-size: var(--ui-provider-action, 96px); min-inline-size: 0; justify-content: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.rx2 .ui-provider-action[aria-disabled=true] { opacity: .4; cursor: default }
+.rx2 .ui-provider-menu { display: flex; flex: none }
+@media (prefers-reduced-motion: reduce) { .rx2 .ui-provider-bar { transition: none } }

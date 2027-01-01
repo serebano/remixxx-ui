@@ -13,6 +13,7 @@ export type { TimelineRow } from "./timeline.js";
 import { searchBox } from "./search-box.js";
 import { keepSegment, showSegment } from "./segment-view.js";
 import { selectList } from "./select-list.js";
+import { tooltip } from "./tooltip.js";
 import { tableKeys } from "./table-keys.js";
 
 const focusables = "select,button,input,textarea";
@@ -84,12 +85,14 @@ type Choice = { id: string; label: string };
 type Options<Item = Choice> = { label: string; value: string; options: readonly (string | Item)[]; onChange(value: string): void };
 /** `glyph`: an icon before the label. The select that stands for tabs without room shows the labels alone. */
 /** `only`: the segment shows its icon alone, and its label is its name and its tooltip. It needs a `glyph`. */
+type TabState = { count?: number; disabled?: boolean; reason?: string };
 type Tab = Choice & { glyph?: IconName; only?: boolean };
 function choices(options: Options<Tab>["options"]): Items {
-  return options.map(o => typeof o === "string" ? { label:o, value:o } : { label:o.label, value:o.id, glyph:o.glyph, only:o.only && !!o.glyph });
+  return options.map(o => typeof o === "string" ? { label:o, value:o } : { ...o, value:o.id, only:o.only && !!o.glyph });
 }
 
-type Items = readonly { label: string; value: string; glyph?: IconName; only?: boolean }[];
+type Items = readonly (TabState & { label: string; value: string; glyph?: IconName; only?: boolean })[];
+const counted = (item: Items[number]) => item.count == null ? item.label : item.label + " (" + item.count + ")";
 
 // The list of the library on a native select, from the first commit until it leaves. The one effect every select here has.
 function useList(input: RefObject<HTMLSelectElement | null>, align?: "start" | "end", plain = false) {
@@ -104,6 +107,9 @@ function useList(input: RefObject<HTMLSelectElement | null>, align?: "start" | "
 
 // The select of FilterSelect, Select and PageTabs, with the markup of select(). It shows a choice at once, before the host
 // answers, and follows the host when that gives a value, items or a name. `onChange` gets the select itself.
+function disabledReasons(items: Items) {
+  return items.filter(item => item.disabled && item.reason).map(item => item.label + ": " + item.reason).join(". ") || undefined;
+}
 function Picker({ label, items, value, onChange, align, fit, disabled, placeholder }: {
   label: string; items: Items; value: string; onChange(input: HTMLSelectElement): void;
   align?: "start" | "end"; fit?: boolean; disabled?: boolean; placeholder?: boolean;
@@ -115,8 +121,8 @@ function Picker({ label, items, value, onChange, align, fit, disabled, placehold
     list.current?.refresh();
   }, [label, items, value, disabled, placeholder]);
   return <span className="r-select" data-component="Select" data-fit={fit ? "" : undefined}>
-    <select ref={own} className="r-field" aria-label={label} defaultValue={value} disabled={disabled} onChange={event => onChange(event.currentTarget)}>
-      {items.map((item, i) => <option key={i} value={item.value} disabled={placeholder && !i}>{item.label}</option>)}
+    <select ref={own} className="r-field" aria-label={label} aria-description={disabledReasons(items)} defaultValue={value} disabled={disabled} onChange={event => onChange(event.currentTarget)}>
+      {items.map((item, i) => <option key={i} value={item.value} disabled={item.disabled || (placeholder && !i)}>{counted(item)}{item.disabled && item.reason && " — " + item.reason}</option>)}
     </select><Glyph name="chevronDown" size={14} />
   </span>;
 }
@@ -160,43 +166,47 @@ function walk(event: KeyboardEvent<HTMLDivElement>) {
 
 // The buttons of PageTabs and Segments, with the markup of segmented(). Each keeps its element by its value.
 // The focus stays in the bar when its button leaves. With `follow` it goes along with the choice.
-function Bar({ label, items, value, onPress, panel, follow, root, tone }: {
-  label: string; items: Items; value: string; onPress(value: string): void; panel?: string; follow?: boolean; root?: RefObject<HTMLDivElement | null>; tone?: 'accent';
+function Bar({ label, items, value, onPress, panel, follow, root, tone, track, pills }: {
+  label: string; items: Items; value: string; onPress(value: string): void; panel?: string; follow?: boolean; root?: RefObject<HTMLDivElement | null>; tone?: 'accent'; track?: boolean; pills?: boolean;
 }) {
   const own = useRef<HTMLDivElement>(null), bar = root ?? own;
-  const active = items.findIndex(item => item.value === value), stop = Math.max(0, active);
+  const active = items.findIndex(item => item.value === value);
+  const stop = active < 0 || items[active].disabled ? items.findIndex(item => !item.disabled) : active;
   const inside = !!bar.current?.contains(bar.current.ownerDocument.activeElement);
   useLayoutEffect(() => {
     if (!inside) return;
     const box = bar.current!, focused = box.ownerDocument.activeElement;
-    if (follow ? active >= 0 && focused !== box.children[active] : !box.contains(focused)) (box.children[stop] as HTMLElement | undefined)?.focus({ preventScroll: true });
+    if (follow ? active >= 0 && focused !== box.children[stop] : !box.contains(focused)) (box.children[stop] as HTMLElement | undefined)?.focus({ preventScroll: true });
   });
   // The chosen one comes into view with another choice or other labels. A bar that already scrolls keeps its width with other labels,
   // so the observer says nothing then. A new list with the same labels leaves the bar where the reader scrolled it.
   const names = items.map(item => item.label).join("\n");
   useLayoutEffect(() => keepSegment(bar.current!), []);
   useLayoutEffect(() => showSegment(bar.current!), [value, names]);
-  return <div ref={bar} className="r-segments" role={panel ? "tablist" : "group"} aria-label={label} data-component="Segmented" data-tone={tone} onKeyDown={walk}>
-    {items.map((item, i) => <button key={item.value} type="button" className={item.only ? "r-button r-only" : "r-button"} aria-label={item.only ? item.label : undefined} title={item.only ? item.label : undefined} data-component="Button" data-tone="ghost" data-size="normal"
+  return <div ref={bar} className={pills ? "r-segments ui-filter-pills" : "r-segments"} role={panel ? "tablist" : "group"} aria-label={label} aria-description={disabledReasons(items)} data-component={pills ? "FilterPills" : "Segmented"} data-tone={tone} data-track={track && !tone && !pills ? "" : undefined} onKeyDown={walk}>
+    {items.map((item, i) => <button key={item.value} type="button" className={item.only ? "r-button r-only" : "r-button"} disabled={item.disabled}
+      aria-description={item.disabled ? item.reason : undefined} aria-label={item.only || item.count != null ? counted(item) : undefined}
+      title={(item.disabled && item.reason) || (item.only ? item.label : undefined)} data-component="Button" data-tone="ghost" data-size="normal"
       tabIndex={i === stop ? 0 : -1} onClick={() => onPress(item.value)}
       {...(panel ? { role: "tab", id: ui.tabPanel(panel, item.value)["aria-labelledby"], "aria-controls": panel, "aria-selected": i === active } : { "aria-pressed": i === active })}>
-      {item.glyph && <Glyph name={item.glyph} size={16} />}{item.only ? null : item.label}</button>)}
+      {item.glyph && <Glyph name={item.glyph} size={16} />}{item.only ? null : item.label}{item.count != null && <span className="rd-tab-count">{item.count}</span>}</button>)}
   </div>;
 }
 
 /** `panel`: the ID of the element the tabs change. Spread `tabPanel(id, value)` of `@remixxx/ui` on it. */
-export function PageTabs({ label, value, options, onChange, panel, look, tone }: Options<Tab> & {
+export function PageTabs({ label, value, options, onChange, panel, look, tone }: Options<Tab & TabState> & {
   /** 'accent': the chosen tab has the fill of the main button, as the period of a page of figures. */
   tone?: 'accent';
   panel?: string;
-  /** 'pills': free pills of 32 in the middle of the line. */
-  look?: 'pills';
+  /** 'pills': free pills of 32 in the middle of the line. 'line': words on the line of the header, the chosen one with a line of 2 in the accent.
+   *  Pills never stand on a line: the bar of a page draws its line for 'line' alone. */
+  look?: 'pills' | 'line';
 }) {
   const items = useMemo(() => choices(options), [options]);
   const [shown, show] = useChoice(value, items);
   const root = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null);
   const choose = (next: string) => {
-    if (next === shown) return;
+    if (next === shown || items.find(item => item.value === next)?.disabled) return;
     show(next);
     onChange(next);
   };
@@ -222,11 +232,19 @@ export function PageTabs({ label, value, options, onChange, panel, look, tone }:
   </div></span>;
 }
 
-/** `tone: 'accent'`: the chosen segment has the fill of the main button. */
-export function Segments({ label, value, options, onChange, tone }: Options<Tab> & { tone?: 'accent' }) {
+/** `tone: 'accent'`: the chosen segment has the fill of the main button. `track`: a filled track around 2 to 5 choices of the same view;
+ *  its radius is the radius of a choice plus the inset, computed in ui.css. */
+export function Segments({ label, value, options, onChange, tone, track }: Options<Tab> & { tone?: 'accent'; track?: boolean }) {
   const items = useMemo(() => choices(options), [options]);
   const [shown, show] = useChoice(value, items);
-  return <span className="rd-control-host"><Bar label={label} items={items} value={shown} tone={tone} onPress={next => { show(next); onChange(next); }} /></span>;
+  return <span className="rd-control-host"><Bar label={label} items={items} value={shown} tone={tone} track={track} onPress={next => { show(next); onChange(next); }} /></span>;
+}
+
+/** Filters of a list: free pills, each with a line, the chosen one filled. No track around them and no line under them. */
+export function FilterPills({ label, value, options, onChange }: Options<Tab>) {
+  const items = useMemo(() => choices(options), [options]);
+  const [shown, show] = useChoice(value, items);
+  return <span className="rd-control-host"><Bar label={label} items={items} value={shown} pills onPress={next => { show(next); onChange(next); }} /></span>;
 }
 
 // Text on screen is the reader's until the next render, which brings the value of the host. A caret stays where the text stays.
@@ -314,7 +332,15 @@ export function FilterSearch({ label, value, placeholder, onCommit, glyph }: {
 }
 
 export type Sort = { id: string; dir: "asc" | "desc" };
+function headingHint(text?: string) {
+  if (!text) return;
+  return { "aria-description": text, ref: (el: HTMLElement | null) => {
+    if (el) return tooltip(el, { text }).dispose;
+  } };
+}
 export interface Column<T> {
+  /** Short explanation shown on keyboard focus and hover. Load tooltip.css. */
+  tooltip?: string;
   id: string; header: ReactNode; cell(row: T): ReactNode;
   sortable?: boolean; align?: "end"; className?: string;
   card?: "title" | "meta" | "wide" | "actions" | "hide";
@@ -418,8 +444,9 @@ export function DataTable<T>(p: DataTableProps<T>) {
       <table aria-label={label} role={role("grid")} aria-readonly={grid || undefined} aria-multiselectable={grid && selectable ? true : undefined} className={"rd-table rd-cards " + (p.minWidth ?? "")}>
         <thead role={role("rowgroup")}><tr role={role("row")}>{selectable && <th role={role("columnheader")}>{all()}</th>}
           {columns.map(c => <th key={c.id} scope="col" role={role("columnheader")} data-align={c.align}
+            {...(c.tooltip && !(c.sortable && p.onSortChange) ? { tabIndex: 0, ...headingHint(c.tooltip) } : {})}
             aria-sort={sort?.id === c.id ? sort.dir === "asc" ? "ascending" : "descending" : undefined}>
-            {c.sortable && p.onSortChange ? <button type="button" className="r-button" data-tone="ghost" onClick={() => toggle(c.id)}>{c.header}</button> : c.header}
+            {c.sortable && p.onSortChange ? <button type="button" {...headingHint(c.tooltip)} className="r-button" data-tone="ghost" onClick={() => toggle(c.id)}>{c.header}</button> : c.header}
           </th>)}
         </tr></thead>
         <tbody ref={keys.body} role={role("rowgroup")} onKeyDown={grid ? keys.onKeyDown : undefined}>{rows.map((row, i) => <tr key={ids[i]} role={role("row")} tabIndex={p.onRowAction && !grid ? 0 : undefined} data-row-action={p.onRowAction && grid ? "" : undefined} title={p.onRowAction && p.rowActionLabel ? (typeof p.rowActionLabel === "function" ? p.rowActionLabel(row) : p.rowActionLabel) : undefined} aria-description={p.onRowAction && p.rowActionLabel ? (typeof p.rowActionLabel === "function" ? p.rowActionLabel(row) : p.rowActionLabel) : undefined}
@@ -827,9 +854,26 @@ export function Meter({ label, value, color }: { label: string; value: number; c
     style={{ "--rx-action": color } as CSSProperties} /></span>;
 }
 
-export function PageHeader({ title, blurb, actions }: { title: string; blurb?: ReactNode; actions?: ReactNode }) {
-  return <header className="rd-page-header">
+/** Pass PageTabs in tabs. With children the header owns the page margins.
+ * In a sized canvas frame strip and toolbar float above the edge-to-edge child. */
+export function PageHeader({ title, blurb, tabs, actions, variant, strip, toolbar, children }: {
+  title: string; blurb?: ReactNode; actions?: ReactNode; tabs?: ReactNode;
+  variant?: "canvas"; strip?: ReactNode; toolbar?: ReactNode; children?: ReactNode;
+}) {
+  const head = <header className="rd-page-header">
     <div><h1>{title}</h1>{blurb && <p>{blurb}</p>}</div>
+    {tabs && <div className="rd-inline-tabs">{tabs}</div>}
     {headActions(actions)}
   </header>;
+  if (children == null) return head;
+  return <section className="rd-page-frame" aria-label={title} data-variant={variant}>
+    {head}
+    <div className="rd-page-body">
+      {variant === "canvas" && (strip || toolbar) && <div className="rd-canvas-bar">
+        {strip && <div className="rd-canvas-strip">{strip}</div>}
+        {toolbar && <div className="rd-canvas-tools">{toolbar}</div>}
+      </div>}
+      {children}
+    </div>
+  </section>;
 }

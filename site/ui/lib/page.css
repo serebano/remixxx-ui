@@ -2,7 +2,11 @@
    Dark values are measured from the reference, the light ones follow the ink. */
 .ui-page { --ui-page-inset: clamp(16px, 100cqi - 640px, 48px); container: ui-page / inline-size; justify-self: stretch; display: flex; flex: 1; flex-direction: column; min-inline-size: 0; min-block-size: 0; overflow: hidden auto; color: var(--ui-ink); font: 430 14px/20px var(--ui-font) }
 /* A page that states its width: the same edge on every page, so a title does not move from one page to the next. 'text' keeps its column at the left. */
-.ui-page[data-width] { --ui-page-inset: var(--ui-page-edge) }
+.ui-page[data-width] { --ui-page-inset: var(--ui-page-margin) }
+.ui-page[data-width]:not([data-size]) > .ui-page-head { padding-block-start: var(--ui-page-inset) }
+.ui-page[data-width]:not([data-size], [data-variant=canvas]) > .ui-page-body { padding-block-end: var(--ui-page-inset) }
+.ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top { align-items: flex-start; min-block-size: 0 }
+.ui-page[data-width]:not([data-size]) > .ui-page-head .ui-page-title { padding-block-start: 0; margin-block-start: calc((1cap - 1lh) / 2) }
 .ui-page[data-width=text] > * { padding-inline-end: max(var(--ui-page-inset), 100cqi - var(--ui-page-inset) - var(--ui-text-measure)) }
 .ui-page-head { position: sticky; z-index: 2; inset-block-start: 0; flex: none; padding: 5px var(--ui-page-inset) 6px; background: var(--rx-bg) }
 .ui-page-top { display: flex; align-items: center; gap: 12px; min-block-size: 36px }
@@ -47,12 +51,19 @@
 .ui-page-section-dismiss:hover { color: var(--ui-ink) }
 .ui-page-section-dismiss:focus-visible { outline: 2px solid var(--ui-ring, var(--ui-accent)); outline-offset: 2px }
 .ui-page-body { display: flex; flex: 1 0 auto; flex-direction: column; min-inline-size: 0; padding-inline: var(--ui-page-inset) }
+/* Rule: pills never stand on a line, and a line never runs under pills. The bar draws the line of the header itself, and only for tabs of
+   look 'line'. Nothing else may give the bar a line. */
+.rx2 .ui-page-bar:has(.rd-page-tabs[data-look=line]) { align-items: stretch; box-shadow: inset 0 -1px var(--ui-stroke) }
+.rx2 .ui-page-bar:not(:has(.rd-page-tabs[data-look=line])) { border-block-end: 0 !important; box-shadow: none !important }
+.rx2 .ui-page-bar .rd-page-tabs[data-look=line] { box-shadow: none }
+/* The header of a page has no line of its own either: on a page with a canvas the ground of the canvas parts them. */
+.rx2 .ui-page-head:not(:has(.rd-page-tabs[data-look=line])), .rx2 .ui-page-top { border-block-end: 0 !important; box-shadow: none !important }
 /* The tabs of a page are free pills of 36, 17 at their sides and 4 apart, solved from the boxes of nine captured tabs. */
-.rx2 .ui-page-bar .rd-page-tabs .r-segments { gap: 4px }
-.rx2 .ui-page-bar .rd-page-tabs .r-segments .r-button { flex: none; min-block-size: 36px; padding: 0 17px 1px; border-radius: 18px; font: 500 13px/20px var(--ui-font); letter-spacing: normal }
-.rx2 .ui-page-bar .rd-page-tabs .r-segments [aria-pressed=true], .rx2 .ui-page-bar .rd-page-tabs .r-segments [aria-selected=true] { background: color-mix(in srgb, var(--ui-ink) 8%, transparent) }
-.rx2 .ui-page-bar .rd-page-tabs .r-segments [data-separated] { margin-inline-start: 17px }
-.rx2 .ui-page-bar .rd-page-tabs .r-segments [data-separated]::before { inset-inline-start: -9px; background: color-mix(in srgb, var(--ui-ink) 8%, transparent) }
+.rx2 .ui-page-bar .rd-page-tabs:not([data-look=line]) .r-segments { gap: 4px }
+.rx2 .ui-page-bar .rd-page-tabs:not([data-look=line]) .r-segments .r-button { flex: none; min-block-size: 36px; padding: 0 17px 1px; border-radius: 18px; font: 500 13px/20px var(--ui-font); letter-spacing: normal }
+.rx2 .ui-page-bar .rd-page-tabs:not([data-look=line]) .r-segments [aria-pressed=true], .rx2 .ui-page-bar .rd-page-tabs:not([data-look=line]) .r-segments [aria-selected=true] { background: color-mix(in srgb, var(--ui-ink) 8%, transparent) }
+.rx2 .ui-page-bar .rd-page-tabs:not([data-look=line]) .r-segments [data-separated] { margin-inline-start: 17px }
+.rx2 .ui-page-bar .rd-page-tabs:not([data-look=line]) .r-segments [data-separated]::before { inset-inline-start: -9px; background: color-mix(in srgb, var(--ui-ink) 8%, transparent) }
 /* A narrow page: the title keeps its main button, the other tools stand under it and the search field takes the room. */
 @container ui-page (max-width: 800px) {
   .ui-page-top { flex-wrap: wrap; row-gap: 19px }
@@ -224,3 +235,13 @@
 .ui-items[data-kind=feed] .ui-item-lead > img { inline-size: 44px; block-size: 44px; border: 0; border-radius: 10px }
 .ui-items[data-kind=feed] .ui-item-title { font-weight: 600 }
 .ui-items[data-kind=feed] .ui-item-meta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-block-start: 2px; color: var(--ui-secondary); font: 430 13px/20px var(--ui-font); white-space: normal }
+
+/* A persistent section header can own its panel outside this page. */
+.ui-page[data-inline] > .ui-page-body:empty { display: none }
+.ui-page[data-variant=canvas] { block-size: 100% }
+.ui-page[data-width] > .ui-page-head .ui-page-actions > .r-only[data-size=large] { margin-block: 0 }
+.ui-page[data-inline] > .ui-page-head { padding-block-end: 6px }
+.ui-page[data-inline] > .ui-page-head > .ui-page-top { flex-wrap: nowrap }
+.ui-page[data-inline] > .ui-page-head .ui-page-text { flex: 0 1 auto; max-inline-size: 50% }
+.ui-page[data-inline] > .ui-page-head .ui-page-tools { order: initial; flex: 0 1 auto }
+.ui-page[data-inline] > .ui-page-head .ui-page-actions { margin-inline-start: auto }

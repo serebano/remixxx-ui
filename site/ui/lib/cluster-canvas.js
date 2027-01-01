@@ -17,7 +17,7 @@ function view(p, h, self) {
     if (on) active = item
     return h('button', { key: item.id, type: 'button', className, 'data-part': item.id, 'data-on': flag(on),
       'aria-haspopup': 'dialog', 'aria-expanded': String(on), 'aria-controls': on ? dialog : undefined,
-      'aria-label': label, title: label, onClick: event => e.choose(on ? null : item.id, event), ...attrs }, children)
+      'aria-label': label, title: label, onClick: event => e.choose(on ? null : item.id, event), ...attrs }, ...children)
   }
   function action(a, id = null, size = 14) {
     const disabled = !!a.disabled || !p.onAction
@@ -98,7 +98,7 @@ function view(p, h, self) {
     h('div', { className: 'hc-chips' }, chip(p.status), chip(p.secondary, true)),
     h('div', { className: 'hc-tools', role: 'group', 'aria-label': 'View controls' },
       viewTools(h, e, tool, p.tools?.map(a => action(a, null, 16)), p.labels),
-      p.help && [h('span', { className: 'hc-sep' }), pick(p.help, 'hc-only', words(p.help.label), {}, icon(h, 'question'))]))
+      p.help && [h('span', { key: 'help-sep', className: 'hc-sep' }), pick(p.help, 'hc-only', words(p.help.label), {}, icon(h, 'question'))]))
   const world = h('div', { key: 'world', className: 'hc-world', role: list ? 'list' : 'group', 'aria-label': p.label },
     nodes.map(n => h('div', { key: n.id, role: list ? 'listitem' : undefined },
       card(n), n.satellites?.map(s => [!list && h('svg', { key: 'tie-' + s.id, className: 'hc-links', 'data-tie': s.id, 'aria-hidden': 'true' },

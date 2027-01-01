@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.138.0 · build 219 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.140.0 · build 220 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.138.0.tgz
+npm install ./remixxx-ui-2.140.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -109,6 +109,9 @@ Entries with code:
 | `@remixxx/ui/resource-cards` | `resourceCards`: what a Mac has and what it leaves to others: a card for each resource with a bar of the part in use, the part for other Macs and the limit as a mark, a legend, and the jobs that fit, each with a mark that is also said in words. |
 | `@remixxx/ui/annotation` | `annotationBar`: `annotationBar`, `annotationEditor`, `annotationInspector`, `annotationGrip`, `annotationButton` and `annotationReview`: the floating controls for marking a page shown beside them. A bar for the session (select, hide, compare, undo, delete all, Send, Close), an editor for the note of one element with dictation, an inspector of six style values, a grip that moves a control by keys or by dragging, and a round button with a sign. The host owns every value and every effect. |
 | `@remixxx/ui/capacity-cards` | `capacityCards`: what each of several things holds and how much is in use. One bar shows the share of each in the whole; each has a card with its name, its reading, its own bar, a few facts and an `alert`; `onOpen` makes the cards buttons. Nothing moves. Styles: `capacity-cards.css`. |
+| `@remixxx/ui/list-detail` | [`listDetail`](list-detail.d.ts): a list that narrows to 320 beside the detail of its chosen row, with no overlap. Under 900 wide the detail takes the whole place with Back. Escape closes and the list is where it was; the arrows report a step. Load `list-detail.css` after `ui.css`. |
+| `@remixxx/ui/provider-row` | [`providerRow`, `providerList`](provider-row.d.ts): an agent or a provider in one row. Icon from the host, name with a small tag, one more line cut at the end, state with a dot, one action of the same width in every row, and a menu. Work under way stands where the state was, with one percentage. Load `provider-row.css` after `ui.css`. |
+| `@remixxx/ui/tile-canvas` | [`tileCanvas`](tile-canvas.d.ts) draws a searchable grid with a parallel keyboard list. Load `tile-canvas.css` after `ui.css` in a sized host. |
 | `@remixxx/ui/routing-canvas` | [`routingCanvas`](routing-canvas.d.ts) displays routing settings and host trials. Load `routing-canvas.css` after `ui.css`. |
 | `@remixxx/ui/cluster-canvas` | [`clusterCanvas`](cluster-canvas.d.ts) displays a graph or its accessible list. Load `cluster-canvas.css` separately after `ui.css`. Give the parent a height. |
 | `@remixxx/ui/link-lines` | `linkLines`: columns of things of the host, each marked with `data-node`, and lines between the pairs named in `edges`; `active` makes a line heavier and coloured, `dashed` marks a way that is only possible. The lines are measured after a render and on a change of size and stand still. `linkPath` gives the curve alone. Styles: `link-lines.css`. |
@@ -117,6 +120,7 @@ Entries with code:
 | `@remixxx/ui/size-steps` | `sizeSteps`: a few sizes of one thing as bars that grow, one chosen, as a radio group with arrow keys. Styles: `size-steps.css`. |
 | `@remixxx/ui/pick-list` | `pickList`: rows to tick in a frame that scrolls, each with its words, small lines, rows of what goes with it and, where it has one, a small picture that `onPicture` asks for when its place comes into view, twenty at most at a time. A tick can be locked with its reason. The host owns the ticks and the pictures. |
 | `@remixxx/ui/code-check` | `codeCheck`: a few large characters to compare with those on another device, selected as one word and spoken one by one, with a slot for the two answers. |
+| `@remixxx/ui/check-combinations` | The rules of combination for choosers, in one place. `checkCombinations(root)` reads a drawn page and names what breaks a rule; `warnCombinations()` does it in development after each change; `checkCss(text)` reads a host style sheet. The command `check-combinations src` (or `node node_modules/@remixxx/ui/check-combinations-cli.js src`) fails a build where a style sheet gives a chooser a radius or a line by hand. See [Rules](../rules.html). |
 | `@remixxx/ui/segment-bar` | `segmentBar`: one choice among icons, or among words with a sign and a count. Each segment speaks its value. `fill: true` makes equal parts in a filled track, `pill: true` a floating pill of icons for the tools of a surface. |
 | `@remixxx/ui/shade-picker` | `shadePicker`: any colour from an area and a hue bar, each a slider for keys, pointer and touch. It stands in a popover of the host. |
 | `@remixxx/ui/symbol-picker` | `symbolPicker`: the mark of a thing, such as a project: a kind (emoji or icons), a search field, a row of colours and a grid of symbols. It stands in a popover of the host. |
@@ -538,7 +542,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.138.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.140.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -923,3 +927,83 @@ Import from `@remixxx/ui/react`. Put the controls inside an `rx2` container with
 - Use `SkeletonText` for a labelled loading region. Pair a `StatusDot` with visible text or an accessible label. `Kbd` displays a shortcut. `useScrollFade` and `ScrollFade` mark the edge of a scrolled panel.
 - `CommandPalette` takes the host's result list and invokes the selected item's action. The host owns the search and permissions. `Choices` supports radio groups and tabs. For tabs supply a panel ID and label the panel with the active tab ID. `DateRangeControls` accepts the host’s calendar, date fields and locale.
 - `AreaChart` supports `connectNulls` on each series. Omit the series option to inherit the plot setting. A missing measurement remains unavailable in the tooltip.
+
+### Counts and unavailable pages
+
+In `pageTabs` items (`value`) and React `PageTabs` options (`id`), use
+`{ label: 'Drafts', count: 0 }` or `{ label: 'Shared', disabled: true, reason: 'Join a team first' }`
+alongside the key. Select an enabled item initially. Arrows, Home and End skip disabled
+choices. The folded selector includes counts and reasons in the option text.
+
+### Page margins
+
+Set `width: 'fill'` or `'text'` on page / Page (also `spacing: 'page'` on settings pages).
+Override `--ui-page-margin` on the page or its .rx2 frame to change all four edges
+from 24px. The top follows the cap height. Text pages keep the 760px reading measure.
+Compact side panes and pages without a width retain their own spacing.
+
+### One-row pages
+
+Pass PageTabs to `tabs` and buttons to `actions` on React `PageHeader`. Without
+children it returns just the header. Children start directly below the row.
+DOM `page` and React `Page` (load page.css) take the same slots with `content`
+instead of children. Use `tabs` in place of the separate `bar` row.
+For a sized host set `variant: 'canvas'` and give the content 100% width and
+height. Optional `strip` and `toolbar` float on one line over the canvas.
+Keep commands short enough to fit alongside the folded selector.
+For a persistent header with an external panel, omit content and pass the
+panel ID to PageTabs. The empty inline page body takes no space.
+
+### Column help
+
+Load `@remixxx/ui/tooltip.css`. Add `tooltip: 'Storage in GB'` to a visible
+column of dataTable, DataTable, LocalTable, columnList, virtualColumnList,
+itemList or settingsTable. The sort button (or a focusable static heading)
+keeps its name and gains a description. Hover or focus to read it, Escape
+to dismiss. Call the DOM control's `dispose()` before removing it.
+## Rules for choosers
+
+One chooser, one purpose. [Rules](../rules.html) shows each beside what not to do.
+
+Pass `groups: [{ id: 'east', title: 'East voters', members: ['a', 'b'] }]`
+to clusterCanvas. Member IDs determine slots, independent of the leader, anchor
+and node order. Omit unknown IDs or fill them later. Give each node one group.
+Each row takes its tallest measured card. Unassigned nodes follow the groups.
+Dragging or Alt+arrows overrides an automatic slot until Arrange. List view
+keeps the groups and titles. The stage sets `data-placed` and calls `onPlaced()`
+once after initial placement and when it becomes ready again after being hidden.
+The world stays invisible until the fit or saved camera is applied.
+
+### Thousands of tiles
+
+```js
+import { tileCanvas } from '@remixxx/ui/tile-canvas'
+import '@remixxx/ui/tile-canvas.css'
+
+const grid = tileCanvas({
+  label: 'Images',
+  tiles: [{ id: 'sky', label: 'Morning sky', detail: 'Ready' }],
+  onSelectionChange: ids => console.log(ids.length),
+})
+document.querySelector('.rx2').append(grid)
+```
+
+Give the parent a height. The overview fits every tile, Labels and Details
+draw only visible rows. Search lights matching labels and details in place.
+Press Enter to focus the parallel list. Up/Down, Home/End and PageUp/PageDown
+navigate. Space or a click toggles, Shift extends, Command/Control+A adds the
+matches and Escape clears. Plus and minus zoom, 0 returns to the overview.
+The list exposes ten options at a time with position and total size.
+
+Use immutable arrays and stable unique IDs. Pass `selected` and update it from
+`onSelectionChange` for controlled selection. Use `grid.update({ visible: false })`
+to suspend drawing in an inactive panel and `grid.dispose()` on removal.
+React users can bind `definition` with `react(definition, React)` from the core entry.
+| Purpose | Part | Look |
+| --- | --- | --- |
+| Sections of one page | `pageTabs` / `PageTabs` | Free pills (default), or `look: 'line'`: plain words on the line of the header, the chosen one with a line of 2 in the accent. Pills never stand on a line: the bar of `page` draws the line itself, for `look: 'line'` alone. |
+| 2 to 5 ways to see the same view | `segmented(…, { track: true })`, `Segments track`, `segmentBar({ track: true })` or `fill` | A filled track. Its radius is `--ui-choice-radius` + `--ui-track-inset`, computed; set those two, never `border-radius`. |
+| Filters of a list | `filterPills` / `FilterPills` | Free pills with a line each, the chosen one filled. No track and no line under them. |
+| Open documents | `tabStrip` | Tabs that own a document each. |
+
+Run the check in the host: `check-combinations src` in its test script, and in development `warnCombinations()` from `@remixxx/ui/check-combinations`. A rule that must stay gets `/* ui-allow: hand-line, why */` on the line above.

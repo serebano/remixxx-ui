@@ -104,8 +104,14 @@ export interface MenuItem<Value = string> extends Choice<Value> {
 export function segmented<const Value>(
   name: string, items: readonly Segment<Value>[], value: Value, onChange?: ChangeHandler<Value>,
   /** `tone: 'accent'`: the chosen segment has the fill of the main button and white words, as the period of a page of figures. */
-  options?: { tone?: 'accent' }
+  options?: {
+    tone?: 'accent'
+    /** A filled track around 2 to 5 choices of the same view, as 24h, 7d, 30d. Its radius is the radius of a choice plus the inset, computed in ui.css. */
+    track?: boolean
+  }
 ): HTMLDivElement
+/** Filters of a list: free pills, each with a line, the chosen one filled. No track around them and no line under them. */
+export function filterPills<const Value>(name: string, items: readonly Segment<Value>[], value: Value, onChange?: ChangeHandler<Value>): HTMLDivElement
 
 /** Returns a span containing the native select and its chevron. */
 export interface ListOptions {

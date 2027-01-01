@@ -1,0 +1,31 @@
+body.rx2 { margin: 0; min-height: 100dvh; font: var(--rx-body)/1.45 var(--rx-font); color: var(--rx-text); background: var(--rx-bg) }
+.rules-bar { display: flex; min-height: 48px; align-items: center; gap: 12px; padding: 8px 24px; background: var(--rx-side); border-bottom: 1px solid var(--rx-border) }
+.rules-bar #verdict { margin-inline-end: auto; color: var(--rx-muted); font: var(--ui-small) }
+.rules-bar #verdict[data-failed] { color: var(--rx-danger) }
+.rules-bar select { min-height: 28px; padding: 0 8px; border: 1px solid var(--rx-border); border-radius: var(--rx-radius); background: var(--rx-panel); color: inherit; font: 500 var(--rx-label)/18px var(--rx-font) }
+body.rx2 main { max-width: 1120px; margin: 0 auto; padding: 24px }
+.rules-lead { max-width: 72ch; margin: 0 0 24px; color: var(--ui-secondary) }
+.rule { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 24px; padding-block: 20px; border-top: 1px solid var(--ui-stroke) }
+.rule > h2 { grid-column: 1 / -1; margin: 0; font: 600 15px/22px var(--ui-font) }
+.rule > p { grid-column: 1 / -1; max-width: 80ch; margin: 0 0 8px; color: var(--ui-secondary) }
+.rule figure { min-width: 0; margin: 0 }
+.rule figcaption { display: flex; gap: 8px; align-items: baseline; margin-bottom: 8px; font: 600 12px/18px var(--ui-font) }
+.rule figcaption small { color: var(--ui-tertiary); font-weight: 400 }
+.rule [data-side=do] figcaption { color: var(--rx-ok) }
+.rule [data-side=dont] figcaption { color: var(--rx-danger) }
+.rule .stage { display: flex; min-height: 84px; flex-direction: column; justify-content: center; gap: 12px; padding: 16px; border: 1px solid var(--ui-stroke); border-radius: 12px; overflow: hidden }
+.rule .stage .ui-page { min-block-size: 0; padding: 0 }
+.rule .stage .ui-page-head { margin: 0; padding: 0 }
+.rule .caught { display: block; margin: 0 0 6px; color: var(--ui-tertiary); font: var(--ui-small) }
+.rule .caught[data-missed] { color: var(--rx-danger) }
+@media (max-width: 720px) { .rule { grid-template-columns: minmax(0, 1fr) } }
+
+.rule .said { margin: 0; font: var(--ui-body) }
+
+/* Host mistakes, on purpose: each of these is what the checker must name. Never copy them. */
+.wrong-line { border-bottom: 1px solid var(--ui-stroke) }
+.wrong-shell { --ui-choice-radius: initial }
+.wrong-shell.r-segments { padding: 3px; border-radius: 6px; background: var(--ui-segment) }
+.wrong-shell.r-segments > .r-button { border-radius: 14px }
+.wrong-filled.r-segments.ui-filter-pills { padding: 4px; border-radius: 18px; background: var(--ui-segment) }
+.wrong-tab.rd-page-tabs[data-look=line] > .r-segments > [aria-pressed=true] { border-radius: 14px; background: var(--ui-segment) }

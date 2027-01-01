@@ -71,9 +71,10 @@ export function iconButton(text, glyph, onPress, options) {
   }
   return el
 }
-export function segmented(name, items, value, onChange, { tone } = {}) {
+export function segmented(name, items, value, onChange, { tone, track } = {}) {
   const group = label(make('div', 'r-segments'), name)
   if (tone === 'accent') group.dataset.tone = 'accent'
+  else if (track) group.dataset.track = ''
   group.setAttribute('role', 'group')
   for (const item of items) {
     const el = button(item.label, {
@@ -94,6 +95,13 @@ export function segmented(name, items, value, onChange, { tone } = {}) {
   }
   keepSegment(group)
   return part(group, 'Segmented')
+}
+/** Filters of a list: free pills, each with a line, the chosen one filled. No track around them and no line under them. */
+export function filterPills(name, items, value, onChange) {
+  const group = segmented(name, items, value, onChange)
+  group.classList.add('ui-filter-pills')
+  group.dataset.component = 'FilterPills'
+  return group
 }
 export function field(name, { value = '', placeholder = '', search = false, variant = 'default', onInput } = {}) {
   const input = label(make('input', 'r-field'), name)

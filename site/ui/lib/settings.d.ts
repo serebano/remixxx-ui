@@ -34,7 +34,7 @@ export interface SettingsPageOptions<Content> extends RootOptions {
   /** 'window': the page of a settings window, as the macOS app has it: the title 18 under the bar of the window, a quiet line 4 under it, and blocks 14 apart. */
   /** 'page': a page inside the frame of an app, on the lines of a page header: the sides and the space above the title are --ui-page-inset (set by the frame; else the page inset of the theme), the title is 400 22px/27px, and the first block stands 22 under the head. */
   spacing?: 'close' | 'window' | 'page'
-  /** With spacing 'page': the page is on the lines of `page` with the same `width`. The edge is 24 (--ui-page-edge), the title, its line and the buttons
+  /** With spacing 'page': the page is on the lines of `page` with the same `width`. The edge is 24 (--ui-page-margin), the title, its line and the buttons
    * beside it are those of a page header, and the column starts at the left. 'text': a column of 760 (--ui-text-measure). 'fill': as wide as the frame.
    * Without it the column of 760 stays in the middle. @since 2.133.0 */
   width?: 'fill' | 'text'
@@ -161,7 +161,7 @@ export interface SettingsTableOptions<Content> extends RootOptions {
   /** The accessible name of the table. */
   label: string
   /** `width` in points. Columns share what is left over. The first column takes at most 30 % of a narrow page. @default 192 for the first, 174 for the others */
-  columns: readonly { id: string, title: Content, width?: number }[]
+  columns: readonly { id: string, title: Content, tooltip?: string, width?: number }[]
   /** One item of `cells` per column. The first one names the row. */
   rows: readonly { id: string, cells: readonly Slot<Content>[] }[]
   /** No frame and no fill, only rules between the rows, for a table beside a picture or in a narrow column. @default false */

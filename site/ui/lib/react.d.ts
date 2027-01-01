@@ -34,6 +34,11 @@ type Options<Item = Choice> = {
 };
 /** `glyph`: an icon before the label. The select that stands for tabs without room shows the labels alone. */
 /** `only`: the segment shows its icon alone, and its label is its name and its tooltip. It needs a `glyph`. */
+type TabState = {
+    count?: number;
+    disabled?: boolean;
+    reason?: string;
+};
 type Tab = Choice & {
     glyph?: IconName;
     only?: boolean;
@@ -45,17 +50,22 @@ export declare function FilterSelect({ label, value, options, all, onChange, ali
     fit?: boolean;
 }): import("react").JSX.Element;
 /** `panel`: the ID of the element the tabs change. Spread `tabPanel(id, value)` of `@remixxx/ui` on it. */
-export declare function PageTabs({ label, value, options, onChange, panel, look, tone }: Options<Tab> & {
+export declare function PageTabs({ label, value, options, onChange, panel, look, tone }: Options<Tab & TabState> & {
     /** 'accent': the chosen tab has the fill of the main button, as the period of a page of figures. */
     tone?: 'accent';
     panel?: string;
-    /** 'pills': free pills of 32 in the middle of the line. */
-    look?: 'pills';
+    /** 'pills': free pills of 32 in the middle of the line. 'line': words on the line of the header, the chosen one with a line of 2 in the accent.
+     *  Pills never stand on a line: the bar of a page draws its line for 'line' alone. */
+    look?: 'pills' | 'line';
 }): import("react").JSX.Element;
-/** `tone: 'accent'`: the chosen segment has the fill of the main button. */
-export declare function Segments({ label, value, options, onChange, tone }: Options<Tab> & {
+/** `tone: 'accent'`: the chosen segment has the fill of the main button. `track`: a filled track around 2 to 5 choices of the same view;
+ *  its radius is the radius of a choice plus the inset, computed in ui.css. */
+export declare function Segments({ label, value, options, onChange, tone, track }: Options<Tab> & {
     tone?: 'accent';
+    track?: boolean;
 }): import("react").JSX.Element;
+/** Filters of a list: free pills, each with a line, the chosen one filled. No track around them and no line under them. */
+export declare function FilterPills({ label, value, options, onChange }: Options<Tab>): import("react").JSX.Element;
 type SearchProps = {
     label: string;
     value: string;
@@ -84,6 +94,8 @@ export type Sort = {
     dir: "asc" | "desc";
 };
 export interface Column<T> {
+    /** Short explanation shown on keyboard focus and hover. Load tooltip.css. */
+    tooltip?: string;
     id: string;
     header: ReactNode;
     cell(row: T): ReactNode;
@@ -358,8 +370,15 @@ export declare function Meter({ label, value, color }: {
     value: number;
     color?: string;
 }): import("react").JSX.Element;
-export declare function PageHeader({ title, blurb, actions }: {
+/** Pass PageTabs in tabs. With children the header owns the page margins.
+ * In a sized canvas frame strip and toolbar float above the edge-to-edge child. */
+export declare function PageHeader({ title, blurb, tabs, actions, variant, strip, toolbar, children }: {
     title: string;
     blurb?: ReactNode;
     actions?: ReactNode;
+    tabs?: ReactNode;
+    variant?: "canvas";
+    strip?: ReactNode;
+    toolbar?: ReactNode;
+    children?: ReactNode;
 }): import("react").JSX.Element;

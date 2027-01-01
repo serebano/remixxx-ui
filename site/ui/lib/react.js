@@ -11,6 +11,7 @@ import { definition as timelineDefinition } from "./timeline.js";
 import { searchBox } from "./search-box.js";
 import { keepSegment, showSegment } from "./segment-view.js";
 import { selectList } from "./select-list.js";
+import { tooltip } from "./tooltip.js";
 import { tableKeys } from "./table-keys.js";
 const focusables = "select,button,input,textarea";
 // For a control the host builds itself: the binding owns an otherwise empty host. The controls of this file are elements of React.
@@ -74,8 +75,9 @@ export function Toggle({ label, checked, onChange, controlOnly, disabled }) {
     return _jsxs("label", { className: "rd-line", children: [_jsx("span", { className: "rd-inline-host", children: _jsx("input", { ...props, defaultChecked: checked }) }), label] });
 }
 function choices(options) {
-    return options.map(o => typeof o === "string" ? { label: o, value: o } : { label: o.label, value: o.id, glyph: o.glyph, only: o.only && !!o.glyph });
+    return options.map(o => typeof o === "string" ? { label: o, value: o } : { ...o, value: o.id, only: o.only && !!o.glyph });
 }
+const counted = (item) => item.count == null ? item.label : item.label + " (" + item.count + ")";
 // The list of the library on a native select, from the first commit until it leaves. The one effect every select here has.
 function useList(input, align, plain = false) {
     const list = useRef(undefined);
@@ -89,6 +91,9 @@ function useList(input, align, plain = false) {
 }
 // The select of FilterSelect, Select and PageTabs, with the markup of select(). It shows a choice at once, before the host
 // answers, and follows the host when that gives a value, items or a name. `onChange` gets the select itself.
+function disabledReasons(items) {
+    return items.filter(item => item.disabled && item.reason).map(item => item.label + ": " + item.reason).join(". ") || undefined;
+}
 function Picker({ label, items, value, onChange, align, fit, disabled, placeholder }) {
     const own = useRef(null), list = useList(own, align);
     useLayoutEffect(() => {
@@ -97,7 +102,7 @@ function Picker({ label, items, value, onChange, align, fit, disabled, placehold
             own.current.value = value;
         list.current?.refresh();
     }, [label, items, value, disabled, placeholder]);
-    return _jsxs("span", { className: "r-select", "data-component": "Select", "data-fit": fit ? "" : undefined, children: [_jsx("select", { ref: own, className: "r-field", "aria-label": label, defaultValue: value, disabled: disabled, onChange: event => onChange(event.currentTarget), children: items.map((item, i) => _jsx("option", { value: item.value, disabled: placeholder && !i, children: item.label }, i)) }), _jsx(Glyph, { name: "chevronDown", size: 14 })] });
+    return _jsxs("span", { className: "r-select", "data-component": "Select", "data-fit": fit ? "" : undefined, children: [_jsx("select", { ref: own, className: "r-field", "aria-label": label, "aria-description": disabledReasons(items), defaultValue: value, disabled: disabled, onChange: event => onChange(event.currentTarget), children: items.map((item, i) => _jsxs("option", { value: item.value, disabled: item.disabled || (placeholder && !i), children: [counted(item), item.disabled && item.reason && " — " + item.reason] }, i)) }), _jsx(Glyph, { name: "chevronDown", size: 14 })] });
 }
 export function FilterSelect({ label, value, options, all, onChange, align, fit }) {
     const items = useMemo(() => {
@@ -136,15 +141,16 @@ function walk(event) {
 }
 // The buttons of PageTabs and Segments, with the markup of segmented(). Each keeps its element by its value.
 // The focus stays in the bar when its button leaves. With `follow` it goes along with the choice.
-function Bar({ label, items, value, onPress, panel, follow, root, tone }) {
+function Bar({ label, items, value, onPress, panel, follow, root, tone, track, pills }) {
     const own = useRef(null), bar = root ?? own;
-    const active = items.findIndex(item => item.value === value), stop = Math.max(0, active);
+    const active = items.findIndex(item => item.value === value);
+    const stop = active < 0 || items[active].disabled ? items.findIndex(item => !item.disabled) : active;
     const inside = !!bar.current?.contains(bar.current.ownerDocument.activeElement);
     useLayoutEffect(() => {
         if (!inside)
             return;
         const box = bar.current, focused = box.ownerDocument.activeElement;
-        if (follow ? active >= 0 && focused !== box.children[active] : !box.contains(focused))
+        if (follow ? active >= 0 && focused !== box.children[stop] : !box.contains(focused))
             box.children[stop]?.focus({ preventScroll: true });
     });
     // The chosen one comes into view with another choice or other labels. A bar that already scrolls keeps its width with other labels,
@@ -152,7 +158,7 @@ function Bar({ label, items, value, onPress, panel, follow, root, tone }) {
     const names = items.map(item => item.label).join("\n");
     useLayoutEffect(() => keepSegment(bar.current), []);
     useLayoutEffect(() => showSegment(bar.current), [value, names]);
-    return _jsx("div", { ref: bar, className: "r-segments", role: panel ? "tablist" : "group", "aria-label": label, "data-component": "Segmented", "data-tone": tone, onKeyDown: walk, children: items.map((item, i) => _jsxs("button", { type: "button", className: item.only ? "r-button r-only" : "r-button", "aria-label": item.only ? item.label : undefined, title: item.only ? item.label : undefined, "data-component": "Button", "data-tone": "ghost", "data-size": "normal", tabIndex: i === stop ? 0 : -1, onClick: () => onPress(item.value), ...(panel ? { role: "tab", id: ui.tabPanel(panel, item.value)["aria-labelledby"], "aria-controls": panel, "aria-selected": i === active } : { "aria-pressed": i === active }), children: [item.glyph && _jsx(Glyph, { name: item.glyph, size: 16 }), item.only ? null : item.label] }, item.value)) });
+    return _jsx("div", { ref: bar, className: pills ? "r-segments ui-filter-pills" : "r-segments", role: panel ? "tablist" : "group", "aria-label": label, "aria-description": disabledReasons(items), "data-component": pills ? "FilterPills" : "Segmented", "data-tone": tone, "data-track": track && !tone && !pills ? "" : undefined, onKeyDown: walk, children: items.map((item, i) => _jsxs("button", { type: "button", className: item.only ? "r-button r-only" : "r-button", disabled: item.disabled, "aria-description": item.disabled ? item.reason : undefined, "aria-label": item.only || item.count != null ? counted(item) : undefined, title: (item.disabled && item.reason) || (item.only ? item.label : undefined), "data-component": "Button", "data-tone": "ghost", "data-size": "normal", tabIndex: i === stop ? 0 : -1, onClick: () => onPress(item.value), ...(panel ? { role: "tab", id: ui.tabPanel(panel, item.value)["aria-labelledby"], "aria-controls": panel, "aria-selected": i === active } : { "aria-pressed": i === active }), children: [item.glyph && _jsx(Glyph, { name: item.glyph, size: 16 }), item.only ? null : item.label, item.count != null && _jsx("span", { className: "rd-tab-count", children: item.count })] }, item.value)) });
 }
 /** `panel`: the ID of the element the tabs change. Spread `tabPanel(id, value)` of `@remixxx/ui` on it. */
 export function PageTabs({ label, value, options, onChange, panel, look, tone }) {
@@ -160,7 +166,7 @@ export function PageTabs({ label, value, options, onChange, panel, look, tone })
     const [shown, show] = useChoice(value, items);
     const root = useRef(null), bar = useRef(null);
     const choose = (next) => {
-        if (next === shown)
+        if (next === shown || items.find(item => item.value === next)?.disabled)
             return;
         show(next);
         onChange(next);
@@ -187,11 +193,18 @@ export function PageTabs({ label, value, options, onChange, panel, look, tone })
     }, []);
     return _jsx("span", { className: "rd-control-host", children: _jsxs("div", { ref: root, className: "rd-page-tabs", "data-component": "PageTabs", "data-look": look, children: [_jsx(Bar, { root: bar, label: label, items: items, value: shown, onPress: choose, panel: panel, tone: tone, follow: true }), _jsx(Picker, { label: label, items: items, value: shown, onChange: input => choose(input.value) })] }) });
 }
-/** `tone: 'accent'`: the chosen segment has the fill of the main button. */
-export function Segments({ label, value, options, onChange, tone }) {
+/** `tone: 'accent'`: the chosen segment has the fill of the main button. `track`: a filled track around 2 to 5 choices of the same view;
+ *  its radius is the radius of a choice plus the inset, computed in ui.css. */
+export function Segments({ label, value, options, onChange, tone, track }) {
     const items = useMemo(() => choices(options), [options]);
     const [shown, show] = useChoice(value, items);
-    return _jsx("span", { className: "rd-control-host", children: _jsx(Bar, { label: label, items: items, value: shown, tone: tone, onPress: next => { show(next); onChange(next); } }) });
+    return _jsx("span", { className: "rd-control-host", children: _jsx(Bar, { label: label, items: items, value: shown, tone: tone, track: track, onPress: next => { show(next); onChange(next); } }) });
+}
+/** Filters of a list: free pills, each with a line, the chosen one filled. No track around them and no line under them. */
+export function FilterPills({ label, value, options, onChange }) {
+    const items = useMemo(() => choices(options), [options]);
+    const [shown, show] = useChoice(value, items);
+    return _jsx("span", { className: "rd-control-host", children: _jsx(Bar, { label: label, items: items, value: shown, pills: true, onPress: next => { show(next); onChange(next); } }) });
 }
 // Text on screen is the reader's until the next render, which brings the value of the host. A caret stays where the text stays.
 function useText(value) {
@@ -253,6 +266,14 @@ export function FilterSearch({ label, value, placeholder, onCommit, glyph }) {
                 submit();
             }
         } }));
+}
+function headingHint(text) {
+    if (!text)
+        return;
+    return { "aria-description": text, ref: (el) => {
+            if (el)
+                return tooltip(el, { text }).dispose;
+        } };
 }
 /** A named, non-interactive timeline. Import @remixxx/ui/timeline.css with ui.css. */
 export const Timeline = /* @__PURE__ */ react(timelineDefinition, { createElement });
@@ -317,7 +338,7 @@ export function DataTable(p) {
                             const id = key.slice(0, cut), dir = key.slice(cut + 1);
                             if (id)
                                 p.onSortChange?.({ id, dir: dir === "asc" ? "asc" : "desc" });
-                        } })] }), !rows.length ? _jsx("div", { role: "status", children: p.empty }) : _jsx("div", { style: { overflowX: "auto" }, children: _jsxs("table", { "aria-label": label, role: role("grid"), "aria-readonly": grid || undefined, "aria-multiselectable": grid && selectable ? true : undefined, className: "rd-table rd-cards " + (p.minWidth ?? ""), children: [_jsx("thead", { role: role("rowgroup"), children: _jsxs("tr", { role: role("row"), children: [selectable && _jsx("th", { role: role("columnheader"), children: all() }), columns.map(c => _jsx("th", { scope: "col", role: role("columnheader"), "data-align": c.align, "aria-sort": sort?.id === c.id ? sort.dir === "asc" ? "ascending" : "descending" : undefined, children: c.sortable && p.onSortChange ? _jsx("button", { type: "button", className: "r-button", "data-tone": "ghost", onClick: () => toggle(c.id), children: c.header }) : c.header }, c.id))] }) }), _jsx("tbody", { ref: keys.body, role: role("rowgroup"), onKeyDown: grid ? keys.onKeyDown : undefined, children: rows.map((row, i) => _jsxs("tr", { role: role("row"), tabIndex: p.onRowAction && !grid ? 0 : undefined, "data-row-action": p.onRowAction && grid ? "" : undefined, title: p.onRowAction && p.rowActionLabel ? (typeof p.rowActionLabel === "function" ? p.rowActionLabel(row) : p.rowActionLabel) : undefined, "aria-description": p.onRowAction && p.rowActionLabel ? (typeof p.rowActionLabel === "function" ? p.rowActionLabel(row) : p.rowActionLabel) : undefined, "aria-selected": selectable ? selected?.has(ids[i]) : undefined, onClick: e => {
+                        } })] }), !rows.length ? _jsx("div", { role: "status", children: p.empty }) : _jsx("div", { style: { overflowX: "auto" }, children: _jsxs("table", { "aria-label": label, role: role("grid"), "aria-readonly": grid || undefined, "aria-multiselectable": grid && selectable ? true : undefined, className: "rd-table rd-cards " + (p.minWidth ?? ""), children: [_jsx("thead", { role: role("rowgroup"), children: _jsxs("tr", { role: role("row"), children: [selectable && _jsx("th", { role: role("columnheader"), children: all() }), columns.map(c => _jsx("th", { scope: "col", role: role("columnheader"), "data-align": c.align, ...(c.tooltip && !(c.sortable && p.onSortChange) ? { tabIndex: 0, ...headingHint(c.tooltip) } : {}), "aria-sort": sort?.id === c.id ? sort.dir === "asc" ? "ascending" : "descending" : undefined, children: c.sortable && p.onSortChange ? _jsx("button", { type: "button", ...headingHint(c.tooltip), className: "r-button", "data-tone": "ghost", onClick: () => toggle(c.id), children: c.header }) : c.header }, c.id))] }) }), _jsx("tbody", { ref: keys.body, role: role("rowgroup"), onKeyDown: grid ? keys.onKeyDown : undefined, children: rows.map((row, i) => _jsxs("tr", { role: role("row"), tabIndex: p.onRowAction && !grid ? 0 : undefined, "data-row-action": p.onRowAction && grid ? "" : undefined, title: p.onRowAction && p.rowActionLabel ? (typeof p.rowActionLabel === "function" ? p.rowActionLabel(row) : p.rowActionLabel) : undefined, "aria-description": p.onRowAction && p.rowActionLabel ? (typeof p.rowActionLabel === "function" ? p.rowActionLabel(row) : p.rowActionLabel) : undefined, "aria-selected": selectable ? selected?.has(ids[i]) : undefined, onClick: e => {
                                     if (!p.onRowAction || e.defaultPrevented || !(e.target instanceof Element) || !e.currentTarget.contains(e.target))
                                         return;
                                     if (!e.target.closest('a,button,input,select,label,textarea,summary,[role="button"],[role="link"],[role="option"],[role="switch"],[contenteditable]'))
@@ -528,6 +549,11 @@ export function Distribution({ label, segments, height = 16 }) {
 export function Meter({ label, value, color }) {
     return _jsx("span", { className: "rd-inline-host", children: _jsx("meter", { className: "rd-meter", "data-component": "MeterBar", "aria-label": label, max: 100, value: value, style: { "--rx-action": color } }) });
 }
-export function PageHeader({ title, blurb, actions }) {
-    return _jsxs("header", { className: "rd-page-header", children: [_jsxs("div", { children: [_jsx("h1", { children: title }), blurb && _jsx("p", { children: blurb })] }), headActions(actions)] });
+/** Pass PageTabs in tabs. With children the header owns the page margins.
+ * In a sized canvas frame strip and toolbar float above the edge-to-edge child. */
+export function PageHeader({ title, blurb, tabs, actions, variant, strip, toolbar, children }) {
+    const head = _jsxs("header", { className: "rd-page-header", children: [_jsxs("div", { children: [_jsx("h1", { children: title }), blurb && _jsx("p", { children: blurb })] }), tabs && _jsx("div", { className: "rd-inline-tabs", children: tabs }), headActions(actions)] });
+    if (children == null)
+        return head;
+    return _jsxs("section", { className: "rd-page-frame", "aria-label": title, "data-variant": variant, children: [head, _jsxs("div", { className: "rd-page-body", children: [variant === "canvas" && (strip || toolbar) && _jsxs("div", { className: "rd-canvas-bar", children: [strip && _jsx("div", { className: "rd-canvas-strip", children: strip }), toolbar && _jsx("div", { className: "rd-canvas-tools", children: toolbar })] }), children] })] });
 }
