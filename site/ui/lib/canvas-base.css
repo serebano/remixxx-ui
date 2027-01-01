@@ -1,0 +1,45 @@
+/* Load after ui.css. All sizes in the world are before its transform. */
+.rx2 .hc-stage { --hc-control: 28px; width: 100%; height: 100%; min-width: 0; font: var(--rx-body)/1.45 var(--rx-font); color: var(--rx-text); font-variant-numeric: tabular-nums; isolation: isolate }
+.rx2 .hc-stage h2, .rx2 .hc-stage h3, .rx2 .hc-stage p, .rx2 .hc-stage ul, .rx2 .hc-stage dl, .rx2 .hc-stage dd { margin: 0 }
+.rx2 .hc-stage ul { padding: 0; list-style: none }
+.rx2 .hc-stage button:hover { background: var(--rx-selected) }
+.rx2 .hc-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.rx2 .hc-icon { flex: none }
+.rx2 .hc-stage button { background: var(--rx-panel); color: var(--rx-text); border: 1px solid var(--rx-border); display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--hc-control); border-radius: var(--rx-corner); padding: 4px 10px; font: 500 var(--rx-label)/18px var(--rx-font); cursor: default }
+.rx2 .hc-stage button:disabled { color: var(--rx-muted); background: var(--rx-side) }
+.rx2 .hc-stage button.hc-only { width: var(--hc-control); padding: 0 }
+.rx2 .hc-stage button.hc-main { background: var(--rx-action); border-color: var(--rx-action); color: #fff }
+.rx2 .hc-stage button.hc-danger { color: var(--rx-danger) }
+
+.rx2 .hc-stage { --hc-in: 12px; position: relative; overflow: clip; min-height: 0; background-color: var(--rx-side); background-image: radial-gradient(circle, color-mix(in srgb, var(--rx-muted) 34%, transparent) 1px, transparent 1.4px); background-size: var(--hc-grid, 24px) var(--hc-grid, 24px); background-position: var(--hc-x, 0) var(--hc-y, 0); user-select: none; -webkit-user-select: none; cursor: grab }
+.rx2 .hc-stage[data-panning] { cursor: grabbing }
+.rx2 .hc-stage:focus-visible { outline: 2px solid var(--rx-link); outline-offset: -2px }
+.rx2 .hc-world { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0 }
+.rx2 .hc-links { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; overflow: visible }
+.rx2 .hc-link { fill: none; stroke: var(--rx-ok); stroke-width: 3; stroke-linecap: round }
+.rx2 .hc-head { fill: var(--rx-ok); stroke: none }
+.rx2 .hc-halo { fill: none; stroke: var(--rx-link); stroke-width: 9; stroke-linecap: round; opacity: .22 }
+.rx2 .hc-node { --hc-pad: 12px; position: absolute; width: 236px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: var(--hc-pad); border: 1px solid var(--rx-border); border-radius: var(--rx-radius); background: var(--rx-bg); box-shadow: 0 1px 2px rgb(0 0 0/.06), 0 6px 18px rgb(0 0 0/.06); cursor: grab }
+.rx2 .hc-node[data-dragging] { cursor: grabbing; box-shadow: 0 2px 4px rgb(0 0 0/.1), 0 14px 34px rgb(0 0 0/.16) }
+.rx2 .hc-stage button.hc-word { position: absolute; width: max-content; max-width: none; translate: -50% -50%; min-height: 22px; padding: 1px 8px; border-radius: 11px; font-size: var(--rx-small); font-weight: 500; white-space: nowrap; background: var(--rx-bg); box-shadow: 0 1px 2px rgb(0 0 0/.08) }
+.rx2 .hc-top, .rx2 .hc-foot { position: absolute; inset-inline: var(--hc-in); z-index: 2; display: flex; align-items: start; justify-content: space-between; gap: 8px; pointer-events: none }
+.rx2 .hc-top { inset-block-start: var(--hc-in) }
+.rx2 .hc-foot { inset-block-end: var(--hc-in); align-items: end }
+.rx2 .hc-top>*, .rx2 .hc-foot>* { pointer-events: auto }
+.rx2 .hc-tools { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--rx-border); border-radius: calc(var(--rx-corner) + 4px); background: var(--rx-bg); box-shadow: 0 1px 2px rgb(0 0 0/.08) }
+.rx2 .hc-stage .hc-tools button { border-color: transparent; background: transparent }
+.rx2 .hc-stage .hc-tools button:hover:not(:disabled) { background: var(--rx-hover) }
+.rx2 .hc-sep { flex: none; width: 1px; height: 16px; background: var(--rx-border); margin-inline: 2px }
+.rx2 .hc-zoom { min-width: 40px; text-align: center; font-size: var(--rx-small); color: var(--rx-muted); font-variant-numeric: tabular-nums }
+.rx2 .hc-top { align-items: center }
+.rx2 .hc-tools { box-sizing: border-box; height: 38px }
+.rx2 .hc-node { align-content: start }
+.rx2 .hc-stage:not([data-list]) .hc-world { touch-action: none }
+.rx2 .hc-stage:not([data-list]) .hc-ground { position: absolute; inset: 0; touch-action: none }
+.rx2 .hc-stage .hc-links { pointer-events: none }
+.rx2 .hc-stage .hc-top { flex-wrap: wrap }
+.rx2 .hc-stage .hc-tools { max-width: 100%; flex-wrap: wrap; height: auto; min-height: 38px }
+.rx2 .hc-stage[data-list] { cursor: default; background-image: none }
+.rx2 .hc-stage[data-list] .hc-world { position: absolute; inset: var(--hc-start) 0 var(--hc-end); overflow: auto; padding: 6px 12px; display: grid; align-content: start; gap: 10px; grid-template-columns: minmax(0, 1fr); overscroll-behavior: contain }
+.rx2 .hc-run { display: none; fill: none; stroke: var(--rx-bg); stroke-width: 3; stroke-linecap: round; stroke-dasharray: .14 1; stroke-dashoffset: .14 }
+@keyframes hc-run { to { stroke-dashoffset: -1 } }

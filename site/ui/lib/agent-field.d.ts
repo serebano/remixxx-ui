@@ -330,7 +330,19 @@ export interface SourceChoice {
   model?: string | null
   effort?: string | null
 }
+export interface AutoPresets {
+  /** In display order. null follows the project or global default. */
+  items: readonly { id: string, label: string, description?: string }[]
+  selected: string | null
+  inherited?: string
+  /** Omit when there is no open project. Right arrow reaches the row action. */
+  project?: { preset: string | null, use: (id: string) => void }
+  open: () => void
+  labels?: Partial<Record<'group' | 'search' | 'empty' | 'use' | 'open', string>>
+}
 export interface SourceChange {
+  /** Conversation only. null clears a named Auto override. */
+  preset?: string | null
   /** Chosen option id. The host reports the effective context separately. */
   context_choice?: string
   source?: SourceId
@@ -342,6 +354,7 @@ export interface SourceOptions extends RootOptions {
   labels?: AgentFieldLabels
   sources: readonly Source[]
   chosen: SourceId
+  autoPresets?: AutoPresets
   answering?: SourceChoice | null
   next?: SourceChoice | null
   /** Optional decision supplied by the host while Auto is chosen. */

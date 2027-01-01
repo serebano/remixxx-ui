@@ -27,7 +27,7 @@ export function serve(ui = resolve(here, '../ui')) {
   const server = http.createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url, 'http://x').pathname)
     if (path === '/checks.json') return response.writeHead(200, { 'content-type': TYPES.json }).end(JSON.stringify(selectorsOf(resolve(ui, 'lib'))))
-    if (/^\/stand\/(stand\.html|(?:stand|fixture|field-suite|canvas-suite)\.mjs)$/.test(path)) {
+    if (/^\/stand\/(stand\.html|(?:stand|fixture|field-suite|canvas-suite|routing-suite)\.mjs)$/.test(path)) {
       const file = resolve(here, path.slice(7))
       response.writeHead(200, { 'content-type': TYPES[extname(file).slice(1)] + '; charset=utf-8', 'cache-control': 'no-store' })
       return createReadStream(file).pipe(response)

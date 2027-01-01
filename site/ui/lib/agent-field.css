@@ -89,3 +89,13 @@
   .rx2 .ui-agent-bar i { background: Highlight; forced-color-adjust: none }
   .rx2 .ui-agent-bar { outline: 1px solid CanvasText }
 }
+
+.ui-agent-presets .ui-menu-item[data-lines] { min-block-size: 28px; padding-block: 3px }
+.ui-agent-presets .ui-menu-item[data-lines] > .ui-menu-text { line-height: 18px; white-space: normal; overflow: visible }
+.ui-agent-presets .ui-menu-item[data-lines] small { font: 400 11px/14px var(--rx-font) }
+.ui-agent-presets .ui-menu-split > .ui-menu-cell:not(:has(svg)) {
+  flex: none; min-block-size: 22px; block-size: auto; padding: 4px 8px; border-radius: 6px;
+  font: 500 11px/14px var(--rx-font); color: var(--rx-link);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--rx-link) 45%,transparent)
+}
+.ui-agent-presets .ui-menu-about { padding-block: 4px 2px; font: 500 11px/14px var(--rx-font) }

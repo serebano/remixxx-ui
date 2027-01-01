@@ -1,20 +1,6 @@
 import { dom } from './core.js'
-import { cls, rootRef } from './spinner.js'
-import { iconPath, iconFill, iconStroke } from './icons.js'
+import { icon, stage, toolButton, viewTools, wire } from './canvas-base.js'
 import { engine } from './cluster-engine.js'
-
-// Keep the full 24-unit drawing even in the small badges.
-const drawings = {
-  mini: 'M5.25 9h13.5q2.25 0 2.25 2.25v2.25q0 2.25-2.25 2.25H5.25Q3 15.75 3 13.5v-2.25Q3 9 5.25 9Zm.75 6.75v1.5m12-1.5v1.5m-1.5-4.875h.75',
-  question: 'M3.75 12a8.25 8.25 0 1 0 16.5 0a8.25 8.25 0 1 0 -16.5 0ZM9.75 9.9a2.25 2.25 0 1 1 3.4 1.93c-.7.42-1.15.87-1.15 1.8m0 2.55v.07',
-}
-function icon(h, name, size = 16) {
-  if (!name) return null
-  const local = Object.hasOwn(drawings, name)
-  return h('svg', { className: 'hc-icon', width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': 'true',
-    focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: iconStroke, style: { strokeLinecap: 'round', strokeLinejoin: 'round' } },
-    h('path', { d: local ? drawings[name] : iconPath(name), style: local ? undefined : iconFill(name) }))
-}
 
 const words = value => value == null || value === '' ? 'not known' : String(value)
 const flag = yes => yes ? '' : undefined
@@ -38,10 +24,7 @@ function view(p, h, self) {
       'aria-label': a.label, 'aria-description': a.reason, className: a.main ? 'hc-main' : a.danger ? 'hc-danger' : undefined,
       onClick: () => { if (!disabled && e.live) self.props.onAction?.(a.id, id) } }, icon(h, a.icon, size), a.label)
   }
-  function tool(id, glyph, label, press) {
-    return h('button', { key: id, type: 'button', className: 'hc-only', 'data-tool': id, 'aria-label': label, title: label,
-      onClick: press }, icon(h, glyph))
-  }
+  const tool = toolButton(h)
   function chip(item, secondary) {
     if (!item) return null
     const text = [words(item.label), item.value === undefined ? '' : words(item.value)].filter(Boolean).join(' · ')
@@ -94,10 +77,7 @@ function view(p, h, self) {
     const dim = !overlay && !!flows.length
     const attrs = { 'data-kind': overlay ? 'work' : edge.kind || 'idle', 'data-on': flag(on), 'data-dim': flag(dim) }
     return [
-      !list && h('svg', { key: 'line-' + edge.id, className: 'hc-links', 'data-edge': edge.id, 'aria-hidden': 'true', focusable: 'false' },
-        h('path', { className: 'hc-halo', visibility: on && !overlay ? 'visible' : 'hidden' }),
-        h('path', { ...attrs, className: 'hc-link' }), h('path', { ...attrs, className: 'hc-head' }),
-        h('path', { className: edge.moving === true && !dim ? 'hc-run' : undefined, pathLength: 1, fill: 'none' })),
+      !list && wire(h, edge, attrs, on, overlay, dim),
       overlay ? h('span', { key: edge.id, className: 'hc-overlay', 'data-word': edge.id }, list ? label : words(edge.label)) :
         pick(edge, 'hc-word', label, { 'data-word': edge.id, 'data-kind': attrs['data-kind'], 'data-dim': dim && !list ? 'gone' : undefined },
           list ? label : words(edge.label)),
@@ -116,12 +96,7 @@ function view(p, h, self) {
   const topBar = h('div', { key: 'top', className: 'hc-top' },
     h('div', { className: 'hc-chips' }, chip(p.status), chip(p.secondary, true)),
     h('div', { className: 'hc-tools', role: 'group', 'aria-label': 'View controls' },
-      h('button', { type: 'button', className: 'hc-only hc-switch', 'aria-label': list ? 'Canvas view' : 'List view',
-        title: list ? 'Canvas view' : 'List view', onClick: e.toggle }, icon(h, list ? 'network' : 'list')),
-      p.tools?.map(a => action(a, null, 16)),
-      !list && [h('span', { className: 'hc-sep' }), tool('arrange', 'layout', 'Arrange', e.arrange), tool('fit', 'expand', 'Fit', e.fit),
-        tool('out', 'minus', 'Zoom out', () => e.scale(1 / 1.2)), h('output', { className: 'hc-zoom', 'aria-label': 'Zoom' }, '100%'),
-        tool('in', 'plus', 'Zoom in', () => e.scale(1.2))],
+      viewTools(h, e, tool, p.tools?.map(a => action(a, null, 16))),
       p.help && [h('span', { className: 'hc-sep' }), pick(p.help, 'hc-only', words(p.help.label), {}, icon(h, 'question'))]))
   const world = h('div', { key: 'world', className: 'hc-world', role: list ? 'list' : 'group', 'aria-label': p.label },
     nodes.map(n => h('div', { key: n.id, role: list ? 'listitem' : undefined },
@@ -129,13 +104,9 @@ function view(p, h, self) {
         h('path', { className: 'hc-link', 'data-kind': 'site' })), satellite(n, s)]))),
     [...links, ...flows].map((edge, i) => h('div', { key: 'edge-' + edge.id, role: list ? 'listitem' : undefined }, arrow(edge, i >= links.length))))
   e.scene = { nodes, links, flows, active, list }
-  return h('div', { ref: rootRef(p, self), id: p.id, className: cls('hc-stage', p), 'data-list': flag(list), tabIndex: list ? -1 : 0,
-    role: 'group', 'aria-label': p.label, 'aria-describedby': self.id + '-keys', onKeyDown: e.key },
-    h('span', { id: self.id + '-keys', className: 'hc-hide' }, keys),
-    h('div', { className: 'hc-ground', 'aria-hidden': 'true' }), topBar, world,
-    !nodes.length && h('div', { className: 'hc-empty' }, words(p.empty)),
-    active && panel(active),
-    h('div', { key: 'foot', className: 'hc-foot' }, h('p', { className: 'hc-said', role: 'status' }, p.message), p.plan && plan(p.plan)))
+  return stage(h, self, keys, topBar, world, [
+    !nodes.length && h('div', { className: 'hc-empty' }, words(p.empty)), active && panel(active)
+  ], [h('p', { className: 'hc-said', role: 'status' }, p.message), p.plan && plan(p.plan)])
 }
 
 export const definition = { view, make: engine }

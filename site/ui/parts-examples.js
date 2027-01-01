@@ -7,6 +7,7 @@
 // site ships no React. `site/ui-parts.test.mjs` compiles and renders them on a server.
 import { badge, button, composer, emptyState, icon, iconButton, notice, panel, searchField, segmented, select, setting, statTile, toggle } from './lib/index.js'
 import { agentComposer } from './lib/agent-field.js'
+import { routingCanvas } from './lib/routing-canvas.js'
 import { clusterCanvas } from './lib/cluster-canvas.js'
 import { virtualList } from './lib/virtual-list.js'
 import { wizard } from './lib/wizard.js'
@@ -4485,6 +4486,71 @@ export default function Network() {
         satellites: [{ id: 'site', label: 'Harbour', icon: 'globe', value: 4 }] },
       { id: 'desk', label: 'Desk Mac', state: 'Online' },
     ]} links={[{ id: 'copy', from: 'studio', to: 'desk', kind: 'copy', label: 'Up to date' }]} />
+  </div>
+}`,
+  },
+
+  'routing-canvas': {
+    uses: { '@remixxx/ui/routing-canvas': ['routingCanvas'] },
+    css: ['routing-canvas.css'],
+    run(root) {
+      const frame = document.createElement('div')
+      frame.style.height = '640px'
+      const state = {
+        cards: {
+          message: { label: 'Message' }, reading: { label: 'Auto reads it' },
+          kinds: { label: 'Kind of work' }, difficulty: { label: 'Difficulty' },
+          rules: { label: 'Own rules' }, criteria: { label: 'Criteria, in order' },
+          destinations: { label: 'Where it goes' }, fallback: { label: 'If it cannot' },
+          answer: { label: 'Answer' }
+        },
+        kinds: [{ id: 'code', label: 'Code', to: 'local' }],
+        difficulty: [{ id: 'easy', label: 'Simple', to: null }, { id: 'hard', label: 'Hard', to: null }],
+        thresholds: [{ id: 'cut', label: 'Hard from', type: 'threshold', min: 1, max: 99, value: 70 }],
+        rules: [], criteria: [{ id: 'kind', label: 'Kind of work', enabled: true }],
+        groups: [{ label: 'This Mac', destinations: [{ id: 'local', label: 'Local model' }] }],
+        fallback: ['local'], preset: 'base', defaultPreset: 'base', counts: 'Everywhere',
+        presets: [{ id: 'base', label: 'Local only', ready: true }], project: null, projects: [],
+        samples: [], whatIf: [], draft: 'Review this change', picture: false
+      }
+      const canvas = routingCanvas({ label: 'Auto routing', state, onChange(change) {
+        if (change.type === 'draft') state.draft = change.text
+        canvas.update({ state: { ...state, status: change.type } })
+      } })
+      frame.append(canvas)
+      root.append(frame)
+    },
+    react: `import * as React from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/routing-canvas.css'
+import { react } from '@remixxx/ui/core'
+import { definition } from '@remixxx/ui/routing-canvas'
+import type { RoutingCanvasOptions, RoutingState } from '@remixxx/ui/routing-canvas'
+
+const RoutingCanvas: React.ComponentType<RoutingCanvasOptions> = react(definition, React)
+
+export default function Routing() {
+  const [state, setState] = React.useState<RoutingState>({
+    cards: {
+      message: { label: 'Message' }, reading: { label: 'Auto reads it' },
+      kinds: { label: 'Kind of work' }, difficulty: { label: 'Difficulty' },
+      rules: { label: 'Own rules' }, criteria: { label: 'Criteria, in order' },
+      destinations: { label: 'Where it goes' }, fallback: { label: 'If it cannot' },
+      answer: { label: 'Answer' }
+    },
+    kinds: [{ id: 'code', label: 'Code', to: 'local' }],
+    difficulty: [{ id: 'easy', label: 'Simple', to: null }, { id: 'hard', label: 'Hard', to: null }],
+    thresholds: [{ id: 'cut', label: 'Hard from', type: 'threshold', min: 1, max: 99, value: 70 }],
+    rules: [], criteria: [{ id: 'kind', label: 'Kind of work', enabled: true }],
+    groups: [{ label: 'This Mac', destinations: [{ id: 'local', label: 'Local model' }] }],
+    fallback: ['local'], preset: 'base', defaultPreset: 'base', counts: 'Everywhere',
+    presets: [{ id: 'base', label: 'Local only', ready: true }], project: null, projects: [],
+    samples: [], whatIf: [], draft: 'Review this change', picture: false
+  })
+  return <div className="rx2" style={{ height: 640 }}>
+    <RoutingCanvas label="Auto routing" state={state} onChange={change => {
+      setState({ ...state, draft: change.type === 'draft' ? change.text : state.draft, status: change.type })
+    }} />
   </div>
 }`,
   },

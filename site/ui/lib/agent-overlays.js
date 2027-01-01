@@ -96,7 +96,7 @@ export function overlays(self) {
     const s = edit ? sourceOf(p, edit) : source()
     if (!labels[key]) {
       const { actions, ...props } = choices(p, key)
-      return { ...props, anchor, side: 'top', marks: 'chosen', className: 'ui-agent-menu',
+      return { ...props, anchor, side: 'top', marks: 'chosen', className: props.search ? 'ui-agent-menu ui-agent-presets' : 'ui-agent-menu',
         onClose: () => close(false),
         onSelect: id => {
           close(false)

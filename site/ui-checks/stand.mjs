@@ -1,5 +1,6 @@
 // Same-origin test frames only. No Playwright or host application code.
 import { fieldSuite } from './field-suite.mjs'
+import { routingSuite } from './routing-suite.mjs'
 import { canvasSuite } from './canvas-suite.mjs'
 
 const wait = ms => new Promise(done => setTimeout(done, ms))
@@ -159,7 +160,7 @@ function makePage(errors) {
       } else {
         // Force the existing motion rule in this disposable frame, including when
         // the system preference differs. Never replace the animation itself.
-        const css = [...doc.styleSheets].find(sheet => sheet.href?.endsWith('/cluster-canvas.css'))
+        const css = [...doc.styleSheets].find(sheet => sheet.href?.endsWith(url.includes('routing-canvas.html') ? '/routing-canvas.css' : '/cluster-canvas.css'))
         const rule = [...css.cssRules].find(rule => rule.conditionText === '(prefers-reduced-motion: no-preference)')
         rule.media.mediaText = motion === 'reduce' ? 'not all' : 'all'
       }
@@ -172,9 +173,10 @@ function makePage(errors) {
   return page
 }
 
-export const parts = ['field', 'wide', 'narrow', 'panels', 'inputs', 'motion']
+export const parts = ['field', 'wide', 'narrow', 'panels', 'inputs', 'motion', 'routing']
 export async function run(part, page, errors = []) {
   if (!parts.includes(part)) throw Error('Unknown suite ' + part)
   page ||= makePage(errors)
+  if (part === 'routing') return routingSuite(page, assert, '/', errors)
   return part === 'field' ? fieldSuite(page, assert, '/ui/', errors) : canvasSuite(page, assert, '/', part, errors)
 }
