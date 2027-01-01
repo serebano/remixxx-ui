@@ -6,6 +6,8 @@ import { agentComposer, attachmentChip, factsLine, factRow, meterRow, sourceButt
 import { choices, selection } from './ui/lib/agent-choices.js'
 import { compact, usage } from './ui/lib/agent-usage.js'
 import { fit } from './ui/lib/agent-overlays.js'
+import { view as menuView } from './ui/lib/menu.js'
+import { h } from './ui/lib/core.js'
 
 const sources = () => sampleSources().map(s => s.id === 'atlas' ? { ...s, id: 'codex', name: 'Codex', provider: 'OpenAI' }
   : s.id === 'studio' ? { ...s, id: 'claude', name: 'Claude Code', provider: 'Anthropic' } : s)
@@ -394,4 +396,56 @@ test('context meters use reported amounts, never a made-up capacity or a usage r
     assert.equal(usage(s).value, null)
     field.dispose()
   }
+})
+
+test('Auto presets separate conversation choice, project binding and opening the canvas', () => {
+  mount()
+  const log = []
+  const p = { ...options(), chosen: 'auto', onChange: change => log.push(change),
+    autoPresets: { selected: 'work', inherited: 'Home', items: [{ id: 'work', label: 'Workshop' }, { id: 'home', label: 'Home' }],
+      project: { preset: 'home', use: id => log.push(id) }, open: () => log.push('open') } }
+  const source = sourceButton(p)
+  assert.match(source.textContent, /Auto · Workshop/)
+  const menu = choices(p, 'source'), group = menu.items[0]
+  assert.equal(menu.search.placeholder, 'Search models and presets')
+  assert.equal(group.label, 'Auto')
+  assert.deepEqual(group.items.map(x => x.checked), [false, true, false, undefined])
+  assert.equal(group.items[1].trailing.label, 'Use for this project')
+  for (const item of group.items) menu.actions.get(item.trailing?.id || item.id)()
+  assert.deepEqual(log, [{ source: 'auto', preset: null }, 'work', { source: 'auto', preset: 'home' }, 'open'])
+  assert.equal(p.autoPresets.project.preset, 'home')
+  p.autoPresets.project = undefined
+  assert.equal(choices(p, 'source').items[0].items[1].trailing, undefined)
+  source.dispose()
+})
+
+test('Auto shows four preset descriptions and searches the whole catalog', () => {
+  const p = { ...options(), chosen: 'auto', autoPresets: {
+    selected: '5', inherited: 'Garden Journal uses Workshop',
+    items: Array.from({ length: 5 }, (_, i) => ({ id: String(i + 1), label: 'Set ' + (i + 1), description: 'Detail ' + (i + 1) })),
+    project: { preset: '1', use() {} }, open() {},
+  } }
+  const menu = choices(p, 'source'), rows = menu.items[0].items
+  assert.deepEqual(rows.map(r => r.label), ['Auto', 'Set 5', 'Set 1', 'Set 2', 'Set 3'])
+  assert.equal(rows[0].hint, 'Garden Journal uses Workshop')
+  assert.equal(rows[1].hint, 'Detail 5')
+  assert.equal(rows[1].trailing.label, 'Use for this project')
+  assert.equal(menu.items[1].label, '1 more · search finds it')
+  assert.equal(menu.items[2].label, 'Open routing canvas')
+  assert.equal(menu.search.catalog[0].items.at(-1).hint, 'Detail 4')
+  const e = { levels: [], opts: [], path: [], query: [] }
+  const search = query => {
+    e.query[0] = query
+    menuView({ ...menu, anchor: {} }, h, { id: 'source', e })
+    return e.levels[0]
+  }
+  let picked
+  p.onChange = change => { picked = change }
+  for (const query of ['detail 4', 'set 4']) {
+    const results = search(query)
+    assert.deepEqual(results.map(x => x.label), ['Set 4'])
+    menu.actions.get(results[0].id)()
+    assert.deepEqual(picked, { source: 'auto', preset: '4' })
+  }
+  assert.ok(!search('').some(x => x.label === 'Set 4'))
 })

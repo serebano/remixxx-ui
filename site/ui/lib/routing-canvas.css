@@ -1,0 +1,258 @@
+@import "./canvas-base.css";
+
+.rx2 .hc-stage[data-routing] { --fill: color-mix(in srgb,var(--rx-text) 7%,transparent); --rx-control: 28px; width: 100%; container-type: inline-size; overflow-wrap: anywhere }
+.rx2 .hc-stage[data-routing] button:where(:not(.hc-only)) { min-height: 0; padding: 0; border: none; background: none; text-align: start; font: inherit; justify-content: start }
+.rx2 .hc-stage[data-routing] input, .rx2 .hc-stage[data-routing] select { color: inherit; font: inherit }
+.rx2 .hc-stage[data-routing] :focus-visible { outline: 2px solid var(--rx-link); outline-offset: 1px }
+.rx2 .hc-stage[data-routing] .btn { height:var(--rx-control); padding:0 10px; border-radius:var(--rx-corner); background:var(--fill); font:500 var(--rx-label)/18px var(--rx-font); display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; flex:none }
+.rx2 .hc-stage[data-routing] .btn:hover { background:color-mix(in srgb,var(--rx-text) 12%,transparent) }
+.rx2 .hc-stage[data-routing] .btn.primary { background:var(--rx-action); color:#fff }
+.rx2 .hc-stage[data-routing] .btn.primary:hover { background:color-mix(in srgb,var(--rx-action) 88%,#fff) }
+.rx2 .hc-stage[data-routing] .btn.danger { color:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .btn.quiet { background:none }
+.rx2 .hc-stage[data-routing] .btn.quiet:hover { background:var(--fill) }
+.rx2 .hc-stage[data-routing] .btn:disabled { opacity:.4; pointer-events:none }
+.rx2 .hc-stage[data-routing] .ib { width:var(--rx-control); height:var(--rx-control); border-radius:var(--rx-corner); display:inline-grid; place-items:center; flex:none }
+.rx2 .hc-stage[data-routing] .ib:disabled { opacity:.35; pointer-events:none }
+.rx2 .hc-stage[data-routing] .ib.sm { width:22px; height:22px; border-radius:6px; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .sw { width:34px; height:20px; border-radius:10px; background:color-mix(in srgb,var(--rx-text) 22%,transparent); position:relative; flex:none }
+.rx2 .hc-stage[data-routing] .sw::after { content:""; position:absolute; left:2px; top:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px #0004 }
+.rx2 .hc-stage[data-routing] .sw[aria-checked=true] { background:var(--rx-action) }
+.rx2 .hc-stage[data-routing] .sw[aria-checked=true]::after { left:16px }
+.rx2 .hc-stage[data-routing] .sw.s { width:26px; height:16px; border-radius:8px }
+.rx2 .hc-stage[data-routing] .sw.s::after { width:12px; height:12px }
+.rx2 .hc-stage[data-routing] .sw.s[aria-checked=true]::after { left:12px }
+.rx2 .hc-stage[data-routing] .sel { position:relative; display:flex; height:var(--rx-control); min-width:0 }
+.rx2 .hc-stage[data-routing] .sel select { appearance:none; -webkit-appearance:none; height:var(--rx-control); width:100%; border:0; border-radius:var(--rx-corner); background:var(--fill); padding:0 26px 0 10px; font:500 var(--rx-label)/18px var(--rx-font); text-overflow:ellipsis }
+.rx2 .hc-stage[data-routing] .sel .hc-icon { position:absolute; right:7px; top:6px; pointer-events:none; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .inp { height:var(--rx-control); min-width:0; width:100%; border:0; border-radius:var(--rx-corner); background:var(--fill); padding:0 10px; font:400 var(--rx-label)/18px var(--rx-font) }
+.rx2 .hc-stage[data-routing] .inp::placeholder { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] input[type=range] { width:100%; height:20px; margin:0; accent-color:var(--rx-action) }
+.rx2 .hc-stage[data-routing] .chip { height:24px; padding:0 9px; border-radius:12px; box-shadow:inset 0 0 0 1px var(--rx-border); font:500 12px/18px var(--rx-font); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; flex:none; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .chip:hover { color:var(--rx-text); background:var(--fill) }
+.rx2 .hc-stage[data-routing] .chip[aria-pressed=true] { background:var(--rx-selected); color:var(--rx-text); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rx-text) 28%,transparent) }
+.rx2 .hc-stage[data-routing] .chip.warnable[aria-pressed=true] { background:color-mix(in srgb,var(--rx-warn) 16%,transparent); color:var(--rx-warn); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rx-warn) 50%,transparent) }
+.rx2 .hc-stage[data-routing] .hc-link { fill:none; stroke:color-mix(in srgb,var(--rx-muted) 46%,transparent); stroke-width:1.5; stroke-linecap:round }
+.rx2 .hc-stage[data-routing] .hc-head { fill:color-mix(in srgb,var(--rx-muted) 60%,var(--rx-side)); stroke:none }
+.rx2 .hc-stage[data-routing] .hc-link.spine { stroke:color-mix(in srgb,var(--rx-muted) 60%,var(--rx-side)); stroke-width:2 }
+.rx2 .hc-stage[data-routing] .hc-link[data-t=on] { stroke:var(--rx-link); stroke-width:2.5 }
+.rx2 .hc-stage[data-routing] .hc-head[data-t=on] { fill:var(--rx-link) }
+.rx2 .hc-stage[data-routing] .hc-link[data-t=skip] { stroke:var(--rx-warn); stroke-width:2; stroke-dasharray:7 6 }
+.rx2 .hc-stage[data-routing] .hc-head[data-t=skip] { fill:var(--rx-warn) }
+.rx2 .hc-stage[data-routing] .hc-link[data-t=none] { stroke:var(--rx-danger); stroke-width:2 }
+.rx2 .hc-stage[data-routing] .hc-head[data-t=none] { fill:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .hc-link[data-t=plan] { stroke:var(--rx-link); stroke-width:2; stroke-dasharray:7 6 }
+.rx2 .hc-stage[data-routing] .hc-head[data-t=plan] { fill:var(--rx-link) }
+.rx2 .hc-stage[data-routing] .hc-link[data-t=off] { stroke-dasharray:1.5 5 }
+.rx2 .hc-stage[data-routing] .hc-link[data-dim], .rx2 .hc-stage[data-routing] .hc-head[data-dim] { opacity:.28 }
+.rx2 .hc-stage[data-routing] .word { position:absolute; translate:-50% -50%; display:inline-flex; align-items:center; gap:3px; height:20px; padding:0 7px; border:1px solid var(--rx-border); border-radius:10px; background:var(--rx-bg); font:500 11px/18px var(--rx-font); color:var(--rx-muted); white-space:nowrap; pointer-events:none }
+.rx2 .hc-stage[data-routing] .word .hc-icon { width:12px; height:12px }
+.rx2 .hc-stage[data-routing] .word[data-t=on] { color:var(--rx-link); border-color:color-mix(in srgb,var(--rx-link) 45%,var(--rx-border)) }
+.rx2 .hc-stage[data-routing] .word[data-t=skip] { color:var(--rx-warn); border-color:color-mix(in srgb,var(--rx-warn) 50%,var(--rx-border)) }
+.rx2 .hc-stage[data-routing] .word[data-t=plan] { color:var(--rx-link); border-style:dashed; border-color:color-mix(in srgb,var(--rx-link) 55%,var(--rx-border)) }
+.rx2 .hc-stage[data-routing] .word[data-t=lock] { color:var(--rx-text) }
+.rx2 .hc-stage[data-routing] .word[data-dim] { opacity:.4 }
+.rx2 .hc-stage[data-routing] .n[data-on] { outline:2px solid var(--rx-link); outline-offset:2px }
+.rx2 .hc-stage[data-routing] .n[data-t=ok] { border-color:var(--rx-ok); box-shadow:0 0 0 1px var(--rx-ok),0 6px 18px rgb(0 0 0/.06) }
+.rx2 .hc-stage[data-routing] .n[data-t=none] { border-color:var(--rx-danger); box-shadow:0 0 0 1px var(--rx-danger),0 6px 18px rgb(0 0 0/.06) }
+.rx2 .hc-stage[data-routing] .nh { display:grid; grid-template-columns:18px minmax(0,1fr); grid-template-rows:22px 16px; gap:0 8px; align-items:center; width:calc(100% + 12px); margin:-4px -6px; padding:4px 6px; border-radius:var(--rx-corner); cursor:grab }
+.rx2 .hc-stage[data-routing] .nh:hover { background:var(--rx-hover) }
+.rx2 .hc-stage[data-routing] .nh .hc-icon { width:18px; height:18px; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .nh b { font:600 14px/22px var(--rx-font); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.rx2 .hc-stage[data-routing] .nh .st { grid-column:2; font:400 12px/16px var(--rx-font); color:var(--rx-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.rx2 .hc-stage[data-routing] .n[data-t] .nh .st { color:var(--rx-link) }
+.rx2 .hc-stage[data-routing] .n[data-t=ok] .nh .st { color:var(--rx-ok) }
+.rx2 .hc-stage[data-routing] .n[data-t=none] .nh .st { color:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .n[data-t=skip] .nh .st { color:var(--rx-warn) }
+.rx2 .hc-stage[data-routing] .rows { display:grid; gap:2px; padding-top:8px; border-top:1px solid var(--rx-border) }
+.rx2 .hc-stage[data-routing] .gl { display:flex; justify-content:space-between; align-items:center; gap:8px; height:22px; margin-top:6px; font:500 11px/14px var(--rx-font); color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .gl:first-child { margin-top:0 }
+.rx2 .hc-stage[data-routing] .gl span { display:inline-flex; align-items:center; gap:4px; font-weight:400 }
+.rx2 .hc-stage[data-routing] .gl .hc-icon { width:12px; height:12px }
+.rx2 .hc-stage[data-routing] .r { position:relative; display:flex; align-items:center; gap:4px; min-height:30px; margin:0 -6px; padding:0 6px; border-radius:var(--rx-corner) }
+.rx2 .hc-stage[data-routing] .r:hover { background:var(--rx-hover) }
+.rx2 .hc-stage[data-routing] .r[data-on] { outline:2px solid var(--rx-link); outline-offset:-1px }
+.rx2 .hc-stage[data-routing] .r[data-t=on] { background:var(--rx-tint) }
+.rx2 .hc-stage[data-routing] .r[data-plan] { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rx-link) 55%,transparent); background:var(--rx-tint) }
+.rx2 .hc-stage[data-routing] .r[data-target] { background:var(--rx-tint); box-shadow:inset 0 0 0 1.5px var(--rx-link) }
+.rx2 .hc-stage[data-routing] .pick { flex:1 1 0; min-width:0; display:grid; grid-template-columns:14px minmax(0,1fr); gap:0 8px; align-items:center; min-height:30px; padding:4px 0; border-radius:6px; font:400 13px/18px var(--rx-font) }
+.rx2 .hc-stage[data-routing] .pick .hc-icon { width:14px; height:14px; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .pick .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.rx2 .hc-stage[data-routing] .pick .v { grid-column:2; font:500 11px/14px var(--rx-font); color:var(--rx-link); padding-bottom:1px }
+.rx2 .hc-stage[data-routing] .r[data-t=ok] .v { color:var(--rx-ok) }
+.rx2 .hc-stage[data-routing] .r[data-t=skip] .v { color:var(--rx-warn) }
+.rx2 .hc-stage[data-routing] .r[data-t=none] .v, .rx2 .hc-stage[data-routing] .r[data-t=none] .nm { color:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .r[data-t=none] .pick .hc-icon { color:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .r[data-plan] .v { color:var(--rx-link) }
+.rx2 .hc-stage[data-routing] .no { font:500 11px/14px var(--rx-font); font-style:normal; color:var(--rx-muted); text-align:center; font-variant-numeric:tabular-nums }
+.rx2 .hc-stage[data-routing] .to { flex:none; display:inline-flex; align-items:center; gap:4px; height:22px; max-width:112px; padding:0 6px; border-radius:6px; font:400 11px/14px var(--rx-font); color:var(--rx-muted); white-space:nowrap }
+.rx2 .hc-stage[data-routing] .to:hover, .rx2 .hc-stage[data-routing] .to[aria-expanded=true] { background:var(--fill); color:var(--rx-text) }
+.rx2 .hc-stage[data-routing] .to .hc-icon { width:12px; height:12px; color:var(--rx-text) }
+.rx2 .hc-stage[data-routing] .as { flex:none; display:inline-flex; align-items:center; gap:5px; font:400 11px/14px var(--rx-font); color:var(--rx-muted); white-space:nowrap }
+.rx2 .hc-stage[data-routing] .port { position:absolute; right:-12px; top:50%; translate:0 -50%; width:11px; height:11px; border-radius:50%; background:var(--rx-bg); border:1.5px solid color-mix(in srgb,var(--rx-muted) 80%,transparent); cursor:crosshair; z-index:1 }
+.rx2 .hc-stage[data-routing] .port::after { content:""; position:absolute; inset:-7px }
+.rx2 .hc-stage[data-routing] .port:hover, .rx2 .hc-stage[data-routing] .port[data-lined] { background:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .r[data-t=on] .port { background:var(--rx-link); border-color:var(--rx-link) }
+.rx2 .hc-stage[data-routing] .grip { flex:none; display:grid; place-items:center; width:14px; height:24px; color:color-mix(in srgb,var(--rx-muted) 70%,transparent); cursor:grab; touch-action:none }
+.rx2 .hc-stage[data-routing] .grip .hc-icon { width:12px; height:12px }
+.rx2 .hc-stage[data-routing] .r[data-offc] .nm { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .r[data-off] .pick, .rx2 .hc-stage[data-routing] .r[data-off] .as { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .ring .tr { stroke:color-mix(in srgb,var(--rx-text) 24%,transparent); stroke-width:2 }
+.rx2 .hc-stage[data-routing] .ring .ar { stroke-width:2 }
+.rx2 .hc-stage[data-routing] .ring.near { color:var(--rx-warn) }
+.rx2 .hc-stage[data-routing] .ring.almost { color:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .dot { width:7px; height:7px; border-radius:50%; background:var(--rx-ok); flex:none }
+.rx2 .hc-stage[data-routing] .add { display:inline-flex; align-items:center; gap:6px; height:26px; margin:2px -6px 0; padding:0 6px; border-radius:var(--rx-corner); font:500 12px/18px var(--rx-font); color:var(--rx-link) }
+.rx2 .hc-stage[data-routing] .add:hover { background:var(--rx-hover) }
+.rx2 .hc-stage[data-routing] .add .hc-icon { width:14px; height:14px }
+.rx2 .hc-stage[data-routing] .quote { font:400 13px/18px var(--rx-font); display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; padding-top:8px; border-top:1px solid var(--rx-border) }
+.rx2 .hc-stage[data-routing] .quote.none { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .facts { display:grid; grid-template-columns:auto minmax(0,1fr); gap:3px 8px; font:400 11px/14px var(--rx-font) }
+.rx2 .hc-stage[data-routing] .facts dt { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .facts dd { text-align:end; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.rx2 .hc-stage[data-routing] .scale { position:relative; display:flex; gap:2px; height:6px; margin:2px 0 0 }
+.rx2 .hc-stage[data-routing] .scale i { display:block; height:6px; border-radius:3px; background:color-mix(in srgb,var(--rx-text) 14%,transparent) }
+.rx2 .hc-stage[data-routing] .scale i[data-on] { background:var(--rx-link) }
+.rx2 .hc-stage[data-routing] .scale b { position:absolute; top:-3px; width:3px; height:12px; margin-left:-1.5px; border-radius:2px; background:var(--rx-text); box-shadow:0 0 0 2px var(--rx-bg) }
+.rx2 .hc-stage[data-routing] .who { display:grid; gap:8px; padding-top:8px; border-top:1px solid var(--rx-border) }
+.rx2 .hc-stage[data-routing] .who li { display:grid; grid-template-columns:16px minmax(0,1fr); gap:1px 8px; align-items:center; font:600 13px/18px var(--rx-font) }
+.rx2 .hc-stage[data-routing] .who li small { grid-column:2; font:400 11px/14px var(--rx-font); color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .who li small.w { color:var(--rx-warn) }
+.rx2 .hc-stage[data-routing] .who li[data-t=none] { color:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .who .wait { grid-template-columns:1fr; font-weight:400; font-size:12px; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .foot { font:400 11px/14px var(--rx-font); color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .bar .btn { background:none }
+.rx2 .hc-stage[data-routing] .bar .btn:hover, .rx2 .hc-stage[data-routing] .bar .btn[aria-expanded=true] { background:var(--fill) }
+.rx2 .hc-stage[data-routing] .bar .btn.primary { background:var(--rx-action) }
+.rx2 .hc-stage[data-routing] .bar .lab { font-weight:400; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .bar .btn>span { overflow:hidden; text-overflow:ellipsis }
+.rx2 .hc-stage[data-routing] .bar .btn { flex:0 1 auto; min-width:0 }
+.rx2 .hc-stage[data-routing] .chg { display:inline-flex; align-items:center; gap:5px; padding:0 6px; font:500 12px/18px var(--rx-font); color:var(--rx-warn); white-space:nowrap }
+.rx2 .hc-stage[data-routing] .chg i { width:6px; height:6px; border-radius:50%; background:var(--rx-warn) }
+.rx2 .hc-stage[data-routing] .dock { max-width:1320px; width:100%; margin-inline:auto; display:grid; grid-template-columns:minmax(0,1fr) 404px; border:1px solid var(--rx-border); border-radius:14px; background:var(--rx-bg); box-shadow:0 2px 6px rgb(0 0 0/.08),0 12px 32px rgb(0 0 0/.1); cursor:default; user-select:text; -webkit-user-select:text }
+.rx2 .hc-stage[data-routing] .play, .rx2 .hc-stage[data-routing] .whatif { display:grid; gap:8px; align-content:start; padding:10px 12px; min-width:0 }
+.rx2 .hc-stage[data-routing] .whatif { border-left:1px solid var(--rx-border) }
+.rx2 .hc-stage[data-routing] .dock h2 { font:500 12px/16px var(--rx-font); color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .chips { display:flex; flex-wrap:wrap; gap:6px }
+.rx2 .hc-stage[data-routing] .field { display:flex; align-items:center; gap:4px; height:38px; padding:0 5px; border-radius:11px; background:var(--rx-field); box-shadow:inset 0 0 0 1px var(--rx-border) }
+.rx2 .hc-stage[data-routing] .field:focus-within { box-shadow:inset 0 0 0 2px var(--rx-link) }
+.rx2 .hc-stage[data-routing] .field input { flex:1 1 0; min-width:0; height:100%; border:0; background:none; padding:0 6px; font:400 14px/20px var(--rx-font) }
+.rx2 .hc-stage[data-routing] .field input:focus-visible { outline:none }
+.rx2 .hc-stage[data-routing] .field input::placeholder { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .field .ib[aria-pressed=true] { background:var(--rx-selected); color:var(--rx-text) }
+.rx2 .hc-stage[data-routing] .field .ib { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .field .proj { max-width:150px; height:28px; font-size:12px }
+.rx2 .hc-stage[data-routing] .field .proj span { overflow:hidden; text-overflow:ellipsis }
+.rx2 .hc-stage[data-routing] .said .note { margin-left:auto; text-align:end }
+.rx2 .hc-stage[data-routing] .said { display:flex; align-items:baseline; gap:8px; min-height:18px; font:400 12px/18px var(--rx-font); color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .said b { font-weight:600; color:var(--rx-text) }
+.rx2 .hc-stage[data-routing] .said[data-t=none] b { color:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .said .dot { translate:0 -1px }
+.rx2 .hc-stage[data-routing] .said[data-t=none] .dot { background:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .panel { position:absolute; z-index:3; width:min(320px,calc(100% - 24px)); overflow:auto; display:grid; gap:12px; align-content:start; padding:12px 14px 14px; border:1px solid var(--rx-border); border-radius:var(--rx-radius); background:var(--rx-bg); box-shadow:0 2px 6px rgb(0 0 0/.1),0 18px 44px rgb(0 0 0/.18); cursor:default; user-select:text; -webkit-user-select:text; font:400 13px/18px var(--rx-font) }
+.rx2 .hc-stage[data-routing] dialog.pop {
+  inset: auto; margin: 0; z-index: 6; max-width: calc(100% - 16px); width: 292px; padding: 14px; gap: 10px;
+  background: light-dark(#fff, #2d2d2d); color: var(--rx-text); border: 0; border-radius: 12px;
+  box-shadow: 0 0 0 .5px color-mix(in srgb,var(--rx-text) 16%,transparent), 0 8px 28px #0000003d
+}
+.rx2 .hc-stage[data-routing] dialog[data-pop=preset] { padding: 6px; width: 306px; gap: 0 }
+.rx2 .hc-stage[data-routing] [data-pop=preset] section { gap: 0; min-width: 0 }
+.rx2 .hc-stage[data-routing] [data-pop=preset] h3 { margin: 0; padding: 6px 8px 2px; font: 500 11px/14px var(--rx-font) }
+.rx2 .hc-stage[data-routing] [data-pop=preset] small { white-space: normal }
+.rx2 .hc-stage[data-routing] .msep { height: 1px; margin: 5px 8px; background: var(--rx-border) }
+.rx2 .hc-stage[data-routing] .acts { display: flex; flex-wrap: wrap; justify-content: end; gap: 6px }
+.rx2 .hc-stage[data-routing] [data-edge=pending] { z-index: 2 }
+.rx2 .hc-stage[data-routing] [data-edge=pending] .hc-head { visibility: hidden }
+.rx2 .hc-stage[data-routing] .panel header { display:flex; align-items:center; gap:8px }
+.rx2 .hc-stage[data-routing] .panel header .hc-icon { color:var(--rx-muted); width:18px; height:18px }
+.rx2 .hc-stage[data-routing] .panel h2 { flex:1 1 0; min-width:0; font:600 14px/20px var(--rx-font) }
+.rx2 .hc-stage[data-routing] .panel h3 { font:500 12px/16px var(--rx-font); color:var(--rx-muted); margin-bottom:6px }
+.rx2 .hc-stage[data-routing] .panel p { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .panel p.leave, .rx2 .hc-stage[data-routing] .pop p.leave { display:grid; grid-template-columns:14px minmax(0,1fr); gap:8px; padding:8px 10px; border-radius:8px; background:color-mix(in srgb,var(--rx-warn) 12%,transparent); color:var(--rx-text); font-size:12px; line-height:16px }
+.rx2 .hc-stage[data-routing] p.leave .hc-icon { width:14px; height:14px; margin-top:1px; color:var(--rx-warn) }
+.rx2 .hc-stage[data-routing] .panel section { display:grid; gap:6px }
+.rx2 .hc-stage[data-routing] .line { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:28px }
+.rx2 .hc-stage[data-routing] .line>span:first-child { min-width:0 }
+.rx2 .hc-stage[data-routing] .line small { display:block; font-size:11px; line-height:14px; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .line .sel { flex:0 1 170px }
+.rx2 .hc-stage[data-routing] .line output, .rx2 .hc-stage[data-routing] .line .val { flex:none; font-variant-numeric:tabular-nums; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .fr { display:grid; grid-template-columns:auto minmax(0,1fr); gap:4px 12px }
+.rx2 .hc-stage[data-routing] .fr dt { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .fr dd { text-align:end }
+.rx2 .hc-stage[data-routing] .tags { display:flex; flex-wrap:wrap; gap:4px }
+.rx2 .hc-stage[data-routing] .tag { display:inline-flex; align-items:center; gap:2px; height:22px; padding:0 2px 0 8px; border-radius:6px; background:var(--fill); font-size:12px; line-height:16px }
+.rx2 .hc-stage[data-routing] .tag button { width:18px; height:18px; display:grid; place-items:center; border-radius:4px; color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .tag button:hover { background:var(--fill); color:var(--rx-text) }
+.rx2 .hc-stage[data-routing] .tag .hc-icon { width:10px; height:10px }
+.rx2 .hc-stage[data-routing] .addrow { display:flex; gap:6px }
+.rx2 .hc-stage[data-routing] .list { display:grid }
+.rx2 .hc-stage[data-routing] .list li { display:flex; align-items:center; gap:6px; min-height:30px; border-top:1px solid var(--rx-border) }
+.rx2 .hc-stage[data-routing] .list li:first-child { border-top:0 }
+.rx2 .hc-stage[data-routing] .list li>span:first-child { flex:1 1 0; min-width:0 }
+.rx2 .hc-stage[data-routing] .list li small { color:var(--rx-muted); font-size:11px }
+.rx2 .hc-stage[data-routing] .mi { display:flex; align-items:center; gap:8px; min-height:32px; padding:3px 8px; border-radius:8px; width:100%; min-width:0 }
+.rx2 .hc-stage[data-routing] .mi:hover, .rx2 .hc-stage[data-routing] .mi:focus-visible { background:var(--fill) }
+.rx2 .hc-stage[data-routing] .mi:focus-visible { outline:2px solid var(--rx-link); outline-offset:-2px }
+.rx2 .hc-stage[data-routing] .mi .hc-icon { color:var(--rx-muted) }
+.rx2 .hc-stage[data-routing] .mi>span { min-width:0; flex:1 1 0 }
+.rx2 .hc-stage[data-routing] .mi small { display:block; font-size:11px; line-height:14px; color:var(--rx-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.rx2 .hc-stage[data-routing] .mi .e { flex:none; margin-left:auto; color:var(--rx-muted); font-size:12px; white-space:nowrap; display:inline-flex; align-items:center; gap:4px }
+.rx2 .hc-stage[data-routing] .mi .e .hc-icon { color:var(--rx-text) }
+.rx2 .hc-stage[data-routing] .mi.danger, .rx2 .hc-stage[data-routing] .mi.danger .hc-icon { color:var(--rx-danger) }
+.rx2 .hc-stage[data-routing] .mi.link, .rx2 .hc-stage[data-routing] .mi.link .hc-icon { color:var(--rx-link) }
+
+.rx2 .hc-stage[data-routing] .n { width: var(--w); cursor: default }
+.rx2 .hc-stage[data-routing] .n .nh { justify-content: stretch }
+.rx2 .hc-stage[data-routing] .pick { justify-content: stretch }
+.rx2 .hc-stage[data-routing] .ib:hover { background: var(--fill) }
+.rx2 .hc-stage[data-routing] .hc-tools { min-width: 0 }
+.rx2 .hc-stage[data-routing] .bar { flex: 0 1 auto }
+.rx2 .hc-stage[data-routing] .bar .primary { background: var(--rx-action) }
+.rx2 .hc-stage[data-routing] .to span, .rx2 .hc-stage[data-routing] .as { max-width: 50%; overflow: hidden; text-overflow: ellipsis }
+.rx2 .hc-stage[data-routing] .to span { max-width: 100% }
+.rx2 .hc-stage[data-routing] [data-box=reading] .facts { border-top: 1px solid var(--rx-border); padding-top: 8px }
+.rx2 .hc-stage[data-routing] [data-box=difficulty] .rows { border: 0; padding-top: 2px }
+.rx2 .hc-stage[data-routing] .content { display: grid; gap: 10px; min-width: 0; grid-template-columns: minmax(0, 1fr) }
+.rx2 .hc-stage[data-routing] .hc-panel { grid-template-columns: minmax(0, 1fr); overscroll-behavior: contain; border-radius: var(--rx-radius) }
+.rx2 .hc-stage[data-routing] .mi:disabled { opacity: .5 }
+.rx2 .hc-stage[data-routing] .hc-foot { max-height: 42%; overflow: auto; align-items: start; border-radius: 14px }
+.rx2 .hc-stage[data-routing] .chip { max-width: 100%; white-space: normal; height: auto; min-height: 24px }
+.rx2 .hc-stage[data-routing] .rubber { z-index: 5; stroke: var(--rx-link); stroke-width: 2; fill: none }
+.rx2 .hc-stage[data-routing] .word { max-width: 92px; overflow: hidden; z-index: 1 }
+.rx2 .hc-stage[data-routing] [data-box=criteria]::before, .rx2 .hc-stage[data-routing] [data-box=criteria]::after { content: ""; position: absolute; top: 50%; left: 0; translate: -50% -50%; width: 8px; height: 8px; border: 1px solid var(--rx-muted); background: var(--rx-bg); border-radius: 50% }
+.rx2 .hc-stage[data-routing] [data-box=criteria]::after { left: 100% }
+.rx2 .hc-stage[data-routing][data-list] .n { position: relative; inset: auto !important; width: 100% }
+.rx2 .hc-stage[data-routing][data-list] .n::before, .rx2 .hc-stage[data-routing][data-list] .n::after,
+.rx2 .hc-stage[data-routing][data-compact] .bar .lab { display: none }
+.rx2 .hc-stage[data-routing]:not([data-list]) .hc-switch:not(:focus-visible) { position: absolute; clip-path: inset(50%); pointer-events: none }
+@container (max-width: 1239px) {
+  .rx2 .hc-stage[data-routing] .dock { grid-template-columns: minmax(0, 1fr) }
+  .rx2 .hc-stage[data-routing] .whatif { display: flex; flex-wrap: wrap; border-left: 0; padding-top: 0; align-items: center }
+}
+@container (max-width: 759px) {
+  .rx2 .hc-stage[data-routing] .whatif { display: grid; border-top: 1px solid var(--rx-border); padding-top: 8px }
+  .rx2 .hc-stage[data-routing] .field .proj { max-width: 28% }
+  .rx2 .hc-stage[data-routing] .bar { flex-wrap: wrap }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rx2 .hc-stage[data-routing][data-visible] .trace:has(.hc-run) { animation: routing-step .32s ease-out calc(var(--o) * .26s) backwards }
+  .rx2 .hc-stage[data-routing][data-visible] .hc-run { display: block; animation: hc-run .52s ease-out calc(var(--o) * .26s) both }
+}
+@keyframes routing-step { from { opacity: 0 } }
+
+.rx2 .hc-stage[data-routing][data-list] { background-image: radial-gradient(circle, color-mix(in srgb, var(--rx-muted) 34%, transparent) 1px, transparent 1.4px) }
+.rx2 .hc-stage[data-routing] .column { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) }
+.rx2 .hc-stage[data-routing] .column .n + .n:where(:not([data-box=difficulty], [data-box=rules]))::before {
+  content: ""; display: block; position: absolute; inset: -21px auto auto calc(50% - 5px); translate: none;
+  width: 10px; height: 19px; border: none; border-radius: 0; background: var(--rx-muted);
+  clip-path: polygon(4px 0,6px 0,6px 12px,10px 12px,5px 19px,0 12px,4px 12px)
+}
+.rx2 .hc-stage[data-routing] .column .n + .n[data-path]::before { background: var(--rx-link) }
+.rx2 .hc-stage[data-routing] .column .nh { cursor: default }
+.rx2 .hc-stage[data-routing] .column .to { max-width: 140px }
+.rx2 .hc-stage[data-routing] .column .n[data-box=difficulty], .rx2 .hc-stage[data-routing] .column .n[data-box=rules] { margin-top: -12px }
+
+.rx2 .hc-stage[data-routing] [data-box=criteria][data-t]::before, .rx2 .hc-stage[data-routing] [data-box=criteria][data-t]::after { background: var(--rx-link); border-color: var(--rx-link) }
+.rx2 .hc-stage[data-routing] .hc-tools > button:disabled { opacity: .5 }
+.rx2 .hc-stage[data-routing] .panel .line { flex-wrap: wrap }
+.rx2 .hc-stage[data-routing] .panel .btn { max-width: 100%; height: auto; min-height: 28px; white-space: normal }

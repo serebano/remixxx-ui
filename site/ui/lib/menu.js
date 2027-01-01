@@ -691,7 +691,8 @@ export function view(p, h, self) {
     let o = m, label = m.label, busy = m.busy, key = 'm', spoken = ''
     e.levels.length = 0
     for (let d = 0; ; d++) {
-      const search = (e.opts[d] = o).search, text = e.query[d] || '', entries = search && !search.onSearch ? matching(o.items, text) : o.items
+      const search = (e.opts[d] = o).search, text = e.query[d] || ''
+      const entries = text && search && !search.onSearch ? matching(search.catalog ?? o.items, text) : o.items
       const rows = Object.assign([], { line: [], aside: [], pin: [] })
       kids.push(surface(h, self, m, entries, d, rows, label, busy, key, o.ground))
       e.levels.push(rows)

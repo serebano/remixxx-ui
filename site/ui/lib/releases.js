@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.136.0",
+    "build": 217,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "monitoring",
+        "component": "Routing canvas",
+        "summary": "An interactive canvas for the Auto router: kinds of work, difficulty, own rules, criteria in order, destinations, fallback and the answer, with lines that can be drawn, a step-by-step trial, presets and undo. A destination that leaves the Mac is never allowed by a line, a rule or a preset alone."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Cluster canvas",
+        "summary": "Built on the canvas base it now shares with the routing canvas; look and behaviour are unchanged."
+      },
+      {
+        "kind": "updated",
+        "page": "chat",
+        "component": "Agent field",
+        "summary": "The source menu gains an Auto group with routing presets, search, Use for this project and Open routing canvas."
+      }
+    ]
+  },
+  {
     "version": "2.135.0",
     "build": 216,
     "date": "2027-01-01",

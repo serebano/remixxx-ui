@@ -141,6 +141,7 @@ export const parts = [
   ['duo-icon', 'Two-colour signs', 'icons', 'Use duoIcon for the signs whose second colour is their meaning: the red and green bars of a split diff, the dot on the sidebar and the dot on the eraser. icon draws every other sign in the colour of the text.'],
   ['agent-field', 'Agent field', 'chat', 'Use agentComposer to choose a source, model, effort and available context size. The bar shows conversation context and the ring shows account usage. Use composer for a plain message.', '2.134.0'],
   ['cluster-canvas', 'Cluster canvas', 'monitoring', 'Use clusterCanvas to explore machines and sites on a movable map. Use linkLines for fixed columns.', '2.134.0'],
+  ['routing-canvas', 'Routing canvas', 'chat', 'Use routingCanvas to configure Auto and trace a host trial. The example echoes change requests. Open routing-canvas.html for all sample states.', 'Unreleased'],
   ['labels', 'Words and language', 'guide', 'The built-in words of dialogs, confirmations and toasts. Set them once, before the first component is made.']
 ].map(([id, title, pages, note, since = '2.7.0', entry = id]) => ({ id, title, pages: pages.split(' '), note, since, entry: '@remixxx/ui' + (entry && '/' + entry) }))
 

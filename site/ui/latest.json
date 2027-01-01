@@ -1,26 +1,28 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.135.0",
-  "build": 216,
+  "version": "2.136.0",
+  "build": 217,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.135.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.136.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "updated",
-      "page": "chat",
-      "component": "Agent composer",
-      "summary": "The context bar shows how much of the current conversation window is in use. When the host offers multiple sizes, open the bar to choose one. An unknown reading has a tooltip and no bar. The ring shows account usage. Agent names and their makers share the same text style."
+      "kind": "new",
+      "page": "monitoring",
+      "component": "Routing canvas",
+      "summary": "An interactive canvas for the Auto router: kinds of work, difficulty, own rules, criteria in order, destinations, fallback and the answer, with lines that can be drawn, a step-by-step trial, presets and undo. A destination that leaves the Mac is never allowed by a line, a rule or a preset alone."
     },
     {
-      "kind": "new",
-      "page": "icons",
-      "component": "Agent glyphs",
-      "icons": [
-        "hexagonDot",
-        "diamondDot"
-      ],
-      "summary": "Use hexagonDot or diamondDot as the glyph of an agent source."
+      "kind": "updated",
+      "page": "monitoring",
+      "component": "Cluster canvas",
+      "summary": "Built on the canvas base it now shares with the routing canvas; look and behaviour are unchanged."
+    },
+    {
+      "kind": "updated",
+      "page": "chat",
+      "component": "Agent field",
+      "summary": "The source menu gains an Auto group with routing presets, search, Use for this project and Open routing canvas."
     }
   ]
 }

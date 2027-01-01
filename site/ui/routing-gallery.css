@@ -1,0 +1,7 @@
+body.rx2 main { min-width: 0; min-height: 0 }
+.sample-bar #source { max-width: 35%; min-width: 0 }
+.sample-bar select { flex: 0 1 210px; width: 22% }
+@media (max-width: 760px) {
+  .sample-bar strong { display: none }
+  .sample-bar { flex-wrap: nowrap }
+}

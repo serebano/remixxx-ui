@@ -23,11 +23,13 @@ function trigger(self, key, label, leave, popup = 'menu') {
 
 function sourceView(p, h, self) {
   const { chosen, explanation } = selection(p)
-  const name = chosen ? fullName(chosen) : text(p, 'chooseSource')
+  const preset = chosen && kindOf(chosen) === 'auto' && p.autoPresets?.items.find(x => x.id === p.autoPresets.selected)
+  const suffix = preset ? ' · ' + preset.label : ''
+  const name = chosen ? fullName(chosen) + suffix : text(p, 'chooseSource')
   return h('div', { ref: self.root, id: p.id, className: cls('ui-agent-source', p), 'data-fit-row': '' },
     h('button', { ...trigger(self, 'source', text(p, 'sourceValue', name + (explanation ? ' · ' + explanation : ''))), className: 'r-button' },
       chosen && glyph(h, iconFor(p, chosen), 16),
-      h('span', null, chosen?.name || name,
+      h('span', null, chosen?.name ? chosen.name + suffix : name,
         chosen && destination(chosen) && h('span', { 'data-leave': 8, 'data-maker': isAgent(chosen) ? '' : undefined }, destination(chosen)),
         explanation && h('span', { 'data-leave': 4 }, ' · ' + explanation)),
       glyph(h, 'chevronDown', 16)))

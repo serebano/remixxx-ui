@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.135.0 · build 216 · 175 entry points
+Version 2.136.0 · build 217 · 177 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -117,6 +117,8 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/annotation.css` | [annotation.css](site/ui/lib/annotation.css) | — |
 | `@remixxx/ui/capacity-cards` | [capacity-cards.js](site/ui/lib/capacity-cards.js) | [capacity-cards.d.ts](site/ui/lib/capacity-cards.d.ts) |
 | `@remixxx/ui/capacity-cards.css` | [capacity-cards.css](site/ui/lib/capacity-cards.css) | — |
+| `@remixxx/ui/routing-canvas` | [routing-canvas.js](site/ui/lib/routing-canvas.js) | [routing-canvas.d.ts](site/ui/lib/routing-canvas.d.ts) |
+| `@remixxx/ui/routing-canvas.css` | [routing-canvas.css](site/ui/lib/routing-canvas.css) | — |
 | `@remixxx/ui/cluster-canvas` | [cluster-canvas.js](site/ui/lib/cluster-canvas.js) | [cluster-canvas.d.ts](site/ui/lib/cluster-canvas.d.ts) |
 | `@remixxx/ui/cluster-canvas.css` | [cluster-canvas.css](site/ui/lib/cluster-canvas.css) | — |
 | `@remixxx/ui/link-lines` | [link-lines.js](site/ui/lib/link-lines.js) | [link-lines.d.ts](site/ui/lib/link-lines.d.ts) |

@@ -39,12 +39,33 @@ export function selection(p) {
 export function sourceMenu(p) {
   const items = [], actions = new Map()
   const { chosen, explanation } = selection(p)
+  const auto = p.autoPresets, words = auto?.labels
   const group = (kind, label, detail) => {
     const rows = []
     for (const s of p.sources) {
       if (kindOf(s) !== kind) continue
       const { id } = s
       const ready = s.state === 'ready', agent = isAgent(s)
+      if (kind === 'auto' && auto) {
+        const pick = (preset, label, hint) => {
+          const key = 'auto-pick-' + rows.length, checked = chosen?.id === id && auto.selected === preset
+          const row = { id: key, label, checked, disabled: !ready, hint,
+            ...(preset == null ? { glyph: 'route' } : { indent: true }) }
+          if (ready && !checked) actions.set(key, () => p.onChange({ source: id, preset }))
+          if (ready && checked && preset != null && auto.project && auto.project.preset !== preset) {
+            row.trailing = { id: 'auto-use', label: words?.use ?? 'Use for this project' }
+            actions.set(row.trailing.id, () => auto.project.use(preset))
+          }
+          rows.push(row)
+        }
+        pick(null, s.name, ready ? auto.inherited : text(p, states[s.state] || states.unknown))
+        const selected = auto.items.find(x => x.id === auto.selected)
+        if (selected) pick(selected.id, selected.label, selected.description)
+        for (const item of auto.items) if (item !== selected) pick(item.id, item.label, item.description)
+        rows.push({ id: 'auto-open', label: words?.open ?? 'Open routing canvas', glyph: 'external' })
+        actions.set('auto-open', () => auto.open())
+        continue
+      }
       const models = !agent && ready && s.models?.length ? s.models : [null]
       for (const m of models) {
         const key = 'pick-' + id + '-' + rows.length, checked = chosen?.id === id && (!m || m.id === chosen.model)
@@ -67,14 +88,26 @@ export function sourceMenu(p) {
     }
     if (rows.length) items.push({ kind: 'group', label, detail, select: 'one', items: rows })
   }
-  group('auto')
+  group('auto', auto ? words?.group ?? 'Auto' : undefined)
   group('mac', text(p, 'thisMac'), text(p, 'staysOnThisMac'))
   group('hub', text(p, 'hub'), text(p, 'staysOnYourMacs'))
   group('api', text(p, 'apiConnections'), text(p, 'goesToTheServiceYouConnected'))
   group('agent', text(p, 'agentsOnThisMac'), text(p, 'withYourAccountInTheProgram'))
   for (const s of p.sources) if (s.message && s.state !== 'ready') items.push({ kind: 'note', label: join(s.name, s.message) })
   if (busy(p)) items.push({ kind: 'note', label: busy(p) })
-  return { label: text(p, 'source'), width: 430, items, actions }
+  const menu = { label: text(p, 'source'), width: 430, items, actions }
+  if (!auto) return menu
+  menu.width = 336
+  menu.search = { placeholder: words?.search ?? 'Search models and presets', empty: words?.empty ?? 'No results' }
+  const more = auto.items.length - 4
+  if (more > 0 && actions.has('auto-open')) {
+    const [group, ...rest] = items
+    const open = group.items.at(-1)
+    menu.search.catalog = [{ ...group, items: group.items.slice(0, -1) }, open, ...rest]
+    menu.items = [{ ...group, items: group.items.slice(0, 5) },
+      { kind: 'note', label: more + ' more · search finds ' + (more === 1 ? 'it' : 'them') }, open, ...rest]
+  }
+  return menu
 }
 
 export function choices(p, key) {

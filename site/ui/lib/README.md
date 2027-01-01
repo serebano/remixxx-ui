@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.135.0 · build 216 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.136.0 · build 217 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.135.0.tgz
+npm install ./remixxx-ui-2.136.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -109,6 +109,7 @@ Entries with code:
 | `@remixxx/ui/resource-cards` | `resourceCards`: what a Mac has and what it leaves to others: a card for each resource with a bar of the part in use, the part for other Macs and the limit as a mark, a legend, and the jobs that fit, each with a mark that is also said in words. |
 | `@remixxx/ui/annotation` | `annotationBar`: `annotationBar`, `annotationEditor`, `annotationInspector`, `annotationGrip`, `annotationButton` and `annotationReview`: the floating controls for marking a page shown beside them. A bar for the session (select, hide, compare, undo, delete all, Send, Close), an editor for the note of one element with dictation, an inspector of six style values, a grip that moves a control by keys or by dragging, and a round button with a sign. The host owns every value and every effect. |
 | `@remixxx/ui/capacity-cards` | `capacityCards`: what each of several things holds and how much is in use. One bar shows the share of each in the whole; each has a card with its name, its reading, its own bar, a few facts and an `alert`; `onOpen` makes the cards buttons. Nothing moves. Styles: `capacity-cards.css`. |
+| `@remixxx/ui/routing-canvas` | [`routingCanvas`](routing-canvas.d.ts) displays routing settings and host trials. Load `routing-canvas.css` after `ui.css`. |
 | `@remixxx/ui/cluster-canvas` | [`clusterCanvas`](cluster-canvas.d.ts) displays a graph or its accessible list. Load `cluster-canvas.css` separately after `ui.css`. Give the parent a height. |
 | `@remixxx/ui/link-lines` | `linkLines`: columns of things of the host, each marked with `data-node`, and lines between the pairs named in `edges`; `active` makes a line heavier and coloured, `dashed` marks a way that is only possible. The lines are measured after a render and on a change of size and stand still. `linkPath` gives the curve alone. Styles: `link-lines.css`. |
 | `@remixxx/ui/machine-panel` | `machinePanel`: what the app does and this Mac, as in the panel under the icon of the menu bar. A card with a strip in its tone and one button, meter lines with the part of the app solid and other apps lighter, a legend and lines of plain words. The bar takes its height and shares from `--rx-meter-size`, `--rx-meter-other` and `--rx-meter-track`. Nothing moves. Styles: `machine-panel.css`. |
@@ -210,6 +211,43 @@ root.append(button('Delete the notes', {
 - Call `setLabels` before the first component is made to translate Close, Cancel and the other built-in words.
 - The virtual list, the virtual column list, the pane group and the wizard take their size from their container.
 - The wizard, column list, fact list, log list, item list, page, directory, site preview, settings page, data table and a window with `data-window-controls` take the width there is, also in a flex row or a centred container. A width you set wins. Write `inline-size: auto` on one with `flex: auto` beside something that may shrink, and in Safari 17 on one placed between `left` and `right`.
+
+## Routing canvas
+
+Load `@remixxx/ui/ui.css` and then `@remixxx/ui/routing-canvas.css` in a sized `.rx2` host. See [the declarations](routing-canvas.d.ts) for every field. The explorer's Chat page includes DOM and React 19 examples. In a checkout, `site/ui/routing-canvas.html#fallback&dark` opens the interactive sample host.
+
+```js
+import { routingCanvas } from '@remixxx/ui/routing-canvas'
+
+export function mountRouting(parent, host) {
+  const canvas = routingCanvas({
+    label: host.title, labels: host.labels, state: host.snapshot(),
+    onChange(change) { host.request(change) },
+    onLayout(layout) { host.saveLayout(layout) }
+  })
+  parent.append(canvas)
+  const unsubscribe = host.subscribe(state => canvas.update({ state }))
+  return () => { unsubscribe(); canvas.dispose(); canvas.remove() }
+}
+```
+
+In React, use `react(definition, React)` with `definition` from the routing entry and `react` from `@remixxx/ui/core`. Pass the same options as props. Replace the state after each accepted edit, including draft text. The host validates every request, runs trials, supplies results, handles files, stores presets and owns undo and redo.
+
+| Snapshot | Host contract |
+| --- | --- |
+| `cards` | Supply labels for all nine nodes. Provide summaries, facts, descriptions and inspector fields as needed. Override the built-in control and keyboard text with `labels`. |
+| `kinds`, `difficulty`, `rules` | Rows use a stable id, label and destination id in `to` or null. Pass sorted percentage thresholds between adjacent difficulty rows. A kind can have a local-only `keep` flag and a separate fallback order. |
+| `criteria`, `groups` | Order criteria in the array. Mark permanent criteria fixed. Each destination can show usage as a percent with a readable label and optional tone. Provide an explicit permission with a warning for **every** gated destination. Start each agent and cloud connection off until the person allows it on this device. |
+| `presets`, `projects` | Give the displayed preset, changed flag, where it counts, default preset and project bindings. A null binding inherits the default. Supply preview changes, row ids to highlight and any permission warning. Optional `preview.routes` replaces the displayed `kinds`, `difficulty`, `rules`, `fallback`, `criteria` or `thresholds` arrays during preview only. Omitted arrays and all destination permissions come from the live state. Keep grants outside saved, imported and restored configurations. Apply changes on the next message. |
+| `trial` | Supply a fresh id per run, status, score if known and ordered steps. Each step names its source line, attempts with destination, outcome and reason, and explicit winner or null. Supply the answer text even when no one can answer. Include each step’s exact `answer` in `status` for bold emphasis, together with the choice and skip reasons in display order. Marks annotate card and row ids, including `fallback/<destination>` and `none`. Each trace plays once when motion is enabled. Pass null to clear it. |
+
+Use nonempty unique row ids, separate from the card names, command ids and reserved prefixes `line/`, `fallback/`, `preview/`. Keep destination ids unique in each fallback order. Supply a stable id for each field. A field can be a threshold, choice, toggle or phrase list. All data and labels are plain text.
+
+`RoutingChange` distinguishes `set-line`, `move-criterion` (zero-based index), `toggle` with its target, `threshold`, `choice`, `phrases`, `rule` and `fallback`. A null fallback kind edits the common order. A null order restores inheritance. A permission toggle requests a grant or revocation. Assigning a line or using a preset never grants access. To confirm a line to a gated destination, return the proposed pair and button labels in `pendingLine` with `selected` set to `allowLine`. Only explicit acceptance emits `confirm-line`. Revalidate both ids and the current permission in the host before applying it. Closing the dialog discards the proposal. Preset requests include the action, id and applicable name or project. A null project on use sets the default. Draft, picture, project, What if toggles and try requests describe the trial inputs. The library never selects a winner or sends a message.
+
+Tab visits controls. Enter opens details and Escape returns focus. Drag an output dot to a destination or activate the adjacent name. Drag grips or use Alt with Up and Down to reorder. On card headings the same modifier moves cards. Ground arrows pan, + and − zoom, 0 fits. Command or Control Z requests undo and adding Shift requests redo. Below 760 CSS pixels the trial and cards form one column. Pass `visible: false` when inactive. Omit `selected` for internal selection or return `onSelect` ids to control it.
+
+For `sourceButton` and `agentComposer`, pass an Auto source and `autoPresets` with ordered `items`, a conversation `selected` id or null, optional inherited label and an `open` callback. The menu shows up to four presets with the conversation choice first. Search includes all preset labels and descriptions and all source labels. Choosing a preset emits `{ source, preset }` for this conversation. Supply `project: { preset, use }` for the separate project action, reached with Right on the checked row. Omit it without an open project. See [AutoPresets](agent-field.d.ts) for text overrides.
 
 ## Cluster canvas
 
@@ -492,7 +530,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.135.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.136.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
