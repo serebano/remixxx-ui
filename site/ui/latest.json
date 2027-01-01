@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.116.0",
-  "build": 196,
+  "version": "2.117.0",
+  "build": 197,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.116.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.117.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "new",
       "page": "monitoring",
-      "component": "Capacity cards",
-      "summary": "capacityCards shows what each of several things holds and how much of it is in use: one bar with the share of each in the whole, then a card for each with its name, its reading, its own bar, a few facts and an alert. onOpen makes the cards buttons. React: CapacityCards in react-status. Nothing moves."
+      "component": "Link lines",
+      "summary": "linkLines lays out columns of things of the host and draws a line between each pair named in edges, as from who asks over a hub to the machine that answers. active makes a line heavier and coloured, dashed marks a way that is only possible. The lines are measured after a render and on a change of size and stand still. React: LinkLines in react-status."
     }
   ]
 }

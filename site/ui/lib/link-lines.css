@@ -1,0 +1,12 @@
+/* Link lines: columns of the host with lines between the things that belong together. The lines stand still. */
+.ui-links { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: start; gap: 40px 56px; min-inline-size: 0 }
+.ui-links-column { position: relative; z-index: 1; display: grid; align-content: start; gap: 12px; min-inline-size: 0 }
+.ui-links-lines { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none }
+.ui-links-lines path { fill: none; stroke: var(--ui-strong-stroke); stroke-width: 1.25 }
+/* Where work flows now: the colour of a link and a heavier line. Where it only may flow: short dashes. */
+.ui-links-lines path[data-active] { stroke: var(--rx-link); stroke-width: 2 }
+.ui-links-lines path[data-dashed]:not([data-active]) { stroke-dasharray: 3 5 }
+@media (forced-colors: active) {
+  .ui-links-lines path { stroke: CanvasText }
+  .ui-links-lines path[data-active] { stroke: Highlight }
+}

@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.116.0",
-  "build": 196,
+  "version": "2.117.0",
+  "build": 197,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -117,6 +117,8 @@
     "./annotation.css": "./annotation.css",
     "./capacity-cards": { "types": "./capacity-cards.d.ts", "default": "./capacity-cards.js" },
     "./capacity-cards.css": "./capacity-cards.css",
+    "./link-lines": { "types": "./link-lines.d.ts", "default": "./link-lines.js" },
+    "./link-lines.css": "./link-lines.css",
     "./pick-list": { "types": "./pick-list.d.ts", "default": "./pick-list.js" },
     "./pick-list.css": "./pick-list.css",
     "./code-check": { "types": "./code-check.d.ts", "default": "./code-check.js" },

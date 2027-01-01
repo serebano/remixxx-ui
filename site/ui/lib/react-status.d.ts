@@ -18,6 +18,7 @@ import type { ActionCardOptions } from './action-card.js'
 import type { ShareSliderOptions } from './share-slider.js'
 import type { ResourceCardsOptions } from './resource-cards.js'
 import type { PickListOptions } from './pick-list.js'
+import type { LinkLinesOptions } from './link-lines.js'
 import type { CapacityCardsOptions } from './capacity-cards.js'
 import type { AnnotationBarOptions, AnnotationButtonOptions, AnnotationEditorOptions, AnnotationGripOptions, AnnotationInspectorOptions, AnnotationReviewOptions } from './annotation.js'
 import type { FactListOptions } from './fact-list.js'
@@ -57,6 +58,8 @@ export type ShareSliderProps = Props<ShareSliderOptions>
 export type ResourceCardsProps = Props<ResourceCardsOptions>
 export type CapacityCardsProps = Props<CapacityCardsOptions>
 export declare function CapacityCards(props: CapacityCardsProps): JSX.Element
+export type LinkLinesProps = Props<LinkLinesOptions<ReactNode>>
+export declare function LinkLines(props: LinkLinesProps): JSX.Element
 export type PickListProps = Props<PickListOptions>
 export declare function PickList(props: PickListProps): JSX.Element
 export type AnnotationBarProps = Props<AnnotationBarOptions<ReactNode>>
