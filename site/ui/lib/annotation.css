@@ -65,6 +65,8 @@
 /* The review: one column of 390, or 520 where it shows the lines of a change. It stands in a dialog of the host. */
 .ui-annotate-review { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; inline-size: 390px; max-inline-size: 100%; padding: 20px; color: var(--rx-text); font: 400 13px/18px var(--ui-font); overflow-wrap: anywhere }
 .ui-annotate-review[data-kind=apply] { inline-size: 520px }
+/* In a bare dialog the review is the whole content: its own Cancel closes it, and the cross of the dialog would lie on its title. */
+.ui-dialog[data-surface=bare] > .ui-dialog-panel:has(> .ui-dialog-body > .ui-annotate-review) > .ui-dialog-close { display: none }
 .ui-annotate-review-title { margin: 0; font: 600 15px/20px var(--ui-font) }
 .ui-annotate-review-project { overflow: hidden; color: var(--ui-subtle); text-overflow: ellipsis; white-space: nowrap }
 .ui-annotate-review-detail, .ui-annotate-review-message { margin: 0 }

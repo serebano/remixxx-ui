@@ -289,3 +289,11 @@ test('annotationEditor without a style to edit has no Edit style button, no insp
     assert.deepEqual(names(usual).filter(name => name !== 'Edit style'), names(saved))
   } finally { env.close() }
 })
+
+test('a bare dialog around annotationReview has no cross over the title of the review', () => {
+  const css = read('annotation.css')
+  // The cross of a bare dialog stands at the start, where the review has its title; the review closes with its own Cancel.
+  assert.match(css, /\.ui-dialog\[data-surface=bare\] > \.ui-dialog-panel:has\(> \.ui-dialog-body > \.ui-annotate-review\) > \.ui-dialog-close \{ display: none \}/)
+  assert.match(read('dialog.css'), /\.ui-dialog\[data-surface=bare\] > \.ui-dialog-panel > \.ui-dialog-close \{ inset-inline: 8px auto/)
+  assert.match(read('dialog.js'), /className: 'ui-dialog-body' \}, p\.content\)/)
+})
