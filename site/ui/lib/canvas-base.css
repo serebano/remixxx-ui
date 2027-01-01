@@ -13,6 +13,20 @@
 
 .rx2 .hc-stage { --hc-in: 12px; position: relative; overflow: clip; min-height: 0; background-color: var(--rx-side); background-image: radial-gradient(circle, color-mix(in srgb, var(--rx-muted) 34%, transparent) 1px, transparent 1.4px); background-size: var(--hc-grid, 24px) var(--hc-grid, 24px); background-position: var(--hc-x, 0) var(--hc-y, 0); user-select: none; -webkit-user-select: none; cursor: grab }
 .rx2 .hc-stage[data-panning] { cursor: grabbing }
+html:has(.rx2 .hc-stage:popover-open) { overflow: hidden }
+.rx2 .hc-stage[popover]:popover-open {
+  position: fixed; inset: 0; margin: 0; border: 0; padding: 0;
+  max-width: none; max-height: none; overscroll-behavior: contain;
+}
+.rx2 .hc-stage:popover-open .hc-top { pointer-events: auto; cursor: default }
+.rx2 .hc-stage:popover-open .hc-top::before {
+  content: ""; position: absolute; inset: calc(-1 * var(--hc-in)) calc(-1 * var(--hc-in)) 0; z-index: -1;
+}
+/* Only the first group shares the row with the physical window buttons. */
+.rx2 .hc-stage:popover-open .hc-top > :first-child {
+  --hc-clear: max(0px, var(--ui-window-controls, 0px) - var(--hc-in));
+  margin-left: var(--hc-clear); max-width: calc(100% - var(--hc-clear));
+}
 .rx2 .hc-stage:focus-visible { outline: 2px solid var(--rx-link); outline-offset: -2px }
 .rx2 .hc-world { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0 }
 .rx2 .hc-links { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1px; overflow: visible }

@@ -1,4 +1,6 @@
 // Shared by Playwright and the system WebKit stand.
+import { checkFullScreen } from './canvas-suite.mjs'
+
 export const pictures = ['start', 'hard', 'fallback', 'two', 'connect', 'preview', 'narrow', 'light',
   'chat', 'saveAs', 'garden', 'harbour', 'mid', 'none', 'blocked']
 
@@ -214,5 +216,10 @@ export async function routingSuite(page, assert, url, errors, shot) {
     assert.deepEqual(errors, [], errors.join('\n'))
     count++
   }
+  await open('start', 'light', 1440, 900)
+  await checkFullScreen(page, assert, false)
+  await open('start', 'dark', 360, 900)
+  await checkFullScreen(page, assert, true)
+  assert.deepEqual(errors, [], errors.join('\n'))
   return count
 }

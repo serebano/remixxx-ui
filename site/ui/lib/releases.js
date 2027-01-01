@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.137.0",
+    "build": 218,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Cluster canvas",
+        "summary": "A Full screen button (F, Escape to leave) opens the canvas over the whole window without moving it in the page and puts back the zoom, position, selection and focus on exit. Fit has its own icon. onFullScreen reports the change."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Routing canvas",
+        "summary": "The same Full screen button and F key. Escape closes an open panel first, then full screen. A window that changes size in full screen fits again until the view is moved."
+      },
+      {
+        "kind": "updated",
+        "page": "menus",
+        "component": "Menu",
+        "summary": "The menu surface is opaque, so content under an open menu no longer reads through it."
+      }
+    ]
+  },
+  {
     "version": "2.136.0",
     "build": 217,
     "date": "2027-01-01",

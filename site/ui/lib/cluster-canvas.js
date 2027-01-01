@@ -4,9 +4,10 @@ import { engine } from './cluster-engine.js'
 
 const words = value => value == null || value === '' ? 'not known' : String(value)
 const flag = yes => yes ? '' : undefined
-const keys = 'Drag or scroll to pan. Pinch or use Control or Command with scroll to zoom. Use arrows between nodes, Alt and arrows to move a node, Enter for details and Escape to close. Plus and minus zoom, 0 fits.'
+const defaultKeys = 'Drag or scroll to pan. Pinch or use Control or Command with scroll to zoom. Use arrows between nodes, Alt and arrows to move a node, Enter for details and Escape to close. Plus and minus zoom, 0 fits. F toggles full screen.'
 
 function view(p, h, self) {
+  const keys = p.labels?.keys ?? defaultKeys
   const e = self.e, nodes = p.nodes || [], byId = new Map(nodes.map(n => [n.id, n]))
   const list = e.list, selected = p.selected === undefined ? e.selected : p.selected
   const dialog = self.id + '-details'
@@ -45,7 +46,7 @@ function view(p, h, self) {
       item === p.help && h('p', null, keys),
       d.legend && h('div', { className: 'hc-legend' }, d.legend.map(([kind, text]) => [h('i', { 'data-kind': kind }), h('span', null, text)])),
       (!!d.actions?.length || item === p.help) && h('div', { className: 'hc-acts' }, d.actions?.map(a => action(a, item.id)),
-        item === p.help && h('button', { type: 'button', onClick: e.toggle }, list ? 'Canvas view' : 'List view')),
+        item === p.help && h('button', { type: 'button', onClick: e.toggle }, list ? p.labels?.canvas ?? 'Canvas view' : p.labels?.list ?? 'List view')),
       d.note && h('p', { className: 'hc-why' }, d.note))
   }
   function card(n) {
@@ -96,7 +97,7 @@ function view(p, h, self) {
   const topBar = h('div', { key: 'top', className: 'hc-top' },
     h('div', { className: 'hc-chips' }, chip(p.status), chip(p.secondary, true)),
     h('div', { className: 'hc-tools', role: 'group', 'aria-label': 'View controls' },
-      viewTools(h, e, tool, p.tools?.map(a => action(a, null, 16))),
+      viewTools(h, e, tool, p.tools?.map(a => action(a, null, 16)), p.labels),
       p.help && [h('span', { className: 'hc-sep' }), pick(p.help, 'hc-only', words(p.help.label), {}, icon(h, 'question'))]))
   const world = h('div', { key: 'world', className: 'hc-world', role: list ? 'list' : 'group', 'aria-label': p.label },
     nodes.map(n => h('div', { key: n.id, role: list ? 'listitem' : undefined },

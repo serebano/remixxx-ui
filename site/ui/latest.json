@@ -1,28 +1,28 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.136.0",
-  "build": 217,
+  "version": "2.137.0",
+  "build": 218,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.136.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.137.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
-    {
-      "kind": "new",
-      "page": "monitoring",
-      "component": "Routing canvas",
-      "summary": "An interactive canvas for the Auto router: kinds of work, difficulty, own rules, criteria in order, destinations, fallback and the answer, with lines that can be drawn, a step-by-step trial, presets and undo. A destination that leaves the Mac is never allowed by a line, a rule or a preset alone."
-    },
     {
       "kind": "updated",
       "page": "monitoring",
       "component": "Cluster canvas",
-      "summary": "Built on the canvas base it now shares with the routing canvas; look and behaviour are unchanged."
+      "summary": "A Full screen button (F, Escape to leave) opens the canvas over the whole window without moving it in the page and puts back the zoom, position, selection and focus on exit. Fit has its own icon. onFullScreen reports the change."
     },
     {
       "kind": "updated",
-      "page": "chat",
-      "component": "Agent field",
-      "summary": "The source menu gains an Auto group with routing presets, search, Use for this project and Open routing canvas."
+      "page": "monitoring",
+      "component": "Routing canvas",
+      "summary": "The same Full screen button and F key. Escape closes an open panel first, then full screen. A window that changes size in full screen fits again until the view is moved."
+    },
+    {
+      "kind": "updated",
+      "page": "menus",
+      "component": "Menu",
+      "summary": "The menu surface is opaque, so content under an open menu no longer reads through it."
     }
   ]
 }

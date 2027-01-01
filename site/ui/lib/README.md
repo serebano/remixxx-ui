@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.136.0 · build 217 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.137.0 · build 218 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.136.0.tgz
+npm install ./remixxx-ui-2.137.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -211,6 +211,14 @@ root.append(button('Delete the notes', {
 - Call `setLabels` before the first component is made to translate Close, Cancel and the other built-in words.
 - The virtual list, the virtual column list, the pane group and the wizard take their size from their container.
 - The wizard, column list, fact list, log list, item list, page, directory, site preview, settings page, data table and a window with `data-window-controls` take the width there is, also in a flex row or a centred container. A width you set wins. Write `inline-size: auto` on one with `flex: auto` beside something that may shrink, and in Safari 17 on one placed between `left` and `right`.
+
+## Full screen on both canvases
+
+Try [Cluster](../cluster-canvas.html#two) or [Routing](../routing-canvas.html#start) in the gallery. Pan and zoom, open details, then use the four corners beside Help. **Fit** (`0`) frames the graph in its current space. **Full screen** (`F` outside fields) fills the app window and fits the graph once. The list stays a list. Escape closes a menu or panel first. Press Escape again, press F or use **Exit full screen** to return to the previous pan, zoom, list position and focus.
+
+Both controls use the browser’s manual Popover API on the original stage. Its parent, selection, drafts and moved cards stay in place. Other page content is inert until exit. In a desktop window the first group clears `--ui-window-controls` and the empty top strip carries `data-tauri-drag-region`. No browser full screen permission is needed.
+
+Supply `labels.fullScreen` and `labels.exitFullScreen` or set the same keys with `setLabels`. Use `labels.keys` for translated instructions. The optional `onFullScreen(active)` receives `true` on entry and `false` on exit, including when the host sets `visible: false` or disposes an expanded canvas. The automatic fit and return leave `onLayout` alone.
 
 ## Routing canvas
 
@@ -530,7 +538,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.136.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.137.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

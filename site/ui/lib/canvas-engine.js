@@ -1,5 +1,6 @@
 import './held-key.js'
 import { focusOptions } from './focus-ring.js'
+import { showScreenState } from './canvas-base.js'
 import { beside, fit, paths, nearest, restore, zoom } from './cluster-geometry.js'
 
 const floats = '.hc-top, .hc-foot, .hc-pop, .hc-panel'
@@ -24,14 +25,90 @@ export function drawWire(svg, edge, word, captions, overlay) {
   if (word) captions.push({ edge, el: word, overlay, width: word.offsetWidth })
 }
 
+// A manual popover enters the top layer without changing the stage's parent.
+// Unlike a modal dialog it leaves the rest of the document interactive.
+function isolate(root) {
+  const blocked = new Set()
+  const block = el => {
+    if (el.hasAttribute('inert') || el.contains(root)) return
+    el.setAttribute('inert', '')
+    blocked.add(el)
+  }
+  const Observer = root.ownerDocument.defaultView.MutationObserver
+  const observer = Observer && new Observer(records => {
+    for (const record of records) for (const el of record.addedNodes) if (el.nodeType === 1) block(el)
+  })
+  for (let el = root; el.parentNode && el !== root.ownerDocument.body; el = el.parentNode) {
+    for (const sibling of el.parentNode.children) if (sibling !== el) block(sibling)
+    observer?.observe(el.parentNode, { childList: true })
+  }
+  return () => {
+    observer?.disconnect()
+    for (const el of blocked) el.removeAttribute('inert')
+  }
+}
+
 export function canvasEngine(self, geometry) {
   let root, doc, win, world, previous, opener, listChoice, narrow = false
   let saved, manual, positions = new Map(), boxes, parts, space, view, wheelFrame
   let gesture, suppress = false
+  let screen, restoring = false, measuredWidth, measuredHeight
   const pointers = new Map()
   const visible = () => e.live && !doc.hidden && self.props.visible !== false
   const ready = () => visible() && root.isConnected && root.clientWidth > 0 && root.clientHeight > 0
   const focus = el => el?.focus(focusOptions())
+  function enterScreen() {
+    if (!ready() || !root.showPopover) return
+    if (!world) {
+      layout()
+      self.flush()
+    }
+    cancelWheel()
+    cancel()
+    const active = doc.activeElement
+    const button = root.querySelector('[data-tool="full-screen"]')
+    const before = { view, manual, list: e.list, listChoice, scroll: world.scrollTop,
+      focus: active && active !== doc.body ? active : button, opener }
+    root.setAttribute('popover', 'manual')
+    root.showPopover()
+    if (!root.matches(':popover-open')) {
+      root.removeAttribute('popover')
+      return
+    }
+    screen = { ...before, release: isolate(root) }
+    showScreenState(root, self.props.labels, true)
+    manual = undefined
+    layout()
+    focus(root.contains(before.focus) ? before.focus : button)
+    self.props.onFullScreen?.(true)
+  }
+  function exitScreen() {
+    if (!screen) return
+    cancelWheel()
+    finish()
+    const before = screen
+    screen = undefined
+    restoring = true
+    if (root.isConnected && root.matches(':popover-open')) root.hidePopover()
+    root.removeAttribute('popover')
+    before.release()
+    showScreenState(root, self.props.labels, false)
+    listChoice = before.listChoice
+    manual = before.view ?? before.manual
+    if (ready()) {
+      layout()
+      self.flush()
+      world.scrollTop = before.scroll
+      focus(before.focus.isConnected ? before.focus : before.opener?.isConnected ? before.opener : root)
+    }
+    manual = before.manual
+    restoring = false
+    self.props.onFullScreen?.(false)
+  }
+  function toggleScreen() {
+    if (screen) exitScreen()
+    else enterScreen()
+  }
   function choose(id, event) {
     if (!visible() || (event?.detail && suppress)) return
     if (id != null && !event?.target.closest('.hc-panel')) opener = event?.target.closest('button')
@@ -67,12 +144,17 @@ export function canvasEngine(self, geometry) {
     const nodes = Object.fromEntries([...positions].map(([id, p]) => [id, { ...p }]))
     const layout = { version: 1, nodes, view: { ...view } }
     manual = { ...view }
+    if (screen) screen.moved = true
     self.props.onLayout?.(layout)
   }
   function layout() {
     if (!ready()) return
     const { nodes, active, list } = e.scene
     const width = root.clientWidth, height = root.clientHeight
+    // A window that changes size in full screen fits again, until the person moves the view.
+    if (screen && !screen.moved && measuredWidth && (width !== measuredWidth || height !== measuredHeight)) manual = undefined
+    measuredWidth = width
+    measuredHeight = height
     narrow = width < (geometry.narrow ?? 600)
     if (list !== e.list) return self.render()
     flag(root, 'data-compact', width <= 760)
@@ -112,6 +194,7 @@ export function canvasEngine(self, geometry) {
       for (const b of boxes.values()) place(b.el, b)
       const captions = geometry.drawEdges(root, e.scene, boxes, top.id)
       const auto = () => (geometry.fit || fit)([...boxes.values()], space)
+      const fitPanel = !restoring && !(screen && manual && active?.id === previous)
       // A floating question may open before the last wheel frame commits.
       view = e.scene.overlay && wheelFrame != null && view ? view : manual || auto()
       if (panel && !sheet && (anchor || panel.dataset.side)) {
@@ -120,7 +203,7 @@ export function canvasEngine(self, geometry) {
           place(panel, { x: right ? room.right - panel.offsetWidth : 12, y: start })
           if (right) space.right -= panel.offsetWidth + 12
           else space.left += panel.offsetWidth + 12
-          view = auto()
+          if (fitPanel) view = auto()
         }
         if (panel.dataset.side) dock()
         else {
@@ -132,7 +215,8 @@ export function canvasEngine(self, geometry) {
           if (spot) place(panel, spot)
           else dock()
         }
-      } else if (panel) view = auto()
+      } else if (panel && fitPanel) view = auto()
+      if (screen && wheelFrame == null) manual = view
       apply()
     }
     if (active?.id !== previous) {
@@ -148,6 +232,7 @@ export function canvasEngine(self, geometry) {
   }
   function refresh() {
     if (!e.live) return
+    if (self.props.visible === false) exitScreen()
     flag(root, 'data-visible', visible())
     const { nodes, active } = e.scene
     if (!active) e.selected = null
@@ -195,12 +280,22 @@ export function canvasEngine(self, geometry) {
     geometry.drawEdges(root, e.scene, boxes, top.id)
   }
   function key(event) {
-    if (!ready() || event.ctrlKey || event.metaKey) return
+    if (!ready() || event.ctrlKey || event.metaKey || event.defaultPrevented || event.isComposing) return
     const { target, key } = event
-    if (key === 'Escape' && e.scene.active) {
+    if (key === 'Escape' && (e.scene.active || screen)) {
       event.preventDefault()
       event.stopPropagation()
-      choose(null)
+      if (!event.repeat) {
+        if (e.scene.active) choose(null)
+        else exitScreen()
+      }
+      return
+    }
+    if (target.isContentEditable || target.closest('input, textarea, select, [contenteditable], [role="textbox"]')) return
+    if ((key === 'f' || key === 'F') && !event.altKey) {
+      event.preventDefault()
+      event.stopPropagation()
+      if (!event.repeat) toggleScreen()
       return
     }
     if (target.closest(floats)) return
@@ -234,7 +329,7 @@ export function canvasEngine(self, geometry) {
 
   // The stage clips overflow. Keep keyboard focus visible after zoom or pan.
   function reveal(event) {
-    if (!visible() || !view || e.list || gesture || !parts.includes(event.target)) return
+    if (restoring || !visible() || !view || e.list || gesture || !parts.includes(event.target)) return
     const b = bounds(event.target, root.getBoundingClientRect())
     const room = geometry.focusRoom?.(space) ?? space
     const dx = Math.max(0, room.left - b.x) - Math.max(0, b.x + b.width - room.right)
@@ -338,24 +433,40 @@ export function canvasEngine(self, geometry) {
     doc = root.ownerDocument
     win = doc.defaultView
     e.live = true
-    const observer = win.ResizeObserver && new win.ResizeObserver(layout)
+    // Promotion and restoration measure synchronously. Do not fit again when
+    // the observer delivers that same size, especially with a docked panel.
+    const observer = win.ResizeObserver && new win.ResizeObserver(() => {
+      if (visible() && (root.clientWidth !== measuredWidth || root.clientHeight !== measuredHeight)) layout()
+    })
     observer?.observe(root)
-    const listeners = { wheel, focusin: reveal, pointerdown: down, pointermove: drag, pointerup: up, pointercancel: cancel, lostpointercapture: cancel }
+    function closed(event) {
+      if (screen && event.target === root && event.newState === 'closed' && !root.matches(':popover-open')) exitScreen()
+    }
+    // WebKit can drop focus to the body after a pointer press on a button.
+    function unfocused(event) {
+      if (screen && event.target === doc.body) key(event)
+    }
+    const listeners = { wheel, toggle: closed, focusin: reveal, pointerdown: down, pointermove: drag, pointerup: up, pointercancel: cancel, lostpointercapture: cancel }
     for (const [name, fn] of Object.entries(listeners)) root.addEventListener(name, fn, { passive: false })
     doc.addEventListener('visibilitychange', refresh)
+    doc.addEventListener('keydown', unfocused)
     return () => {
       e.live = false
+      exitScreen()
       observer?.disconnect()
       cancelWheel()
       finish()
       root.removeAttribute('data-visible')
       for (const [name, fn] of Object.entries(listeners)) root.removeEventListener(name, fn)
       doc.removeEventListener('visibilitychange', refresh)
+      doc.removeEventListener('keydown', unfocused)
     }
   }
   const e = {
     attach, commit: refresh, choose, key, toggle, scale, fit: () => reset(false), arrange: () => reset(true),
-    get list() { return listChoice ?? narrow },
+    toggleScreen, get fullScreen() { return !!screen },
+    // Keep a list when its host expands, but still respond to a narrowing window.
+    get list() { return listChoice ?? (narrow || !!screen?.list) },
   }
   return e
 }

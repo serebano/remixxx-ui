@@ -81,6 +81,10 @@ export async function canvasSuite(page, assert, url, part, errors, shot) {
   }
 
   async function inputs() {
+    await open('two&light', 1440, 900)
+    await checkFullScreen(page, assert, false)
+    await open('two&dark', 360, 900)
+    await checkFullScreen(page, assert, true)
     await open('all')
     const node = page.locator('[data-part="studio"]')
     await node.focus()
@@ -186,4 +190,74 @@ export async function canvasSuite(page, assert, url, part, errors, shot) {
   await run()
   assert.deepEqual(errors, [])
   return count
+}
+
+// Exercise both galleries with a real clipping ancestor. Checking the rectangle
+// alone misses clipping and a sibling painted on top of the stage.
+export async function checkFullScreen(page, assert, list) {
+  const document = page.realm?.document
+  const issues = await page.evaluate(async list => {
+    const win = document.defaultView, stage = document.querySelector('.hc-stage')
+    const host = stage.parentElement, errors = []
+    const check = (ok, what) => { if (!ok) errors.push(what) }
+    const frames = () => new Promise(done => win.requestAnimationFrame(() => win.requestAnimationFrame(() => done())))
+    const find = selector => stage.querySelector(selector)
+    const rect = el => el.getBoundingClientRect()
+    const hit = (x, y) => document.elementFromPoint(x, y)
+    const onTop = el => {
+      const r = rect(el)
+      return el.contains(hit(r.left + r.width / 2, r.top + r.height / 2))
+    }
+    const escape = () => document.activeElement.dispatchEvent(new win.KeyboardEvent('keydown',
+      { key: 'Escape', bubbles: true, cancelable: true }))
+    Object.assign(host.style, { width: '84%', height: '80%', transform: 'translate(5px, 7px)', contain: 'paint' })
+    host.style.setProperty('--ui-window-controls', '113px')
+    const chrome = document.createElement('button')
+    Object.assign(chrome.style, { position: 'fixed', bottom: '0', left: '0', width: '100%', height: '32px', zIndex: '2147483647' })
+    document.body.append(chrome)
+    await frames()
+    const css = win.getComputedStyle(host)
+    check(css.containerType === 'inline-size' && css.overflow === 'hidden', 'missing clip fixture')
+    const before = rect(stage), world = find('.hc-world'), button = find('[data-tool=full-screen]')
+    const trigger = find('[data-part=preset], [data-part=status]')
+    if (!list) find('[data-tool=out]').click()
+    const transform = world.style.transform
+    trigger.focus()
+    button.click()
+    await frames()
+    const r = rect(stage)
+    check(stage.matches(':popover-open') && host === stage.parentElement, 'original stage in top layer')
+    check(r.left === 0 && r.top === 0 && r.width === win.innerWidth && r.height === win.innerHeight, 'viewport')
+    for (const x of [2, r.right - 2]) for (const y of [2, r.bottom - 2]) check(stage.contains(hit(x, y)), 'clipped corner')
+    check(stage.hasAttribute('data-list') === list && find('.hc-world') === world, 'same view')
+    check(document.activeElement === trigger, 'entry focus')
+    chrome.focus()
+    check(document.activeElement === trigger && chrome.inert && document.querySelector('.sample-bar').inert, 'background focus')
+    check(rect(find('.hc-top > :first-child')).left >= 113, 'window controls')
+    check(hit(7, 5)?.hasAttribute('data-tauri-drag-region'), 'drag strip')
+    check(onTop(button) && onTop(trigger), 'controls blocked')
+    check(!stage.getAnimations({ subtree: true }).length, 'reduced motion')
+    if (!list) {
+      const fitted = world.style.transform
+      check(fitted !== transform, 'entry fit')
+      find('[data-tool=fit]').click()
+      check(world.style.transform === fitted, 'same as Fit')
+      find('[data-tool=in]').click()
+    }
+    trigger.click()
+    await frames()
+    const panel = find('dialog[open], [role=dialog]')
+    check(panel && onTop(panel), 'menu or panel hidden')
+    escape()
+    await frames()
+    check(!panel.isConnected && stage.matches(':popover-open'), 'first Escape')
+    escape()
+    await frames()
+    check(!stage.hasAttribute('popover') && !chrome.inert && onTop(chrome), 'background restored')
+    check(document.activeElement === trigger && world.style.transform === transform, 'focus and view restored')
+    const after = rect(stage)
+    check(['top', 'left', 'width', 'height'].every(k => before[k] === after[k]), 'host position restored')
+    return errors
+  }, list)
+  assert.deepEqual(issues, [], JSON.stringify(issues))
 }

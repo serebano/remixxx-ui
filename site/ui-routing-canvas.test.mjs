@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tinyDom } from './ui-checks/tiny-dom.mjs'
+import { screenTests } from './ui-checks/canvas-screen.mjs'
 import { routingCanvas } from './ui/lib/routing-canvas.js'
 import { scenario, scenarios } from './ui/routing-samples.js'
 import { sampleHost } from './ui/routing-host.js'
@@ -56,6 +57,8 @@ function mount(t, width = 1440) {
   return { ...env, root, get, changes, fire, part: id => get('[data-part="' + id + '"]'),
     named: label => get('[aria-label="' + label + '"]') }
 }
+
+screenTests('routing', mount)
 
 test('line, permission and fallback are independent requests and Escape returns focus', async t => {
   const { root, changes, fire, get, part, named, document } = mount(t)

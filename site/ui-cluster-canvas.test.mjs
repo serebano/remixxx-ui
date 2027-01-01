@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { tinyDom } from './ui-checks/tiny-dom.mjs'
+import { screenTests } from './ui-checks/canvas-screen.mjs'
 import { clusterCanvas } from './ui/lib/cluster-canvas.js'
 
 const read = file => readFileSync(new URL('./ui/lib/' + file, import.meta.url), 'utf8')
@@ -40,6 +41,8 @@ function mount(t, options = {}, width = 1100) {
   t.after(() => { root.dispose(); globalThis.document = old })
   return { ...env, root, fire, reads: () => reads, get: s => root.querySelector(s), part: id => root.querySelector('[data-part="' + id + '"]') }
 }
+
+screenTests('cluster', (t, width) => mount(t, {}, width))
 
 test('own typed entries with no global load, storage, timer or product actions', () => {
   const pkg = JSON.parse(read('package.json'))

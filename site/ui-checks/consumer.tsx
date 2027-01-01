@@ -1,5 +1,7 @@
 // A host of the packed package. types.mjs compiles it next to an import of every entry.
 import { factList } from '@remixxx/ui/fact-list'
+import { clusterCanvas } from '@remixxx/ui/cluster-canvas'
+import { routingCanvas, type RoutingState } from '@remixxx/ui/routing-canvas'
 import { iconButton, navList, navRow, navSection, sidebar } from '@remixxx/ui'
 import { directoryHead } from '@remixxx/ui/directory'
 import { anchorCard, pin } from '@remixxx/ui/preview'
@@ -14,6 +16,14 @@ import { statTile } from '@remixxx/ui'
 import { StatTile } from '@remixxx/ui/react'
 
 const tiles = document.createElement('div')
+const labels = { fullScreen: 'Plein écran', exitFullScreen: 'Quitter le plein écran' }
+declare const routes: RoutingState
+clusterCanvas({ label: 'Network', nodes: [], labels, onFullScreen: full => tiles.hidden = full })
+routingCanvas({ label: 'Routing', state: routes, onChange() {}, labels, onFullScreen: full => tiles.hidden = full })
+// @ts-expect-error The callback receives a boolean.
+clusterCanvas({ label: 'Network', nodes: [], onFullScreen(value: string) {} })
+// @ts-expect-error The callback receives a boolean.
+routingCanvas({ label: 'Routing', state: routes, onChange() {}, onFullScreen(value: string) {} })
 tiles.className = 'mp-tiles'
 tiles.append(statTile('CPU load', '45%'))
 const macSummary = <div className="rx2"><div className="mp-stack">
