@@ -1,0 +1,8 @@
+/* Size steps: bars of 9 that grow by 4 from 4, in a row of 14 at 2 apart, on a ground with a corner of 5 and 5 at
+   its sides. The chosen bar has the ink of the page; the others are dim. Nothing moves. */
+.ui-size-steps { display: inline-flex; align-items: flex-end; gap: 2px; box-sizing: content-box; block-size: 14px; padding-inline: 5px; border-radius: 5px; background: var(--rx-selected); vertical-align: middle }
+.ui-size-steps[aria-disabled=true] { opacity: .45 }
+.ui-size-step { all: unset; box-sizing: border-box; position: relative; inline-size: 9px; block-size: 14px; cursor: default }
+.ui-size-step::before { content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: calc(4px + var(--ui-size-step) * 4px); border-radius: 2px; background: var(--rx-dim) }
+.ui-size-step[aria-checked=true]::before { background: var(--rx-text) }
+.ui-size-step:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 1px; border-radius: 2px }

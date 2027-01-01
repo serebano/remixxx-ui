@@ -40,6 +40,8 @@ import { spinner } from './lib/spinner.js'
 import { factList } from './lib/fact-list.js'
 import { pickList } from './lib/pick-list.js'
 import { linkLines } from './lib/link-lines.js'
+import { machinePanel } from './lib/machine-panel.js'
+import { sizeSteps } from './lib/size-steps.js'
 import { capacityCards } from './lib/capacity-cards.js'
 import { annotationBar, annotationEditor, annotationGrip, annotationInspector, annotationReview } from './lib/annotation.js'
 import { resourceCards } from './lib/resource-cards.js'
@@ -3094,6 +3096,81 @@ export default function Routes({ busy = true }: { busy?: boolean }) {
     <LinkLines label="Who asks and which Mac answers"
       columns={[<div data-node="chat">Chat</div>, <div data-node="hub">Hub</div>, <div data-node="mac">Studio Mac</div>]}
       edges={[{ from: 'chat', to: 'hub', active: busy, dashed: true }, { from: 'hub', to: 'mac', active: busy }]} />
+  </div>
+}`,
+  },
+
+  'machine-panel': {
+    uses: { '@remixxx/ui/machine-panel': ['machinePanel'] },
+    css: ['machine-panel.css'],
+    run(root) {
+      const box = document.createElement('div'), said = document.createElement('p')
+      box.style.cssText = 'inline-size: 340px; max-inline-size: 100%; box-sizing: border-box; padding: 10px 14px 6px; border-radius: 12px; background: var(--rx-side)'
+      said.setAttribute('role', 'status')
+      let paused = true
+      const options = () => ({
+        label: 'Sample app status',
+        card: paused ? { title: 'Paused by you', detail: ['Shared jobs wait until you resume', '2 waiting in line'], action: 'Resume', tone: 'caution' } : undefined,
+        title: 'This Mac',
+        meters: [
+          { id: 'ram', label: 'Memory', fraction: 26.8 / 48, own: 14.2 / 48, reading: '26.8 of 48 GB', title: 'The app uses 14.2 GB' },
+          { id: 'gpu', label: 'GPU', fraction: 0.31, reading: '31%', tint: 'gpu' },
+          { id: 'cpu', label: 'CPU', fraction: 0.44, own: 0.12, reading: '44%', tint: 'cpu' },
+        ],
+        legend: ['Sample app', 'Other apps'],
+        note: 'Disk 61% full · Not hot · On power',
+        lines: [{ id: 'queue', start: paused ? '2 waiting' : 'Nothing waiting', end: '12 made today' }, { id: 'hub', start: 'Hub connected', end: 'Sharing 40%' }],
+        onAction() { paused = false; panel.update(options()); said.textContent = 'Resumed.' },
+      })
+      const panel = machinePanel(options())
+      box.append(panel)
+      root.append(box, said)
+    },
+    react: `import { useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/machine-panel.css'
+import { MachinePanel } from '@remixxx/ui/react-status'
+
+export default function Status() {
+  const [paused, setPaused] = useState(true)
+  return <div className="rx2">
+    <MachinePanel label="Sample app status" title="This Mac"
+      card={paused ? { title: 'Paused by you', action: 'Resume', tone: 'caution' } : null} onAction={() => setPaused(false)}
+      meters={[{ id: 'ram', label: 'Memory', fraction: 0.56, own: 0.3, reading: '26.8 of 48 GB' }]}
+      lines={[{ id: 'queue', start: 'Nothing waiting', end: '12 made today' }]} />
+  </div>
+}`,
+  },
+
+  'size-steps': {
+    uses: { '@remixxx/ui/size-steps': ['sizeSteps'] },
+    css: ['size-steps.css'],
+    run(root) {
+      const said = document.createElement('p')
+      said.setAttribute('role', 'status')
+      said.textContent = 'Standard'
+      const steps = [{ value: 'compact', label: 'Compact', name: 'Compact size' }, { value: 'standard', label: 'Standard', name: 'Standard size' }, { value: 'expanded', label: 'Expanded', name: 'Expanded size' }]
+      const control = sizeSteps({
+        label: 'Monitor size', steps, value: 'standard',
+        onChange(value) { control.update({ value }); said.textContent = steps.find(step => step.value === value).label },
+      })
+      root.append(control, said)
+    },
+    react: `import { useState } from 'react'
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/size-steps.css'
+import { SizeSteps } from '@remixxx/ui/react-status'
+
+const steps = [
+  { value: 'compact', label: 'Compact', name: 'Compact size' },
+  { value: 'standard', label: 'Standard', name: 'Standard size' },
+  { value: 'expanded', label: 'Expanded', name: 'Expanded size' },
+]
+
+export default function MonitorSize() {
+  const [size, setSize] = useState('standard')
+  return <div className="rx2">
+    <SizeSteps label="Monitor size" steps={steps} value={size} onChange={setSize} />
   </div>
 }`,
   },

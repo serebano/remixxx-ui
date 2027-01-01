@@ -1,0 +1,34 @@
+/* Machine panel: the panel under the icon of the menu bar, 340 wide in the Mac app. A card for what needs a look,
+   then meters of 16 with a bar of the meter size, a legend in 11 px and lines of 12 px. Nothing moves. */
+.ui-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; box-sizing: border-box; inline-size: 100%; min-inline-size: 0; color: var(--rx-nav); font: 400 12px/16px var(--ui-font); font-variant-numeric: tabular-nums }
+/* The card: the colour of a control, a corner of 10, and a strip of 3 at its start in the colour of its tone. */
+.ui-panel-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; padding: 10px; border-radius: var(--ui-radius); background: var(--rx-panel); overflow: hidden }
+.ui-panel-card[data-tone]::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 3px; background: var(--rx-warn) }
+.ui-panel-card[data-tone=critical]::before { background: var(--rx-danger) }
+.ui-panel-card[data-tone=link]::before { background: var(--rx-link) }
+.ui-panel-card-title { color: var(--rx-text); font: 510 13px/16px var(--ui-font); overflow-wrap: anywhere }
+.ui-panel-card-detail { color: var(--rx-muted); white-space: pre-line; overflow-wrap: anywhere }
+.ui-panel-card > .ui-panel-bar { justify-self: stretch; --ui-panel-tint: var(--rx-link) }
+.ui-panel-button { all: unset; box-sizing: border-box; min-block-size: 24px; margin-block-start: 2px; padding: 4px 12px; border-radius: 8px; background: var(--rx-action); color: #fff; font: 510 12px/16px var(--ui-font); cursor: default }
+.ui-panel-button:disabled { opacity: .45 }
+.ui-panel-button:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px }
+.ui-panel-title { margin-block-start: 3px; color: var(--rx-dim); font: 600 11px/14px var(--ui-font) }
+.ui-panel-meter { display: grid; grid-template-columns: 50px minmax(0, 1fr) 86px; align-items: center; gap: 8px; block-size: 16px; --ui-panel-tint: var(--rx-ram) }
+.ui-panel-meter[data-tint=cpu] { --ui-panel-tint: var(--rx-cpu) }
+.ui-panel-meter[data-tint=gpu] { --ui-panel-tint: var(--rx-gpu) }
+.ui-panel-meter[data-tint=none] { --ui-panel-tint: var(--rx-muted) }
+.ui-panel-reading { color: var(--rx-text); text-align: end; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+/* The bar: solid for the app, lighter for other apps after it, and the lightest for what is free. */
+.ui-panel-bar { display: block; block-size: var(--rx-meter-size); border-radius: calc(var(--rx-meter-size) / 2);
+  background: linear-gradient(to right, var(--ui-panel-tint) calc(var(--ui-panel-own) * 100%), color-mix(in srgb, var(--ui-panel-tint) var(--rx-meter-other), transparent) 0 calc(var(--ui-panel-used) * 100%), color-mix(in srgb, var(--ui-panel-tint) var(--rx-meter-track), transparent) 0) }
+.ui-panel-bar[data-size=small] { block-size: calc(var(--rx-meter-size) - 1px) }
+.ui-panel-legend { display: flex; gap: 10px; color: var(--rx-muted); font-size: 11px; white-space: nowrap; overflow: hidden }
+.ui-panel-key { display: inline-flex; align-items: center; gap: 5px }
+.ui-panel-key::before { content: ""; flex: none; inline-size: 10px; block-size: var(--rx-meter-size); border-radius: calc(var(--rx-meter-size) / 2); background: var(--rx-ram) }
+.ui-panel-key[data-other]::before { background: color-mix(in srgb, var(--rx-ram) var(--rx-meter-other), transparent) }
+.ui-panel-note { color: var(--rx-muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ui-panel-line { display: flex; align-items: center; gap: 8px; white-space: nowrap }
+.ui-panel-line[data-tone=caution] { color: var(--rx-warn) }
+.ui-panel-line-start { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis }
+.ui-panel-line-end { flex: none; color: var(--rx-muted) }
+[dir=rtl] .ui-panel-bar { background: linear-gradient(to left, var(--ui-panel-tint) calc(var(--ui-panel-own) * 100%), color-mix(in srgb, var(--ui-panel-tint) var(--rx-meter-other), transparent) 0 calc(var(--ui-panel-used) * 100%), color-mix(in srgb, var(--ui-panel-tint) var(--rx-meter-track), transparent) 0) }
