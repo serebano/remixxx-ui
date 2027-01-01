@@ -107,7 +107,7 @@ test('resourceCards draws the parts of each bar, names them in words, and says w
       fitsTitle: 'Which jobs fit',
       fits: [{ id: 'titles', name: 'Titles', ok: true, detail: 'needs 12 GB' }, { id: 'video', name: 'Video', ok: false, detail: 'needs 72 GB' }] })
     document.querySelector('main').append(view)
-    const cards = [...view.querySelectorAll('.ui-resource')], bar = n => cards[n].querySelector('.ui-resource-bar'), css = (n, name) => bar(n).style.getPropertyValue('--ui-resource-' + name)
+    const cards = [...view.querySelectorAll('.ui-resources-card')], bar = n => cards[n].querySelector('.ui-resource-bar'), css = (n, name) => bar(n).style.getPropertyValue('--ui-resource-' + name)
     assert.deepEqual([view.getAttribute('role'), view.getAttribute('aria-label'), cards.map(card => [card.getAttribute('data-tint'), card.getAttribute('aria-label'), card.getAttribute('data-zone')])],
       ['group', 'What this Mac shares', [['ram', 'Memory', 'yellow'], ['cpu', 'CPU', null], ['gpu', 'GPU', null]]])
     assert.deepEqual([css(0, 'used'), css(0, 'shared'), css(0, 'limit'), bar(0).getAttribute('role'), bar(0).getAttribute('aria-label')],
@@ -126,7 +126,7 @@ test('resourceCards draws the parts of each bar, names them in words, and says w
       [['true', 'Titles, fitsneeds 12 GB', 'true'], ['false', 'Video, does not fitneeds 72 GB', 'true']])
     // A resource nobody measures has no bar and no invented numbers: the rule and the sentence alone.
     view.update({ items: [{ id: 'cpu', label: 'CPU', value: 'under 48%', caption: 'other apps, to start', say: 'Shared jobs start only while other apps are quiet.' }, { id: 'gpu', label: 'GPU', used: 0, total: 100, say: 'One job at a time.' }] }); await tick()
-    const bare = [...view.querySelectorAll('.ui-resource')]
+    const bare = [...view.querySelectorAll('.ui-resources-card')]
     assert.deepEqual(bare.map(card => [card.querySelector('.ui-resource-bar'), card.querySelector('[role=img]'), card.querySelector('.ui-resource-say').textContent]),
       [[null, null, 'Shared jobs start only while other apps are quiet.'], [null, null, 'One job at a time.']])
     assert.equal(bare[0].querySelector('.ui-resource-value > strong').textContent, 'under 48%')

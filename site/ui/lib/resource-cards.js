@@ -20,7 +20,7 @@ function view(p, h, self) {
       // The bar is one picture with one name: every part of it in words and numbers.
       const name = item.name || item.label + ': ' + round(item.used) + ' ' + (words.of || 'of') + ' ' + round(total) + unit + ' ' + (words.used || 'in use') + ', ' + round(item.shared) + unit + ' ' + (words.shared || 'for other Macs') +
         (item.limit == null ? '' : ', ' + (words.limit || 'limit') + ' ' + round(item.limit) + unit)
-      return h('section', { key: item.id, className: 'ui-resource', 'data-tint': item.tint || TINTS[n % 3], 'data-zone': item.zone, 'aria-label': item.label },
+      return h('section', { key: item.id, className: 'ui-resources-card', 'data-tint': item.tint || TINTS[n % 3], 'data-zone': item.zone, 'aria-label': item.label },
         h('div', { key: 'h', className: 'ui-resource-head' }, item.glyph ? glyph(h, item.glyph, 14) : null, h('span', { key: 'l' }, item.label)),
         item.value ? h('div', { key: 'v', className: 'ui-resource-value' },
           h('strong', { key: 'n' }, item.value), item.caption ? h('span', { key: 'c' }, item.caption) : null) : null,

@@ -174,7 +174,11 @@
   .ui-items[data-kind=table] .ui-item-row { flex-wrap: wrap; align-content: center; gap: 4px 0; min-block-size: 55px; padding-block: 7px 8.5px }
   .ui-items[data-kind=table] .ui-item-row > .ui-item-main { flex: 1 0 100% }
   .ui-items[data-kind=table] .ui-item-row > .ui-item-cell { flex: 0 1 auto; font: 430 12px/15px var(--ui-font) }
-  .ui-items[data-kind=table] .ui-item-cell + .ui-item-cell::before { content: "·"; inline-size: 3.5px; margin-inline-start: 8px; text-align: center }
+  /* A cell with nothing in it takes no place, and the dot stands only between two that say something. */
+  .ui-items[data-kind=table] .ui-item-row > .ui-item-cell:empty { display: none }
+  .ui-items[data-kind=table] .ui-item-cell:not(:empty) ~ .ui-item-cell:not(:empty)::before { content: "·"; inline-size: 3.5px; margin-inline-start: 8px; text-align: center }
+  /* Under a title with a mark before it, the line of cells starts where the title starts. */
+  .ui-items[data-kind=table] .ui-item-row:has(> .ui-item-main > .ui-item-lead) > .ui-item-cell:nth-child(1 of .ui-item-cell:not(:empty)) { margin-inline-start: calc(var(--ui-item-indent, 21.5px) + var(--ui-item-lead, 32px) + var(--ui-item-lead-gap, 16.5px)) }
 }
 /* A page in a side pane: a smaller title with a line under its head. */
 .ui-page[data-size=small] > .ui-page-head { padding: 12px 24px 12px 28.5px; border-block-end: 1px solid var(--ui-hairline) }

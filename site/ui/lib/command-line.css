@@ -12,3 +12,5 @@
 .ui-command > .ui-action { white-space: nowrap }
 /* Plain: no box, as wide as its words, for a value inside a sentence or a footer, such as a build number. */
 .ui-command[data-look=plain] { display: inline-grid; inline-size: auto; max-inline-size: 100%; min-block-size: 0; padding: 0; border: 0; background: none; vertical-align: baseline }
+/* Where the place is too narrow the plain value ends in an ellipsis, so it does not look whole; it still scrolls and copies whole. */
+.ui-command[data-look=plain] > .ui-command-text { text-overflow: ellipsis }

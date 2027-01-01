@@ -5,12 +5,13 @@
 .ui-resources { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; color: var(--rx-text); font: 400 13px/18px var(--ui-font) }
 .ui-resources-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px }
 @container (width < 520px) { .ui-resources-cards { grid-template-columns: minmax(0, 1fr) } }
-.ui-resource { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; box-sizing: border-box; padding: 12px; border-radius: 12px; background: var(--rx-bg); box-shadow: inset 0 0 0 1px var(--rx-border); --ui-resource-tint: var(--rx-ram); --ui-resource-tone: var(--rx-text) }
-.ui-resource[data-tint=cpu] { --ui-resource-tint: var(--rx-cpu) }
-.ui-resource[data-tint=gpu] { --ui-resource-tint: var(--rx-gpu) }
-.ui-resource[data-zone=green] { --ui-resource-tone: color-mix(in srgb, var(--rx-green) 62%, var(--rx-text)) }
-.ui-resource[data-zone=yellow] { --ui-resource-tone: color-mix(in srgb, var(--rx-warning) 62%, var(--rx-text)) }
-.ui-resource[data-zone=red] { --ui-resource-tone: color-mix(in srgb, var(--rx-share-stop) 62%, var(--rx-text)) }
+/* Its own name: '.ui-resource' is the root of the resource card, whose width and frame would reach this one. */
+.ui-resources-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; box-sizing: border-box; padding: 12px; border-radius: 12px; background: var(--rx-bg); box-shadow: inset 0 0 0 1px var(--rx-border); --ui-resource-tint: var(--rx-ram); --ui-resource-tone: var(--rx-text) }
+.ui-resources-card[data-tint=cpu] { --ui-resource-tint: var(--rx-cpu) }
+.ui-resources-card[data-tint=gpu] { --ui-resource-tint: var(--rx-gpu) }
+.ui-resources-card[data-zone=green] { --ui-resource-tone: color-mix(in srgb, var(--rx-green) 62%, var(--rx-text)) }
+.ui-resources-card[data-zone=yellow] { --ui-resource-tone: color-mix(in srgb, var(--rx-warning) 62%, var(--rx-text)) }
+.ui-resources-card[data-zone=red] { --ui-resource-tone: color-mix(in srgb, var(--rx-share-stop) 62%, var(--rx-text)) }
 .ui-resource-head { display: flex; align-items: center; gap: 6px; color: var(--rx-muted); font: 510 12px/16px var(--ui-font) }
 .ui-resource-head > svg { flex: none }
 .ui-resource-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px }

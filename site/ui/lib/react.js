@@ -358,7 +358,7 @@ export function TrendBars(props) {
 const headActions = (actions, onClick) => actions ? _jsx("span", { className: "rd-head-actions", onClick: onClick, children: actions }) : null;
 export function Surface({ title, hint, actions, children, className = "", bodyClassName, flush, ...props }) {
     return _jsxs("section", { ...props, className: "r-panel " + className, "data-component": "Panel", style: { paddingInline: 0, display: "flex", flexDirection: "column", ...props.style }, children: [(title || hint || actions) && _jsxs("header", { style: { display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center",
-                    justifyContent: "space-between", padding: "12px var(--rx-pad) 8px" }, children: [_jsxs("div", { style: { minWidth: 0 }, children: [title && _jsx("h2", { className: "rd-title", children: title }), hint && _jsx("small", { children: hint })] }), headActions(actions)] }), _jsx("div", { className: bodyClassName, style: { minWidth: 0, flex: 1, padding: flush ? undefined : "0 var(--rx-pad) var(--rx-pad)" }, children: children })] });
+                    justifyContent: "space-between", padding: "12px var(--rx-pad) 8px" }, children: [_jsxs("div", { style: { minWidth: 0 }, children: [title && _jsx("h2", { className: "rd-title", children: title }), hint && _jsx("small", { children: hint })] }), headActions(actions)] }), _jsx("div", { className: bodyClassName, style: { minWidth: 0, flex: 1, padding: flush ? undefined : (title || hint || actions ? "0" : "12px") + " var(--rx-pad) var(--rx-pad)" }, children: children })] });
 }
 export function LocalTable({ rows, columns, defaultSort, pageSize, toolbar, minWidth = "min-w-[900px]", ...rest }) {
     const [sort, setSort] = useState(defaultSort);
