@@ -1,5 +1,36 @@
 export const releases = [
   {
+    "version": "2.131.0",
+    "build": 211,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Notice",
+        "summary": "`end` puts controls inside the note at the end of its row, as a Reconnect button and a cross; the words wrap beside them and the controls keep the first line."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "TabStrip",
+        "summary": "A title that fits is shown whole: the fade at the end of a label is only for words that do not fit. Tabs have one width in whole pixels, so the lines between them are all as thick."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Thread",
+        "summary": "Even rhythm: a footer with only words of the host stays in view, and the hidden row of buttons under an answer counts as room before the next message (50 instead of 74)."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Window",
+        "summary": "With `--ui-zoom` set by a host that zooms the page, the first sign of the top row keeps its place beside the macOS window buttons."
+      }
+    ]
+  },
+  {
     "version": "2.130.0",
     "build": 210,
     "date": "2027-01-01",

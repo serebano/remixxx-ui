@@ -166,9 +166,11 @@
 .ui-message-hint { margin-inline-start: 6px; font: var(--ui-detail) }
 /* Alone in the footer it starts on the line of the text: the footer stands 4 before that line for its round buttons. */
 .ui-message:not([data-from=user]) > .ui-message-foot > .ui-message-hint:first-child { margin-inline-start: 4px }
-/* The footer is drawn for the last message, and for any other while the pointer or the focus is in it. */
+/* The footer is drawn for the last message, and for any other while the pointer or the focus is in it. A footer without a
+   button has only words of the host, as 'Failed after 3 s': they are what happened, not a control, and stay in view. Hidden,
+   they left their room empty: 74 under the answer where a message and its answer stand 26 apart. */
 @media (hover: hover) {
-  .ui-message:not(:last-child, :hover, :focus-within) > .ui-message-foot,
+  .ui-message:not(:last-child, :hover, :focus-within) > .ui-message-foot:has(button),
   .ui-message[data-from=user]:not(:hover, :focus-within) > .ui-message-foot { opacity: 0 }
   /* The line beside the buttons, for example the time, comes with the pointer or the focus, under the last message too. */
   .ui-message:not(:hover, :focus-within) > .ui-message-foot:has(button) > .ui-message-hint { opacity: 0 }

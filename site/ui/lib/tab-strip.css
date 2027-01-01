@@ -64,7 +64,7 @@
   flex: 1 1 auto;
   position: relative;
   box-sizing: border-box;
-  inline-size: var(--ui-tab-max);
+  inline-size: var(--ui-tab-size, var(--ui-tab-max));
   min-inline-size: var(--ui-tab-min);
   max-inline-size: var(--ui-tab-max);
   block-size: var(--ui-control, 28px);
@@ -82,6 +82,8 @@
   inline-size: 1px;
   background: var(--ui-tab-line);
 }
+/* The engine gives the width in whole pixels once the row is measured: the tabs no longer grow by a share of a pixel. */
+.ui-tab-fit[style*="--ui-tab-size"] .ui-tab-item { flex: 0 1 auto }
 .ui-tab-strip[data-dragging] .ui-tab-item::before { opacity: 0 }
 .ui-tab-item[data-drag] {
   z-index: 1;
@@ -125,11 +127,13 @@
   min-inline-size: 0;
   overflow: hidden;
   white-space: nowrap;
-  mask-image: linear-gradient(to left, transparent, #000 20px);
 }
-.ui-tab-label:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 20px) }
-.ui-tab-item[data-closable][data-selected] .ui-tab-label, .ui-tab-item[data-closable]:hover .ui-tab-label, .ui-tab-item[data-closable]:focus-within .ui-tab-label { mask-image: linear-gradient(to left, transparent, #000 16px) }
-.ui-tab-item[data-closable][data-selected] .ui-tab-label:dir(rtl), .ui-tab-item[data-closable]:hover .ui-tab-label:dir(rtl), .ui-tab-item[data-closable]:focus-within .ui-tab-label:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 16px) }
+/* The fade at the end is for words that do not fit, which the engine marks: a title that fits is shown whole, to its last letter. */
+.ui-tab-label[data-cut] { mask-image: linear-gradient(to left, transparent, #000 20px) }
+.ui-tab-label[data-cut]:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 20px) }
+.ui-tab-item[data-closable][data-selected] .ui-tab-label, .ui-tab-item[data-closable]:hover .ui-tab-label, .ui-tab-item[data-closable]:focus-within .ui-tab-label { mask-image: none }
+.ui-tab-item[data-closable][data-selected] .ui-tab-label[data-cut-close], .ui-tab-item[data-closable]:hover .ui-tab-label[data-cut-close], .ui-tab-item[data-closable]:focus-within .ui-tab-label[data-cut-close] { mask-image: linear-gradient(to left, transparent, #000 16px) }
+.ui-tab-item[data-closable][data-selected] .ui-tab-label[data-cut-close]:dir(rtl), .ui-tab-item[data-closable]:hover .ui-tab-label[data-cut-close]:dir(rtl), .ui-tab-item[data-closable]:focus-within .ui-tab-label[data-cut-close]:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 16px) }
 .ui-tab-strip svg { flex: none }
 .ui-tab[data-state=error] > svg { color: var(--rx-danger) }
 .ui-tab[data-state=asks] > svg { color: var(--rx-warn) }

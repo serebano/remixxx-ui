@@ -444,13 +444,19 @@ export function disclosure(title, content, open = false) {
   el.open = open
   return part(el, 'Disclosure')
 }
-export function notice(text, tone = 'info', { plain = false, title, actions = [] } = {}) {
+export function notice(text, tone = 'info', { plain = false, title, actions = [], end = [] } = {}) {
   // With a title or buttons the text has a column of its own: title, sentence, then the buttons, which wrap.
   const content = [text].flat()
   const column = title || actions.length ? make('div', 'r-notice-body', title && make('strong', '', ...[title].flat()), make('span', '', ...content), actions.length ? make('span', 'r-notice-actions', ...actions) : null) : null
   const el = make('div', 'r-notice', !plain && icon(tone === 'success' ? 'circleCheck' : tone === 'error' || tone === 'warning' ? 'alert' : 'info'), column || (plain ? make('span', 'r-notice-text', ...content) : Array.isArray(text) ? make('span', '', ...content) : text))
   if (plain) el.dataset.plain = ''
   if (column) el.dataset.parts = ''
+  // What can be done about it stands inside the note, at the end of its row: the words take the room that is left and wrap.
+  if (end.length) {
+    if (!column && !plain && !Array.isArray(text)) el.lastChild.replaceWith(make('span', 'r-notice-text', ...content))
+    el.append(make('span', 'r-notice-end', ...end))
+    el.dataset.end = ''
+  }
   el.setAttribute('role', tone === 'error' ? 'alert' : 'status')
   el.dataset.tone = tone
   return part(el, 'Notice')
