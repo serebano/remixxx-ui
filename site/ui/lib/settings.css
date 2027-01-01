@@ -48,6 +48,16 @@
 .rx2 .pf-main[data-spacing=window] > .pf-content::before { padding-block-end: 0 }
 .rx2 .pf-main[data-spacing=window] .pf-head-text > p { max-width: 500px; margin-top: 4px; color: var(--rx-muted); font: 400 13px/16px var(--ui-font) }
 .rx2 .pf-main[data-spacing=window] .pf-head + * { margin-top: 14px }
+/* As a page of an app: the edges come from the frame around the page, as for a page header. --ui-page-inset is the space at the
+   sides and above the title (the frame sets it; without it, the page inset of the theme). The title is the page header's, and
+   the first block stands 22 under the head. The column keeps its width and stays in the middle. */
+.rx2 .pf-main[data-spacing=page] { padding-inline: var(--ui-page-inset, var(--rx-page)) }
+.rx2 .pf-main[data-spacing=page] > .pf-content { --pf-top: var(--ui-page-inset, var(--rx-page)); --pf-apart: 14px; max-width: 760px; padding-block-end: 20px }
+.rx2 .pf-main[data-spacing=page] > .pf-content::before { margin-inline: 0; padding-block-end: 0 }
+.rx2 .pf-main[data-spacing=page] :is(.pf-content, .pf-head-text) > h1,
+.rx2 .pf-main[data-spacing=page] :is(.pf-content, .pf-head-text) > h2 { padding-bottom: 0; font: 400 22px/27px var(--ui-font) }
+.rx2 .pf-main[data-spacing=page] .pf-head-text > p { max-width: 42rem; margin-top: 3px; color: var(--rx-muted); font: 400 10px/13px var(--ui-font) }
+.rx2 .pf-main[data-spacing=page] .pf-content > :is(p, .pf-head) + * { margin-top: 22px }
 .rx2 .pf-main[data-spacing=close] .pf-section-head:not([data-hint]) { min-height: 32px; padding: 0 0 6px }
 /* Under a directory head, as in the settings of a plugin: 22 between them, a heading of 20, also a large one, with 12 under it and its rule. Its texts
    have lines of 18, 4 apart, so a row is 68 high. In closer rows the two lines touch, and a row with one line is 60 high. */

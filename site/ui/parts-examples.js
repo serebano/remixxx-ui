@@ -3385,6 +3385,11 @@ export default function SitePicker({ onSearch }: { onSearch(text: string): void 
     run(root) {
       const status = settingsText({ content: 'Nothing changed yet', tone: 'caption', live: true })
       const say = text => status.update({ content: text })
+      // As a page of an app: the edges come from the frame (--ui-page-inset), the title is the page header's.
+      let asPage = false
+      const edges = button('Spacing: page', { onPress() { asPage = !asPage; edges.setAttribute('aria-pressed', String(asPage)); page.update({ spacing: asPage ? 'page' : undefined }); say(asPage ? 'Edges of the frame, title 22/27, first block 22 under the head' : 'Edges of the settings layout') } })
+      edges.setAttribute('aria-pressed', 'false')
+      root.append(edges)
       const page = settingsPage({
         title: 'Sample settings', hint: 'A page with every kind of row', status: badge('Installed', 'success', { dot: true }),
         actions: button('Reset', { onPress: () => say('Reset') }),

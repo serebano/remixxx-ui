@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.128.0",
+    "build": 208,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "Settings page: spacing page",
+        "summary": "SettingsPage: spacing 'page', for a settings page inside the frame of an app. The sides and the space above the title are --ui-page-inset, which the frame sets (else the page inset of the theme); the title is that of a page header, 400 22px/27px, and the first block stands 22 under the head. The column keeps its width in the middle."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Page section: first under a page header",
+        "summary": "PageSection: the first section after a page header has no space of its own above it, so it begins 22 under the header as every other first block does. The sections after it keep their 16."
+      }
+    ]
+  },
+  {
     "version": "2.127.0",
     "build": 207,
     "date": "2027-01-01",

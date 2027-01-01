@@ -1,16 +1,22 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.127.0",
-  "build": 207,
+  "version": "2.128.0",
+  "build": 208,
   "date": "2027-01-01",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.127.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.128.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
+      "page": "forms",
+      "component": "Settings page: spacing page",
+      "summary": "SettingsPage: spacing 'page', for a settings page inside the frame of an app. The sides and the space above the title are --ui-page-inset, which the frame sets (else the page inset of the theme); the title is that of a page header, 400 22px/27px, and the first block stands 22 under the head. The column keeps its width in the middle."
+    },
+    {
+      "kind": "updated",
       "page": "collections",
-      "component": "Column list: in a frame",
-      "summary": "Column list in a frame: a row is filled from edge to edge and from rule to rule, with square corners; the frame cuts the first and the last row to its own corner. The rule between two rows keeps its place and the words stand in the middle. The chosen row has a stronger fill and a mark at its start, the row under the pointer a fainter fill, so the two differ without the colour too. Rounded fills stay for lists without a frame."
+      "component": "Page section: first under a page header",
+      "summary": "PageSection: the first section after a page header has no space of its own above it, so it begins 22 under the header as every other first block does. The sections after it keep their 16."
     }
   ]
 }

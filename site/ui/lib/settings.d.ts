@@ -32,7 +32,8 @@ export interface SettingsPageOptions<Content> extends RootOptions {
   rows?: 'compact'
   /** 'close' sets sections 24 apart instead of 40, with lower headings. Under a directory head they are 22 apart, with rows of 68. @default sections 40 apart */
   /** 'window': the page of a settings window, as the macOS app has it: the title 18 under the bar of the window, a quiet line 4 under it, and blocks 14 apart. */
-  spacing?: 'close' | 'window'
+  /** 'page': a page inside the frame of an app, on the lines of a page header: the sides and the space above the title are --ui-page-inset (set by the frame; else the page inset of the theme), the title is 400 22px/27px, and the first block stands 22 under the head. */
+  spacing?: 'close' | 'window' | 'page'
 }
 
 export interface SettingsHeaderOptions<Content> extends RootOptions {
