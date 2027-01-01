@@ -432,6 +432,24 @@ test('a long path in a narrow bar: the steps between go into a menu that presses
   assert.match(readFileSync(new URL('./ui/lib/ui.css', import.meta.url), 'utf8'), /\.rk-path > \[hidden\]\[hidden\]\[hidden\], \.rx2 \.rk-path > \[data-folded\]\[data-folded\]\[data-folded\], \.rx2 \.rk-path > \[hidden\] \+ \.rk-slash\.rk-slash, \.rx2 \.rk-path > \.rk-slash:not\(:has\(~ :not\(\[hidden\], \[data-folded\], \.rk-slash\)\)\) \{ display: none \}/)
 })
 
+test('a surface without a heading keeps its content off the upper edge; tiles start at the top; cells of a narrow table stand under the title', { skip }, () => {
+  const body = props => /<div style="([^"]*)">x<\/div>/.exec(html('Surface', { children: 'x', ...props }))[1]
+  assert.match(body({}), /padding:12px var\(--rx-pad\) var\(--rx-pad\)/, 'no heading: the distance a heading has from the edge')
+  for (const props of [{ title: 'Queue' }, { hint: 'Today' }, { actions: h('button', null, 'Add') }]) assert.match(body(props), /padding:0 var\(--rx-pad\) var\(--rx-pad\)/)
+  assert.doesNotMatch(body({ flush: true }), /padding/)
+  const read = name => readFileSync(new URL('./ui/lib/' + name, import.meta.url), 'utf8')
+  assert.match(read('react.css'), /\.rx2 \.rd-tile\[data-leading\] \{[^}]*align-content: start;[^}]*\}/, 'the name of a tile with a mark stands on the line of its neighbours')
+  const page = read('page.css')
+  assert.match(page, /\.ui-items\[data-kind=table\] \.ui-item-row > \.ui-item-cell:empty \{ display: none \}/)
+  assert.match(page, /\.ui-item-cell:not\(:empty\) ~ \.ui-item-cell:not\(:empty\)::before \{ content: "·"/, 'no dot before the first cell that says something')
+  assert.doesNotMatch(page, /\.ui-item-cell \+ \.ui-item-cell::before/)
+  assert.match(page, /\.ui-item-row:has\(> \.ui-item-main > \.ui-item-lead\) > \.ui-item-cell:nth-child\(1 of \.ui-item-cell:not\(:empty\)\) \{ margin-inline-start: calc\(var\(--ui-item-indent, 21\.5px\) \+ var\(--ui-item-lead, 32px\) \+ var\(--ui-item-lead-gap, 16\.5px\)\) \}/)
+  // Two parts must not share a root class: the frame and the 480 px of the resource card reached the cards of readings.
+  assert.doesNotMatch(read('resource-cards.css'), /^\.ui-resource[ \[{]/m)
+  assert.doesNotMatch(read('resource-cards.js'), /className: 'ui-resource'/)
+  assert.match(read('command-line.css'), /^\.ui-command\[data-look=plain\] > \.ui-command-text \{ text-overflow: ellipsis \}$/m)
+})
+
 test('several actions of a card, a page header and a surface stand in one group, and nothing stands for none', { skip }, () => {
   const two = h(React.Fragment, null, h('button', null, 'Import'), h('button', null, 'Add'))
   const cases = { RXSettingsCard: { title: 'Rules', children: 'x' }, PageHeader: { title: 'Posts' }, Surface: { title: 'Queue', children: 'x' } }

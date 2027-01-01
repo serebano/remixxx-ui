@@ -1,5 +1,42 @@
 export const releases = [
   {
+    "version": "2.124.0",
+    "build": 204,
+    "date": "2027-01-01",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "panels",
+        "component": "Surface",
+        "summary": "A surface without a title, hint or actions keeps its content 12 px from the upper edge, the distance a heading has. Before, the content touched the edge."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "ResourceCards",
+        "summary": "The cards have their own root class, ui-resources-card. Before they shared ui-resource with the resource card, whose frame and 480 px limit reached them when both style sheets were loaded."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "ItemList",
+        "summary": "Table in a narrow place: a cell with nothing in it takes no place, the dot stands only between two cells that say something, and under a title with a mark the cells start where the title starts."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "StatTile",
+        "summary": "A tile with a mark before it starts at the top as the others do, so the names in one row stand on one line however high the row is."
+      },
+      {
+        "kind": "updated",
+        "page": "code",
+        "component": "CommandLine",
+        "summary": "look: plain ends in an ellipsis where the place is too narrow, so a clipped value does not look whole. It still scrolls and copies whole."
+      }
+    ]
+  },
+  {
     "version": "2.123.0",
     "build": 203,
     "date": "2027-01-01",

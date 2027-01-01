@@ -328,7 +328,8 @@
 .rx2 .rd-tile[data-leading] {
   grid-template-columns: auto minmax(0, 1fr);
   column-gap: 16px;
-  align-content: center;
+  /* From the top, as a tile without a mark: in one row the names stand on one line, however high the row is. */
+  align-content: start;
   align-items: center;
 }
 .rx2 .rd-tile > .rd-leading { grid-column: 1; grid-row: 1 / span 3; display: flex }

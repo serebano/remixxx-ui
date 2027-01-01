@@ -527,7 +527,8 @@ export function Surface({ title, hint, actions, children, className = "", bodyCl
       <div style={{ minWidth: 0 }}>{title && <h2 className="rd-title">{title}</h2>}{hint && <small>{hint}</small>}</div>
       {headActions(actions)}
     </header>}
-    <div className={bodyClassName} style={{ minWidth: 0, flex: 1, padding: flush ? undefined : "0 var(--rx-pad) var(--rx-pad)" }}>{children}</div>
+    {/* Without a heading the content keeps the distance a heading has from the upper edge. */}
+    <div className={bodyClassName} style={{ minWidth: 0, flex: 1, padding: flush ? undefined : (title || hint || actions ? "0" : "12px") + " var(--rx-pad) var(--rx-pad)" }}>{children}</div>
   </section>;
 }
 
