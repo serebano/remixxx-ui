@@ -1,34 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.148.0",
-  "build": 229,
+  "version": "2.149.0",
+  "build": 230,
   "date": "2027-01-02",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.148.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.149.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "monitoring",
-      "component": "GroupedColumns",
-      "summary": "GroupedColumns and DOM columns can stack series, overlay a comparison line, shade labeled ranges, mark a target and show the running interval. The cursor reads the total and annotations. The legend stands at the left edge of the plot with square marks."
-    },
-    {
-      "kind": "updated",
-      "page": "monitoring",
-      "component": "AreaChart",
-      "summary": "AreaChart and Trend can show straight segments, gaps and a dashed partial reading. Daily and hourly charts keep the edge labels in view."
-    },
-    {
-      "kind": "updated",
-      "page": "monitoring",
-      "component": "Ring",
-      "summary": "Rings and gauges show unknown readings as short dashes. BarList and Distribution support a neutral tone."
-    },
-    {
-      "kind": "new",
-      "page": "icons",
-      "component": "appIcon",
-      "summary": "The app icon comes in three palettes of one drawing: Remixxx on white, Model on ink and Studio on rose. appIcon(app) returns the SVG file, and make-icons.sh takes the palette."
+      "page": "feedback",
+      "component": "Spinner",
+      "summary": "The loading sign of a page or an area is 32 px and stands in the middle of its space: Loading in React, loading(label) in the plain form, or spinner({ label, area: true }). Rows on their way in an item list wait under the same 32 px mark. Beside words the mark stays small."
     }
   ]
 }

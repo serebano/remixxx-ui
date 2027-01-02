@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.149.0",
+    "build": 230,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Spinner",
+        "summary": "The loading sign of a page or an area is 32 px and stands in the middle of its space: Loading in React, loading(label) in the plain form, or spinner({ label, area: true }). Rows on their way in an item list wait under the same 32 px mark. Beside words the mark stays small."
+      }
+    ]
+  },
+  {
     "version": "2.148.0",
     "build": 229,
     "date": "2027-01-02",

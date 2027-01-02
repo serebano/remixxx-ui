@@ -154,6 +154,17 @@ export function providerButton(label,onChoose) {
   const b=button(label,()=>onChoose?.(label),'user','outline')
   return b
 }
+/** The one loading sign of a page or an area: the mark, 32 px, in the middle of the space it is given. */
+export function loading(label) {
+  const said=document.createElement('span')
+  said.className='rd-said'
+  said.textContent=label
+  const status=document.createElement('div')
+  status.className='rk-loading'
+  status.setAttribute('role','status')
+  status.append(mark({size:32,state:'working',className:'ui-spin rk-spin'}),said)
+  return status
+}
 export function spinner(label) {
   const icon=mark({size:17,state:'working',className:'ui-spin rk-spin'})
   const status=row(icon,label)

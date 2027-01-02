@@ -10,7 +10,10 @@ export declare function PasswordField({ className, ...props }: Omit<ComponentPro
 export declare function Spinner({ label }: {
     label: string;
 }): import("react").JSX.Element;
-export { Spinner as Loading };
+/** The one loading sign of a page or an area: the mark, 32 px, in the middle of the space it is given. The label is spoken. */
+export declare function Loading({ label }: {
+    label: string;
+}): import("react").JSX.Element;
 export declare function Toggle({ label, checked, onChange, controlOnly, disabled }: {
     label: string;
     checked: boolean;

@@ -232,6 +232,15 @@ test('PageTabs: a press on the shown page says nothing, a new page takes the foc
   await leave()
 })
 
+test('Loading is the sign of a page or an area: the mark at 32 px in the middle, its label spoken, equal to the plain one', { skip }, () => {
+  const box = doc.createElement('div'); box.innerHTML = server.renderToString(h('p', null, h(R.Loading, { label: 'Loading sites' })))
+  const [mine, plain] = [box.querySelector('[role=status]'), ui.loading('Loading sites')]
+  assert.ok(!box.querySelector('div'))
+  assert.deepEqual([mine.className, mine.textContent, mine.querySelector('svg').getAttribute('width'), mine.lastChild.className], ['rk-loading', 'Loading sites', '32', 'rd-said'])
+  assert.deepEqual([plain.className, plain.textContent, plain.querySelector('svg').getAttribute('width'), plain.lastChild.className, plain.getAttribute('role')], ['rk-loading', 'Loading sites', '32', 'rd-said', 'status'])
+  assert.equal(box.querySelector('[role=status]').querySelector('svg').getAttribute('width'), '32')
+  assert.match(readFileSync(new URL('./ui/lib/blocks.css', import.meta.url), 'utf8'), /\.rk-loading \{ display: grid; place-items: center;[^}]*inline-size: 100%; block-size: 100%/)
+})
 test('the spinner is the plain one with a span, so server markup of a paragraph can hold it', { skip }, () => {
   const box = doc.createElement('div'); box.innerHTML = server.renderToString(h('p', null, h(R.Spinner, { label: 'L' })))
   assert.equal(box.children.length, 1); assert.ok(!box.querySelector('div'))

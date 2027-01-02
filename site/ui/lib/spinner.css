@@ -5,5 +5,6 @@
 /* The waiting mark is Mark at work, in the colour of the text around it. Its script sets the pose and the light. */
 .ui-spin { display: inline-grid; place-items: center; flex: none; color: inherit; vertical-align: middle }
 .ui-spinner { display: inline-flex; align-items: center; gap: var(--ui-gap); position: relative; color: var(--ui-subtle); font: var(--ui-small); vertical-align: middle }
+.ui-spinner[data-area] { display: flex; justify-content: center; flex-direction: column; box-sizing: border-box; inline-size: 100%; block-size: 100%; min-block-size: 96px }
 /* On a button the mark has the colour of its words, also on a filled one. */
 :where(button, .r-button) > .ui-spinner { color: inherit }

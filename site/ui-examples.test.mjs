@@ -59,7 +59,7 @@ test('the installed additional entry point has declarations, styles and no demon
   assert.deepEqual(pkg.exports['./components'], {types:'./components.d.ts',default:'./components.js'})
   const modules = ['blocks','charts','inputs','surfaces','agent']
   const types = modules.map(id => read('lib/' + id + '.d.ts')).join('\n')
-  assert.equal(Object.keys(controls).length,54)
+  assert.equal(Object.keys(controls).length,55)
   for (const [name, value] of Object.entries(controls)) {
     assert.equal(typeof value, 'function')
     assert.ok(types.includes('export function ' + name + '(') || types.includes('export function ' + name + '<'), name)
