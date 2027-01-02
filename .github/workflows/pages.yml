@@ -126,7 +126,7 @@ jobs:
     needs: [check, deploy]
     if: github.repository == 'serebano/remixxx-ui' && github.repository_id == '1515719491' && github.event.repository.private == false && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.forced == false
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     concurrency:
       group: web-npm-release
       cancel-in-progress: false

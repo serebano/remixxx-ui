@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.149.1",
+    "build": 231,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "changelog",
+        "component": "Release",
+        "summary": "No change to the parts. The release check now gives the registry thirty minutes to serve a new version before it compares the package with the one on the site."
+      }
+    ]
+  },
+  {
     "version": "2.149.0",
     "build": 230,
     "date": "2027-01-02",
