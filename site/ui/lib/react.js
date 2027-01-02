@@ -519,9 +519,9 @@ export function StatTile({ label, value, detail, icon, leading, compact = false,
         return createElement(tag, attributes, ...children);
     });
 }
-export function Field({ label, value, placeholder, onChange, className, disabled, onSubmit }) {
+export function Field({ label, value, placeholder, onChange, className, disabled, onSubmit, autoCapitalize, autoCorrect, spellCheck }) {
     const input = useText(value);
-    return _jsx("span", { className: "rd-inline-host", children: _jsx("input", { ref: input, type: onSubmit ? "search" : "text", className: className ? "r-field " + className : "r-field", "data-variant": "default", "data-component": "Field", "aria-label": label, placeholder: placeholder, disabled: disabled, defaultValue: value, onInput: event => onChange(event.currentTarget.value), onKeyDown: event => { if (event.key === "Enter" && !event.nativeEvent.isComposing)
+    return _jsx("span", { className: "rd-inline-host", children: _jsx("input", { ref: input, type: onSubmit ? "search" : "text", className: className ? "r-field " + className : "r-field", "data-variant": "default", "data-component": "Field", "aria-label": label, placeholder: placeholder, disabled: disabled, autoCapitalize: autoCapitalize, autoCorrect: autoCorrect == null ? undefined : autoCorrect ? "on" : "off", spellCheck: spellCheck, defaultValue: value, onInput: event => onChange(event.currentTarget.value), onKeyDown: event => { if (event.key === "Enter" && !event.nativeEvent.isComposing)
                 onSubmit?.(); } }) });
 }
 export function Check({ label, checked, onChange, disabled }) {

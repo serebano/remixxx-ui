@@ -790,14 +790,16 @@ export function StatTile({ label, value, detail, icon, leading, compact = false,
   });
 }
 
-export function Field({ label, value, placeholder, onChange, className, disabled, onSubmit }: {
+export function Field({ label, value, placeholder, onChange, className, disabled, onSubmit, autoCapitalize, autoCorrect, spellCheck }: {
   disabled?: boolean; onSubmit?: () => void;
+  autoCapitalize?: "off" | "none" | "sentences" | "words" | "characters"; autoCorrect?: boolean; spellCheck?: boolean;
   label: string; value: string; placeholder: string; onChange: (value: string) => void;
   className?: string;
 }) {
   const input = useText(value);
   return <span className="rd-inline-host"><input ref={input} type={onSubmit ? "search" : "text"} className={className ? "r-field " + className : "r-field"}
     data-variant="default" data-component="Field" aria-label={label} placeholder={placeholder} disabled={disabled}
+    autoCapitalize={autoCapitalize} autoCorrect={autoCorrect == null ? undefined : autoCorrect ? "on" : "off"} spellCheck={spellCheck}
     defaultValue={value} onInput={event => onChange(event.currentTarget.value)}
     onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) onSubmit?.(); }} /></span>;
 }

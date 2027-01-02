@@ -15,6 +15,10 @@
 .ui-welcome-brand-inner { position: relative; box-sizing: border-box; padding: clamp(52px, 11vh, 108px) 11.4% 0 }
 .ui-welcome-mark { display: flex; align-items: center; gap: 9px; font: 590 19px/24px var(--ui-font); letter-spacing: -.65px }
 .ui-welcome-mark > img { flex: none; inline-size: 34px; block-size: 34px; object-fit: contain }
+.ui-welcome-mark-art { flex: none; display: grid; place-items: center; inline-size: 34px; block-size: 34px }
+.ui-welcome-mark-art > * { max-inline-size: 100%; max-block-size: 100% }
+.ui-welcome-mark[data-form=mark] > .ui-welcome-mark-art { inline-size: auto; block-size: clamp(44px, 7vh, 72px); justify-items: start }
+.ui-welcome-mark[data-form=mark] > .ui-welcome-mark-art > * { block-size: 100%; inline-size: auto }
 /* The mark alone: between 44 and 72 high with the window, as wide as its drawing, its start edge on the edge of the title. */
 .ui-welcome-mark[data-form=mark] > img { inline-size: auto; block-size: clamp(44px, 7vh, 72px); user-select: none; -webkit-user-select: none }
 .ui-welcome-title { margin: 50px 0 0; font: 700 48px/1.12 var(--ui-font); letter-spacing: -1.8px }

@@ -116,3 +116,17 @@ test('a provider list gives every action the same width and cuts long text', { s
   const html = server.renderToStaticMarkup(React.createElement(core.react(rows.definition, React), { label: 'Agents', rows: [{ id: 'a', name: 'One', progress: { label: 'Installing', value: 1 } }] }))
   assert.match(html, /<ul class="ui-provider-list" role="list" aria-label="Agents"><li class="ui-provider-row" data-busy="">[^]*aria-valuenow="100"[^]*100%/)
 })
+
+test('a heading stands beside Back, in the bar of the detail', { skip }, async () => {
+  const pill = doc.createElement('span')
+  pill.textContent = 'Ready'
+  const view = parts.listDetail({ label: 'Sites', list: doc.createElement('div'), detail: 'Body', open: true, detailLabel: 'North', heading: ['North site', pill] })
+  doc.body.append(view); await tick()
+  const bar = view.querySelector('.ui-list-detail-bar')
+  assert.deepEqual([...bar.children].map(el => el.className), ['r-button ui-list-detail-back', 'ui-list-detail-heading'])
+  assert.deepEqual([bar.lastChild.textContent, bar.lastChild.lastChild], ['North siteReady', pill], 'text and an element of the host, in the order given')
+  view.update({ heading: '' }); await tick()
+  assert.equal(view.querySelector('.ui-list-detail-heading'), null, 'no heading, no empty element')
+  assert.match(sheet('list-detail.css'), /\.ui-list-detail-heading \{[^}]*flex: 1[^}]*text-overflow: ellipsis/)
+  view.remove()
+})

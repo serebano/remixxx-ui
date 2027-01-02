@@ -7,6 +7,8 @@
 .ui-step-mark { display: grid; place-items: center; block-size: 1lh; color: var(--ui-subtle) }
 .ui-step-ring { inline-size: calc(var(--ui-icon) - 2px); block-size: calc(var(--ui-icon) - 2px); border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ui-strong-stroke) }
 .ui-step-number { white-space: nowrap; font-variant-numeric: tabular-nums }
+.ui-steps[data-marks=none] > .ui-step { grid-template-columns: minmax(0, 1fr) auto }
+.ui-steps[data-marks=none] .ui-step-more { grid-column: 1 / -1 }
 .ui-step-more { grid-column: 2 / -1; min-inline-size: 0; margin-block-start: var(--ui-unit); overflow-wrap: anywhere }
 /* A step that was stopped is a filled square, so it is not taken for a box to tick. */
 .ui-step-mark[data-mark=stop] path { fill: currentColor }

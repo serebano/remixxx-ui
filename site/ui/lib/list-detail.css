@@ -8,7 +8,8 @@
 .rx2 .ui-list-detail-body { flex: 1; min-block-size: 0; overflow: auto; overscroll-behavior: contain }
 /* Back is for the narrow place alone: beside the list, the list itself is the way back. */
 .rx2 .ui-list-detail-bar { display: none; flex: none; align-items: center; min-block-size: 44px; padding-inline: 8px }
-.rx2 .ui-list-detail-back { gap: 4px }
+.rx2 .ui-list-detail-back { gap: 4px; flex: none }
+.rx2 .ui-list-detail-heading { display: flex; align-items: center; gap: 8px; flex: 1; min-inline-size: 0; padding-inline: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ui-ink); font: var(--ui-section) }
 @container ui-list-detail (max-width: 899.98px) {
   /* The detail takes the whole place. The list stays laid out under it, unseen and out of reach, so it keeps its scrolling. */
   .rx2 .ui-list-detail[data-open] > .ui-list-detail-panes { grid-template-columns: minmax(0, 1fr); transition: none }

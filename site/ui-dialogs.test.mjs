@@ -615,6 +615,20 @@ test('confirm over a drawer: it stacks, Escape reaches the top one, and toasts f
   view.dispose()
 })
 
+test('a field tells the system what to do to typed words, only when asked', async () => {
+  const { formField } = lib['form-field']
+  const set = root().appendChild(formField({ label: 'Code', autoCapitalize: 'characters', autoCorrect: false, spellCheck: false })).querySelector('input')
+  assert.deepEqual(['autocapitalize', 'autocorrect', 'spellcheck'].map(name => set.getAttribute(name)), ['characters', 'off', 'false'])
+  const on = root().appendChild(formField({ label: 'Note', autoCorrect: true, spellCheck: true })).querySelector('input')
+  assert.deepEqual(['autocapitalize', 'autocorrect', 'spellcheck'].map(name => on.getAttribute(name)), [null, 'on', 'true'])
+  const plain = root().appendChild(formField({ label: 'Name' })).querySelector('input')
+  assert.deepEqual(['autocapitalize', 'autocorrect', 'spellcheck'].map(name => plain.hasAttribute(name)), [false, false, false], 'left out, the platform decides')
+  const ui = await import('./ui/lib/index.js')
+  const small = ui.field('Code', { autoCapitalize: 'none', autoCorrect: false, spellCheck: false })
+  assert.deepEqual(['autocapitalize', 'autocorrect', 'spellcheck'].map(name => small.getAttribute(name)), ['none', 'off', 'false'])
+  assert.deepEqual(['autocapitalize', 'autocorrect', 'spellcheck'].map(name => ui.field('Code').hasAttribute(name)), [false, false, false])
+})
+
 test('form field: label, hint, error and required are linked, and the platform knows the error', { skip }, async () => {
   const { formField } = lib['form-field']
   const seen = []

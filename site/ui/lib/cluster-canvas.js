@@ -62,7 +62,9 @@ function view(p, h, self) {
           h('span', null, words(s.label)), h('i', { 'data-tone': s.tone || 'off' })))),
       summary && h('div', { className: 'hc-summaryrow' },
         pick(summary, 'hc-summary', [name, words(summary.label), words(summary.value)].join(', '), {},
-          h('span', null, words(summary.label)), h('b', null, words(summary.value)))))
+          h('span', null, words(summary.label)), h('b', null, words(summary.value)))),
+      // The host's own content, under the rest of the card: the card grows with it and the lines follow.
+      n.content != null && n.content !== false && n.content !== '' && h('div', { key: 'content', className: 'hc-content' }, n.content))
   }
   function satellite(n, s) {
     const count = s.value === undefined ? '' : words(s.value)
@@ -104,10 +106,14 @@ function view(p, h, self) {
       card(n), n.satellites?.map(s => [!list && h('svg', { key: 'tie-' + s.id, className: 'hc-links', 'data-tie': s.id, 'aria-hidden': 'true' },
         h('path', { className: 'hc-link', 'data-kind': 'site' })), satellite(n, s)]))),
     [...links, ...flows].map((edge, i) => h('div', { key: 'edge-' + edge.id, role: list ? 'listitem' : undefined }, arrow(edge, i >= links.length))))
-  e.scene = { nodes, links, flows, active, list }
+  e.scene = { nodes, links, flows, active, list, route: p.edgeRoute }
   return stage(h, self, keys, topBar, world, [
     !nodes.length && h('div', { className: 'hc-empty' }, words(p.empty)), active && panel(active)
-  ], [h('p', { className: 'hc-said', role: 'status' }, p.message), p.plan && plan(p.plan)])
+  ], [h('p', { className: 'hc-said', role: 'status' }, p.message),
+    // What the lines mean, always at the foot: not only inside the details of Help.
+    !!p.legend?.length && h('div', { key: 'key', className: 'hc-legend hc-key', role: 'group', 'aria-label': p.labels?.legend ?? 'Legend' },
+      p.legend.map(([kind, text]) => [h('i', { key: kind + '-i', 'data-kind': kind, 'aria-hidden': 'true' }), h('span', { key: kind }, text)])),
+    p.plan && plan(p.plan)])
 }
 
 export const definition = { view, make: engine }

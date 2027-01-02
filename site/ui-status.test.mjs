@@ -729,3 +729,21 @@ test('react: a log block opens, appends through its ref and loads the virtual li
   await view.render(h(React.StrictMode, null, h(R.LogBlock, { ref, lines: ['only'], source: 'job' })))
   assert.deepEqual(text(el, '.ui-log-line'), ['only'])
 })
+
+test('showMark false leaves out the sign at the start, in a step list and in a status block', { skip }, () => {
+  const steps = [{ id: 'a', label: 'One', state: 'done' }, { id: 'b', label: 'Two', state: 'running', detail: 'Half way' }]
+  const list = put(lib['step-list'].stepList({ label: 'Plan', steps, showMark: false }))
+  assert.deepEqual([list.getAttribute('data-marks'), list.querySelectorAll('.ui-step-mark').length, list.children.length], ['none', 0, 2])
+  assert.deepEqual(text(list, '.ui-step-word'), ['Done', 'In progress'], 'the words of the states stay')
+  const marked = put(lib['step-list'].stepList({ label: 'Plan', steps }))
+  assert.deepEqual([marked.getAttribute('data-marks'), marked.querySelectorAll('.ui-step-mark').length], [null, 2], 'by default every step has its mark')
+  const block = put(lib['status-block'].statusBlock({ title: 'Working', tone: 'working', what: 'Copying.', showMark: false }))
+  assert.deepEqual([block.getAttribute('data-marks'), block.querySelector('.ui-status-mark'), block.getAttribute('data-tone')], ['none', null, 'working'])
+  assert.equal(put(lib['status-block'].statusBlock({ title: 'Working', tone: 'working' })).querySelectorAll('.ui-status-mark').length, 1)
+  const css = name => readFileSync(new URL(`./ui/lib/${name}.css`, import.meta.url), 'utf8')
+  assert.match(css('step-list'), /\.ui-steps\[data-marks=none\] > \.ui-step \{ grid-template-columns: minmax\(0, 1fr\) auto/)
+  assert.match(css('status-block'), /\.ui-status\[data-marks=none\] \{ grid-template-columns: minmax\(0, 1fr\)/)
+  const html = server.renderToStaticMarkup(React.createElement(lib['react-status'].StepList, { label: 'Plan', steps, showMark: false }))
+  assert.match(html, /^<ol class="ui-steps" data-marks="none"/)
+  assert.doesNotMatch(html, /ui-step-mark/)
+})

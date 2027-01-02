@@ -18,6 +18,8 @@ export interface ListDetailOptions<Content = DomContent> extends RootOptions {
   onClose?: () => void
   /** Arrow down (1) or up (-1) anywhere in the part but a field or a menu: the host chooses the next or the previous row. */
   onStep?: (step: 1 | -1) => void
+  /** Beside Back, in its bar: the name of the chosen row, or controls of the detail. Seen where Back is, in a narrow place. One line; long words end in an ellipsis. */
+  heading?: Content | readonly Content[]
   /** @default the label 'Back' of labels.js */
   backLabel?: string
 }

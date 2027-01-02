@@ -22,18 +22,18 @@ Install the package in an existing project.
 
 <!-- install:begin -->
 ```sh
-npm install https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+npm install @remixxx/ui
 ```
 
 With pnpm, yarn or bun:
 
 ```sh
-pnpm add https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
-yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
-bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+pnpm add @remixxx/ui
+yarn add @remixxx/ui
+bun add @remixxx/ui
 ```
 
-The command names the address of the package on this site, which serves every version.
+For offline use, the archive of this version is [remixxx-ui-2.147.0.tgz](https://ui.remi.xxx/remixxx-ui-2.147.0.tgz).
 <!-- install:end -->
 
 For plain HTML without a build tool, serve the [example](examples/index.html) from this checkout. An import map resolves the package name to the local files.

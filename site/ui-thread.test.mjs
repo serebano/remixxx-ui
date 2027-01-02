@@ -1208,3 +1208,54 @@ test('thread: code in a chat stands in the steps of its text of 14, a picture wi
   // Six lines of code from the text before to the text after, and a picture of 577: the text lay exactly on the measured one with 586 between, half a point or more did not.
   assert.deepEqual([code[0] + 2 + 48 + 6 * 20 + code[1] + code[2], figure[0], figure[1], figure[0] + 577 + figure[1]], [217.25, 3, 6, 586])
 })
+
+test('thread: the host hears when following the end stops and starts, once each, with who caused it', async () => {
+  const env = page(), said = []
+  const t = open(env, { onFollowChange: change => said.push(change.following + ':' + change.source), messages: Array.from({ length: 40 }, (_, i) => user('m' + i, 'Sample message ' + i)) }), { chat, list } = t
+  env.resize([chat, 600], [list, 2000])
+  assert.deepEqual(said, [], 'opening at the end is no change')
+  chat._top = 900
+  chat.dispatchEvent({ type: 'scroll' })
+  chat._top = 800
+  chat.dispatchEvent({ type: 'scroll' })
+  await tick()
+  assert.deepEqual(said, ['false:user'], 'once, however far the user scrolls')
+  chat._top = 1400
+  chat.dispatchEvent({ type: 'scroll' })
+  await tick()
+  assert.deepEqual(said, ['false:user', 'true:user'])
+  chat._top = 700
+  chat.dispatchEvent({ type: 'scroll' })
+  await tick()
+  press(byClass(chat, 'ui-thread-end')[0].firstElementChild)
+  await tick()
+  assert.deepEqual(said.slice(2), ['false:user', 'true:user'], 'the button to the end is the user')
+  chat._top = 700
+  chat.dispatchEvent({ type: 'scroll' })
+  await tick()
+  chat.scrollToEnd()
+  chat.scrollToEnd()
+  assert.deepEqual(said.slice(4), ['false:user', 'true:program'], 'the handle is the program, and a second call changes nothing')
+  chat.dispose()
+})
+
+test('thread: a message that is being written and has no part yet shows the one loading sign, unless the host shows its own', async () => {
+  const env = page(), t = open(env, { messages: [user('m1', 'Hello')] }), { chat } = t
+  chat.addMessage({ id: 'm2', from: 'assistant', parts: [], state: { status: 'pending' } })
+  await tick()
+  const wait = () => byClass(t.article('m2'), 'ui-message-wait')
+  assert.equal(wait().length, 1)
+  assert.deepEqual([wait()[0].getAttribute('aria-hidden'), wait()[0].getAttribute('class')], ['true', 'ui-thread-spin ui-message-wait'], 'the ring of the thread, not read twice')
+  chat.setPart('m2', { kind: 'markdown', id: 'text', text: 'First words' })
+  await t.paint()
+  assert.equal(wait().length, 0, 'the first part takes its place')
+  assert.match(t.article('m2').textContent, /First words/)
+  chat.addMessage({ id: 'm3', from: 'assistant', parts: [], state: { status: 'done' } })
+  await tick()
+  assert.equal(byClass(t.article('m3'), 'ui-message-wait').length, 0, 'only while it is being written')
+  chat.dispose()
+  const none = open(env, { pendingMark: 'none', messages: [{ id: 'a', from: 'assistant', parts: [], state: { status: 'pending' } }] })
+  await tick()
+  assert.equal(byClass(none.chat, 'ui-message-wait').length, 0)
+  none.chat.dispose()
+})

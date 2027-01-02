@@ -1,5 +1,5 @@
 import type { Definition } from './core.js'
-import type { Control, RootOptions } from './shell-types.js'
+import type { Control, DomContent, RootOptions } from './shell-types.js'
 import type { IconName } from './icons.js'
 
 type SymbolName = IconName | 'mini' | 'question'
@@ -45,7 +45,14 @@ export interface ClusterPart {
   details?: ClusterDetails
 }
 
-export interface ClusterNode extends ClusterPart {
+/** A box of the canvas in world units, as the lines see it. */
+export interface ClusterBox { x: number, y: number, width: number, height: number }
+/** One line as a cubic curve in world units: from `p0` to `p1`, bent by `c0` and `c1`. The arrow points along the end of the curve. */
+export interface ClusterRoute { p0: readonly [x: number, y: number], p1: readonly [x: number, y: number], c0: readonly [x: number, y: number], c1: readonly [x: number, y: number] }
+
+export interface ClusterNode<Content = DomContent> extends ClusterPart {
+  /** The host's own content under the rest of the card: a small chart, a meter, a line of text. The card grows with it. In React pass ClusterNode<ReactNode>. */
+  content?: Content
   state?: string | null
   style?: 'leader' | 'worker' | 'off' | 'stranger' | 'joining' | 'leaving'
   badge?: { label: string, icon?: SymbolName }
@@ -75,11 +82,18 @@ export interface ClusterPlan {
   actions: readonly ClusterAction[]
 }
 
-export interface ClusterCanvasOptions extends RootOptions {
+export interface ClusterCanvasOptions<Content = DomContent> extends RootOptions {
   /** Accessible name of the view. */
   label: string
-  nodes: readonly ClusterNode[] | null
-  labels?: Partial<Record<'fullScreen' | 'exitFullScreen' | 'fit' | 'arrange' | 'canvas' | 'list' | 'zoom' | 'in' | 'out' | 'keys', string>>
+  nodes: readonly ClusterNode<Content>[] | null
+  labels?: Partial<Record<'fullScreen' | 'exitFullScreen' | 'fit' | 'arrange' | 'canvas' | 'list' | 'zoom' | 'in' | 'out' | 'keys' | 'legend', string>>
+  /** What the lines mean, always shown at the foot of the canvas, also in the list view. `labels.legend` names the group. */
+  legend?: readonly (readonly [kind: Line, description: string])[]
+  /**
+   * The host's route of a line or flow, called on every draw with the boxes of all parts by id. Return nothing to keep the
+   * route of the canvas. A route with a value that is not a finite number is not used. Keep it pure and fast.
+   */
+  edgeRoute?: (edge: ClusterLink, boxes: ReadonlyMap<string, ClusterBox>) => ClusterRoute | null | undefined
   /** Reports entry into and exit from the in-page full screen view, including cleanup. */
   onFullScreen?: (fullScreen: boolean) => void
   /** Node placed above the others. Defaults to the first. */
@@ -117,4 +131,4 @@ export interface ClusterCanvasOptions extends RootOptions {
  * Call dispose() before removing the view.
  */
 export function clusterCanvas(options: ClusterCanvasOptions): Control<ClusterCanvasOptions>
-export const definition: Definition<ClusterCanvasOptions>
+export const definition: Definition<ClusterCanvasOptions<any>>

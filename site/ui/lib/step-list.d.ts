@@ -30,6 +30,8 @@ export interface StepListOptions<Content = DomContent> extends RootOptions {
   steps: readonly Step<Content>[]
   /** The state words: Done, OK, In progress, Waiting, Failed, Missing, Not run, Stopped, Planned. The last is only read, not shown. */
   labels?: Partial<Pick<Labels, 'stepStates'>>
+  /** False leaves out the mark at the start of every row; the colour and the state word stay, and the text starts at the edge. @default true */
+  showMark?: boolean
 }
 
 /**

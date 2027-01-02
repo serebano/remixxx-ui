@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.146.0",
-  "build": 227,
+  "version": "2.147.0",
+  "build": 228,
   "type": "module",
   "license": "MIT",
   "description": "A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts, with optional React 19 entries.",

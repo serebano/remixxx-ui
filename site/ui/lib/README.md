@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.146.0 · build 227 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.147.0 · build 228 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -10,18 +10,18 @@ Install the package in your project.
 
 <!-- install:begin -->
 ```sh
-npm install https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+npm install @remixxx/ui
 ```
 
 With pnpm, yarn or bun:
 
 ```sh
-pnpm add https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
-yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
-bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+pnpm add @remixxx/ui
+yarn add @remixxx/ui
+bun add @remixxx/ui
 ```
 
-The command names the address of the package on this site, which serves every version.
+For offline use, the archive of this version is [remixxx-ui-2.147.0.tgz](https://ui.remi.xxx/remixxx-ui-2.147.0.tgz).
 <!-- install:end -->
 
 The same file can be downloaded from [the explorer](https://ui.remi.xxx/#changelog) and installed from disk.
@@ -586,7 +586,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.146.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.147.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

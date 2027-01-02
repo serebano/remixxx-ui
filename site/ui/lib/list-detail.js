@@ -22,7 +22,9 @@ function view(p, h, self) {
     open ? h('section', { key: 'detail', className: 'ui-list-detail-detail', 'aria-label': p.detailLabel },
       h('div', { key: 'bar', className: 'ui-list-detail-bar' },
         h('button', { type: 'button', tabIndex: 0, className: 'r-button ui-list-detail-back', 'data-tone': 'ghost', 'data-size': 'normal', onClick: p.onClose },
-          glyph(h, 'chevronLeft', 16), p.backLabel || words.back)),
+          glyph(h, 'chevronLeft', 16), p.backLabel || words.back),
+        // Beside Back: what the detail is, or its own controls. It shares the bar, so it is seen where Back is.
+        p.heading != null && p.heading !== false && p.heading !== '' ? h('div', { key: 'heading', className: 'ui-list-detail-heading' }, ...kids(p.heading)) : null),
       h('div', { key: 'body', className: 'ui-list-detail-body' }, ...kids(p.detail))) : null))
 }
 

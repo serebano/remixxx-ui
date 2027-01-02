@@ -10,10 +10,10 @@ const MARK = { done: 'circleCheck', ok: 'circleCheck', failed: 'stopSign', missi
 
 function view(p, h, self) {
   const all = labelsFor().stepStates, words = p.labels?.stepStates ? { ...all, ...p.labels.stepStates } : all
-  return h('ol', { ref: rootRef(p, self), id: p.id, className: cls('ui-steps', p), role: 'list', 'aria-label': p.label }, p.steps.map((step, index) => {
+  return h('ol', { ref: rootRef(p, self), id: p.id, className: cls('ui-steps', p), 'data-marks': p.showMark === false ? 'none' : undefined, role: 'list', 'aria-label': p.label }, p.steps.map((step, index) => {
     const mark = MARK[step.state], planned = step.state === 'planned'
     return h('li', { key: step.id, className: 'ui-step', 'data-state': step.state, 'aria-current': step.state === 'running' ? 'step' : undefined },
-      h('span', { className: 'ui-step-mark', 'aria-hidden': 'true', 'data-mark': mark },
+      p.showMark === false ? null : h('span', { className: 'ui-step-mark', 'aria-hidden': 'true', 'data-mark': mark },
         step.state === 'running' ? spin(h, 16) : mark ? glyph(h, mark, 16)
           : planned ? h('span', { key: ' number', className: 'ui-step-number' }, index + 1 + '.') : h('span', { key: ' ring', className: 'ui-step-ring' })),
       h('span', { className: 'ui-step-text' },

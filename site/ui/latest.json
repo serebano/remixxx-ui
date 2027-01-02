@@ -1,40 +1,58 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.146.0",
-  "build": 227,
+  "version": "2.147.0",
+  "build": 228,
   "date": "2027-01-02",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.146.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.147.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "feedback",
-      "component": "Progress",
-      "summary": "One loading sign: without a value no bar is drawn, the mark of the library waits in its place. The endless travelling bar is gone."
+      "page": "guide",
+      "component": "Install",
+      "summary": "Every install command names the package on the npm registry: npm install @remixxx/ui, pnpm add, yarn add, bun add. The archive of a version stays as a download for offline use."
+    },
+    {
+      "kind": "updated",
+      "page": "chat",
+      "component": "Conversation thread",
+      "summary": "A waiting message with nothing in it yet shows the loading mark by itself; pendingMark \"none\" leaves it out. onFollowChange tells when the thread starts or stops following its end, and whether the person or the program caused it."
+    },
+    {
+      "kind": "updated",
+      "page": "navigation",
+      "component": "List and detail",
+      "summary": "heading puts the host's own title or controls beside Back, on one line."
+    },
+    {
+      "kind": "updated",
+      "page": "forms",
+      "component": "Form field",
+      "summary": "autoCapitalize, autoCorrect and spellCheck tell the system what to do to typed words, in formField, ui.field and the React Field."
     },
     {
       "kind": "updated",
       "page": "wizard",
-      "component": "Wizard",
-      "summary": "A step that works without a measure shows the waiting mark in place of the bar; the step keeps its height."
-    },
-    {
-      "kind": "updated",
-      "page":"collections",
-      "component": "ItemList",
-      "summary": "Rows on their way are one waiting mark in the middle of their place. Stand-in rows and the band of light are gone; rows already shown stay."
+      "component": "Welcome",
+      "summary": "brand.mark also takes an element, such as an animated mark; an address keeps working. showMark false on WelcomeActions leaves out the ring of a busy main action."
     },
     {
       "kind": "updated",
       "page": "runs",
-      "component": "Skeleton",
-      "summary": "Marked as not for Remixxx surfaces. No part of the library draws it by itself."
+      "component": "Step list",
+      "summary": "showMark false leaves out the leading sign of every step."
     },
     {
       "kind": "updated",
-      "page": "guide",
-      "component": "Package",
-      "summary": "Install by command with tabs for npm, pnpm, yarn and bun. Every shown example imports by package name; an import map serves pages without a build tool. Package fields for the npm registry."
+      "page": "feedback",
+      "component": "Status block",
+      "summary": "showMark false leaves out the leading sign."
+    },
+    {
+      "kind": "updated",
+      "page": "monitoring",
+      "component": "Cluster canvas",
+      "summary": "edgeRoute lets the host draw the path of a line from the boxes of the cards; a card holds content of the host; legend keeps the meaning of the lines at the foot of the canvas."
     }
   ]
 }

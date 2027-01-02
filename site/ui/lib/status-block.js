@@ -45,10 +45,10 @@ export function view(p, h, self) {
   const line = (key, text, more) => text == null || text === '' ? null : h(compact && key === 'w' ? 'span' : 'p', { key, className: 'ui-status-line' + (more || '') }, text)
   if (!p.log || compact) e.gone()
   return h(compact ? 'div' : 'section', {
-    ref: self.root, id: p.id, className: cls('ui-status', p), 'data-tone': tone, 'data-compact': compact ? '' : undefined, 'data-strip': p.strip ? (p.strip === 'below' ? 'below' : 'above') : undefined,
+    ref: self.root, id: p.id, className: cls('ui-status', p), 'data-tone': tone, 'data-compact': compact ? '' : undefined, 'data-marks': p.showMark === false ? 'none' : undefined, 'data-strip': p.strip ? (p.strip === 'below' ? 'below' : 'above') : undefined,
     role: compact ? 'group' : undefined, 'aria-labelledby': id + '-t',
   },
-    h('span', { key: 'm', className: 'ui-status-mark', 'aria-hidden': 'true', 'data-mark': name, 'data-mark-end': name && tone !== 'done' && tone !== 'info' ? 'none' : undefined }, name ? glyph(h, name, size) : spin(h, size)),
+    p.showMark === false ? null : h('span', { key: 'm', className: 'ui-status-mark', 'aria-hidden': 'true', 'data-mark': name, 'data-mark-end': name && tone !== 'done' && tone !== 'info' ? 'none' : undefined }, name ? glyph(h, name, size) : spin(h, size)),
     h('div', { key: 'x', className: 'ui-status-text' },
       h('div', { key: 'b', className: 'ui-status-body' },
         // The headline and what happened are the one live part. The rest changes without being read again.

@@ -31,6 +31,7 @@
 .ui-thread-empty { padding: 48px 16px; color: var(--ui-tertiary); text-align: center }
 .ui-thread-said { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
 .ui-thread-spin { display: inline-flex; flex: none }
+.ui-message-wait { block-size: 1lh; align-items: center; color: var(--ui-subtle) }
 
 /* Back to the end: a place without height that stays at the lower edge of the view. */
 .ui-thread-end { position: sticky; inset-block-end: 0; z-index: 1; display: flex; justify-content: center; block-size: 0; pointer-events: none }

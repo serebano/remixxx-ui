@@ -208,3 +208,39 @@ test('a canvas has the ground of the page, never the sidebar ground', () => {
   }
   assert.match(readFileSync(new URL('./ui/lib/canvas-base.css', import.meta.url), 'utf8'), /\.rx2 \.hc-stage \{[^}]*background-color: var\(--rx-bg\)/)
 })
+
+test('a route of the host draws the line, and a route with a broken number falls back to the curve', async t => {
+  const link = { id: 'ab', from: 'a', to: 'b', label: 'Link' }, asked = []
+  const plain = mount(t, { links: [link] })
+  const curve = plain.get('.hc-head').getAttribute('d')
+  const route = { p0: [10, 20], c0: [10, 60], c1: [300, 60], p1: [300, 120] }
+  const routed = mount(t, { links: [link], edgeRoute: (edge, boxes) => { asked.push([edge.id, [...boxes.keys()].sort().join(), Object.keys(boxes.get('a')).sort().join()]); return route } })
+  assert.deepEqual(asked[0], ['ab', 'a,b,c', 'height,width,x,y'], 'the link and plain boxes, no elements')
+  const paths = () => routed.root.querySelectorAll('path').map(path => path.getAttribute('d') ?? '').join(' ')
+  assert.match(paths(), /M10,20 C10,60 300,60 300,1[12]0/)
+  assert.notEqual(routed.get('.hc-head').getAttribute('d'), curve)
+  for (const broken of [{ ...route, c1: [NaN, 60] }, { ...route, p1: [300] }, { p0: [1, 2] }, null]) {
+    const view = mount(t, { links: [link], edgeRoute: () => broken })
+    assert.equal(view.get('.hc-head').getAttribute('d'), curve)
+    assert.doesNotMatch(view.root.querySelectorAll('path').map(path => path.getAttribute('d') ?? '').join(' '), /NaN|undefined/)
+  }
+})
+
+test('a card has a place for content of the host, and the legend stays at the foot', async t => {
+  const extra = t => Object.assign(t.document.createElement('b'), { textContent: '3 of 5' })
+  const first = mount(t, {})
+  const own = extra(first)
+  first.root.update({ nodes: [{ ...nodes[0], content: own }, nodes[1]], legend: [['site', 'Site link'], ['hub', 'Hub link']] })
+  await new Promise(done => setTimeout(done, 0))
+  const box = id => first.root.querySelector('[data-box="' + id + '"]')
+  const content = box('a').querySelector('.hc-content')
+  assert.equal(content.firstChild ?? content.children[0], own)
+  assert.equal(box('b').querySelector('.hc-content'), null, 'no content, no empty element')
+  const key = first.get('.hc-key')
+  assert.deepEqual([key.getAttribute('role'), key.getAttribute('aria-label'), key.querySelectorAll('span').map(el => el.textContent), key.querySelectorAll('i').map(el => el.getAttribute('data-kind'))],
+    ['group', 'Legend', ['Site link', 'Hub link'], ['site', 'hub']])
+  assert.equal(mount(t, {}).get('.hc-key'), null, 'no legend unless the host gives one')
+  assert.equal(mount(t, { legend: [['site', 'Site']], labels: { legend: 'Key' } }).get('.hc-key').getAttribute('aria-label'), 'Key')
+  assert.match(read('cluster-canvas.css'), /\.rx2 \.hc-key \{/)
+  assert.match(read('cluster-canvas.css'), /\.rx2 \.hc-content \{/)
+})

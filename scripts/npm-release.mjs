@@ -102,7 +102,7 @@ export async function publish({ tarball, env = process.env, run = npm, registry 
 }
 
 // Downloads the published package into an empty folder; the registry may lag for a while after publication.
-export async function verify({ version, sha256, env = process.env, run = npm, registry = REGISTRY, attempts = 7, delay = 10000 }) {
+export async function verify({ version, sha256, env = process.env, run = npm, registry = REGISTRY, attempts = 30, delay = 10000 }) {
   const folder = mkdtempSync(join(tmpdir(), 'npm-verify-'))
   try {
     for (let attempt = 1; ; attempt++) {

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 
 const root = new URL('../', import.meta.url)
@@ -29,18 +29,23 @@ test('the overview uses the real archive, one title, and the approved two marks'
   dom.window.close()
 })
 
-test('the Quick Start shows an install command that works today and links to actual API entries', async () => {
-  const { installs, registry, archive } = await import('../site/ui/install.mjs')
+test('the Quick Start installs by package name, no command names an archive, and it links to actual API entries', async () => {
+  const { installs, name } = await import('../site/ui/install.mjs')
   const { stale } = await import('../site/ui-checks/install-docs.mjs')
   assert.deepEqual(stale(false), [], 'run node site/ui-checks/install-docs.mjs --fix')
-  const commands = installs(pkg.version)
-  assert.deepEqual(commands.map(([tool]) => tool), ['npm', 'pnpm', 'yarn', 'bun'])
-  for (const [, command] of commands) {
-    assert(docs.includes(command), command)
-    // Until the registry has the package, every command names the package of this version on the site.
-    assert.equal(command.includes(archive(pkg.version)), !registry, command)
+  assert.deepEqual(installs(), [['npm', 'npm install ' + name], ['pnpm', 'pnpm add ' + name], ['yarn', 'yarn add ' + name], ['bun', 'bun add ' + name]])
+  assert.equal(name, pkg.name)
+  for (const [, command] of installs()) assert(docs.includes(command), command)
+  // Every text a person or an agent reads: a command of a package manager never names an archive or its address.
+  const command = /\b(?:npm (?:install|i|add)|pnpm (?:add|install|i)|yarn add|bun (?:add|install|i))\b[^\n`'"<]*/g
+  const folder = (path, keep) => readdirSync(new URL(path, root)).filter(keep).map(file => path + file)
+  const texts = ['README.md', 'AGENTS.md', 'API.md', 'CONTRIBUTING.md', 'site/ui/lib/README.md', 'site/ui/lib/package.json', 'site/ui/latest.json', 'site/ui/index.html', 'assets/overview.html',
+    ...folder('examples/', file => /\.(html|md|js)$/.test(file)), ...folder('site/ui/', file => /\.(m?js|html)$/.test(file))]
+  for (const file of texts) {
+    for (const [line] of read(file).matchAll(command)) assert.doesNotMatch(line, /\.tgz|https?:\/\//, file + ': ' + line)
   }
-  assert.equal(/(?:npm (?:install|i)|pnpm add|yarn add|bun add) @remixxx\/ui(?:\s|$)/m.test(docs), registry, 'the bare name only once the registry has it')
+  assert.match('npm install https://example.invalid/kit-1.0.0.tgz'.match(command)[0], /\.tgz/, 'the check sees such a command')
+  assert.doesNotMatch(docs, /names the address of the package/)
   for (const [, suffix = ''] of docs.matchAll(/(?:import |from )'@remixxx\/ui([^']*)'/g)) {
     assert(Object.hasOwn(pkg.exports, '.' + suffix), suffix)
   }

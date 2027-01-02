@@ -71,7 +71,7 @@ export function make(self, load = domList) {
   const s = { list: [], map: new Map, seen: null, labels: null, words: '', max: 1, away: false, say: '', top: 0, on: new Set, peek: null, peekTop: 0 }
   const shown = new Set, near = new Map, lists = new Set, timers = new Set, bubbles = new Map, waiting = new Set, refit = new Set
   let List = null, More = null, eyes = null, fits = null, whole = '', before = null, after = null, start = 0, dock = 0, width = 0, asked = false, first = null
-  let el = null, win = null, sizes = null, sight = null, view = 0, total = 0, follow = true, moved = false, frame = 0, idle = 0, anchor = null, anchorTop = 0, held = false, nearFrame = 0, aroundFrame = 0, changed = false
+  let el = null, win = null, sizes = null, sight = null, view = 0, total = 0, follow = true, told = true, moved = false, frame = 0, idle = 0, anchor = null, anchorTop = 0, held = false, nearFrame = 0, aroundFrame = 0, changed = false
   const touch = st => { for (; st; st = st.up) st.out = null }
 
   // A module that is fetched when something first needs it. What waited for it is drawn again.
@@ -413,20 +413,29 @@ export function make(self, load = domList) {
       sep && h('div', { key: 't', className: 'ui-message-time', role: 'separator', 'aria-label': [sep.label, sep.detail].filter(Boolean).join(' ') }, sep.label && h('b', null, sep.label), sep.label && sep.detail && ' ', sep.detail),
       st.label && h('div', { key: 'l', className: 'ui-message-label' }, st.label),
       from && h('div', { key: 'o', className: 'ui-message-origin' }, from.glyph && glyph(h, from.glyph, 14), h('span', null, from.link ? from.text + ' ' : from.text, from.link && h('a', { role: 'link', tabIndex: 0, 'data-href': from.link.href, 'data-kind': 'web' }, from.link.label))),
-      h('div', { key: 'b', className: 'ui-message-body' }, st.parts.map(x => x.out ||= draw(x, st, h))),
+      // A message that is being written and has nothing to show yet: the one loading sign, until its first part comes.
+      h('div', { key: 'b', className: 'ui-message-body' }, status === 'pending' && !st.parts.length && p.pendingMark !== 'none'
+        ? [h('span', { key: ' wait', className: 'ui-thread-spin ui-message-wait', 'aria-hidden': 'true' }, spin(h, 16))] : st.parts.map(x => x.out ||= draw(x, st, h))),
       status === 'error' && h('div', { key: 'e', className: 'ui-message-error' }, st.state.message),
       (!!st.hint || acts?.length > 0) && h('div', { key: 'f', className: 'ui-message-foot', role: L.actions ? 'group' : undefined, 'aria-label': L.actions },
         acts?.map(a => h('button', { key: a.id, type: 'button', className: 'ui-message-action', 'data-do': 'action', 'data-id': a.id, 'data-tone': a.tone, 'aria-label': a.glyph ? a.label : undefined, 'aria-disabled': a.disabled ? 'true' : undefined, 'aria-haspopup': a.popup ? 'menu' : undefined, 'aria-pressed': a.pressed == null ? undefined : a.pressed ? 'true' : 'false', tabIndex: 0 }, (a.glyph && glyph(h, a.glyph)) || a.label)),
         st.hint && h('span', { key: ' hint', className: 'ui-message-hint' }, st.hint)))
   }
 
+  // The host hears when the view stops or starts following the end, once for each change and with who caused it:
+  // 'user' scrolled, or pressed the button to the end; 'program' is the handle or a jump to a message.
+  function report(source) {
+    if (told === follow) return
+    told = follow
+    self.props.onFollowChange?.({ following: follow, source })
+  }
   // Scrolling. The view follows the end only while the user is there. Anything the user does to scroll stops it at once.
   function leave() {
     const was = follow
     follow = moved = false
     clearTimeout(idle)
     // Nothing moved: the user is still at the end.
-    idle = setTimeout(() => { if (was && !moved && el) { follow = true; el.scrollTop = total } }, 200)
+    idle = setTimeout(() => { if (was && !moved && el) { follow = true; el.scrollTop = total } report('user') }, 200)
   }
   // The first message in the view must stay where it is: `anchorTop` is where it should stand. Whatever gets its real
   // height above it moves it, and onResize moves the view back by as much. Its place is read only when another message
@@ -451,6 +460,7 @@ export function make(self, load = domList) {
     else if (!held) mark()
     moved = true
     follow = end
+    report('user')
     if (s.away === end) { s.away = !end; self.render() }
     reach()
   }
@@ -556,6 +566,7 @@ export function make(self, load = domList) {
   function jump(st) {
     if (!st?.el) return
     follow = false
+    report('program')
     clearTimeout(idle)
     anchor = st.el
     anchorTop = el.getBoundingClientRect().top + start + 16
@@ -627,7 +638,7 @@ export function make(self, load = domList) {
     if (!act) return
     const p = self.props, id = act.getAttribute('data-id'), what = act.getAttribute('data-do')
     if (!what) { event.preventDefault(); return p.onOpenLink(act.getAttribute('data-href')) }
-    if (what === 'end') return handle.scrollToEnd()
+    if (what === 'end') return handle.scrollToEnd('user')
     if (what === 'jump') return jump(s.map.get(id))
     if (what === 'mark') { p.railAction?.onPress(id, act); return self.render() }
     if (!msg) return
@@ -691,8 +702,9 @@ export function make(self, load = domList) {
       changed = true
       self.render()
     },
-    scrollToEnd() {
+    scrollToEnd(source) {
       follow = true
+      report(source === 'user' ? 'user' : 'program')
       held = false
       if (s.away) { s.away = false; self.render() }
       if (el) { s.top = Math.max(0, total - view); el.scrollTop = total }
