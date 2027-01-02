@@ -322,9 +322,12 @@ export declare function StatTile({ label, value, detail, icon, leading, compact,
     tone?: TileTone;
     className?: string;
 }): ReactNode;
-export declare function Field({ label, value, placeholder, onChange, className, disabled, onSubmit }: {
+export declare function Field({ label, value, placeholder, onChange, className, disabled, onSubmit, autoCapitalize, autoCorrect, spellCheck }: {
     disabled?: boolean;
     onSubmit?: () => void;
+    autoCapitalize?: "off" | "none" | "sentences" | "words" | "characters";
+    autoCorrect?: boolean;
+    spellCheck?: boolean;
     label: string;
     value: string;
     placeholder: string;

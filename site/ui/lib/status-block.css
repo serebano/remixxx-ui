@@ -5,6 +5,7 @@
 /* One colour per tone, and only on the mark. It stands on the line of the headline. ui.css colours any [data-tone],
    so the block says its ink again. */
 .rx2 .ui-status[data-tone] { color: var(--ui-ink) }
+.ui-status[data-marks=none] { grid-template-columns: minmax(0, 1fr) }
 .ui-status-mark { display: grid; place-items: center; block-size: 1lh; color: var(--ui-subtle); font: var(--ui-section) }
 .ui-status[data-tone=error] > .ui-status-mark { color: var(--rx-danger) }
 .ui-status[data-tone=warning] > .ui-status-mark { color: var(--rx-warn) }

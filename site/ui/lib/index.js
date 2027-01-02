@@ -103,12 +103,16 @@ export function filterPills(name, items, value, onChange) {
   group.dataset.component = 'FilterPills'
   return group
 }
-export function field(name, { value = '', placeholder = '', search = false, variant = 'default', onInput } = {}) {
+export function field(name, { value = '', placeholder = '', search = false, variant = 'default', autoCapitalize, autoCorrect, spellCheck, onInput } = {}) {
   const input = label(make('input', 'r-field'), name)
   input.type = search ? 'search' : 'text'
   input.dataset.variant = variant
   input.placeholder = placeholder
   input.value = value
+  // What the system does to the typed words. Left out, the platform decides.
+  if (autoCapitalize != null) input.setAttribute('autocapitalize', autoCapitalize)
+  if (autoCorrect != null) input.setAttribute('autocorrect', autoCorrect ? 'on' : 'off')
+  if (spellCheck != null) input.setAttribute('spellcheck', String(!!spellCheck))
   input.addEventListener('input', () => onInput?.(input.value))
   return part(input, 'Field')
 }

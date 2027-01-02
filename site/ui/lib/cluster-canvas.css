@@ -62,6 +62,8 @@
 .rx2 .hc-stage .hc-tools button[aria-expanded=true] { background: var(--rx-selected) }
 .rx2 .hc-said { flex: 1; min-width: 0; max-width: 460px; padding: 5px 10px; border: 1px solid var(--rx-border); border-radius: var(--rx-corner); background: var(--rx-bg); font-size: var(--rx-small); line-height: 16px; color: var(--rx-text) }
 .rx2 .hc-said:empty { visibility: hidden }
+.rx2 .hc-key { flex: none; max-width: 240px; padding: 6px 10px; border: 1px solid var(--rx-border); border-radius: var(--rx-corner); background: var(--rx-bg); color: var(--rx-text); line-height: 16px }
+.rx2 .hc-content { min-width: 0; padding-top: 8px; border-top: 1px solid var(--rx-border); font-size: var(--rx-small); color: var(--rx-text); overflow-wrap: anywhere }
 .rx2 .hc-plan { flex: none; display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; justify-content: end; max-width: 100%; margin-inline-start: auto; padding: 6px 6px 6px 12px; border: 1px solid color-mix(in srgb, var(--rx-link) 45%, var(--rx-border)); border-radius: calc(var(--rx-corner) + 4px); background: var(--rx-bg); box-shadow: 0 2px 6px rgb(0 0 0/.1); font-size: var(--rx-label); color: var(--rx-text) }
 .rx2 .hc-plan[hidden], .rx2 .hc-pop[hidden], .rx2 .hc-panel[hidden] { display: none }
 .rx2 .hc-plan h2 { font-size: var(--rx-label); font-weight: 600 }

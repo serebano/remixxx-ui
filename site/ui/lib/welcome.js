@@ -52,8 +52,12 @@ function layoutView(p, h, self) {
       ribbon(h, id, list(p.footer).length > 0),
       h('div', { key: 'i', className: 'ui-welcome-brand-inner' },
         // The mark alone, large: the name is not written but stays said, as the name of the picture.
-        p.brand?.form === 'mark' && p.brand.mark ? h('div', { key: 'm', className: 'ui-welcome-mark', 'data-form': 'mark' }, h('img', { src: p.brand.mark, alt: p.brand.name, draggable: 'false' }))
-          : p.brand ? h('div', { key: 'm', className: 'ui-welcome-mark' }, p.brand.mark ? h('img', { src: p.brand.mark, alt: '', width: '34', height: '34' }) : null, h('span', null, p.brand.name)) : null,
+        // A mark is the address of a picture, or an element of the host, such as a mark that moves.
+        p.brand?.form === 'mark' && p.brand.mark ? (typeof p.brand.mark === 'string'
+          ? h('div', { key: 'm', className: 'ui-welcome-mark', 'data-form': 'mark' }, h('img', { src: p.brand.mark, alt: p.brand.name, draggable: 'false' }))
+          : h('div', { key: 'm', className: 'ui-welcome-mark', 'data-form': 'mark', role: 'img', 'aria-label': p.brand.name }, h('span', { key: 'a', className: 'ui-welcome-mark-art' }, p.brand.mark)))
+          : p.brand ? h('div', { key: 'm', className: 'ui-welcome-mark' }, !p.brand.mark ? null : typeof p.brand.mark === 'string' ? h('img', { src: p.brand.mark, alt: '', width: '34', height: '34' })
+            : h('span', { key: 'a', className: 'ui-welcome-mark-art', 'aria-hidden': 'true' }, p.brand.mark), h('span', { key: 'n' }, p.brand.name)) : null,
         h('h1', { key: 't', className: 'ui-welcome-title', 'aria-label': String(p.title).replace(/\n/g, ' ') }, h('span', { 'aria-hidden': 'true' }, title(h, p.title, p.dot))),
         p.subtitle ? h('p', { key: 's', className: 'ui-welcome-subtitle' }, p.subtitle) : null,
         steps.length ? h('ol', { key: 'l', className: 'ui-welcome-steps', 'aria-label': p.stepsLabel || 'Steps' }, steps.map((step, i) => {
@@ -127,7 +131,7 @@ function actionsView(p, h, self) {
     a ? h('button', {
       key: 'p', type: 'button', className: 'ui-welcome-primary', tabIndex: 0, 'aria-disabled': locked ? 'true' : undefined, 'aria-busy': a.busy ? 'true' : undefined, ...(typed ? actionData(typed.action, typed.args) : null),
       onClick: event => { if (!locked && !(event?.detail > 1)) typed ? a.onPress?.(typed) : a.onPress?.() },
-    }, a.busy ? spin(h, 14) : null, h('span', { key: 't' }, a.label), a.busy || a.glyph === false ? null : glyph(h, a.glyph || 'arrowRight', 16)) : null,
+    }, a.busy && p.showMark !== false ? spin(h, 14) : null, h('span', { key: 't' }, a.label), a.busy || a.glyph === false ? null : glyph(h, a.glyph || 'arrowRight', 16)) : null,
     // Announced when it appears and when it changes.
     h('p', { key: 'e', className: 'ui-welcome-error', role: 'alert', hidden: !p.error }, p.error || null),
     second ? h('button', { key: 's', type: 'button', className: 'ui-welcome-secondary', tabIndex: 0, disabled: second.disabled === true,

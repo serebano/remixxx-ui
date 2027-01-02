@@ -22,18 +22,16 @@ Install the package in an existing project.
 
 <!-- install:begin -->
 ```sh
-npm install https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+npm install @remixxx/ui
 ```
 
 With pnpm, yarn or bun:
 
 ```sh
-pnpm add https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
-yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
-bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+pnpm add @remixxx/ui
+yarn add @remixxx/ui
+bun add @remixxx/ui
 ```
-
-The command names the address of the package on this site, which serves every version.
 <!-- install:end -->
 
 For plain HTML without a build tool, serve the [example](examples/index.html) from this checkout. An import map resolves the package name to the local files.
@@ -46,7 +44,7 @@ Open [the example](http://127.0.0.1:8080/examples/) or [the local explorer](http
 
 ### Use the package in an existing project
 
-To build the package yourself, run `npm pack ./site/ui/lib` at the root of a checkout and install the file it prints.
+To build the package yourself, run `npm pack ./site/ui/lib` at the root of a checkout and install the file it prints. For offline use, [the explorer](https://ui.remi.xxx/) has the archive of every version under Download kit.
 
 With a bundler, import the CSS once and mount a control inside an `rx2` container. This JavaScript expects a `<main>` element on the page.
 

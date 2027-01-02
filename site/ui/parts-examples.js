@@ -4509,7 +4509,7 @@ export default function Draft() {
         chosen = i
         rows.forEach((row, at) => row.setAttribute('aria-pressed', String(at === i)))
         detail.textContent = i < 0 ? '' : sites[i] + ': 12 pages, published today.'
-        view.update({ open: i >= 0, detailLabel: sites[i] })
+        view.update({ open: i >= 0, detailLabel: sites[i], heading: sites[i] })
         rows[i < 0 ? Math.max(0, from) : i].focus({ preventScroll: true })
       }
       view.style.height = '320px'
@@ -4617,8 +4617,9 @@ export default function Images() {
         { id: 'studio', label: 'Studio Mac', state: 'Online', style: 'leader',
           badge: { label: 'Leads', icon: 'star' },
           satellites: [{ id: 'site', label: 'Harbour', icon: 'globe', value: 4 }] },
-        { id: 'desk', label: 'Desk Mac', state: 'Online' },
-      ], links: [{ id: 'copy', from: 'studio', to: 'desk', kind: 'copy', label: 'Up to date' }] }))
+        { id: 'desk', label: 'Desk Mac', state: 'Online', content: '3 of 5 sites copied' },
+      ], links: [{ id: 'copy', from: 'studio', to: 'desk', kind: 'copy', label: 'Up to date' }],
+      legend: [['copy', 'Up to date'], ['behind', 'Behind']] }))
       root.append(frame)
     },
     react: `import * as React from 'react'
@@ -4636,8 +4637,9 @@ export default function Network() {
       { id: 'studio', label: 'Studio Mac', state: 'Online', style: 'leader',
         badge: { label: 'Leads', icon: 'star' },
         satellites: [{ id: 'site', label: 'Harbour', icon: 'globe', value: 4 }] },
-      { id: 'desk', label: 'Desk Mac', state: 'Online' },
-    ]} links={[{ id: 'copy', from: 'studio', to: 'desk', kind: 'copy', label: 'Up to date' }]} />
+      { id: 'desk', label: 'Desk Mac', state: 'Online', content: '3 of 5 sites copied' },
+    ]} links={[{ id: 'copy', from: 'studio', to: 'desk', kind: 'copy', label: 'Up to date' }]}
+      legend={[['copy', 'Up to date'], ['behind', 'Behind']]} />
   </div>
 }`,
   },

@@ -11,7 +11,7 @@ export interface WelcomeLayoutOptions<Content> extends RootOptions {
    * 72 high with the window (40 in a narrow one), its start edge on the edge of the title; the name is not written and stays said.
    * `remixxxMark` of `@remixxx/ui/welcome-mark` is the Remixxx mark for this panel. @default form 'name'
    */
-  brand?: { name: string, mark?: string, form?: 'name' | 'mark' }
+  brand?: { name: string, mark?: string | Content, form?: 'name' | 'mark' }
   /** The title of the panel; a line break starts a new line: 'Welcome to\nRemixxx'. */
   title: string
   /** One letter of the title whose dot is drawn in rose: 'i'. Its last place in the title is taken. */
@@ -104,6 +104,8 @@ export interface ChoiceCardsOptions extends RootOptions {
 }
 
 export interface WelcomeActionsOptions extends RootOptions {
+  /** False leaves out the turning ring of a busy main action, for a host that shows the progress beside it. The action stays locked and marked busy. @default true */
+  showMark?: boolean
   /** The main action, over the whole width, with an arrow after its words. `busy` shows a turning ring and locks it. `glyph: false` leaves the arrow out. */
   primary?: { label: string, busy?: boolean, disabled?: boolean, glyph?: IconName | false, action?: TypedAction['action'], args?: TypedAction['args'], onPress?: (typed?: TypedAction) => void }
   /** What went wrong, under the main action. It is announced when it appears and when it changes. */

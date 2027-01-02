@@ -44,6 +44,7 @@ function view(p, h, self) {
   // In DOM the control of the host is made once and then kept in step by the engine.
   const control = !p.control ? h(p.rows ? 'textarea' : 'input', {
     key: 'c', id: link.id, className: 'ui-field-input', ...(p.rows ? { rows: p.rows } : { type: p.type || 'text' }), name: p.name, placeholder: p.placeholder, autoComplete: p.autocomplete,
+    autoCapitalize: p.autoCapitalize, autoCorrect: p.autoCorrect == null ? undefined : p.autoCorrect ? 'on' : 'off', spellCheck: p.spellCheck == null ? undefined : String(!!p.spellCheck),
     required: p.required || undefined, disabled: p.disabled || undefined, 'data-autofocus': p.autofocus ? '' : undefined,
     'aria-describedby': link['aria-describedby'], 'aria-invalid': error ? 'true' : undefined,
     ...(p.value === undefined ? null : { value: p.value }), onChange: e.change, onInvalid: e.quiet,

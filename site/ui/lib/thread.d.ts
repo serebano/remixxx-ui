@@ -194,6 +194,16 @@ export interface ThreadOptions<Content> extends RootOptions {
   onAction: (message: string, action: string, button: HTMLElement) => void
   /** A link in Markdown was pressed. The thread never navigates by itself. */
   onOpenLink: (href: string) => void
+  /**
+   * The view stopped or started following the end. Called once for each change. `source` is 'user' when the person scrolled or
+   * pressed the button to the end, and 'program' for scrollToEnd() of the handle and for a jump to a message.
+   */
+  onFollowChange?: (change: { following: boolean, source: 'user' | 'program' }) => void
+  /**
+   * The sign of a pending message that has no part yet. 'auto' shows the turning mark in its place until the first part comes;
+   * 'none' shows nothing, for a host with its own sign. @default 'auto'
+   */
+  pendingMark?: 'auto' | 'none'
   /** Copy was pressed on a code or command block. Omit to let the thread write to the clipboard itself. */
   onCopy?: (text: string) => void
   /** A button at the end of the title in the card of the rail, for example to keep a message at hand. Tab reaches it from the mark. */

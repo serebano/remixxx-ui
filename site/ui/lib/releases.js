@@ -1,5 +1,60 @@
 export const releases = [
   {
+    "version": "2.147.0",
+    "build": 228,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "guide",
+        "component": "Install",
+        "summary": "Every install command names the package on the npm registry: npm install @remixxx/ui, pnpm add, yarn add, bun add. The archive of a version stays as a download for offline use."
+      },
+      {
+        "kind": "updated",
+        "page": "thread",
+        "component": "Conversation thread",
+        "summary": "A waiting message with nothing in it yet shows the loading mark by itself; pendingMark \"none\" leaves it out. onFollowChange tells when the thread starts or stops following its end, and whether the person or the program caused it."
+      },
+      {
+        "kind": "updated",
+        "page": "list-detail",
+        "component": "List and detail",
+        "summary": "heading puts the host's own title or controls beside Back, on one line."
+      },
+      {
+        "kind": "updated",
+        "page": "form-field",
+        "component": "Form field",
+        "summary": "autoCapitalize, autoCorrect and spellCheck tell the system what to do to typed words, in formField, ui.field and the React Field."
+      },
+      {
+        "kind": "updated",
+        "page": "welcome",
+        "component": "Welcome",
+        "summary": "brand.mark also takes an element, such as an animated mark; an address keeps working. showMark false on WelcomeActions leaves out the ring of a busy main action."
+      },
+      {
+        "kind": "updated",
+        "page": "step-list",
+        "component": "Step list",
+        "summary": "showMark false leaves out the leading sign of every step."
+      },
+      {
+        "kind": "updated",
+        "page": "status-block",
+        "component": "Status block",
+        "summary": "showMark false leaves out the leading sign."
+      },
+      {
+        "kind": "updated",
+        "page": "cluster-canvas",
+        "component": "Cluster canvas",
+        "summary": "edgeRoute lets the host draw the path of a line from the boxes of the cards; a card holds content of the host; legend keeps the meaning of the lines at the foot of the canvas."
+      }
+    ]
+  },
+  {
     "version": "2.146.0",
     "build": 227,
     "date": "2027-01-02",

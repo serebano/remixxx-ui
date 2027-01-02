@@ -76,6 +76,12 @@ export interface FormFieldOptions<Content> extends RootOptions {
   placeholder?: string
   /** The HTML autocomplete value, for example 'email', 'current-password' or 'off'. @default the platform's */
   autocomplete?: string
+  /** Capital letters the system puts in by itself, where it has a keyboard that does: 'off' for names of things, addresses and codes. @default the platform's */
+  autoCapitalize?: 'off' | 'none' | 'sentences' | 'words' | 'characters'
+  /** False stops the system from replacing typed words, for a code, a key or an address. @default the platform's */
+  autoCorrect?: boolean
+  /** False stops the marks under words the system does not know. @default the platform's */
+  spellCheck?: boolean
   /** A dialog that opens with this field gives it the first focus. @default false */
   autofocus?: boolean
   /** @default false */

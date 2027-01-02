@@ -155,6 +155,10 @@ test('the registry package is compared with the Pages package, also when the reg
   await assert.rejects(verify({ ...options, sha256: '0'.repeat(64) }), /differs from the Pages package/)
   missing = 5
   await assert.rejects(verify({ ...options, sha256, attempts: 2 }), /does not serve/)
+  // A first publication needed about two minutes: the wait by default covers five.
+  const source = readFileSync(new URL('../scripts/npm-release.mjs', import.meta.url), 'utf8')
+  const [, tries, pause] = /export async function verify\(\{[^}]*attempts = (\d+), delay = (\d+)/.exec(source)
+  assert.ok(tries * pause >= 290000, 'the wait for the registry is at least about five minutes')
 })
 
 const workflow = readFileSync(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8')

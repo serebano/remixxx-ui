@@ -139,6 +139,12 @@ export function menu<const Value>(
 ): HTMLSpanElement
 
 export interface FieldOptions {
+  /** Capital letters the system puts in by itself, where it has a keyboard that does: 'off' for names of things, addresses and codes. @default the platform's */
+  autoCapitalize?: 'off' | 'none' | 'sentences' | 'words' | 'characters'
+  /** False stops the system from replacing typed words, for a code, a key or an address. @default the platform's */
+  autoCorrect?: boolean
+  /** False stops the marks under words the system does not know. @default the platform's */
+  spellCheck?: boolean
   value?: string
   placeholder?: string
   search?: boolean

@@ -220,3 +220,38 @@ test('the lines of the ribbon fade out towards a foot, inside the drawing, and a
     globalThis.document = old.document
   }
 })
+
+test('the mark can be an element of the host, and a busy main action can leave its ring out', { skip }, async () => {
+  const { JSDOM } = need('jsdom')
+  const { window } = new JSDOM('<main class="rx2"></main>', { pretendToBeVisual: true })
+  const old = { document: globalThis.document }
+  try {
+    globalThis.document = window.document
+    const { welcomeLayout, welcomeActions } = await load('welcome')
+    const art = () => Object.assign(document.createElement('i'), { className: 'moving' })
+    const one = art(), view = welcomeLayout({ brand: { name: 'Sample', mark: one, form: 'mark' }, title: 'Welcome', content: [] })
+    document.querySelector('main').append(view)
+    const mark = view.querySelector('.ui-welcome-mark')
+    assert.deepEqual([mark.getAttribute('data-form'), mark.getAttribute('role'), mark.getAttribute('aria-label'), mark.querySelector('img'), mark.firstChild.className, mark.firstChild.firstChild],
+      ['mark', 'img', 'Sample', null, 'ui-welcome-mark-art', one], 'the element of the host, named as a picture')
+    // Beside the name the element is decoration: the name is the text next to it.
+    const two = art(), named = welcomeLayout({ brand: { name: 'Sample', mark: two }, title: 'Welcome', content: [] })
+    document.querySelector('main').append(named)
+    const small = named.querySelector('.ui-welcome-mark')
+    assert.deepEqual([small.firstChild.className, small.firstChild.getAttribute('aria-hidden'), small.firstChild.firstChild, small.textContent], ['ui-welcome-mark-art', 'true', two, 'Sample'])
+    assert.match(read('welcome.css'), /\.ui-welcome-mark-art \{/)
+    // The main action while it works: its ring by default, none when the host shows the progress elsewhere.
+    const busy = more => welcomeActions({ primary: { label: 'Checking', busy: true }, ...more })
+    const ring = el => el.querySelectorAll('.ui-welcome-primary .ui-spinner, .ui-welcome-primary [class*=spin]').length
+    const withRing = busy(), without = busy({ showMark: false })
+    document.querySelector('main').append(withRing, without)
+    assert.equal(withRing.querySelector('button').childElementCount - without.querySelector('button').childElementCount, 1, 'only the ring is left out')
+    assert.equal(without.querySelector('button').textContent, 'Checking')
+    assert.equal(without.querySelector('button').getAttribute('aria-busy'), withRing.querySelector('button').getAttribute('aria-busy'), 'busy is still said')
+    void ring
+    const { WelcomeLayout } = await load('react-status')
+    const React = need('react'), server = need('react-dom/server')
+    const html = server.renderToStaticMarkup(React.createElement(WelcomeLayout, { brand: { name: 'Sample', mark: React.createElement('i', { className: 'moving' }), form: 'mark' }, title: 'Welcome' }))
+    assert.match(html, /<div class="ui-welcome-mark" data-form="mark" role="img" aria-label="Sample"><span class="ui-welcome-mark-art"><i class="moving"><\/i><\/span><\/div>/)
+  } finally { globalThis.document = old.document }
+})

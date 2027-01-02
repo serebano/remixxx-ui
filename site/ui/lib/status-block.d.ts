@@ -41,6 +41,8 @@ export interface StatusBlockOptions<Content> extends RootOptions {
    * buttons at the end. They go under the text when there is no room. @default false
    */
   compact?: boolean
+  /** False leaves out the sign at the start, a glyph or the turning mark, for a host that shows one beside the block. The tone keeps its role and words. @default true */
+  showMark?: boolean
   /**
    * A compact block as one line at the edge of a pane: 'above' stands over the pane with a rule under it,
    * 'below' under it with a rule over it. true is 'above'. The headline is the whole sentence, in plain
