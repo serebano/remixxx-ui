@@ -1,16 +1,20 @@
 body.rx2 { margin: 0; background: var(--rx-bg); color: var(--rx-text); font: var(--ui-text) }
 main { max-width: 760px; margin: auto; padding: var(--rx-page) }
-header, #states, #sizes, #spinners, #lines, #templates { display: flex; align-items: center; flex-wrap: wrap; gap: var(--rx-gap) }
+header, #states, #sizes, #spinners, #lines, #templates, #tiles, #glyphs { display: flex; align-items: center; flex-wrap: wrap; gap: var(--rx-gap) }
 header { justify-content: space-between }
 a { color: var(--rx-link) }
 select { background: var(--rx-field); border: 1px solid var(--rx-border); border-radius: var(--rx-corner); padding: 4px }
 h1 { margin: 32px 0 0; font: var(--ui-heading) }
 h2 { margin: 28px 0 0; font: var(--ui-section) }
 p { margin: 6px 0 16px; color: var(--rx-muted) }
-section, #sizes, #spinners, #lines, #templates { background: var(--rx-field); border-radius: var(--rx-radius); padding: var(--rx-pad) }
+section, #sizes, #spinners, #lines, #templates, #tiles, #glyphs { background: var(--rx-field); border-radius: var(--rx-radius); padding: var(--rx-pad) }
 #stage { display: grid; place-items: center; min-height: 200px }
 #states { justify-content: center }
-#sizes, #spinners, #templates { gap: 24px; align-items: end; justify-content: space-evenly }
+#sizes, #spinners, #templates, #tiles, #glyphs { gap: 24px; align-items: end; justify-content: space-evenly }
 #lines { gap: 20px }
 figure { display: grid; justify-items: center; gap: 12px; margin: 0 }
 figcaption { color: var(--rx-muted); font: var(--ui-detail); font-variant-numeric: tabular-nums }
+/* The ivory x must be seen on a light page and the ink x on a dark one. */
+#glyphs { background: color-mix(in srgb, var(--rx-text) 34%, var(--rx-field)) }
+#tiles figure, #glyphs figure { inline-size: 132px }
+figcaption a { color: inherit }

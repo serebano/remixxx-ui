@@ -1,6 +1,6 @@
 import './held-key.js'
 import { icon } from './icons.js'
-import { mark } from './mark.js'
+import { finish, mark } from './mark.js'
 import { searchable } from './labels.js'
 import { hosted } from './modal.js'
 
@@ -234,11 +234,18 @@ export function spotlight({ items = [], onSelect, onQuery, placeholder = 'Search
       return button
     }))
   }
-  let turning
+  let turning, ending
   function wait(on) {
     if (!on !== !turning) {
+      ending?.()
       if (on) dialog.append(turning = mark({ size: 12, state: 'working', className: 'ui-spin r-spot-wait' }))
-      else { turning.dispose(); turning.remove(); turning = null }
+      else {
+        // The results count at once. The mark forms the icon, then leaves.
+        const old = turning
+        turning = null
+        ending = () => { ending = null; old.dispose(); old.remove() }
+        finish(old).then(() => ending?.())
+      }
     }
     dialog.toggleAttribute('data-busy', on)
     list.setAttribute('aria-busy', String(on))

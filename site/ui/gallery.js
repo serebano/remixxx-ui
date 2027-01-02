@@ -52,7 +52,7 @@ const modes=ui.segmented('Appearance',[['sun','Light','light'],['moon','Dark','d
   try{localStorage.setItem(prefsKey,JSON.stringify({...preferences(),theme:v==='auto'?'system':v}))}catch{}
 })
 const brand=node('img','k-mark')
-brand.src='./aperture-small.svg'
+brand.src='./mark.svg'
 brand.alt=''
 const menu=ui.iconButton('Toggle sidebar','panelLeft',()=>setOpen(!isOpen(),true))
 const sidebar=node('aside','k-side')

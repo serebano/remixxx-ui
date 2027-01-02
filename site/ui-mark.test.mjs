@@ -231,16 +231,18 @@ test('React keeps the current turn through rerenders and cancels it on unmount',
 })
 
 // The waiting mark of the library is this mark at work.
-test('Every spinner is the mark at work: a hundred share one clock, and one out of sight or gone does nothing', async t => {
-  const { active, finish } = setup(t)
-  const { spinner, definition: spinnerDefinition } = await import('./ui/lib/spinner.js')
+// Timers by hand: `run(ms)` fires those that wait that long. `turn` lets the page finish what it started.
+async function bench(t, reduced) {
+  const made = setup(t, reduced)
+  const lib = await import('./ui/lib/spinner.js')
   const pending = new Map()
   let ids = 0
   const timers = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout }
-  globalThis.setTimeout = fn => { pending.set(++ids, fn); return ids }
+  globalThis.setTimeout = (fn, ms) => { pending.set(++ids, [fn, ms]); return ids }
   globalThis.clearTimeout = id => { pending.delete(id) }
   t.after(() => Object.assign(globalThis, timers))
-  const tick = () => { for (const [id, fn] of [...pending]) { pending.delete(id); fn() } }
+  const run = ms => { for (const [id, [fn, wait]] of [...pending]) if (wait === ms) { pending.delete(id); fn() } }
+  const turn = () => new Promise(done => setImmediate(done))
   const told = new Map()
   window.IntersectionObserver = class {
     constructor(tell) { this.tell = tell }
@@ -253,86 +255,304 @@ test('Every spinner is the mark at work: a hundred share one clock, and one out 
   document.addEventListener = (type, fn) => { if (type === 'visibilitychange') heard.add(fn); add(type, fn) }
   document.removeEventListener = (type, fn) => { if (type === 'visibilitychange') heard.delete(fn); remove(type, fn) }
   const main = document.querySelector('main')
+  // What is left: animations, timers, listeners of the page.
+  const left = () => [made.active.size, pending.size, heard.size]
+  // A part whose slot shows the mark while it is busy and the glyph of its result after.
+  const { dom } = await import('./ui/lib/core.js')
+  const part = dom({
+    view: (p, h) => h('div', { className: 'part', 'data-state': p.failed ? 'error' : undefined },
+      ...Array.from({ length: p.count }, (_, i) => h('span', { key: 's' + i, className: 'slot' }, p.busy ? lib.spin(h, 14) : h('i', { className: 'result' }), 'Save'))),
+    defaults: { count: 1, busy: true },
+  })
+  return { ...made, ...lib, pending, run, turn, see, heard, main, left, part }
+}
+
+test('Every spinner is the mark at work: a hundred share one delay and one clock, and one out of sight or gone does nothing', async t => {
+  const { active, finish, spinner, definition: spinnerDefinition, pending, run, turn, see, main, left } = await bench(t)
   const lights = el => [...el.firstChild.children].slice(0, 3).map(layer => layer.style.opacity).join()
 
   for (const count of [1, 20, 100]) {
     const all = Array.from({ length: count }, () => main.appendChild(spinner({ label: 'Working' })))
     assert.ok(all.every(el => el.firstChild.className === 'ui-spin ui-mark' && el.firstChild.children.length === 5 && el.getAttribute('role') === 'status'))
     assert.equal(new Set(all.map(el => el.querySelector('clipPath').id)).size, count, 'each has its own ring')
+    // Work that has just begun shows nothing, and all of them wait on one timer.
+    await turn()
+    assert.deepEqual([left(), [...pending.values()].map(([, ms]) => ms), all.every(el => el.firstChild.hasAttribute('data-wait'))], [[0, 1, 0], [300], true])
+    run(300)
+    assert.ok(all.every(el => !el.firstChild.hasAttribute('data-wait')))
     finish()
-    assert.deepEqual([active.size, pending.size, heard.size], [0, 1, count], count + ' marks: no animation and one timer')
-    tick()
-    tick()
+    assert.deepEqual(left(), [0, 1, count], count + ' marks: no animation and one timer')
+    run(180)
+    run(180)
     assert.equal(new Set(all.map(lights)).size, 1, 'all show the same step')
     assert.equal(pending.size, 1)
     // Out of sight: it leaves the clock and stops hearing the page. The others go on.
     const before = lights(all[0])
     see(all[0].firstChild, false)
-    tick()
-    assert.deepEqual([lights(all[0]), heard.size, pending.size], [before, count - 1, count > 1 ? 1 : 0])
+    run(180)
+    assert.deepEqual([lights(all[0]), left()], [before, [0, count > 1 ? 1 : 0, count - 1]])
     see(all[0].firstChild, true)
-    assert.deepEqual([heard.size, pending.size], [count, 1])
-    // Removed with the page around it, with no one to dispose it: the next step finds it gone.
+    assert.deepEqual(left(), [0, 1, count])
+    // Removed by force with the page around it, with no one to end it: the next step finds it gone.
     main.replaceChildren()
-    tick()
-    assert.deepEqual([active.size, pending.size, heard.size], [0, 0, 0], count + ' marks gone: nothing runs and nothing is held')
-    tick()
-    assert.equal(pending.size, 0)
+    run(180)
+    assert.deepEqual(left(), [0, 0, 0], count + ' marks gone: nothing runs and nothing is held')
     // One that comes back into the page and into view works again.
     main.append(all[0])
     see(all[0].firstChild, true)
     finish()
-    assert.deepEqual([active.size, pending.size, heard.size], [0, 1, 1])
+    assert.deepEqual(left(), [0, 1, 1])
     all[0].remove()
-    tick()
-    assert.deepEqual([active.size, pending.size, heard.size], [0, 0, 0])
+    run(180)
+    assert.deepEqual(left(), [0, 0, 0])
   }
 
-  // Mounted and removed many times.
+  // Work shorter than the delay: no mark was seen, so nothing stays and nothing is left.
   for (let i = 0; i < 50; i++) {
     const el = main.appendChild(spinner({ label: 'Working' }))
-    if (i % 2) finish()
+    el.dispose()
     el.remove()
-    see(el.firstChild, false)
   }
-  tick()
-  assert.deepEqual([active.size, pending.size, heard.size], [0, 0, 0])
+  await turn()
+  assert.deepEqual([left(), main.childNodes.length], [[0, 0, 0], 0])
 
-  // Made first and put in the page later, after the observer has already said it is nowhere.
-  const late = spinner({ label: 'Working' })
-  see(late.firstChild, false)
-  assert.deepEqual([active.size, heard.size], [0, 0])
-  main.append(late)
-  see(late.firstChild, true)
-  finish()
-  assert.deepEqual([active.size, pending.size, heard.size], [0, 1, 1])
-  late.dispose()
-  late.remove()
-  tick()
-  assert.deepEqual([active.size, pending.size, heard.size], [0, 0, 0])
-
-  // A spinner that stays gathers into the x and then runs nothing.
+  // A spinner that stays gathers into the x, says when the icon stands, and then runs nothing.
+  const { settle, finished } = await import('./ui/lib/mark.js')
   const stay = main.appendChild(spinner({ label: 'Publishing', size: 16 }))
+  run(300)
   finish()
-  tick()
+  run(180)
   stay.update({ state: 'done' })
-  await Promise.resolve()
+  await turn()
   assert.ok(active.size > 0 && pending.size === 0, 'it closes with animations, off the clock')
+  let stands = false
+  finished(stay).then(() => { stands = true })
+  await turn()
+  assert.equal(stands, false)
   finish()
-  assert.deepEqual([active.size, pending.size, heard.size], [0, 0, 0])
+  await turn()
+  assert.deepEqual([stands, left()], [true, [0, 0, 0]])
   assert.deepEqual([...stay.firstChild.children].map(part => part.style.visibility + part.style.opacity), ['', '', '', '', ''], 'the pose of rest is no style')
+  assert.equal(await Promise.race([finished(stay), settle(stay, 'done'), turn().then(() => 'late')]), undefined, 'at rest the promise is kept at once')
   stay.update({ state: 'working' })
-  await Promise.resolve()
-  assert.ok(active.size > 0 && heard.size === 1)
+  await turn()
+  assert.ok(active.size > 0)
+  // Disposed and removed while it works, after it was seen: it forms the icon where it stood, without its words.
+  stay.dispose()
   stay.remove()
-  see(stay.firstChild, false)
-  assert.deepEqual([active.size, pending.size, heard.size], [0, 0, 0])
+  await turn()
+  const ghost = main.firstChild
+  assert.deepEqual([main.childNodes.length, ghost.className, ghost.getAttribute('role'), ghost.getAttribute('aria-hidden'), ghost.hasAttribute('data-leaving'), ghost.textContent], [1, 'ui-spinner', null, 'true', true, ''])
+  finish()
+  await turn()
+  finish()
+  await turn()
+  assert.deepEqual([main.childNodes.length, left()], [0, [0, 0, 0]])
 
   // On the server and without script: the still x, no pose and no second drawing.
   const { renderToString } = require('react-dom/server')
   const sent = renderToString(React.createElement(react(spinnerDefinition, React), { label: 'Working' }))
   assert.match(sent, /^<span class="ui-spinner" role="status"><span class="ui-spin ui-mark" aria-hidden="true">(<svg width="16" height="16" viewBox="-64 -64 128 128" aria-hidden="true">.*?<\/svg>){5}<\/span>/)
-  assert.doesNotMatch(sent, /visibility|opacity|transform:/)
+  assert.doesNotMatch(sent, /visibility|opacity|transform:|data-wait/)
+})
+
+test('A mark that was seen never leaves before the icon is formed, and the result never waits for it', async t => {
+  const { active, finish, hide, of, pending, run, turn, see, main, left, part } = await bench(t)
+  const slot = el => el.querySelector('.slot'), marks = el => el.querySelectorAll('.ui-spin').length
+  const shown = async options => {
+    const el = main.appendChild(part(options))
+    await turn()
+    run(300)
+    return el
+  }
+  // The end of work in the middle of the light.
+  let el = await shown()
+  finish()
+  run(180)
+  el.update({ busy: false })
+  await turn()
+  let ghost = slot(el).querySelector('.ui-spin'), result = slot(el).querySelector('.result')
+  assert.deepEqual([ghost.className, ghost.hasAttribute('data-leaving'), ghost.previousSibling === result, result.hasAttribute('data-behind-mark'), slot(el).textContent, pending.size],
+    ['ui-spin ui-mark', true, true, true, 'Save', 0], 'the result and its words are in the page at once; only the glyph waits behind the mark')
+  assert.ok([...active].every(animation => animation.playbackRate === 1.25))
+  const whole = Math.max(...[...active].map(animation => (animation.delay || 0) + animation.duration)) / 1.25
+  assert.ok(whole <= 700, 'the closing takes ' + whole + ' ms')
+  finish()
+  await turn()
+  assert.deepEqual([marks(el), [...active].map(animation => animation.duration)], [1, [120]], 'the icon stands for a moment')
+  finish()
+  await turn()
+  assert.deepEqual([marks(el), result.hasAttribute('data-behind-mark'), result.isConnected, left()], [0, false, true, [0, 0, 0]])
+
+  // An end during the opening goes straight on to the closing.
+  el.update({ busy: true })
+  await turn()
+  run(300)
+  assert.ok(of('transform').some(animation => animation.frames.transform[0] === 'rotate(0deg)'))
+  el.update({ busy: false })
+  await turn()
+  assert.deepEqual([marks(el), of('transform').filter(animation => animation.frames.transform[1] === 'rotate(90deg)').length], [1, 3])
+  // Busy again while the icon forms: the new mark takes the place at once. Then the end, twice.
+  el.update({ busy: true })
+  await turn()
+  assert.deepEqual([marks(el), slot(el).firstChild.hasAttribute('data-wait'), !!slot(el).querySelector('.result')], [1, true, false])
+  el.update({ busy: false })
+  el.update({ busy: false })
+  await turn()
+  assert.deepEqual([marks(el), left()], [0, [0, 0, 0]], 'the second work was never seen')
+
+  // A failure shows at once: nothing was completed, so no icon.
+  el.update({ busy: true })
+  await turn()
+  run(300)
+  finish()
+  el.update({ busy: false, failed: true })
+  await turn()
+  assert.deepEqual([marks(el), !!slot(el).querySelector('.result'), left()], [0, true, [0, 0, 0]])
+  el.dispose()
+  el.remove()
+
+  // Removed by force while the icon forms.
+  el = await shown()
+  finish()
+  el.update({ busy: false })
+  await turn()
+  ghost = slot(el).querySelector('.ui-spin')
+  el.remove()
+  see(ghost, false)
+  await turn()
+  assert.deepEqual([ghost.isConnected, left()], [false, [0, 0, 0]])
+  el.dispose()
+
+  // A hidden page: nothing can be seen, so the mark leaves at once.
+  el = await shown()
+  finish()
+  hide(true)
+  el.update({ busy: false })
+  await turn()
+  assert.deepEqual([marks(el), left()], [0, [0, 0, 0]])
+  hide(false)
+  // Hidden while the icon forms: the promise is kept and the mark leaves.
+  el.update({ busy: true })
+  await turn()
+  run(300)
+  finish()
+  el.update({ busy: false })
+  await turn()
+  assert.equal(marks(el), 1)
+  hide(true)
+  await turn()
+  assert.deepEqual([marks(el), left()], [0, [0, 0, 0]])
+  hide(false)
+  el.dispose()
+  el.remove()
+
+  // A hundred at once.
+  el = await shown({ count: 100 })
+  finish()
+  assert.deepEqual([marks(el), left()], [100, [0, 1, 100]])
+  el.update({ count: 100, busy: false })
+  await turn()
+  assert.deepEqual([marks(el), el.querySelectorAll('[data-behind-mark]').length, pending.size], [100, 100, 0])
+  finish()
+  await turn()
+  assert.equal(pending.size, 0, 'the moment of standing needs no timer')
+  finish()
+  await turn()
+  assert.deepEqual([marks(el), el.querySelectorAll('[data-behind-mark]').length, el.querySelectorAll('.result').length, left()], [0, 0, 100, [0, 0, 0]])
+  // The whole part leaves with its marks: nothing stays.
+  el.update({ count: 100, busy: true })
+  await turn()
+  run(300)
+  finish()
+  el.dispose()
+  el.remove()
+  await turn()
+  assert.deepEqual([main.childNodes.length, left()], [0, [0, 0, 0]])
+})
+
+test('With reduced motion the mark that leaves only fades into the icon', async t => {
+  const { active, finish, run, turn, main, left, part } = await bench(t, true)
+  const el = main.appendChild(part())
+  await turn()
+  run(300)
+  finish()
+  finish()
+  el.update({ busy: false })
+  await turn()
+  assert.deepEqual([el.querySelectorAll('.ui-spin').length, [...active].map(animation => Object.keys(animation.frames).join())], [1, ['opacity']])
+  finish()
+  finish()
+  await turn()
+  finish()
+  await turn()
+  assert.deepEqual([el.querySelectorAll('.ui-spin').length, left()], [0, [0, 0, 0]])
+})
+
+test('In React the spinner ends the same way: a button keeps its mark until the icon stands, in StrictMode too', async t => {
+  const { active, finish, run, turn, main, left, spin, definition: spinnerDefinition } = await bench(t)
+  const { createRoot } = require('react-dom/client')
+  const Spinner = react(spinnerDefinition, React), h = React.createElement
+  const host = main.appendChild(document.createElement('div')), root = createRoot(host)
+  const render = (busy, plain) => React.act(async () => root.render(h(React.StrictMode, null,
+    h('button', { type: 'button' }, busy ? spin(h, 14) : h('i', { className: 'result' }), 'Save'),
+    plain ? null : h('p', null, busy ? h(Spinner, { label: 'Publishing' }) : 'Published'))))
+  await render(true)
+  await turn()
+  assert.deepEqual([host.querySelectorAll('.ui-spin[data-wait]').length, left()], [2, [0, 1, 0]], 'StrictMode mounts twice; one mark each, one delay')
+  run(300)
+  finish()
+  assert.deepEqual(left(), [0, 1, 2])
+  await render(false)
+  await turn()
+  const button = host.querySelector('button'), words = host.querySelector('p')
+  assert.deepEqual([button.querySelectorAll('.ui-spin[data-leaving]').length, button.querySelector('.result').hasAttribute('data-behind-mark'), button.textContent, words.textContent, words.querySelectorAll('.ui-spinner[data-leaving] .ui-spin').length, words.querySelector('[role=status]')],
+    [1, true, 'Save', 'Published', 1, null])
+  finish()
+  await turn()
+  finish()
+  await turn()
+  assert.deepEqual([host.querySelectorAll('.ui-spin').length, host.querySelectorAll('[data-behind-mark]').length, left()], [0, 0, [0, 0, 0]])
+  // The tree is taken away while the icon forms: React does not trip over the mark that it did not put there.
+  await render(true)
+  await turn()
+  run(300)
+  finish()
+  await render(false, true)
+  await turn()
+  assert.equal(host.querySelectorAll('.ui-spin').length, 1)
+  await React.act(async () => root.unmount())
+  host.remove()
+  finish()
+  await turn()
+  assert.deepEqual([main.childNodes.length, left(), active.size], [0, [0, 0, 0], 0])
+})
+
+test('The calligraphic alternative is one drawing for every tone and shape, equal to its files, and never moves', async t => {
+  const { active } = setup(t)
+  const { readdirSync, readFileSync } = await import('node:fs')
+  const { calligraphic } = await import('./ui/lib/mark.js')
+  const folder = new URL('../assets/mark/calligraphic/', import.meta.url), seen = new Set()
+  const all = [['ink', 'none'], ['ivory', 'none'], ['rose', 'none']]
+  for (const tone of ['ink', 'ivory', 'rose', 'mono']) for (const shape of ['rounded', 'square', 'circle', 'maskable']) all.push([tone, shape])
+  for (const [tone, shape] of all) for (const small of [false, true]) {
+    const { name, svg } = calligraphic({ tone, shape, small })
+    assert.equal(svg, readFileSync(new URL(name, folder), 'utf8'), name)
+    seen.add(name)
+  }
+  assert.deepEqual(readdirSync(folder).sort(), [...seen].sort(), 'every file is drawn, and nothing else is there')
+  assert.equal(calligraphic().name, 'ink-rounded.svg')
+
+  const el = mark({ art: 'calligraphic', tone: 'rose', shape: 'circle', size: 64, state: 'working', label: 'Remixxx' })
+  assert.deepEqual([el.children.length, el.dataset.art, el.getAttribute('role'), el.querySelector('rect').getAttribute('fill'), el.querySelector('rect').getAttribute('rx'), el.querySelector('circle').getAttribute('fill'), active.size],
+    [1, 'calligraphic', 'img', '#ff2056', '64', '#fff9f3', 0])
+  el.update({ art: 'calligraphic', tone: 'current', shape: 'none', size: 16 })
+  await Promise.resolve()
+  assert.deepEqual([el.querySelector('rect'), el.querySelector('g').getAttribute('fill'), el.querySelector('circle').getAttribute('r'), el.querySelector('circle').getAttribute('fill'), active.size],
+    [null, 'currentColor', '11.5', '#ff2056', 0])
+  el.dispose()
+  // The mark itself is unchanged by the option: without it, the five drawings.
+  assert.equal(mark({ size: 16 }).children.length, 5)
 })
 
 test('No part draws a waiting mark of its own', async () => {

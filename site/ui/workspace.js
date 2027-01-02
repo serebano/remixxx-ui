@@ -428,7 +428,7 @@ export function createWorkspace({ prefs, save, send, copy, notify, render, searc
   }
   function intro() {
     const mark = node('img', 'ws-mark')
-    mark.src = './aperture.svg'
+    mark.src = './mark.svg'
     mark.alt = ''
     const name = node('button', 'ws-project', project ? project + '?' : '?')
     name.onclick = () => document.querySelector('[title="Search projects"]')?.click()

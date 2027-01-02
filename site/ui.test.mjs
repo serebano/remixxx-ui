@@ -33,7 +33,7 @@ test('shared palette, brand mark and self-contained, script-free package manifes
   const base = read('lib/remixxx.css'), tokens = [base.slice(base.indexOf(':root{'), base.indexOf('}') + 1), base.match(/^@media\(pointer:coarse\).*$/m)[0]]
   assert.equal(read('lib/base.css').replace(/^\/\*.*\*\/\n/, '').trim(), tokens.join('\n'))
   for (const file of readdirSync(new URL('./ui/lib/', import.meta.url))) if (file.endsWith('.css')) assert.doesNotMatch(read('lib/' + file), /@import[^;]*remixxx\.css/, file)
-  assert.equal(createHash('sha256').update(readFileSync(new URL('ui/mark.png', import.meta.url))).digest('hex'), '53ec7f1b3bd1ca9b620fc34ae109afa6948179f3a0f8a38fa71fe0ce14dcc61d')
+  assert.equal(createHash('sha256').update(readFileSync(new URL('ui/mark.png', import.meta.url))).digest('hex'), '5b2b765f96d110c0bdcbd1257587daac4458434907af630e8ddcf8b690e1d773')
   assert.equal(JSON.parse(read('lib/package.json')).scripts, undefined)
   for (const file of readdirSync(new URL('./ui/lib/', import.meta.url))) {
     assert.match(file, /\.(js|ts|css|md|json)$/)

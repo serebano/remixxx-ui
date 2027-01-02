@@ -64,7 +64,7 @@ function view(p, h, self) {
     footer: [
       h('button', { key: 'n', type: 'button', className: 'r-button ui-confirm-cancel', 'data-tone': 'ghost', tabIndex: 0, 'data-autofocus': p.focus === 'action' && !p.danger ? undefined : '', 'aria-disabled': locked, onClick: e.leave }, words.cancel),
       h('button', { key: 'y', type: 'button', className: 'r-button ui-confirm-action', 'data-tone': p.danger ? 'danger' : 'primary', tabIndex: 0, 'data-autofocus': p.focus === 'action' && !p.danger && p.typed == null ? '' : undefined, 'data-busy': e.busy ? '' : undefined,
-        'aria-disabled': e.busy || p.disabled || !e.matches() ? 'true' : undefined, 'aria-describedby': e.error ? id + '-e' : p.disabled && p.why ? id + '-w' : undefined, onKeyDown: held, onClick: e.press }, e.busy ? spin(h, 14) : null, p.action),
+        'aria-disabled': e.busy || p.disabled || !e.matches() ? 'true' : undefined, 'aria-describedby': e.error ? id + '-e' : p.disabled && p.why ? id + '-w' : undefined, 'data-mark-end': e.error ? 'none' : undefined, onKeyDown: held, onClick: e.press }, e.busy ? spin(h, 14) : null, p.action),
     ],
   }, h, self)
 }

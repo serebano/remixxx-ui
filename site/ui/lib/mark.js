@@ -27,13 +27,83 @@ export function drawing(h, size, cut) {
   return [layer(true), layer(), layer(), h('svg', box, h('path', { d: outline, fill: 'currentColor' })), h('svg', box, h('circle', { r: 13.5 }))]
 }
 
+// The calligraphic x: the earlier mark, kept as a creative alternative. It is never the app icon or the spinner
+// unless a host chooses it, and it does not move. One drawing for every tone and shape, and a bolder one for small sizes.
+const INK = '#111014', IVORY = '#fff9f3', ROSE = '#ff2056'
+const STROKE = ['M13 22H27C47 22 57 35 66 48C46 48 45 73 31 92Q21 106 6 106L34 64Z', 'M11 21H27C47 21 57 34 66 46C46 46 45 73 31 92Q21 107 5 107L32 64Z']
+// tile, x, dot
+const TONES = { ink: [INK, IVORY, ROSE], ivory: [IVORY, INK, ROSE], rose: [ROSE, INK, IVORY], mono: [INK, IVORY, IVORY] }
+const CORNER = { rounded: 29, square: 0, circle: 64, maskable: 0 }
+const GLYPH = { ink: 'dark', ivory: 'light', rose: 'rose' }
+/** The parts of one calligraphic drawing. Without a shape the x stands alone in one colour: ink, ivory, rose, or that of the text. */
+function art(tone = 'ink', shape = 'rounded', small = false) {
+  const tile = shape in CORNER, [back, x, dot] = TONES[tone] || TONES.ink
+  const alone = tone === 'mono' || tone === 'current' ? 'currentColor' : back
+  return {
+    name: (tile ? (TONES[tone] ? tone : 'ink') + '-' + shape : 'glyph-' + (GLYPH[tone] || tone)) + (small ? '-small' : ''),
+    back: tile ? back : undefined, corner: CORNER[shape], fill: tile ? x : alone, dot: tile ? dot : tone === 'current' ? ROSE : alone,
+    scale: shape === 'maskable' ? '0.6873' : small ? '0.90' : '0.87', stroke: STROKE[+small], r: small ? 11.5 : 10,
+  }
+}
+/**
+ * The calligraphic alternative as the text of an SVG file, and the name of that file in assets/mark/calligraphic.
+ * `small` is the bolder drawing for 16 and 24 px.
+ */
+export function calligraphic({ tone, shape, small } = {}) {
+  const a = art(tone, shape, small)
+  return {
+    name: a.name + '.svg',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+${a.back ? `  <rect width="128" height="128" rx="${a.corner}" fill="${a.back}"/>\n` : ''}  <g transform="translate(64 64) scale(${a.scale}) translate(-64 -64)" fill="${a.fill}">
+    <path d="${a.stroke}"/>
+    <path transform="rotate(180 64 64)" d="${a.stroke}"/>
+    <circle cx="64" cy="64" r="${a.r}" fill="${a.dot}"/>
+  </g>
+</svg>`,
+  }
+}
+
 function view(p, h, self) {
   const label = p.label?.trim()
+  if (p.art === 'calligraphic') {
+    const a = art(p.tone, p.shape, p.size <= 24)
+    return h('span', {
+      ref: self.root, id: p.id, className: p.className ? 'ui-mark ' + p.className : 'ui-mark', 'data-component': 'Mark', 'data-art': 'calligraphic',
+      role: label ? 'img' : undefined, 'aria-label': label || undefined, 'aria-hidden': label ? undefined : 'true',
+    }, h('svg', { width: p.size, height: p.size, viewBox: '0 0 128 128', 'aria-hidden': 'true' },
+      a.back && h('rect', { width: 128, height: 128, rx: a.corner, fill: a.back }),
+      h('g', { transform: `translate(64 64) scale(${a.scale}) translate(-64 -64)`, fill: a.fill },
+        h('path', { d: a.stroke }), h('path', { transform: 'rotate(180 64 64)', d: a.stroke }), h('circle', { cx: 64, cy: 64, r: a.r, fill: a.dot }))))
+  }
   return h('span', {
     ref: self.root, id: p.id, className: p.className ? 'ui-mark ' + p.className : 'ui-mark', 'data-component': 'Mark', 'data-state': p.state,
     role: label ? 'img' : undefined, 'aria-label': label || undefined, 'aria-hidden': label ? undefined : 'true',
   }, ...drawing(h, p.size, self.id + '-ring'))
 }
+
+/**
+ * The times of every waiting mark, in milliseconds. `delay`: work shorter than this shows no mark at all.
+ * `hold`: how long the finished icon stands before a mark that leaves is taken away.
+ */
+export const timing = { delay: 300, hold: 120 }
+// Marks made in the same turn wait on one timer. It is cleared when none of them is left.
+let batch
+function later(fn) {
+  if (!batch) {
+    const list = batch = { live: 0, all: [] }
+    list.timer = setTimeout(() => { for (const entry of list.all) entry.fn?.() }, timing.delay)
+    queueMicrotask(() => { batch = undefined })
+  }
+  const list = batch, entry = { fn }
+  list.all.push(entry)
+  list.live++
+  return () => {
+    if (!entry.fn) return
+    entry.fn = null
+    if (!--list.live) clearTimeout(list.timer)
+  }
+}
+const engines = new WeakMap
 
 // One clock for every small mark that works, so a hundred of them are one timer. It stops with the last one.
 const walkers = new Set
@@ -71,7 +141,7 @@ const angles = [30, 60, 90]
 // Opening, the arms grow thin first and then fan out. Closing, the rays gather
 // thin and grow thick as they meet, so no frame shows thick arms side by side.
 const slim = 240, lead = 110, spread = 600, join = 460, swell = 360, closed = 600, overlap = 110
-const turn = 1050, tick = 180, low = .3, fadeTime = 150
+const turn = 1050, tick = 180, low = .3, fadeTime = 150, brisk = 1.25
 const fanOut = 'cubic-bezier(.3, 1.3, .4, 1)', gather = 'cubic-bezier(.55, 0, .25, 1)', onward = 'cubic-bezier(.3, .5, .25, 1)'
 const spring = 'cubic-bezier(.3, 1.7, .5, 1)'
 const lag = [1 / 3, 2 / 3, 0]
@@ -87,7 +157,9 @@ const px = width => +width.toFixed(2) + 'px'
 
 function make(self) {
   let state, root, layers, still, dot, motion, css
-  let phase = 'rest', endless = false, walk, away = false, heard = false, asleep = false, api
+  let phase = 'rest', endless = false, walk, away = false, heard = false, asleep = false, api, waiters = []
+  // Those who wait for the icon to stand are told once, also when nothing can be seen.
+  const stand = () => { const told = waiters; waiters = []; for (const tell of told) tell() }
   const active = new Set()
   // Nothing moves in a hidden page or out of sight: animations wait and the clock is left.
   const idle = () => away || root.ownerDocument.hidden
@@ -114,6 +186,8 @@ function make(self) {
     const animation = el.animate(frames, { easing: 'linear', fill: 'both', ...timing })
     active.add(animation)
     if (idle()) animation.pause()
+    // The end of a waiting mark that then leaves is a little quicker than that of the mark alone.
+    if (self.brisk && phase === 'closing') animation.playbackRate = brisk
     return animation
   }
 
@@ -147,8 +221,9 @@ function make(self) {
     pose(false)
     clear()
     phase = 'rest'
-    if (state === 'working') open()
-    else hear()
+    if (state === 'working') return open()
+    hear()
+    stand()
   }
 
   // Reduced motion: the whole mark fades out, changes its pose unseen and fades in.
@@ -241,11 +316,13 @@ function make(self) {
     hear()
     state = undefined
     asleep = true
+    stand()
   }
 
   function wake() {
     const quiet = idle()
     hear()
+    if (quiet) stand()
     if (walk) quiet ? retire(walk) : enlist(walk)
     for (const animation of active) {
       if (animation.playState === 'finished') continue
@@ -256,10 +333,13 @@ function make(self) {
 
   return api = {
     attach(el) {
+      // The alternative drawing is a picture: it has no layers and no motion.
+      if (el.dataset.art) return () => {}
       const doc = el.ownerDocument, win = doc.defaultView
       motion = win?.matchMedia?.('(prefers-reduced-motion: reduce)')
       css = win?.getComputedStyle && (node => win.getComputedStyle(node))
       root = el
+      engines.set(el, api)
       layers = Array.from(el.children)
       dot = layers.pop()
       still = layers.pop()
@@ -278,13 +358,24 @@ function make(self) {
         unwatch()
         sleep()
         asleep = away = false
+        engines.delete(el)
       }
     },
+    /** Resolves when the icon stands: at once at rest, in a hidden page or out of sight. */
+    stood: () => new Promise(done => phase === 'rest' || idle() ? done() : waiters.push(done)),
+    /** Whether something of the motion can be seen now. */
+    moving: () => phase !== 'rest' && !idle(),
+    /** The icon stands for a moment, on an animation that draws nothing, so many at once need no timer. */
+    hold: () => new Promise(done => {
+      waiters.push(done)
+      play(root, { opacity: [1, 1] }, { duration: timing.hold }).onfinish = () => { clear(); stand() }
+    }),
+    idle,
     commit() {
       const initial = state === undefined
       if (state === self.props.state) return
       state = self.props.state
-      if (!dot.animate) return
+      if (!dot?.animate) return
       if (phase === 'rest') {
         if (state === 'rest') return
         if (!initial || state !== 'done') { open(); return hear() }
@@ -302,29 +393,129 @@ function make(self) {
 export const definition = { view, make, defaults: { size: 32, state: 'rest' } }
 
 // The mark that a view draws for waiting has no instance of its own: its element starts the motion when it
-// is made and stops it when it leaves the page. Each gets its own ring, so one in a hidden place cuts no other.
-const working = new WeakMap
+// is made and ends it when the view drops it. Each gets its own ring, so one in a hidden place cuts no other.
+const working = new WeakMap, leaving = new WeakMap
 let rings = 0
-/** The ref of a waiting mark drawn with `drawing`: it moves while it is in the page. */
+const markOf = el => el?.matches?.('.ui-mark') ? el : el?.querySelector?.('.ui-mark')
+// What says that the work did not complete: then the mark leaves without the icon.
+const FAILED = '[data-mark-end="none"], [data-state="error"], [data-state="failed"], [data-state="cancelled"], [data-state="stopped"], [data-tone="error"], [data-tone="failed"], [aria-invalid="true"]'
+const HELD = 'a, button, input, select, textarea, [tabindex], [role=status], [role=alert], [aria-live]'
+
+/**
+ * The ref of a waiting mark drawn with `drawing`. Work shorter than `timing.delay` shows nothing. A mark that was
+ * seen and whose work ends stays in its place until the icon is formed, while the result around it counts at once.
+ */
 export function waiting(el) {
-  if (!el || working.has(el) || !el.animate) return working.get(el)
+  if (!el) return
+  const had = working.get(el)
+  if (had) { had.back(); return had }
+  if (!el.animate) return
   const size = +el.firstChild.getAttribute('width') || 16, ring = 'ui-ring-' + (++rings).toString(36)
-  const self = { props: { size, state: 'working' }, loose: true }, engine = make(self)
+  const self = { props: { size, state: 'working' }, loose: true, brisk: true }, engine = make(self)
   el.querySelector('clipPath').id = ring
   for (const path of el.querySelectorAll('path[stroke]')) path.style.clipPath = `url("#${ring}")`
-  const detach = engine.attach(el)
-  const leave = () => {
-    if (!working.delete(el)) return
-    detach()
-  }
-  leave.to = state => {
-    self.props = { size, state }
+  let detach, left = false
+  const show = () => {
+    detach ||= engine.attach(el)
     engine.commit()
   }
+  el.setAttribute('data-wait', '')
+  let early = later(() => {
+    early = undefined
+    el.removeAttribute('data-wait')
+    if (self.props.state === 'working') show()
+  })
+  const end = () => {
+    if (!working.delete(el)) return
+    early?.()
+    detach?.()
+    el.removeAttribute('data-wait')
+  }
+  // The view dropped the mark. What happens next is known once the view has finished its change.
+  const leave = () => {
+    if (left || !working.has(el)) return
+    left = true
+    const from = place(el)
+    queueMicrotask(() => { if (left) depart(from, leave) })
+  }
+  leave.back = () => { left = false }
+  leave.end = end
+  leave.seen = () => !early && !!detach && engine.moving()
+  leave.to = state => {
+    self.props = { size, state }
+    if (!early && (detach || state === 'working')) show()
+  }
   working.set(el, leave)
-  engine.commit()
+  // A new mark takes the place of one that is still leaving there.
+  queueMicrotask(() => { for (let node = el, i = 0; node && i < 3; node = node.parentNode, i++) leaving.get(node.parentNode)?.() })
   return leave
 }
-/** Ends or starts the work of a waiting mark that stays in the page: `done` gathers the rays into the one x. */
-export const settle = (el, state) => working.get(el)?.to(state)
+
+// Where the mark stood, before the view takes it out: up to the third element around it.
+function place(el) {
+  const chain = []
+  for (let node = el, i = 0; node.parentNode && i < 3; node = node.parentNode, i++) chain.push({ node, parent: node.parentNode, next: node.nextSibling, kids: new Set(node.parentNode.childNodes) })
+  return { el, chain }
+}
+// Only a mark, or a mark in wrappers that hold nothing else. The spinner of the library counts with its name.
+function alone(el, root) {
+  for (let node = el; node !== root; node = node.parentNode) {
+    for (const other of node.parentNode.childNodes) {
+      if (other === node || node.parentNode === root && root.matches('.ui-spinner')) continue
+      if (other.nodeType === 1 || other.data?.trim()) return false
+    }
+  }
+  return true
+}
+function depart({ el, chain }, own) {
+  const at = chain.find(step => !step.node.parentNode), root = at?.node, home = at?.parent
+  const failed = node => node?.matches?.(FAILED)
+  if (!at || !home.isConnected || !own.seen() || !alone(el, root) || failed(home) || failed(home.parentNode)) return own.end()
+  const arrived = [...home.children].filter(node => !at.kids.has(node))
+  if (arrived.some(failed)) return own.end()
+  // It stands again where it stood, as a picture only. Its words and its role left with the work.
+  for (const other of [...root.childNodes]) if (root !== el && !other.contains(el)) other.remove()
+  for (const name of ['role', 'id', 'aria-label', 'aria-live']) root.removeAttribute(name)
+  root.setAttribute('aria-hidden', 'true')
+  root.setAttribute('data-leaving', '')
+  home.insertBefore(root, at.next?.parentNode === home ? at.next : null)
+  // What the view put in its place waits behind it, unless it is something to press, to read aloud or to focus.
+  const before = root.previousElementSibling, after = root.nextElementSibling
+  const behind = [before, after].find(node => node && arrived.includes(node) && !node.matches(HELD) && !node.querySelector(HELD))
+  behind?.setAttribute('data-behind-mark', '')
+  let gone = false
+  const away = () => {
+    if (gone) return
+    gone = true
+    if (leaving.get(home) === away) leaving.delete(home)
+    root.remove()
+    behind?.removeAttribute('data-behind-mark')
+    own.end()
+  }
+  leaving.get(home)?.()
+  leaving.set(home, away)
+  finish(el).then(away)
+}
+
+/** Ends or starts the work of a mark that stays in the page. With `done` the promise resolves when the icon stands. */
+export function settle(el, state) {
+  const own = working.get(markOf(el))
+  own?.to(state)
+  return state === 'done' && own ? finished(el) : Promise.resolve()
+}
+/** Resolves when the mark in or at `el` stands as the icon: at once at rest, in a hidden page, out of sight or once removed. */
+export const finished = el => engines.get(markOf(el))?.stood() ?? Promise.resolve()
+/**
+ * The end of a mark that then leaves: the rays gather into the icon, it stands for `timing.hold`, and the promise
+ * resolves. At once when nothing was seen, or with `completed` false: a failure, a cancel and a stop show no icon.
+ */
+export async function finish(el, completed = true) {
+  const root = markOf(el), engine = engines.get(root)
+  if (!engine || !completed || !engine.moving()) return
+  const own = working.get(root)
+  if (own) own.to('done')
+  else root.update?.({ state: 'done' })
+  await engine.stood()
+  if (engines.get(root) === engine && root.isConnected && !engine.idle()) await engine.hold()
+}
 export const mark = /* @__PURE__ */ dom(definition)

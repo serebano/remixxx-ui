@@ -137,7 +137,7 @@ function toggleSidebar() {
 }
 function sidebar() {
   const mark = node('img', 'brand')
-  mark.src = './aperture-small.svg'
+  mark.src = './mark.svg'
   mark.alt = ''
   const header = div('brand-line', mark, node('strong', '', 'Remixxx UI'), node('span', 'version', config.version),
     iconButton('Toggle sidebar', 'panelLeft', toggleSidebar))
