@@ -1979,6 +1979,8 @@ export default function Lines() {
     <LogList label="Lines of the sample log, oldest first" live foot="2 lines today" lines={[
       { id: '1', time: '14:25:09', part: 'Sample', text: 'The job started' },
       { id: '2', time: '14:25:11', part: 'Sample', level: 'error', text: 'The port is in use' },
+      { id: '2n', time: '14:25:12', part: 'Sample', level: 'notice', text: 'A new version is ready' },
+      { id: '2f', time: '14:25:13', part: 'Sample', level: 'fault', text: 'The process stopped unexpectedly' },
     ]} />
   </div>
 }`,
