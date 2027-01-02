@@ -9,7 +9,7 @@ export const cls = (name, p) => p.className ? name + ' ' + p.className : name
 export const spin = (h, size = 16) => h('span', { key: ' spin', className: 'ui-spin ui-mark', 'aria-hidden': 'true', ref: waiting }, ...drawing(h, size, 'ui-ring'))
 
 /** The edge of the waiting mark of a page or an area. */
-export const AREA = 32
+const AREA = 32
 
 function view(p, h, self) {
   // The sign of a page or an area stands alone in its middle, 32 px unless a size is given. Beside words it is 16.
