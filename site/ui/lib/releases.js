@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.151.0",
+    "build": 233,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Spinner",
+        "summary": "Content that arrives where a waiting mark stood is seen and takes clicks in the same frame. The mark forms the icon over it, out of the flow where it stood, takes no click and no focus, and moves nothing when it goes; with reduced motion it is gone at once. Only an empty sign in its very place, such as the tick of a button, still waits for the icon."
+      },
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Spinner",
+        "summary": "A waiting mark that replaces a seen one in the same part and the same turn goes on at once: no second delay and no empty moment between two signs."
+      }
+    ]
+  },
+  {
     "version": "2.150.0",
     "build": 232,
     "date": "2027-01-02",

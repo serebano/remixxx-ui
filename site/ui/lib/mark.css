@@ -19,17 +19,9 @@
 
 /* A waiting mark shows nothing until its work has lasted a moment (timing.delay). Without script it is the still x. */
 .ui-mark[data-wait] { visibility: hidden }
-/* What a view put in the place of a mark that is still forming the icon waits behind it. */
+/* An empty sign that a view put in the place of a mark that is still forming the icon waits behind it. */
 [data-behind-mark] { display: none !important }
-/* Something to press, to read aloud or to focus stays in the page, unseen and out of the way. */
-[data-behind-mark="held"] {
-  display: revert !important;
-  position: absolute !important;
-  width: 1px !important;
-  height: 1px !important;
-  overflow: hidden !important;
-  clip-path: inset(50%) !important;
-  white-space: nowrap !important;
-}
+/* Over content that arrived, the mark forms the icon out of the flow: nothing moves when it stands there or leaves, and it takes no click. */
+[data-leaving="over"] { position: absolute !important; box-sizing: border-box !important; pointer-events: none !important; z-index: 1 }
 /* The calligraphic alternative is one picture: its own colours, or the colour of the text where it stands alone. */
 .ui-mark[data-art] > svg { visibility: visible }

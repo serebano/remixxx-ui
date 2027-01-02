@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.150.0 · build 232 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.151.0 · build 233 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -21,7 +21,7 @@ yarn add @remixxx/ui
 bun add @remixxx/ui
 ```
 
-For offline use, the archive of this version is [remixxx-ui-2.150.0.tgz](https://ui.remi.xxx/remixxx-ui-2.150.0.tgz).
+For offline use, the archive of this version is [remixxx-ui-2.151.0.tgz](https://ui.remi.xxx/remixxx-ui-2.151.0.tgz).
 <!-- install:end -->
 
 The same file can be downloaded from [the explorer](https://ui.remi.xxx/#changelog) and installed from disk.
@@ -384,7 +384,7 @@ The default size is 32 CSS pixels. Every size has the same shape. The dot uses `
 
 At rest the mark runs no animation and no timer. `spinner`, and every part of the library that waits, draws this mark at work in the colour of the words around it, so there is one waiting mark. A `spinner` with `state: 'done'` gathers into the x and stays. Without script the waiting mark is the still x.
 
-A waiting mark that was seen never leaves before the icon is formed: when a part swaps it for a result, the closing plays (400 ms), the icon stands for `timing.hold` (120 ms), and then what the view put in its place appears with a fade of `timing.fade` (120 ms). Until then that content waits behind the mark, prepared and hidden; something to press, to focus or to read aloud stays in the page unseen, so focus and announcements are kept, and words beside the mark change at once. Work shorter than `timing.delay` (300 ms) shows no mark. A failure, a cancel and a stop show no icon: mark the slot with `data-mark-end="none"` or a failed `data-state`. `finished(el)` and `settle(el, 'done')` give a promise for the moment the icon stands; `finish(el, completed)` is for a host that removes a mark by hand.
+A waiting mark that was seen never leaves before the icon is formed: when a part swaps it for a result, the closing plays (400 ms), the icon stands for `timing.hold` (120 ms), and then it leaves. Content that the view put in its place is seen and answers clicks in the same frame: the mark forms the icon over it, out of the flow where it stood (`data-leaving="over"`), takes no click and no focus, moves nothing when it goes, and with reduced motion is gone at once. Only an empty sign that takes the very place of the mark, such as the tick in a button, waits behind it (`data-behind-mark`) and appears with a fade of `timing.fade` (120 ms); words beside the mark change at once. A mark that replaces a seen one in the same part and the same turn goes on at once, with no second delay and no gap. Work shorter than `timing.delay` (300 ms) shows no mark. A failure, a cancel and a stop show no icon: mark the slot with `data-mark-end="none"` or a failed `data-state`. `finished(el)` and `settle(el, 'done')` give a promise for the moment the icon stands; `finish(el, completed)` is for a host that removes a mark by hand.
 
 The app icon is one drawing in three palettes: `appIcon('remixxx' | 'model' | 'studio')` returns `{ name, svg }`, the file of that name in `assets/mark` (Remixxx on white, Model on ink, Studio on rose). `assets/mark/make-icons.sh <folder> <palette>` makes the icon files of one app.
 
@@ -588,7 +588,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.150.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.151.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
