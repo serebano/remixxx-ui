@@ -1,5 +1,6 @@
 import * as ui from './index.js'
 import { labels } from './labels.js'
+import { mark } from './mark.js'
 const el = (tag,cls,...children) => {
   const e=document.createElement(tag)
   e.className=cls
@@ -154,8 +155,7 @@ export function providerButton(label,onChoose) {
   return b
 }
 export function spinner(label) {
-  const icon=ui.icon('loader',17)
-  icon.classList.add('rk-spin')
+  const icon=mark({size:17,state:'working',className:'ui-spin rk-spin'})
   const status=row(icon,label)
   status.setAttribute('role','status')
   return status

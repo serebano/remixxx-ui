@@ -76,10 +76,10 @@ test('an icon of React is the element icon() makes: its line is an attribute tha
   const host = doc.createElement('div'), attributes = svg => [...svg.attributes].flatMap(a => a.name === 'style' ? a.value.split(';').filter(Boolean).map(part => part.replace(/:\s*/, '=').trim()) : a.name + '=' + a.value).sort()
   host.innerHTML = html('Icon', { name: 'check', size: 16 })
   assert.deepEqual(attributes(host.querySelector('svg')), attributes(ui.icon('check', 16)))
-  // The spinner, the arrow of a select and the glyph of a tab are drawn by the same function.
+  // The arrow of a select and the glyph of a tab are drawn by the same function. The spinner is the mark, not an icon.
   const drawn = html('Spinner', { label: 'L' }) + html('Select', { label: 'L', items: items(two), value: 'a', onChange: no }) + html('PageTabs', { ...choice, options: [{ ...two[0], glyph: 'chat' }] })
   const icons = drawn.match(/<svg viewBox=[^>]*>/g)
-  assert.ok(icons.length === 4 && icons.every(svg => svg.includes('stroke-width="var(--ui-icon-stroke, 1.5)"') && !/style="[^"]*stroke-width/.test(svg)), icons.join())
+  assert.ok(/class="ui-mark ui-spin/.test(drawn) && icons.length === 3 && icons.every(svg => svg.includes('stroke-width="var(--ui-icon-stroke, 1.5)"') && !/style="[^"]*stroke-width/.test(svg)), icons.join())
 })
 
 test('a log has its lines on the server', { skip }, () => {
@@ -96,7 +96,7 @@ const columns = [{ id: 'n', header: 'Name', cell: row => row.n, sortable: true }
 const tableProps = { rows: [{ n: 'x' }], columns, rowId: row => row.n, label: 'L', noun: 'rows', total: 30, page: 2, totalPages: 3, onPageChange: no, empty: '', onSortChange: no, sort: { id: 'n', dir: 'asc' } }
 // Name, the element that must stay, props, what the server draws, and the changes one by one.
 const controls = [
-  ['Spinner', '[role=status]', { label: 'L' }, /role="status".*<svg.*<\/svg>L</, { label: 'M' }],
+  ['Spinner', '[role=status]', { label: 'L' }, /role="status".*<svg.*<\/svg><\/span>L</, { label: 'M' }],
   ['Toggle', 'input', { label: 'L', checked: true, onChange: no }, /<input[^>]*role="switch"[^>]*checked=""/, { checked: false }, { label: 'M' }],
   ['Check', 'input', { label: 'L', checked: true, onChange: no }, /<input[^>]*type="checkbox"[^>]*checked=""/, { checked: false }, { label: 'M' }, { disabled: false }],
   ['Field', 'input', text, /<input[^>]*value="typed"/, { value: 'other' }, { placeholder: 'z' }, { label: 'M' }, { className: 'mine' }, { onSubmit: no }],

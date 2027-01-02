@@ -15,7 +15,7 @@ export interface ToastOptions<Content> {
   title: Content
   /** Second line: a detail, a report. */
   text?: Content
-  /** Replaces the glyph of the tone, for example 'loader' while work runs. */
+  /** Replaces the glyph of the tone. 'loader' is the waiting mark of the library, which moves while work runs. */
   glyph?: IconName
   /** One button. A press calls `run` and removes the toast. */
   action?: { label: string, run(): void }

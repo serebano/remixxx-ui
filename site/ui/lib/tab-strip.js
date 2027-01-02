@@ -15,6 +15,7 @@ import { dom } from './core.js'
 import { glyph } from './glyph.js'
 import { SIGN, make as makeMenu, view as menuView } from './menu.js'
 import { idPart, panelId } from './tab-panel.js'
+import { spin } from './spinner.js'
 
 const NONE = [], MORE = { more: 1 }, ADD = { add: 1 }
 // The narrowest a single tab gets before it leaves the row: its glyph and a few letters.
@@ -610,7 +611,7 @@ function view(p, h, self) {
         type: 'button', className: 'ui-tab', role: 'tab', id: tabId + idPart(tab.id), 'data-part': 'tab', 'aria-selected': on ? 'true' : 'false',
         'aria-controls': !p.renderPanel ? panelId(tab.id) : s.seen.has(tab.id) ? own + idPart(tab.id) : undefined, tabIndex: s.stop === tab.id ? 0 : -1, 'data-state': state,
       },
-        SIGN[state] ? glyph(h, SIGN[state]) : tab.glyph ? glyph(h, tab.glyph) : null,
+        state === 'pending' ? spin(h, 16) : SIGN[state] ? glyph(h, SIGN[state]) : tab.glyph ? glyph(h, tab.glyph) : null,
         h('span', { className: 'ui-tab-label' }, tab.label),
         mark?.label ? h('span', { className: 'ui-tab-said' }, mark.label) : null,
         state === 'unread' ? h('span', { className: 'ui-tab-dot' }) : null),

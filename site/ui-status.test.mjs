@@ -447,7 +447,7 @@ test('action bar: a busy button shows the busy mark and is locked', { skip }, ()
   const view = put(lib['action-bar'].actionBar({ label: 'Save', end: [{ id: 'save', label: 'Saving', busy: true, glyph: 'check' }], onAction: id => pressed.push(id) }))
   const save = $(view, 'button')
   press(save)
-  assert.deepEqual([pressed, save.getAttribute('aria-disabled'), !!$(save, '.ui-spin'), save.querySelectorAll('svg').length], [[], 'true', true, 1])
+  assert.deepEqual([pressed, save.getAttribute('aria-disabled'), !!$(save, '.ui-spin.ui-mark'), save.querySelectorAll('.ui-spin > svg').length, save.querySelectorAll('svg').length], [[], 'true', true, 5, 5])
 })
 
 const logLines = (from, to) => Array.from({ length: to - from }, (_, i) => ({ id: 'l' + (from + i), time: '14:' + (from + i), part: 'Hub', level: (from + i) % 5 ? 'info' : 'error', text: 'line ' + (from + i) }))

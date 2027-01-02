@@ -7,6 +7,7 @@ import { glyphAttrs } from "./glyph.js";
 import { createElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { react } from "./core.js";
 import { definition as paginationDefinition } from "./pagination.js";
+import { definition as markDefinition } from "./mark.js";
 import { definition as timelineDefinition } from "./timeline.js";
 import { searchBox } from "./search-box.js";
 import { keepSegment, showSegment } from "./segment-view.js";
@@ -58,9 +59,10 @@ export function useControl(revision, create, sync) {
 export function PasswordField({ className = "", ...props }) {
     return _jsx("input", { ...props, type: "password", className: "r-field " + className, "data-component": "Field", "data-variant": "form" });
 }
+const Mark = /* @__PURE__ */ react(markDefinition, { createElement, useId, useLayoutEffect, useState, useSyncExternalStore });
 export function Spinner({ label }) {
     // A span where the plain form has a div: it may stand in a paragraph, and in server markup a div would end that.
-    return _jsx("span", { className: "rd-inline-host", children: _jsxs("span", { className: "rk-row", role: "status", children: [_jsx(Glyph, { name: "loader", size: 17, className: "rk-spin" }), label] }) });
+    return _jsx("span", { className: "rd-inline-host", children: _jsxs("span", { className: "rk-row", role: "status", children: [_jsx(Mark, { size: 17, state: "working", className: "ui-spin rk-spin" }), label] }) });
 }
 export { Spinner as Loading };
 export function Toggle({ label, checked, onChange, controlOnly, disabled }) {

@@ -1,3 +1,4 @@
+@import "./spinner.css";
 /* Toasts. The region is a popover in the top layer, in one corner of the viewport. A panel on an edge,
    such as a drawer, moves it clear by setting --ui-toast-clear-end, -start or -bottom on itself: see dialog.css. */
 .ui-toaster-home { display: contents }

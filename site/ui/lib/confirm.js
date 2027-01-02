@@ -2,6 +2,7 @@
 // error and the two buttons, its engine keeps busy and error while `run` is pending.
 import { dom } from './core.js'
 import { held } from './held-key.js'
+import { spin } from './spinner.js'
 import { labelsFor } from './labels.js'
 import { make as makeDialog, view as dialogView } from './dialog.js'
 
@@ -63,7 +64,7 @@ function view(p, h, self) {
     footer: [
       h('button', { key: 'n', type: 'button', className: 'r-button ui-confirm-cancel', 'data-tone': 'ghost', tabIndex: 0, 'data-autofocus': p.focus === 'action' && !p.danger ? undefined : '', 'aria-disabled': locked, onClick: e.leave }, words.cancel),
       h('button', { key: 'y', type: 'button', className: 'r-button ui-confirm-action', 'data-tone': p.danger ? 'danger' : 'primary', tabIndex: 0, 'data-autofocus': p.focus === 'action' && !p.danger && p.typed == null ? '' : undefined, 'data-busy': e.busy ? '' : undefined,
-        'aria-disabled': e.busy || p.disabled || !e.matches() ? 'true' : undefined, 'aria-describedby': e.error ? id + '-e' : p.disabled && p.why ? id + '-w' : undefined, onKeyDown: held, onClick: e.press }, p.action),
+        'aria-disabled': e.busy || p.disabled || !e.matches() ? 'true' : undefined, 'aria-describedby': e.error ? id + '-e' : p.disabled && p.why ? id + '-w' : undefined, onKeyDown: held, onClick: e.press }, e.busy ? spin(h, 14) : null, p.action),
     ],
   }, h, self)
 }

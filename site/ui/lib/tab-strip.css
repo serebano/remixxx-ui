@@ -205,9 +205,6 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .ui-tab[data-state=pending] > svg { animation: ui-tab-spin .8s linear infinite }
-}
 @media (prefers-reduced-motion: reduce) {
   .ui-tab-item, .ui-tab-marker { transition: none }
 }
@@ -215,4 +212,3 @@
   .ui-tab-item[data-selected] { outline: 1px solid; outline-offset: -1px }
   .ui-tab-dot { background: CanvasText !important }
 }
-@keyframes ui-tab-spin { to { transform: rotate(1turn) } }

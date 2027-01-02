@@ -1,5 +1,6 @@
 import './held-key.js'
 import { icon } from './icons.js'
+import { mark } from './mark.js'
 import { searchable } from './labels.js'
 import { hosted } from './modal.js'
 
@@ -233,7 +234,12 @@ export function spotlight({ items = [], onSelect, onQuery, placeholder = 'Search
       return button
     }))
   }
+  let turning
   function wait(on) {
+    if (!on !== !turning) {
+      if (on) dialog.append(turning = mark({ size: 12, state: 'working', className: 'ui-spin r-spot-wait' }))
+      else { turning.dispose(); turning.remove(); turning = null }
+    }
     dialog.toggleAttribute('data-busy', on)
     list.setAttribute('aria-busy', String(on))
   }

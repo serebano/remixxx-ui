@@ -6,6 +6,7 @@ import { inlineCode } from './colour-lines.js'
 // component is in react-shell.js, styles in thread.css. Two modules are fetched when a thread first needs them:
 // thread-more.js (diffs, changed files, the rail) and virtual-list.js (blocks with many lines).
 import { dom } from './core.js'
+import { spin } from './spinner.js'
 import { iconAttrs, iconFill, iconPath } from './icons.js'
 import { parse, render } from './markdown.js'
 
@@ -320,7 +321,7 @@ export function make(self, load = domList) {
       n > 0 && h('div', { key: 'o', className: 'ui-shell-output', 'data-big': List && (st.big || n > MANY) ? '' : undefined, 'data-long': n > 6 ? '' : undefined },
         lined(h, st, n, LINE, true, p.command, i => st.lines[i]) || h('pre', null, plain(st, lines, true).join('\n'))),
       h('div', { key: 'f', className: 'ui-shell-foot' },
-        status === 'done' ? glyph(h, 'check', 12) : status === 'pending' && h('span', { className: 'ui-thread-spin' }, glyph(h, 'loader', 12)),
+        status === 'done' ? glyph(h, 'check', 12) : status === 'pending' && h('span', { className: 'ui-thread-spin' }, spin(h, 12)),
         status === 'error' && p.state.message ? p.state.message : L[SAID[status]]))
   }
   // The line that folds tool calls or a group. Without an icon it is the row that says how long the work took.
@@ -346,7 +347,7 @@ export function make(self, load = domList) {
     const hint = status === 'error' ? p.state.message : (status === 'pending' && p.state.hint) || p.hint
     return h('div', { key: st.id, className: 'ui-tool', role: 'listitem', 'data-state': status },
       h(can || opens ? 'button' : 'div', opens ? { type: 'button', className: 'ui-tool-row', 'data-do': 'call', 'data-id': st.id, tabIndex: 0 } : can ? { type: 'button', className: 'ui-tool-row', 'data-do': 'toggle', 'data-id': st.id, 'aria-expanded': open ? 'true' : 'false', tabIndex: 0 } : { className: 'ui-tool-row' },
-        status === 'pending' ? h('span', { key: 'i', className: 'ui-thread-spin' }, glyph(h, 'loader')) : p.picture ? h('img', { key: 'i', className: 'ui-tool-picture', src: p.picture, alt: '', width: 16, height: 16 }) : p.glyph && glyph(h, p.glyph),
+        status === 'pending' ? h('span', { key: 'i', className: 'ui-thread-spin' }, spin(h, 16)) : p.picture ? h('img', { key: 'i', className: 'ui-tool-picture', src: p.picture, alt: '', width: 16, height: 16 }) : p.glyph && glyph(h, p.glyph),
         h('span', { key: 't', className: 'ui-tool-main' },
           h('span', { className: 'ui-tool-text' }, p.label, file && ' ', file && h('span', { className: 'ui-tool-file' }, base(file.path)), file && ' ', file && counts(h, file, L.diff)),
           hint && h('span', { className: 'ui-tool-hint' }, hint)),
@@ -791,7 +792,7 @@ export function view(p, h, self) {
   return h('div', { ref: self.root, id: p.id, className: p.className ? 'ui-thread ' + p.className : 'ui-thread', role: 'log', 'aria-live': 'off', 'aria-label': p.label, tabIndex: 0, 'data-look': p.look, 'data-head': p.head != null ? '' : undefined, 'data-away': s.away ? '' : undefined, 'data-under': p.under === 'composer' ? 'composer' : p.under ? '' : undefined },
     p.head != null && h('div', { key: ' head', className: 'ui-thread-head' }, p.head),
     h('div', { className: 'ui-thread-list' },
-      p.loadingOlder && h('div', { key: ' older', className: 'ui-thread-older', role: 'status' }, h('span', { className: 'ui-thread-said' }, p.labels.loadingOlder)),
+      p.loadingOlder && h('div', { key: ' older', className: 'ui-thread-older', role: 'status' }, spin(h, 16), h('span', { className: 'ui-thread-said' }, p.labels.loadingOlder)),
       s.list.length ? s.list.map(st => st.out ||= e.article(st, p, h)) : p.empty != null && h('div', { key: ' empty', className: 'ui-thread-empty' }, p.empty)),
     e.rail(h),
     h('div', { className: 'ui-thread-end' },

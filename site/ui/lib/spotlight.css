@@ -1,3 +1,4 @@
+@import "./spinner.css";
 /* 768 × 504 at 1728 × 1024. Keep the window 29px above the viewport centre. */
 .rx2 .r-spotlight {
   --spot-offset: clamp(0px, 100dvh - 528px, 58px);
@@ -170,15 +171,8 @@
 .rx2 .r-spot-tools > .r-field { width: 112px; padding-inline: 8px; border-radius: 8px; background: none }
 .rx2 .r-spot-tools > .r-field::placeholder { color: var(--spot-muted, var(--spot-soft)); opacity: 1 }
 .rx2 .r-spot-filters:has(+ .r-spot-tools:not(:empty)) { margin-inline-end: 0 }
-/* The ring turns while the host is still looking for results. */
-.rx2 .r-spotlight[data-busy]::after {
-  content: ""; grid-area: 1 / 1 / 2 / -1; place-self: center end; box-sizing: border-box; width: 12px; height: 12px; margin-inline-end: 19px;
-  border: 1.5px solid var(--spot-muted, var(--spot-soft)); border-top-color: transparent; border-radius: 50%; pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .rx2 .r-spotlight[data-busy]::after { animation: r-spot-turn 1s linear infinite }
-}
-@keyframes r-spot-turn { to { rotate: 1turn } }
+/* The mark works while the host is still looking for results. */
+.rx2 .r-spotlight > .r-spot-wait { grid-area: 1 / 1 / 2 / -1; place-self: center end; margin-inline-end: 19px; color: var(--spot-muted, var(--spot-soft)); pointer-events: none }
 @media (forced-colors: active) {
   .rx2 .r-spot-unread { border: 2px solid Highlight; }
   /* A clear border would get a colour here, and the line drawn as a background goes. */

@@ -10,6 +10,8 @@
   grid-area: 1 / 1;
   transform-origin: center;
 }
+/* At rest the fourth drawing shows, the outline of the Dock icon. The three before it are for motion. */
+:where(.ui-mark > svg:nth-child(-n+3)) { visibility: hidden }
 :where(.ui-mark-template) { color: inherit; fill: currentColor }
 @media (forced-colors: active) {
   :where(.ui-mark) { color: CanvasText; fill: currentColor }

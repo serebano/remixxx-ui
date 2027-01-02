@@ -1,6 +1,7 @@
 @import "./virtual-list.css";
 @import "./diff-lines.css";
 @import "./markdown.css";
+@import "./spinner.css";
 /* Conversation thread. The root is the scroll area and needs a height from its container. A message that is
    off screen is skipped by layout and paint (content-visibility) and stays in the document, so find, selection
    and focus reach it. The thread keeps the scroll position itself: thread.js. */
@@ -86,8 +87,7 @@
 [data-look=chat][data-under] ~ .r-dock > .r-callout { background: var(--ui-solid-raised, light-dark(#fffffff4, #363636f4)) }
 
 /* Older messages are on their way: a ring at the start. */
-.ui-thread-older { display: grid; place-items: center; block-size: 24px; margin-block: 32px 48px }
-.ui-thread-older::before { content: ""; box-sizing: border-box; inline-size: 16.5px; block-size: 16.5px; border: 2px solid color-mix(in srgb, var(--ui-ink) 72%, transparent); border-block-start-color: color-mix(in srgb, var(--ui-ink) 19.5%, transparent); border-radius: 50% }
+.ui-thread-older { display: grid; place-items: center; block-size: 24px; margin-block: 32px 48px; color: color-mix(in srgb, var(--ui-ink) 72%, transparent) }
 
 /* The messages of the user as marks at the start edge, where the view leaves room beside the column. */
 .ui-thread-rail { position: sticky; inset-block-end: 50%; z-index: 1; block-size: 0; container-type: inline-size; pointer-events: none }
@@ -442,9 +442,6 @@
 [data-look=chat] .ui-code-body .ui-virtual-row { padding-inline: 20px }
 .ui-thread [hidden] { display: none }
 
-@media (prefers-reduced-motion: no-preference) {
-  .ui-thread-spin > svg, .ui-thread-older::before { animation: rk-rotate 1s linear infinite }
-}
 @media (prefers-reduced-motion: reduce) {
   .ui-thread-end > button, .ui-message-foot, .ui-thread-copy, .ui-table-tools, .ui-thread-tools { transition: none }
 }
