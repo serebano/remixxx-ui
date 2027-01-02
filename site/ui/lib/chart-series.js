@@ -41,10 +41,10 @@ export function seriesData(d) {
   return {...info, fields, value, series, overlay, bars, stacked, annotated}
 }
 
-function trace(g, frame, line, x, y, area, partial) {
+function trace(g, frame, line, x, y, area, partial, width = 2) {
   const {groups,tail} = runs(line.values,partial)
   const coords = group => group.map(i => x(i)+','+y(line.values[i])).join(' ')
-  const stroke = {fill:'none',stroke:line.color,'stroke-linejoin':'round','stroke-width':2,'vector-effect':'non-scaling-stroke'}
+  const stroke = {fill:'none',stroke:line.color,'stroke-linejoin':'round','stroke-width':width,'vector-effect':'non-scaling-stroke'}
   const dot = i => {
     const mark = box('point')
     Object.assign(mark.style,{left:x(i)/320*100+'%',top:y(line.values[i])/132*100+'%',background:line.color})
@@ -89,11 +89,14 @@ export function seriesPlot(root, d, reading) {
       if (!v) return
       const layer = data.layers[j], base = y(layer?.base[i] ?? 0), at = y(layer?.end[i] ?? v)
       const gap = annotated && stacked && base-at > 3 ? 1.5 : 0
-      svg(g,'rect',{x:x(i)+((stacked ? 0 : j)-slots/2)*span,y:at+gap,width:slots>1 ? span*.9 : span,
-        height:base-at-gap,rx:stacked ? (annotated ? 1 : 0) : Math.min(4,span/3),fill:s.color,
-        opacity:i === d.partialIndex ? .5 : d.comparison && !stacked ? .66 : .94})
+      const left = x(i)+((stacked ? 0 : j)-slots/2)*span, wide = slots>1 ? span*.9 : span
+      const paint = {fill:s.color, opacity:i === d.partialIndex ? .5 : d.comparison && !stacked ? .66 : .94}
+      // An annotated column stands on the baseline: only its top corners are round.
+      const r = Math.min(2,base-at,wide/2)
+      if (annotated && !stacked) svg(g,'path',{d:`M${left} ${base}V${at+r}q0 ${-r} ${r} ${-r}h${wide-2*r}q${r} 0 ${r} ${r}V${base}Z`,...paint})
+      else svg(g,'rect',{x:left,y:at+gap,width:wide,height:base-at-gap,rx:stacked ? (annotated ? 1 : 0) : Math.min(4,span/3),...paint})
     }))
-    if (overlay) trace(g,frame,overlay,x,y,false)
+    if (overlay) trace(g,frame,overlay,x,y,false,undefined,annotated ? 1.5 : 2)
   } else trace(g,frame,series[0],x,y,d.kind === 'area',d.partialIndex)
   if (d.target) {
     const target = box('target',d.target.label)
@@ -181,8 +184,12 @@ export function seriesPlot(root, d, reading) {
       item.firstChild.classList.add('rc-line-key')
       legend.push(item)
     }
-    for (const name of data.keys) legend.push(key(name,0,'var(--ui-stroke)'))
-    root.append(box('series-legend', ...legend))
+    for (const name of data.keys) {
+      const item = key(name,0,'')
+      item.firstChild.classList.add('rc-span-key')
+      legend.push(item)
+    }
+    frame.parentNode.append(box('series-legend', ...legend))
   }
   if (annotated) {
     readout.classList.add('rc-inspect')
