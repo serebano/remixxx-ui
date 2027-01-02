@@ -372,6 +372,8 @@ inPage('a chart with a cursor takes the words of its caller and the column under
   assert.equal(chosen.at(-1), 0)
   // Without options: the last point, the plain name and the legend with the values.
   const plain = put(ui.chart(queue))
+  assert.equal($(plain, '.rc-scale span').textContent, '10')
+  assert.ok(all(plain, '.rc-frame rect').every(rect => Number(rect.getAttribute('y')) >= 0))
   assert.equal(text($(plain, 'input')), '13:00, Queued 4, Running 5')
   assert.equal($(plain, 'input').getAttribute('aria-label'), 'Inspect data point')
   assert.equal($(plain, '.rc-readout').textContent, '13:00Queued 4Running 5')
@@ -656,11 +658,94 @@ inPage('unknown rings, neutral bars and incomplete inline trends retain their re
     assert.equal(bar.style.backgroundColor,'var(--ui-tertiary)')
   }
   const values = [1,2,null,4,3], options = {smooth:false,partialIndex:4}
+  assert.throws(()=>sparkline('Visits',values,'line',{partialIndex:5}),/partial index/)
   const trend = await mount(ui.Trend,{label:'Visitors',values,...options})
   for (const graphic of [sparkline('Visitors',values,'line',options), $(trend.host,'svg')]) {
     assert.equal(all(graphic,'polyline').length,2)
     assert.ok($(graphic,'polyline.rd-incomplete'))
     assert.ok($(graphic,'line.rd-incomplete'))
     assert.match($(graphic,'desc').textContent,/Unknown, 4, 3 so far/)
+  }
+})
+
+const hourSlots = Array.from({length:24},(_,i) => String(i).padStart(2,'0')+':00')
+const hourlyJobs = {
+  label:'Jobs', labels:hourSlots, stacked:true, partialIndex:14,
+  series:[{label:'Text',values:hourSlots.map((_,i)=>i<15 ? 4 : null)}, {label:'Clips',values:hourSlots.map((_,i)=>i<15 ? 6 : null)}],
+  overlayLine:{label:'Yesterday',values:hourSlots.map(()=>12),color:'gray'},
+  bands:[{from:12.5,to:14.5,label:'Paused'}], target:{label:'Plan',value:16}
+}
+inPage('stacked slots reserve no width for yesterday and read all marks under keys and pointer', async () => {
+  const view = await mount(ui.GroupedColumns,hourlyJobs)
+  const {host} = view
+  await resize(host,320)
+  const cursor = $(host,'.rd-cursor'), first = $(host,'[data-series=Text] rect'), second = $(host,'[data-series=Clips] rect')
+  assert.equal(first.getAttribute('x'),second.getAttribute('x'))
+  assert.ok(+second.getAttribute('y') < +first.getAttribute('y'))
+  assert.equal(all(host,'[data-series=Text] rect')[14].getAttribute('opacity'),'0.5')
+  assert.equal($(host,'[data-series=Yesterday] path').getAttribute('stroke'),'gray')
+  assert.deepEqual(all(host,'.rd-plot-legend span').map(s=>s.textContent),['Text','Clips','Yesterday','Paused'])
+  assert.deepEqual(all(host,'svg text').filter(t=>t.textContent.includes(':')).map(t=>t.textContent),['00:00','06:00','12:00','18:00','24:00'])
+  assert.ok(!all(host,'svg text').some(t=>t.textContent==='Paused'))
+  await act(async()=>cursor.focus())
+  await press(cursor,'End')
+  assert.match(text(cursor), /Total —/)
+  box(cursor,240)
+  await pointer(cursor,'pointermove',135)
+  await press(cursor,'ArrowRight')
+  for (const term of ['14:00','Text 4','Clips 6','Yesterday 12','Total 10','Paused','Plan 16','Now']) {
+    assert.ok(text(cursor).includes(term),term)
+    assert.ok($(host,'.rd-chart-tip').textContent.includes(term),term)
+  }
+  const width = first.getAttribute('width')
+  await view.render({...hourlyJobs,overlayLine:undefined})
+  assert.equal($(host,'[data-series=Text] rect').getAttribute('width'),width)
+  const dom = put(ui.chart({...header,...hourlyJobs,kind:'columns',selected:14}))
+  const input = $(dom,'input')
+  input.focus()
+  for (const term of ['14:00','Text 4','Clips 6','Yesterday 12','Total 10','Paused','Plan 16','Now']) {
+    assert.ok(text(input).includes(term),term)
+    assert.ok($(dom,'.rc-inspect').textContent.includes(term),term)
+  }
+  assert.match($(dom,'table').textContent,/TextClipsTotalYesterdayPlan/)
+  assert.equal($(dom,'.rc-inspect').hidden,false)
+  await press(input,'Escape')
+  assert.equal($(dom,'.rc-inspect').hidden,true)
+  assert.throws(()=>ui.chart({...header,...hourlyJobs,kind:'columns',bands:[{from:4,to:2,label:'Paused'}]}),/band/)
+  assert.throws(()=>ui.chart({...header,...hourlyJobs,kind:'columns',overlayLine:{label:'x',values:[1]}}),/overlay/)
+})
+
+inPage('the partial area ends with a dashed line and dot, without a bridge over missing days', async () => {
+  const labels = ['a','b','c','d','e','f'], values = [1,2,null,4,3,2]
+  const opts = {label:'Visitors',labels,smooth:false,partialIndex:5}
+  const {host,render} = await mount(ui.AreaChart,{...opts,series:[{label:'Visits',values}]})
+  const d = put(ui.chart({...header,...opts,kind:'area',values}))
+  assert.equal(all(d,'polygon').length,2)
+  assert.equal(all(d,'polyline').length,3)
+  assert.ok($(d,'polyline[stroke-dasharray]'))
+  assert.ok($(d,'.rc-now'))
+  assert.match(text($(d,'input')),/so far/)
+  assert.match($(d,'table').textContent,/Unknown/)
+  assert.equal(all(host,'path[fill=none]').length,3)
+  assert.ok(all(host,'path').every(p=>!p.getAttribute('d').includes('C')))
+  assert.ok($(host,'path[stroke-dasharray]') && $(host,'line[stroke-dasharray="2 3"]') && $(host,'circle'))
+  await render({...opts,series:[{label:'Visits',values:[1,2,null,4,null,2]}]})
+  assert.equal($(host,'path[stroke-dasharray]'),null)
+  assert.ok($(host,'circle'))
+})
+
+inPage('12 to 400 slots fit the frame and keep the full edge names',async()=>{
+  for (const n of [12,30,400]) {
+    const labels = Array.from({length:n},(_,i)=>i===n-1?'Today so far, local time':i+' December')
+    const props = {label:'Days',labels,series:[{label:'Posts',values:labels.map(()=>2)}],bands:[{from:n/2,to:n,label:'Paused'}]}
+    const {host} = await mount(ui.GroupedColumns,props)
+    await resize(host,288)
+    assert.equal($(host,'.rd-plot-frame').style.minWidth,'288px')
+    assert.equal(all(host,'path[data-value]').length,n)
+    assert.doesNotMatch(host.innerHTML,/NaN|Infinity/)
+    for (const label of [labels[0],labels.at(-1),'Paused']) assert.ok(all(host,'text').some(t=>t.textContent===label))
+  }
+  for (const [type,i,term] of [['columns',4,'Yesterday'],['columns',5,'Paused'],['trend',3,'Visitors'],['rings',3,'Unknown'],['ranked',2,'Norway']]) {
+    assert.ok(put(chartDemos[type](i)).textContent.includes(term))
   }
 })
