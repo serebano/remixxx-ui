@@ -11,7 +11,7 @@ const begin = '<!-- install:begin -->', end = '<!-- install:end -->'
 export function block() {
   const [[, npm], ...others] = installs(version)
   return [begin, '```sh', npm, '```', '', 'With pnpm, yarn or bun:', '', '```sh', ...others.map(([, command]) => command), '```',
-    ...(registry ? [] : ['', 'The package is not on the npm registry yet, so the command names its address on this site.']), end].join('\n')
+    ...(registry ? [] : ['', 'The command names the address of the package on this site, which serves every version.']), end].join('\n')
 }
 export function stale(fix) {
   const changed = []

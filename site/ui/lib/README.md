@@ -21,7 +21,7 @@ yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
 bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
 ```
 
-The package is not on the npm registry yet, so the command names its address on this site.
+The command names the address of the package on this site, which serves every version.
 <!-- install:end -->
 
 The same file can be downloaded from [the explorer](https://ui.remi.xxx/#changelog) and installed from disk.

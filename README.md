@@ -33,7 +33,7 @@ yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
 bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
 ```
 
-The package is not on the npm registry yet, so the command names its address on this site.
+The command names the address of the package on this site, which serves every version.
 <!-- install:end -->
 
 For plain HTML without a build tool, serve the [example](examples/index.html) from this checkout. An import map resolves the package name to the local files.

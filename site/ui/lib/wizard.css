@@ -111,9 +111,8 @@
 .ui-wizard-bar:dir(rtl) { --ui-wizard-way: -1 }
 .ui-wizard-bar[hidden] > span { transition: none }
 /* Unknown length: no bar. The waiting mark stands in the middle of its place, which keeps its height so nothing below moves. */
-.ui-wizard-bar[data-unknown] { display: flex; justify-content: center; align-items: center; border-radius: 0; background: none; overflow: visible }
+.ui-wizard-bar[data-unknown] { display: flex; justify-content: center; align-items: center; block-size: 16px; margin-block: calc((var(--ui-unit) * 1.5 - 16px) / 2); border-radius: 0; background: none; overflow: visible }
 .ui-wizard-bar[data-unknown] > span:not(.ui-spin) { display: none }
-}
 .ui-wizard-task {
   min-block-size: 1lh;
   margin: 0;
