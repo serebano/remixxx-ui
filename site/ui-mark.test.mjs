@@ -559,6 +559,22 @@ test('In React the spinner ends the same way: a button keeps its mark until the 
   assert.deepEqual([main.childNodes.length, left(), active.size], [0, [0, 0, 0], 0])
 })
 
+test('The app icon is one drawing in three palettes, equal to its files', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { appIcon } = await import('./ui/lib/mark.js')
+  const folder = new URL('../assets/mark/', import.meta.url), fills = {}
+  for (const app of ['remixxx', 'model', 'studio']) {
+    const { name, svg } = appIcon(app)
+    assert.equal(svg, readFileSync(new URL(name, folder), 'utf8'), name)
+    fills[app] = [...svg.matchAll(/(?:fill|stroke)="(#[^"]+)"/g)].map(m => m[1]).join(' ')
+  }
+  assert.deepEqual(fills, { remixxx: '#fff #000 #111014 #fff #ff2056', model: '#111014 #fff #fff9f3 #111014 #ff2056', studio: '#ff2056 #fff #111014 #ff2056 #fff9f3' }, 'ground, edge, arms, ring, dot')
+  assert.deepEqual([appIcon().name, appIcon('model').name, appIcon('studio').name, appIcon('other').name], ['Mark.svg', 'Mark-model.svg', 'Mark-studio.svg', 'Mark.svg'])
+  const script = readFileSync(new URL('make-icons.sh', folder), 'utf8')
+  assert.match(script, /model\|studio\) mark="\$source_dir\/Mark-\$2\.svg"/, 'the script takes the palette')
+  assert.equal(readFileSync(new URL('./ui/favicon.svg', import.meta.url), 'utf8').includes('fill="#fff"/>'), true, 'the favicon of the library follows Remixxx, on white')
+})
+
 test('The calligraphic alternative is one drawing for every tone and shape, equal to its files, and never moves', async t => {
   const { active } = setup(t)
   const { readdirSync, readFileSync } = await import('node:fs')

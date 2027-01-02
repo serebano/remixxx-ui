@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.147.0 · build 228 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.148.0 · build 229 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -21,7 +21,7 @@ yarn add @remixxx/ui
 bun add @remixxx/ui
 ```
 
-For offline use, the archive of this version is [remixxx-ui-2.147.0.tgz](https://ui.remi.xxx/remixxx-ui-2.147.0.tgz).
+For offline use, the archive of this version is [remixxx-ui-2.148.0.tgz](https://ui.remi.xxx/remixxx-ui-2.148.0.tgz).
 <!-- install:end -->
 
 The same file can be downloaded from [the explorer](https://ui.remi.xxx/#changelog) and installed from disk.
@@ -386,6 +386,8 @@ At rest the mark runs no animation and no timer. `spinner`, and every part of th
 
 A waiting mark that was seen never leaves before the icon is formed: when a part swaps it for a result, the closing plays (400 ms), the icon stands for `timing.hold` (120 ms), and then what the view put in its place appears with a fade of `timing.fade` (120 ms). Until then that content waits behind the mark, prepared and hidden; something to press, to focus or to read aloud stays in the page unseen, so focus and announcements are kept, and words beside the mark change at once. Work shorter than `timing.delay` (300 ms) shows no mark. A failure, a cancel and a stop show no icon: mark the slot with `data-mark-end="none"` or a failed `data-state`. `finished(el)` and `settle(el, 'done')` give a promise for the moment the icon stands; `finish(el, completed)` is for a host that removes a mark by hand.
 
+The app icon is one drawing in three palettes: `appIcon('remixxx' | 'model' | 'studio')` returns `{ name, svg }`, the file of that name in `assets/mark` (Remixxx on white, Model on ink, Studio on rose). `assets/mark/make-icons.sh <folder> <palette>` makes the icon files of one app.
+
 The earlier calligraphic x is kept as a creative alternative, never the app icon or the spinner unless you choose it: `mark({ art: 'calligraphic', tone: 'ink' | 'ivory' | 'rose' | 'mono' | 'current', shape: 'rounded' | 'square' | 'circle' | 'maskable' | 'none' })` draws it from one path and it does not move. `calligraphic({ tone, shape, small })` gives the text of the SVG file. [See every tone and shape](https://ui.remi.xxx/mark-alternative.html).
 
 ## Moving a tab
@@ -586,7 +588,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.147.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.148.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

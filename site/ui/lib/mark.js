@@ -1,6 +1,6 @@
 import { dom } from './core.js'
 
-// At rest the mark is the Dock icon (assets/mark/Mark.svg): four thick arms with round ends, cut by a ring
+// At rest the mark is the Dock icon (assets/mark/Mark.svg, and its Model and Studio palettes): four thick arms with round ends, cut by a ring
 // around the dot. The arms are as thick as the dot is wide. That outline is drawn filled, as there.
 const thick = 22, thin = 7, extent = 53, ring = 17.5, dotR = thick / 2, half = thick / 2, tip = extent - half, inner = Math.sqrt(ring * ring - half * half)
 const point = (degrees, x, y = 0) => {
@@ -35,6 +35,26 @@ export function drawing(h, size, cut) {
 // unless a host chooses it, and it does not move. One drawing for every tone and shape, and a bolder one for small sizes.
 const INK = '#111014', IVORY = '#fff9f3', ROSE = '#ff2056'
 const STROKE = ['M13 22H27C47 22 57 35 66 48C46 48 45 73 31 92Q21 106 6 106L34 64Z', 'M11 21H27C47 21 57 34 66 46C46 46 45 73 31 92Q21 107 5 107L32 64Z']
+// The app icon in the palette of each app: ground, arms, dot, edge. One drawing, three files in assets/mark.
+const APPS = { remixxx: ['#fff', INK, ROSE, '#000'], model: [INK, IVORY, ROSE, '#fff'], studio: [ROSE, INK, IVORY, '#fff'] }
+/** The app icon as the text of an SVG file, and the name of that file in assets/mark. Remixxx stands on white, Model on ink, Studio on rose. */
+export function appIcon(app = 'remixxx') {
+  const id = APPS[app] ? app : 'remixxx', [ground, arms, dot, edge] = APPS[id]
+  return {
+    name: id === 'remixxx' ? 'Mark.svg' : 'Mark-' + id + '.svg',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Remixxx</title>
+  <rect x="100" y="100" width="824" height="824" rx="184" fill="${ground}"/>
+  <rect x="104" y="104" width="816" height="816" rx="180" fill="none" stroke="${edge}" stroke-opacity=".1" stroke-width="8"/>
+  <g transform="translate(512 512) scale(4.8)">
+    <path transform="rotate(45)" fill="${arms}" d="M-11-42a11 11 0 0 1 22 0V-11h31a11 11 0 0 1 0 22H11v31a11 11 0 0 1-22 0V11h-31a11 11 0 0 1 0-22h31Z"/>
+    <circle r="17.5" fill="${ground}"/>
+    <circle r="11" fill="${dot}"/>
+  </g>
+</svg>
+`,
+  }
+}
 // tile, x, dot
 const TONES = { ink: [INK, IVORY, ROSE], ivory: [IVORY, INK, ROSE], rose: [ROSE, INK, IVORY], mono: [INK, IVORY, IVORY] }
 const CORNER = { rounded: 29, square: 0, circle: 64, maskable: 0 }

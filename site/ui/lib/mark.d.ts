@@ -29,6 +29,12 @@ export interface MarkOptions extends RootOptions {
  */
 export function calligraphic(options?: { tone?: MarkOptions['tone']; shape?: MarkOptions['shape']; small?: boolean }): { name: string; svg: string }
 
+/**
+ * The app icon as the text of an SVG file, with the name of that file in assets/mark.
+ * Remixxx stands on white, Model on ink and Studio on rose. @default 'remixxx'
+ */
+export function appIcon(app?: 'remixxx' | 'model' | 'studio'): { name: string; svg: string }
+
 /** Non-interactive. The mark never takes focus or handles keyboard input. */
 export function mark(options?: MarkOptions): Control<MarkOptions>
 export const definition: Definition<MarkOptions>
