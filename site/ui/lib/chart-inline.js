@@ -1,19 +1,16 @@
-import { runs } from './chart-samples.js'
+import { distribution, runs } from './chart-samples.js'
 
 export function stackedMeter(label, segments, { tone } = {}) {
-  const visible = segments.filter(s => Number.isFinite(s.value) && s.value > 0)
+  const {name, bars} = distribution(label, segments, tone)
   const track = document.createElement('div')
   track.className = 'rd-stacked-meter'
   track.dataset.component = 'StackedMeter'
-  track.setAttribute('aria-label', [label, ...visible.map(s => s.description)].join(', '))
+  track.setAttribute('aria-label', name)
   track.setAttribute('role', 'img')
-  // Normalise to keep a full track even when the sum of all fractions is below one.
-  const peak = visible.reduce((max, s) => Math.max(max, s.value), 0)
-  for (const { value, color, description } of visible) {
+  for (const { title, ...style } of bars) {
     const bar = document.createElement('span')
-    bar.style.flex = value / peak + ' 1 0%'
-    bar.style.backgroundColor = tone === 'neutral' ? 'var(--ui-tertiary)' : color
-    bar.title = description
+    Object.assign(bar.style, style)
+    bar.title = title
     track.append(bar)
   }
   return track
@@ -30,9 +27,12 @@ const svgElement = (tag, { className, 'data-component': component, ...attributes
 export function sparkline(label, values, style = 'line', create = svgElement, options = {}) {
   if (typeof create !== 'function') { options = create; create = svgElement }
   const { partialIndex } = options
+  if (partialIndex !== undefined && (!Number.isInteger(partialIndex) || partialIndex < 0 || partialIndex >= values.length)) throw new RangeError('Invalid partial index')
   if (style !== 'line' && style !== 'bars') throw new RangeError('Expected line or bars')
   if (!values.length || !values.every(n => n === null || Number.isFinite(n))) throw new RangeError('Expected finite samples')
-  const data = values.filter(Number.isFinite), min = Math.min(...data), max = Math.max(...data)
+  const data = values.filter(Number.isFinite)
+  const min = data.reduce((a,b) => Math.min(a,b), Infinity)
+  const max = data.reduce((a,b) => Math.max(a,b), -Infinity)
   if (style === 'bars' && min < 0) throw new RangeError('Expected nonnegative counts')
   const step = 120 / values.length, marks = []
   if (style === 'bars') {

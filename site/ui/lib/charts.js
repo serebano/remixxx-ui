@@ -1,178 +1,10 @@
 import { select as picker } from './index.js'
 import { dom } from './core.js'
-import { bars, ceiling, cells, check, format, list, make, plot as plotOf, ranges, samples, steps, sum, table } from './chart-plots.js'
-// Local chart primitives. All text is inserted as text, including caller data.
-const colors = ['var(--rc-blue)', 'var(--rc-green)', 'var(--rc-amber)', 'var(--rc-purple)']
-const color = i => colors[i % colors.length]
-function el(tag, name, ...children) {
-  const node = document.createElement(tag)
-  if (name) node.className = 'rc-' + name
-  node.append(...children)
-  return node
-}
-const box = (name, ...content) => el('div', name, ...content)
-function svg(parent, tag, attrs) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag)
-  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value)
-  parent.append(node)
-  return node
-}
-function canvas(parent, width, height, fixed = false) {
-  return svg(parent, 'svg', { viewBox: [0, 0, width, height].join(' '),
-    preserveAspectRatio: fixed ? 'xMidYMid meet' : 'none', 'aria-hidden': true })
-}
-function key(label, i, paint = color(i)) {
-  const point = el('i', 'dot')
-  point.style.backgroundColor = paint
-  return el('span', 'key', point, label)
-}
-function ringPlot(root, d) {
-  const gauge = d.kind === 'gauge'
-  const dial = box('dial')
-  const g = canvas(dial, 160, 160, true)
-  const legend = box('legend')
-  root.append(dial)
-  if (!gauge) root.append(legend)
-  d.values.forEach((v, i) => {
-    const ratio = d.goals[i] > 0 ? Math.min(1, v / d.goals[i]) : 0
-    const circle = { cx:80, cy:80, r: 71 - 17*i, pathLength:100, fill:'none',
-      'stroke-width':12, 'stroke-linecap':'round', transform:'rotate(' + (gauge ? 135 : -90) + ' 80 80)' }
-    if (v === null) {
-      svg(g, 'circle', {...circle, stroke:'var(--ui-stroke)', 'stroke-linecap':'butt', 'stroke-dasharray':'1 1.5'})
-      if (gauge) dial.append(box('dial-label', 'Unknown', d.labels[i]))
-      else legend.append(box('metric', d.labels[i], 'Unknown'))
-      return
-    }
-    const arc = gauge ? 75 : 100
-    svg(g, 'circle', {...circle, stroke:'var(--rx-panel)', 'stroke-dasharray':arc + ' 100'})
-    if (ratio > 0) svg(g, 'circle', {...circle, stroke:color(i), 'stroke-dasharray':ratio * arc + ' 100'})
-    if (gauge) {
-      dial.append(box('dial-label', el('strong','',format(v, d.unit)), d.labels[i]))
-    } else {
-      legend.append(box('metric', key(d.labels[i], i), el('strong','',format(v) + ' / ' + format(d.goals[i], d.unit))))
-    }
-  })
-}
-function grid(root, maximum, unit) {
-  return graph(root, [maximum,maximum/2,0].map(v=>format(v,unit)))
-}
-function graph(root, left, right) {
-  const frame = box('frame')
-  const scale = ticks => box('scale', ...ticks.map(v=>el('span','',v)))
-  const container = box('graph',scale(left),frame)
-  if (right) container.append(scale(right))
-  root.append(container)
-  const g = canvas(frame, 320, 132)
-  for (const y of [0,33,66,99,132]) {
-    svg(g,'line',{x1:0,x2:320,y1:y,y2:y,stroke:'var(--rx-border)','vector-effect':'non-scaling-stroke'})
-  }
-  return {frame,g}
-}
-function axis(frame, labels) {
-  frame.append(box('axis', ...labels.map(t=>el('span','',t))))
-}
-// The pointer chooses what is under it, not where the thumb of the range would stand. Keys stay with the range.
-function point(frame, cursor, pick) {
-  frame.dataset.read = ''
-  const inspect = event => {
-    const rect = frame.getBoundingClientRect()
-    if (!rect.width || cursor.disabled) return
-    const next = pick(Math.max(0, Math.min(1, (event.clientX-rect.left)/rect.width)))
-    if (cursor.valueAsNumber === next) return
-    cursor.value = String(next)
-    cursor.oninput()
-  }
-  frame.addEventListener('pointermove', inspect)
-  frame.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return
-    cursor.focus({preventScroll:true})
-    frame.setPointerCapture?.(e.pointerId)
-    inspect(e)
-  })
-}
-function seriesPlot(root, d, reading) {
-  const stacked = d.kind === 'stacked'
-  const bars = stacked || d.kind === 'columns'
-  const n = d.values.length
-  const totals = stacked ? d.values.map((v,i) => v+d.comparison[i]) : null
-  const peak = (totals || [...d.values, ...(d.comparison || [])]).reduce((a,b) => Math.max(a,b), 1)
-  const top = ceiling(peak, stacked && totals.every(Number.isInteger))
-  const {frame,g} = grid(root,top,d.unit)
-  const x = i => bars || n === 1 ? (i+.5)*320/n : i*320/(n-1)
-  const y = value => 132 - 132 * (value/top)
-  if (bars) d.values.forEach((v,i)=>{
-    const width = 320/n*.64
-    const left = x(i)-width/2
-    svg(g,'rect',{x:left,y:y(v),width,height:132-y(v),rx:stacked ? 0 : Math.min(4,width/3),
-      fill:color(0),opacity:d.comparison && !stacked ? .66 : .94})
-    if (stacked) svg(g,'rect',{x:left,y:y(totals[i]),width,height:y(v)-y(totals[i]),fill:color(2)})
-  })
-  if (n > 1 && !stacked && (!bars || d.comparison)) {
-    const points = (d.comparison || d.values).map((v,i)=>x(i)+','+y(v)).join(' ')
-    if (d.kind === 'area') svg(g,'polygon',{points:'0,132 '+points+' 320,132', fill:color(0), opacity:.15})
-    svg(g,'polyline',{points,fill:'none',stroke:color(bars?1:0),'stroke-linejoin':'round',
-      'stroke-width':2,'vector-effect':'non-scaling-stroke'})
-  }
-  // Use the same coordinates as the marks, including even counts and inset bars. The first and the last word stand
-  // under their mark, grow inwards and wrap where they must: only the one between them is ever cut.
-  const middle = Math.floor((n-1)/2), at = i => x(i)/320*100, between = middle > 0
-  const lead = Math.max(2*at(0), between ? at(middle)-16 : n > 1 ? 50 : 100)
-  const tail = Math.max(2*(100-at(n-1)), between ? 84-at(middle) : 50)
-  const ticks = box('axis')
-  ticks.dataset.flow = ''
-  for (const i of new Set([0, ...(between ? [middle] : []), n-1])) {
-    const tick = el('span','tick',d.labels[i]), end = i === n-1 && n > 1
-    if (i && !end) {
-      tick.style.left = at(i)+'%'
-      tick.style.maxWidth = Math.min(30, 2*(at(i)-lead), 2*(100-at(i)-tail))+'%'
-    } else {
-      tick.dataset.edge = end ? 'end' : 'start'
-      tick.style.minWidth = 2*(end ? 100-at(i) : n > 1 ? at(0) : 50)+'%'
-      tick.style.maxWidth = (end ? tail : lead)+'%'
-      if (bars || n === 1) tick.style.textAlign = 'center'
-    }
-    tick.title = d.labels[i]
-    ticks.append(tick)
-  }
-  frame.after(ticks)
-  // A native range gives each point an addressable value without dozens of tab stops.
-  const slider = el('input','cursor')
-  slider.type = 'range'
-  slider.min = '0'
-  slider.disabled = n === 1
-  slider.max = String(n - 1)
-  slider.value = String(d.selected ?? n - 1)
-  slider.setAttribute('aria-label',d.cursorLabel ?? 'Inspect data point')
-  const marker = box('marker')
-  const readout = box('readout')
-  let selected = slider.valueAsNumber
-  const show = () => {
-    const i = slider.valueAsNumber
-    marker.style.background = color(stacked ? (d.comparison[i] ? 2 : 0) : d.comparison ? 1 : 0)
-    marker.style.left = x(i)/320*100+'%'
-    marker.style.top = y((totals || d.comparison || d.values)[i])/132*100+'%'
-    const values = [key((d.legend?.[0] || '') + ' ' + format(d.values[i], d.unit), 0)]
-    if (d.comparison) values.push(key(d.legend[1]+' '+format(d.comparison[i],d.unit),stacked ? 2 : 1))
-    readout.replaceChildren(el('span','',d.labels[i]),...values)
-    const own = d.read?.(i)
-    // A point without words of its own has those of the chart, not those of the point before.
-    // With the title as header the point stands at its far end: '9:12 · 4'. Otherwise the headline and the note are the point's own, or the chart's.
-    if (d.header === 'title') reading.lastChild.textContent = own?.headline ?? d.labels[i] + ' · ' + format(d.values[i], d.unit)
-    else {
-      reading.firstChild.textContent = own?.headline ?? d.headline
-      reading.lastChild.textContent = own?.note ?? d.note
-    }
-    slider.setAttribute('aria-valuetext',own?.text ?? readout.children[0].textContent+', '+values.map(v=>v.textContent).join(', '))
-  }
-  slider.oninput = () => {
-    show()
-    if (selected !== slider.valueAsNumber) d.onSelect?.(selected = slider.valueAsNumber)
-  }
-  show()
-  frame.append(marker, slider)
-  point(frame, slider, ratio => bars ? Math.min(n-1, Math.floor(ratio*n)) : Math.round(ratio*(n-1)))
-  root.append(readout)
-}
+import { bars, cells, check, format, list, make, plot as plotOf, ranges, samples, steps, sum, table } from './chart-plots.js'
+import { color, el, box, svg, canvas, key, grid, graph, axis, point } from './chart-frame.js'
+import { seriesPlot, seriesData } from './chart-series.js'
+import { ringPlot } from './chart-rings.js'
+
 function radarPlot(root,d) {
   const g = canvas(root,270,185,true)
   const angle = i => i*2*Math.PI/d.labels.length
@@ -256,10 +88,13 @@ function stagesPlot(root,d) {
   }
   axis(frame,[clock(d.start),clock(d.start+Math.round(total/2)),clock(d.start+total)])
 }
-function dataTable(d) {
+function dataTable(d, data) {
   if (parts[d.kind]) return drawTable({label:d.label+' · '+d.note, ...parts[d.kind].table(d)})
   let headers, rows
-  if (d.kind === 'stages') {
+  if (renderers[d.kind] === seriesPlot) {
+    headers = ['Label', ...data.fields.map(field => field.label)]
+    rows = d.labels.map((label,i) => [[label,...data.notes(i)].join(', '), ...data.fields.map(field => data.value(field,i))])
+  } else if (d.kind === 'stages') {
     headers = ['Stage', 'Start', 'Minutes']
     let start = d.start
     rows = d.sequence.map(([stage,minutes])=>{
@@ -292,6 +127,7 @@ const renderers = {rings:ringPlot,gauge:ringPlot,area:seriesPlot,line:seriesPlot
 const parts = {ranked:bars, calendar:cells, heatmap:cells, funnel:steps, histogram:ranges}
 // Nothing to draw is a state of its own: every list of the data is there and empty.
 const nothing = d => {
+  if (d.kind === 'columns' && Array.isArray(d.series)) return Array.isArray(d.labels) && !d.labels.length && d.series.every(s => Array.isArray(s?.values) && !s.values.length)
   const lists = d.kind === 'scatter' ? [d.points] : d.kind === 'stages' ? [d.sequence] : d.kind === 'histogram' ? [d.values] : 'matrix' in d ? [d.matrix, d.rows?.length ? d.columns : d.rows] : [d.labels, d.values, d.comparison ?? []]
   return lists.every(items => Array.isArray(items) && items.every(row => 'matrix' in d && Array.isArray(row) && !row.length))
 }
@@ -344,6 +180,15 @@ function validateChart(d) {
   }
   check(d.selected === undefined || (Number.isInteger(d.selected) && d.selected >= 0 && d.selected < size), 'selected index')
   const limit = d.kind === 'radar' ? 100 : Infinity
+  if (renderers[d.kind] === seriesPlot) {
+    check(d.goals === undefined, 'goals for series')
+    if (d.legend !== undefined) {
+      check(d.comparison !== undefined, 'legend without comparison')
+      labels(d.legend,'legend',2)
+    }
+    seriesData(d)
+    return
+  }
   const nullable = ['rings','gauge'].includes(d.kind)
   samples(nullable && Array.isArray(d.values) ? d.values.map(v=>v === null ? 0 : v) : d.values,'values',size,limit)
   if (d.kind === 'radar') check(size >= 3, 'radar axis count')
@@ -352,10 +197,9 @@ function validateChart(d) {
     samples(d.goals,'goals',size)
     check(d.goals.every(v => v > 0), 'goal value')
   } else check(d.goals === undefined, 'goals for series')
-  if (d.kind === 'stacked' || d.comparison !== undefined) {
-    check(['columns','stacked','radar'].includes(d.kind), 'comparison kind')
+  if (d.comparison !== undefined) {
+    check(d.kind === 'radar', 'comparison kind')
     samples(d.comparison,'comparison',size,limit)
-    if (d.kind === 'stacked') check(d.values.every((v,i)=>Number.isFinite(v+d.comparison[i])), 'stack total')
   }
   if (d.legend !== undefined) {
     check(d.comparison !== undefined, 'legend without comparison')
@@ -378,7 +222,7 @@ export function chart(specs, variantIndex = 0) {
   const figure = el('figure','chart',head,plot,details)
   function render() {
     const selected = choices[select.selectedIndex]
-    const d = selected.comparison && !selected.legend ? {...selected, legend:selected.kind === 'stacked' ? ['First','Second'] : ['Current','Previous']} : selected
+    const d = selected.comparison && !selected.legend ? {...selected, legend:selected.kind === 'stacked' || selected.stacked ? ['First','Second'] : ['Current','Previous']} : selected
     figure.dataset.variant = select.value
     const titled = d.header === 'title'
     if (titled) figure.dataset.header = 'title'; else delete figure.dataset.header
@@ -396,9 +240,10 @@ export function chart(specs, variantIndex = 0) {
     if (bare) {
       plot.append(box('pending',d.empty ?? 'No data yet'))
       plot.firstChild.setAttribute('role','status')
-    } else if (!part) renderers[d.kind](plot,d,reading)
+    }
+    const data = !bare && !part ? renderers[d.kind](plot,d,reading) : undefined
     details.hidden = bare || d.table === false
-    details.replaceChildren(details.firstChild, ...(bare ? [] : [dataTable(d)]))
+    details.replaceChildren(details.firstChild, ...(bare ? [] : [dataTable(d,data)]))
   }
   select.onchange = render
   render()
