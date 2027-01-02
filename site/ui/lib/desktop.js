@@ -65,44 +65,7 @@ export function meterBar(label, value, max = 100, { tone, size } = {}) {
   return part('MeterBar', meter)
 }
 
-export function stackedMeter(label, segments) {
-  const visible = segments.filter(s => Number.isFinite(s.value) && s.value > 0)
-  const track = named(element('div', 'rd-stacked-meter'), [label, ...visible.map(s => s.description)].join(', '))
-  track.setAttribute('role', 'img')
-  // Normalise to keep a full track even when the sum of all fractions is below one.
-  const peak = visible.reduce((max, s) => Math.max(max, s.value), 0)
-  for (const { value, color, description } of visible) {
-    const bar = element('span', '')
-    bar.style.flex = value / peak + ' 1 0%'
-    bar.style.backgroundColor = color
-    bar.title = description
-    track.append(bar)
-  }
-  return part('StackedMeter', track)
-}
-
-const svgElement = (tag, { className, 'data-component': component, ...attributes }, ...children) => {
-  const el = document.createElementNS('http://www.w3.org/2000/svg', tag)
-  if (className) el.setAttribute('class', className)
-  for (const name in attributes) el.setAttribute(name, attributes[name])
-  el.append(...children)
-  return component ? part(component, el) : el
-}
-export function sparkline(label, values, style = 'line', create = svgElement) {
-  if (style !== 'line' && style !== 'bars') throw new RangeError('Expected line or bars')
-  if (!values.length || !values.every(Number.isFinite)) throw new RangeError('Expected finite samples')
-  const min = values.reduce((a, b) => Math.min(a, b))
-  const max = values.reduce((a, b) => Math.max(a, b))
-  if (style === 'bars' && min < 0) throw new RangeError('Expected nonnegative counts')
-  const step = 120 / values.length, samples = values.length === 1 ? [values[0], values[0]] : values
-  const marks = style === 'bars' ? values.map((value, i) => {
-    const height = max ? 30 * (value / max) : 0
-    return create('rect', { x: String((i + 0.1) * step), width: String(step * 0.8), height: String(height), y: String(31 - height), fill: 'currentColor' })
-  }) : [create('polyline', { points: samples.map((n, i) =>
-    (2 + i * 116 / (samples.length - 1)) + ',' + (max === min ? 16 : 29 - 26 * ((n - min) / (max - min)))).join(' ') })]
-  return create('svg', { className: 'rd-trend', 'data-component': 'Sparkline', viewBox: '0 0 120 32', role: 'img', 'aria-label': label },
-    create('desc', {}, values.join(', ')), ...marks)
-}
+export { stackedMeter, sparkline } from './chart-inline.js'
 
 export function statTile(label, value, hint, accessory, create = domElement) {
   return create('div', { className: 'rd-stack rd-tile', 'data-component': 'StatTile' },

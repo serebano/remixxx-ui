@@ -1,5 +1,36 @@
 export const releases = [
   {
+    "version": "2.148.0",
+    "build": 229,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "GroupedColumns",
+        "summary": "GroupedColumns and DOM columns can stack series, overlay a comparison line, shade labeled ranges, mark a target and show the running interval. The cursor reads the total and annotations. The legend stands at the left edge of the plot with square marks."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "AreaChart",
+        "summary": "AreaChart and Trend can show straight segments, gaps and a dashed partial reading. Daily and hourly charts keep the edge labels in view."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Ring",
+        "summary": "Rings and gauges show unknown readings as short dashes. BarList and Distribution support a neutral tone."
+      },
+      {
+        "kind": "new",
+        "page": "icons",
+        "component": "appIcon",
+        "summary": "The app icon comes in three palettes of one drawing: Remixxx on white, Model on ink and Studio on rose. appIcon(app) returns the SVG file, and make-icons.sh takes the palette."
+      }
+    ]
+  },
+  {
     "version": "2.147.0",
     "build": 228,
     "date": "2027-01-02",

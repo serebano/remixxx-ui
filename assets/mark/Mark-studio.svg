@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Remixxx</title>
+  <rect x="100" y="100" width="824" height="824" rx="184" fill="#ff2056"/>
+  <rect x="104" y="104" width="816" height="816" rx="180" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="8"/>
+  <g transform="translate(512 512) scale(4.8)">
+    <path transform="rotate(45)" fill="#111014" d="M-11-42a11 11 0 0 1 22 0V-11h31a11 11 0 0 1 0 22H11v31a11 11 0 0 1-22 0V11h-31a11 11 0 0 1 0-22h31Z"/>
+    <circle r="17.5" fill="#ff2056"/>
+    <circle r="11" fill="#fff9f3"/>
+  </g>
+</svg>

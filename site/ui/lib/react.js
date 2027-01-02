@@ -370,13 +370,7 @@ export function Button({ tone, size = "small", shape, glyph, after, widest, wrap
 export function EmptyState({ title, hint = "", glyph, className, size, actions }) {
     return _jsxs("div", { className: className ? "rd-empty " + className : "rd-empty", "data-component": "EmptyState", "data-size": size, children: [_jsx(Glyph, { name: glyph, size: size ? 32 : 18 }), _jsx("strong", { className: "rd-title", children: title }), _jsx("small", { children: hint }), actions ? _jsx("div", { className: "rd-empty-actions", children: actions }) : null] });
 }
-export function Trend({ label, values, color, className, bars = false, height = 32 }) {
-    const size = { width: "100%", height: height + "px" };
-    return _jsx("span", { style: { color }, className: className, children: values.length > 0 && _jsx("span", { className: "rd-inline-host", children: ui.sparkline(label, values, bars ? "bars" : "line", (tag, props, ...children) => createElement(tag, tag === "svg" ? { ...props, preserveAspectRatio: "none", style: size } : props, ...children)) }) });
-}
-export function TrendBars(props) {
-    return _jsx(Trend, { ...props, bars: true, height: 20 });
-}
+export { Distribution, Trend, TrendBars } from "./react-inline.js";
 // The actions of a heading are one thing on its line, however many the host gives: apart they would be spread over it.
 const headActions = (actions, onClick) => actions ? _jsx("span", { className: "rd-head-actions", onClick: onClick, children: actions }) : null;
 export function Surface({ title, hint, actions, children, className = "", bodyClassName, flush, ...props }) {
@@ -543,10 +537,6 @@ export function Progress(props) {
     if (inline)
         return _jsx("span", { className: "rd-inline-progress", children: ui.progressBar(label, percent, createElement) });
     return _jsx("div", { className: "rd-control-host", children: _jsxs("div", { className: "rd-stack", "data-component": "ProgressRow", children: [_jsxs("div", { className: "rd-line", children: [_jsx("strong", { className: "rd-title", children: label }), percent == null ? null : _jsx("small", { children: Math.min(100, Math.max(0, percent)) + "%" })] }), ui.progressBar(label, percent, createElement), hint && _jsx("small", { children: hint })] }) });
-}
-export function Distribution({ label, segments, height = 16 }) {
-    const visible = segments.filter(s => Number.isFinite(s.value) && s.value > 0), peak = Math.max(...visible.map(s => s.value));
-    return _jsx("div", { className: "rd-control-host", children: _jsx("div", { className: "rd-stacked-meter", "data-component": "StackedMeter", role: "img", "aria-label": [label, ...visible.map(s => s.description)].join(", "), style: { height: height + "px" }, children: visible.map((s, i) => _jsx("span", { title: s.description, style: { flex: s.value / peak + " 1 0%", backgroundColor: s.color } }, i)) }) });
 }
 export function Meter({ label, value, color }) {
     return _jsx("span", { className: "rd-inline-host", children: _jsx("meter", { className: "rd-meter", "data-component": "MeterBar", "aria-label": label, max: 100, value: value, style: { "--rx-action": color } }) });

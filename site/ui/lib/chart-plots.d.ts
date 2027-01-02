@@ -19,6 +19,7 @@ export interface BarListProps extends PlotOptions {
   values: readonly number[]
   /** Print the share of the total beside each value. The tooltip and the table always have it. */
   share?: boolean
+  tone?: 'neutral'
 }
 export interface HeatmapProps extends PlotOptions {
   rows: readonly string[]

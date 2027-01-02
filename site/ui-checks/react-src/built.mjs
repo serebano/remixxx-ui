@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 
-export const modules = ['react-charts', 'react-feedback', 'react-overlays', 'react-navigation', 'react', 'react-controls']
+export const modules = ['react-inline', 'react-charts', 'react-feedback', 'react-overlays', 'react-navigation', 'react', 'react-controls']
 const here = new URL('./', import.meta.url), library = new URL('../../ui/lib/', import.meta.url)
 const hashes = (names, dir) => Object.fromEntries(names.map(name => [name, createHash('sha256').update(readFileSync(new URL(name, dir))).digest('hex')]))
 const shipped = () => hashes(modules.flatMap(name => [name + '.js', name + '.d.ts']), library)

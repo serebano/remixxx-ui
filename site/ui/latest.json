@@ -1,58 +1,34 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.147.0",
-  "build": 228,
+  "version": "2.148.0",
+  "build": 229,
   "date": "2027-01-02",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.147.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.148.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "guide",
-      "component": "Install",
-      "summary": "Every install command names the package on the npm registry: npm install @remixxx/ui, pnpm add, yarn add, bun add. The archive of a version stays as a download for offline use."
-    },
-    {
-      "kind": "updated",
-      "page": "chat",
-      "component": "Conversation thread",
-      "summary": "A waiting message with nothing in it yet shows the loading mark by itself; pendingMark \"none\" leaves it out. onFollowChange tells when the thread starts or stops following its end, and whether the person or the program caused it."
-    },
-    {
-      "kind": "updated",
-      "page": "navigation",
-      "component": "List and detail",
-      "summary": "heading puts the host's own title or controls beside Back, on one line."
-    },
-    {
-      "kind": "updated",
-      "page": "forms",
-      "component": "Form field",
-      "summary": "autoCapitalize, autoCorrect and spellCheck tell the system what to do to typed words, in formField, ui.field and the React Field."
-    },
-    {
-      "kind": "updated",
-      "page": "wizard",
-      "component": "Welcome",
-      "summary": "brand.mark also takes an element, such as an animated mark; an address keeps working. showMark false on WelcomeActions leaves out the ring of a busy main action."
-    },
-    {
-      "kind": "updated",
-      "page": "runs",
-      "component": "Step list",
-      "summary": "showMark false leaves out the leading sign of every step."
-    },
-    {
-      "kind": "updated",
-      "page": "feedback",
-      "component": "Status block",
-      "summary": "showMark false leaves out the leading sign."
+      "page": "monitoring",
+      "component": "GroupedColumns",
+      "summary": "GroupedColumns and DOM columns can stack series, overlay a comparison line, shade labeled ranges, mark a target and show the running interval. The cursor reads the total and annotations. The legend stands at the left edge of the plot with square marks."
     },
     {
       "kind": "updated",
       "page": "monitoring",
-      "component": "Cluster canvas",
-      "summary": "edgeRoute lets the host draw the path of a line from the boxes of the cards; a card holds content of the host; legend keeps the meaning of the lines at the foot of the canvas."
+      "component": "AreaChart",
+      "summary": "AreaChart and Trend can show straight segments, gaps and a dashed partial reading. Daily and hourly charts keep the edge labels in view."
+    },
+    {
+      "kind": "updated",
+      "page": "monitoring",
+      "component": "Ring",
+      "summary": "Rings and gauges show unknown readings as short dashes. BarList and Distribution support a neutral tone."
+    },
+    {
+      "kind": "new",
+      "page": "icons",
+      "component": "appIcon",
+      "summary": "The app icon comes in three palettes of one drawing: Remixxx on white, Model on ink and Studio on rose. appIcon(app) returns the SVG file, and make-icons.sh takes the palette."
     }
   ]
 }

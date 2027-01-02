@@ -80,7 +80,7 @@ import { slider } from './lib/slider.js'
 import { shadePicker } from './lib/shade-picker.js'
 import { rangeSlider } from './lib/range-slider.js'
 import { avatar } from './lib/avatar.js'
-import { mark } from './lib/mark.js'
+import { appIcon, mark } from './lib/mark.js'
 import { brandMark } from './lib/brand-mark.js'
 import { timeline } from './lib/timeline.js'
 import { fileDrop } from './lib/file-drop.js'
@@ -4326,7 +4326,7 @@ export default function Author({ picture }: { picture?: string }) {
   },
 
   mark: {
-    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/mark': ['mark'] },
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/mark': ['mark', 'appIcon'] },
     css: ['mark.css'],
     run(root) {
       const symbol = mark({ size: 64, label: 'Remixxx' })
@@ -4340,7 +4340,19 @@ export default function Author({ picture }: { picture?: string }) {
       gallery.href = './mark.html'
       gallery.textContent = 'Sizes and templates'
       row.append(gallery)
-      root.append(row)
+      // The app icon: one drawing, a palette for each app.
+      const icons = document.createElement('div')
+      icons.style.cssText = 'display: flex; gap: 20px; margin-top: 16px; font-size: 12px; text-align: center'
+      for (const [app, name] of [['remixxx', 'Remixxx'], ['model', 'Model'], ['studio', 'Studio']]) {
+        const figure = document.createElement('figure')
+        figure.style.cssText = 'display: grid; gap: 4px; margin: 0'
+        const image = new Image(72, 72)
+        image.alt = name + ' app icon'
+        image.src = 'data:image/svg+xml,' + encodeURIComponent(appIcon(app).svg)
+        figure.append(image, Object.assign(document.createElement('figcaption'), { textContent: name }))
+        icons.append(figure)
+      }
+      root.append(row, icons)
     },
     react: `import '@remixxx/ui/ui.css'
 import '@remixxx/ui/mark.css'

@@ -1,3 +1,4 @@
+import type { Intervals, Line } from './chart-intervals.js'
 import type { BarListProps, FunnelProps, HeatmapProps, HistogramProps } from './chart-plots.js'
 export type { BarListProps, FunnelProps, HeatmapProps, HistogramProps }
 
@@ -35,16 +36,19 @@ interface Reading {
   onSelect?: (index: number) => void
 }
 type Series = ChartHeader & { labels: string[], values: number[] }
+type Samples = (number | null)[]
+type Plot = ChartHeader & Reading & { labels: string[], values: Samples, partialIndex?: number }
 type Matrix = ChartHeader & { rows: string[], columns: string[], matrix: number[][] }
 export type ChartSpec =
-  | (Series & { kind: 'rings' | 'gauge', goals: number[] })
-  | (Series & Reading & { kind: 'line' | 'area' })
-  | (Series & Pick<BarListProps, 'share' | 'cursorLabel'> & { kind: 'ranked' })
+  | (ChartHeader & { kind: 'rings' | 'gauge', labels: string[], values: (number | null)[], goals: number[] })
+  | (Plot & { kind: 'line' | 'area', smooth?: false })
+  | (Series & Pick<BarListProps, 'share' | 'cursorLabel' | 'tone'> & { kind: 'ranked' })
   | (Series & Pick<FunnelProps, 'cursorLabel'> & { kind: 'funnel' })
   | (ChartHeader & Pick<HistogramProps, 'edges' | 'values' | 'rangeUnit' | 'formatEdge' | 'cursorLabel'> & { kind: 'histogram' })
-  | (Series & Reading & { kind: 'columns', comparison?: number[], legend?: [string, string] })
+  | (Plot & Intervals & { kind: 'columns', comparison?: Samples, legend?: [string, string] })
+  | (ChartHeader & Reading & Intervals & { kind: 'columns', labels: string[], series: readonly Line[] })
   | (Series & { kind: 'radar', comparison?: number[], legend?: [string, string] })
-  | (Series & Reading & { kind: 'stacked', comparison: number[], legend?: [string, string] })
+  | (Plot & Intervals & { kind: 'stacked', comparison: Samples, legend?: [string, string] })
   | (ChartHeader & { labels: string[], kind: 'stages', start: number, sequence: [stageIndex: number, minutes: number][] })
   | (Matrix & Pick<HeatmapProps, 'columnNames' | 'numbers' | 'cursorLabel'> & { kind: 'heatmap' | 'calendar' })
   | (Matrix & { kind: 'sankey' })

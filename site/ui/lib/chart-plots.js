@@ -129,12 +129,16 @@ export const figure = part => ({
 })
 
 export const bars = {
-  kind: 'ranked', name: 'BarList', check: series,
+  kind: 'ranked', name: 'BarList',
+  check(p) {
+    series(p)
+    check(p.tone === undefined || p.tone === 'neutral', 'bar tone')
+  },
   size: p => [p.values.length, 1],
   read: (p, i) => [p.labels[i], format(p.values[i], p.unit), share(p.values[i], sum(p.values)) + ' of the total'],
   place: (p, i) => ({ mark: line(i + 1), tip: line(i + 1), side: (i < p.values.length / 2 ? 'below' : 'above') + ' end' }),
   table: p => ({ headers: ['Label', 'Value', 'Share'], rows: p.labels.map((label, i) => [label, format(p.values[i], p.unit), share(p.values[i], sum(p.values))]) }),
-  draw: (p, h, read) => read('rc-bars', p.share ? { gridTemplateColumns: 'fit-content(45%) minmax(0,1fr) max-content max-content' } : undefined),
+  draw: (p, h, read) => read(p.tone === 'neutral' ? 'rc-bars rc-neutral' : 'rc-bars', p.share ? { gridTemplateColumns: 'fit-content(45%) minmax(0,1fr) max-content max-content' } : undefined),
   marks(p, h) {
     const max = peak(p.values), total = sum(p.values)
     return p.labels.flatMap((label, i) => {

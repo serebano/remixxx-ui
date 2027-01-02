@@ -1,9 +1,10 @@
 import * as React from "react";
+import { type Intervals } from "./chart-intervals.js";
 import { type BarListProps, type FunnelProps, type HeatmapProps, type HistogramProps } from "./chart-plots.js";
 type Sample = number | null | undefined;
 type Domain = readonly [number, number];
 export type RingProps = {
-    value: number;
+    value: number | null;
     max: number;
     color: string;
     size?: number;
@@ -38,12 +39,14 @@ export type PlotProps = {
     rightDomain?: Domain;
     unit?: string;
     rightUnit?: string;
+    smooth?: boolean;
+    partialIndex?: number;
     legend?: boolean;
     connectNulls?: boolean;
     className?: string;
     empty?: string;
 };
-export type ColumnsProps = PlotProps & {
+export type ColumnsProps = PlotProps & Intervals & {
     /** "all" names every group in full. Where the columns have no room for that, the groups become rows of bars. */
     names?: "all";
 };
