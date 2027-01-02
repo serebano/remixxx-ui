@@ -11,11 +11,8 @@ const files = end => readdirSync(lib).filter(name => name.endsWith(end) && !name
 // Every endless animation: the file, its keyframes, the state it needs, and why it may run without an end.
 // "state" is a part of the selector that must be there: the animation exists only while that state does.
 const ENDLESS = [
-  ['page.css', 'ui-item-wait', '.ui-item-wait', 'The placeholder of a row that loads: the class is there only until its content arrives.'],
-  ['progress.css', 'ui-progress-travel', '[data-unknown]', 'Progress of unknown length: only while the work runs and has no measure.'],
   ['route-flow.css', 'ui-routes-run', '[data-run]', 'Dashes that say work arrives: only with `active`, in view, for a few seconds after each arrival (rest.js).'],
   ['ui.css', 'r-progress-turn', '[data-state=busy]', 'The arc of a progress button: only while its action runs.'],
-  ['wizard.css', 'ui-wizard-run', '[data-unknown]', 'Progress of unknown length in a wizard step: only while the step runs.'],
 ]
 
 // Each rule that holds `infinite`, with the selector in front of it.

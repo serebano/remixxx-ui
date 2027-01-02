@@ -1,7 +1,7 @@
 // Progress of one job with amounts, time left and Stop. One definition on core.js, styles in progress.css.
 import { dom } from './core.js'
 import { labelsFor, locale } from './labels.js'
-import { actionData, cls, rootRef } from './spinner.js'
+import { actionData, cls, rootRef, spin } from './spinner.js'
 
 const number = (value, options) => new Intl.NumberFormat(locale(), options).format(value)
 const unit = (value, name) => number(value, { style: 'unit', unit: name, unitDisplay: 'long' })
@@ -26,7 +26,8 @@ export function view(p, h, self) {
       h('div', {
         className: 'ui-progress-bar', role: 'progressbar', 'aria-label': p.label, 'aria-valuemin': 0, 'aria-valuemax': 100,
         'aria-valuenow': known ? Math.round(value) : undefined, 'aria-valuetext': text || undefined, 'data-unknown': known ? undefined : '',
-      }, h('span', { style: { '--ui-progress-value': value + '%' } }))),
+      // One waiting sign: without a measure the mark of the library stands where the bar would, and no bar is drawn.
+      }, h('span', { key: 'fill', style: { '--ui-progress-value': value + '%' } }), known ? null : spin(h))),
     p.onStop ? h('button', {
       key: 's', type: 'button', className: 'r-button ui-action ui-progress-stop', 'data-tone': 'outline', ...actionData(p.stopAction?.action || 'stop', p.stopAction?.args), tabIndex: 0,
       'aria-label': p.stopping ? undefined : p.stopName, 'aria-disabled': p.stopping ? 'true' : undefined, onClick: event => { if (!p.stopping && !(event?.detail > 1)) p.stopAction ? p.onStop(p.stopAction) : p.onStop() },

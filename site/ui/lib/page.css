@@ -144,18 +144,8 @@
 .ui-items-col-actions { flex: none; inline-size: var(--ui-item-actions, 96px) }
 .ui-items-col > button { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; cursor: default }
 .ui-items-col > button:hover { color: var(--ui-ink) }
-/* Rows that are on their way. A band of light crosses every mark: it is 1.8 times as wide as the mark and moves by transform only, so nothing is laid out or painted again. */
-.ui-item-wait .ui-item-lead, .ui-item-wait .ui-item-text > i, .ui-item-wait .ui-item-cell > i { position: relative; isolation: isolate; display: block; overflow: hidden; background: var(--ui-item-wait, color-mix(in srgb, var(--ui-ink) 6%, transparent)) }
-.ui-item-wait .ui-item-lead::after, .ui-item-wait .ui-item-text > i::after, .ui-item-wait .ui-item-cell > i::after { content: ""; position: absolute; inset-block: 0; left: 0; inline-size: 180%; background: linear-gradient(90deg, transparent, var(--ui-item-wait-shine, color-mix(in srgb, var(--ui-ink) 1.9%, transparent)) 50%, transparent); transform: translateX(-100%); animation: ui-item-wait 1.8s linear infinite }
-.ui-item-wait .ui-item-lead:dir(rtl)::after, .ui-item-wait .ui-item-text > i:dir(rtl)::after, .ui-item-wait .ui-item-cell > i:dir(rtl)::after { animation-direction: reverse }
-.ui-item-wait .ui-item-lead { block-size: 32px; border-radius: 8px }
-.ui-item-wait .ui-item-text { display: grid; gap: 8px; padding-block-end: 0 }
-.ui-item-wait .ui-item-text > i { inline-size: min(391px, 100%); block-size: 12px; border-radius: 6px }
-.ui-item-wait .ui-item-text > i + i { inline-size: min(160px, 50%) }
-.ui-item-wait .ui-item-cell > i { inline-size: 20px; block-size: 20px; border-radius: 50% }
-.ui-item-wait .ui-item-cell > i + i { inline-size: 64px; block-size: 12px; border-radius: 6px }
-@media (prefers-reduced-motion: reduce) { .ui-item-wait .ui-item-lead::after, .ui-item-wait .ui-item-text > i::after, .ui-item-wait .ui-item-cell > i::after { content: none } }
-@media (forced-colors: active) { .ui-item-wait .ui-item-lead, .ui-item-wait .ui-item-text > i, .ui-item-wait .ui-item-cell > i { background: GrayText; forced-color-adjust: none } .ui-item-wait .ui-item-lead::after, .ui-item-wait .ui-item-text > i::after, .ui-item-wait .ui-item-cell > i::after { content: none } }
+/* Rows that are on their way: no stand-in rows and no band of light. The one waiting mark of the library stands in the middle of the place the rows will take. */
+.ui-item-wait { display: grid; place-items: center; min-block-size: calc(var(--ui-item-wait-rows, 1) * var(--ui-item-row, 64px)); color: var(--ui-subtle) }
 /* Nothing here: in the middle of the page. */
 .rx2 .ui-page-body > .rd-empty { flex: 1; align-content: center; gap: 0; padding-block: 0 12px; color: var(--ui-tertiary) }
 .rx2 .ui-page-body > .rd-empty > svg { inline-size: 32px; block-size: 32px }

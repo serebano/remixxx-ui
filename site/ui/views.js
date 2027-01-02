@@ -4,6 +4,7 @@ import { cases, sections } from './examples.mjs'
 import { releases } from './lib/releases.js'
 import * as ui from './lib/index.js'
 import { installBox, importMap } from './install.mjs'
+import { commandLine } from './lib/command-line.js'
 import { config, pages, parts, examples, prompts, snippet, releaseKind } from './catalog.mjs'
 import { approvals, levels, models } from './prompt-data.js'
 
@@ -656,7 +657,7 @@ export function gallery(ctx, page) {
         exampleCode('guide/app.js', "import '@remixxx/ui/ui.css'\nimport { monthCalendar } from '@remixxx/ui/components'\ndocument.querySelector('main').append(monthCalendar({ onChange: console.log }))", 'app.js', copy),
         button('Browse examples', { glyph: 'grid', onPress: () => send('page', 'examples') })))
       add(note('Remixxx UI ' + config.version + ' · Build ' + config.build + ' · ' + Object.keys(examples).length + ' core components · 53 additional controls and helpers · ' + ui.names.length + ' icons'),
-        group('Install', installBox(config.version, ui, copy), note('Or download the package and install the file.'), download()),
+        group('Install', installBox(config.version, { segmented: ui.segmented, commandLine }, copy), note('Or download the package and install the file.'), download()),
         group('Use the library', note('Import the stylesheet once, put every view inside an element with the class rx2, and import what you use by name.'),
         exampleCode('demo/Composer', snippet('Composer'), 'app.js', copy),
         note('Without a build tool, the browser resolves the package name through an import map. This loads the newest version from this site.'),

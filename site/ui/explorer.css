@@ -1,3 +1,4 @@
+@import "./lib/command-line.css";
 * { box-sizing: border-box }
 html.rx2 body { margin: 0; color: var(--ui-ink); font: var(--ui-text); font-variant-numeric: normal }
 #app { height: 100dvh; display: flex; overflow: hidden; isolation: isolate }
@@ -53,6 +54,8 @@ code { font: var(--ui-mono) }
   gap: 8px; text-decoration: none; font: var(--ui-label);
 }
 .download small { margin-left: auto }
+.install { display: grid; gap: 8px; justify-items: start; max-inline-size: 100% }
+.install > .ui-command { max-inline-size: 100% }
 .download:hover { background: var(--ui-faint) }
 .results { max-height: min(50dvh,400px); overflow: auto; padding: 6px 2px; margin-top: 8px }
 .results .r-nav { display: flex }

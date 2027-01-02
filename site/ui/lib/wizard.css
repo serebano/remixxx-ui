@@ -1,3 +1,4 @@
+@import "./spinner.css";
 /* Wizard. Steps on the side, the page of the current step, the progress of its work, then the buttons.
    It fills the height its container gives and grows with its content when the container has none.
    The buttons are .r-button from ui.css. Sizes are the measured settings parts: heading, rows, 6 px bar. */
@@ -99,7 +100,7 @@
 .ui-wizard-bar[hidden], .ui-wizard-task[hidden] { display: block; visibility: hidden }
 .ui-wizard[data-status=error] .ui-wizard-bar, .ui-wizard[data-status=error] .ui-wizard-task { display: none }
 /* Only transform moves, so a value that arrives twenty times a second costs no layout. */
-.ui-wizard-bar > span {
+.ui-wizard-bar > span:not(.ui-spin) {
   display: block;
   block-size: 100%;
   border-radius: inherit;
@@ -109,10 +110,9 @@
 }
 .ui-wizard-bar:dir(rtl) { --ui-wizard-way: -1 }
 .ui-wizard-bar[hidden] > span { transition: none }
-.ui-wizard-bar[data-unknown] > span { inline-size: 40%; transition: none; animation: ui-wizard-run calc(var(--ui-motion, .2s) * 6) linear infinite }
-@keyframes ui-wizard-run {
-  from { transform: translateX(calc(-100% * var(--ui-wizard-way, 1))) }
-  to { transform: translateX(calc(250% * var(--ui-wizard-way, 1))) }
+/* Unknown length: no bar. The waiting mark stands in the middle of its place, which keeps its height so nothing below moves. */
+.ui-wizard-bar[data-unknown] { display: flex; justify-content: center; align-items: center; border-radius: 0; background: none; overflow: visible }
+.ui-wizard-bar[data-unknown] > span:not(.ui-spin) { display: none }
 }
 .ui-wizard-task {
   min-block-size: 1lh;
@@ -164,5 +164,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-wizard-bar > span { transition: none }
-  .ui-wizard-bar[data-unknown] > span { inline-size: 100%; animation: none; transform: none; opacity: .4 }
 }

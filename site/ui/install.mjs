@@ -22,18 +22,14 @@ export const importMap = `<link rel="stylesheet" href="https://ui.remi.xxx/lib/u
 </script>`
 
 /**
- * The install command with a tab per package manager and Copy. `parts` are the library's `segmented` and `iconButton`;
- * `copy(text)` is the page's way to copy.
+ * The install command with a tab per package manager and Copy. `parts` are the library's `segmented` and
+ * `commandLine`; `copy(text)` is the page's way to copy.
  */
-export function installBox(version, { segmented, iconButton }, copy) {
-  const all = installs(version), box = document.createElement('div'), line = document.createElement('div'), code = document.createElement('code')
-  let current = all[0][0]
-  const command = () => all.find(([tool]) => tool === current)[1]
-  const show = tool => { current = tool; code.textContent = command() }
+export function installBox(version, { segmented, commandLine }, copy) {
+  const all = installs(version), box = document.createElement('div')
+  const line = commandLine({ label: 'Install command', text: all[0][1], copyName: 'Copy install command', onCopy: text => copy(text) })
   box.className = 'install'
-  line.className = 'install-line'
-  line.append(code, iconButton('Copy install command', 'copy', () => copy(command())))
-  box.append(segmented('Package manager', all.map(([tool]) => ({ value: tool, label: tool })), current, show), line)
-  show(current)
+  box.append(segmented('Package manager', all.map(([tool]) => ({ value: tool, label: tool })), all[0][0],
+    tool => line.update({ text: all.find(([name]) => name === tool)[1] })), line)
   return box
 }

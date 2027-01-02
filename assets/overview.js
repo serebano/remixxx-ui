@@ -1,6 +1,7 @@
 import {button,iconButton,icon,menu,dialog,spotlight,segmented,codeBlock,toggle,setting,select,avatar,field,navRow,checkbox} from '../site/ui/lib/index.js'
 import {chart} from '../site/ui/lib/components.js'
 import {installBox,importMap} from '../site/ui/install.mjs'
+import {commandLine} from '../site/ui/lib/command-line.js'
 const $=s=>document.querySelector(s)
 const assets=JSON.parse($('#assets').textContent)
 const {pages,config}=assets
@@ -127,7 +128,7 @@ function viewCode(title,code){
 }
 $('#source').append(btn('Code',()=>viewCode('Focus time · '+range,chartCode()),{glyph:'code',label:'View chart code'}))
 render()
-$('#install').append(installBox(config.version,{segmented,iconButton},copy))
+$('#install').append(installBox(config.version,{segmented,commandLine},copy))
 $('#no-build').append(btn('Without a build tool',()=>{const el=dialog('Without a build tool',node('p','help','The browser resolves the package name through an import map. This loads the newest version from this site.'),codeBlock(importMap,'index.html',copy,{language:'html'}));el.classList.add('demo-code');openModal(el)},{glyph:'code'}))
 const code={
  JavaScript:`import '@remixxx/ui/ui.css'

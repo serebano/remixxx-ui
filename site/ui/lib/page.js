@@ -5,7 +5,7 @@ import { headingHint } from './heading-hint.js'
 import { dom } from './core.js'
 import { glyph } from './glyph.js'
 import { labels } from './labels.js'
-import { cls, rootRef } from './spinner.js'
+import { cls, rootRef, spin } from './spinner.js'
 
 const list = content => content == null || content === false || content === '' ? [] : Array.isArray(content) ? content : [content]
 const slot = (h, key, className, content, tag = 'div') => list(content).length ? h(tag, { key, className }, ...list(content)) : null
@@ -82,7 +82,6 @@ export const itemRow = (h, p, item) => row(h, p, item, 0)
 function listView(p, h, self) {
   const columns = p.columns || [], headed = columns.some(column => column.label != null)
   // A row on its way keeps the room of the buttons at the end, where the rows have them or the host says they will.
-  const waitEnd = p.loading && (p.hasActions || p.items.some(item => item.actions || item.quiet))
   // Columns after the first have a fixed width, so every row lines up without a table.
   const style = {}
   columns.forEach((column, i) => { if (i && column.width) style['--ui-item-col-' + i] = typeof column.width === 'number' ? column.width + 'px' : column.width })
@@ -96,9 +95,9 @@ function listView(p, h, self) {
       p.hasActions ? h('div', { key: ' a', className: 'ui-items-col ui-items-col-actions' }) : null) : null,
     h('ul', { key: 'list', className: 'ui-items-list', role: 'list', 'aria-label': p.label, 'aria-busy': p.loading ? 'true' : undefined },
       p.items.map(item => item.row || row(h, p, item, 0)),
-      // Rows that are still on their way keep the place of the rows to come.
-      p.loading ? Array.from({ length: p.loading === true ? 8 : p.loading }, (_, i) => h('li', { key: ' wait' + i, className: 'ui-item ui-item-wait', 'aria-hidden': 'true' },
-        h('div', { className: 'ui-item-row' }, h('div', { className: 'ui-item-main' }, h('span', { className: 'ui-item-lead' }), h('div', { className: 'ui-item-text' }, h('i', { key: 'a' }), h('i', { key: 'b' }))), h('div', { className: 'ui-item-cell' }, h('i', { key: 'a' }), h('i', { key: 'b' })), waitEnd ? h('div', { className: 'ui-item-actions' }) : null))) : null),
+      // Rows on their way have no stand-in rows: the one waiting mark stands in the middle of the place they will take.
+      // Rows that are already there stay, and the mark waits under them.
+      p.loading ? h('li', { key: ' wait', className: 'ui-item ui-item-wait', 'aria-hidden': 'true', style: { '--ui-item-wait-rows': p.items.length ? 1 : p.loading === true ? 8 : p.loading } }, spin(h, 20)) : null),
     p.loading && p.loadingLabel ? h('span', { key: 'busy', className: 'ui-spoken', role: 'status' }, p.loadingLabel) : null)
 }
 

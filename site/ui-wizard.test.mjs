@@ -405,6 +405,10 @@ test('React: the wizard renders on the server and matches the DOM form', { skip:
     const need = createRequire(join(temp, 'package.json')), React = need('react'), { renderToStaticMarkup, renderToString } = need('react-dom/server')
     const shell = await import(pathToFileURL(join(temp, 'lib/react-shell.js')))
     const plain = text => text.replace(/(id|aria-labelledby|aria-describedby)="[^"]*-(heading|invalid)"/g, '$1="$2"')
+      // What only the script of a living mark sets: the wait before it shows, and the pose of its drawings.
+      .replace(/ data-wait="[^"]*"/g, '').replace(/(<svg[^>]*?) style="[^"]*"/g, '$1')
+      // The page of this test writes style names as the script gave them; a browser and the server write them with hyphens.
+      .replace(/ style="stroke-?linecap[^"]*"/gi, '')
     const cases = {
       idle: { label: 'Set up', steps: three({ check: { skipLabel: 'Not now', hint: 'Seven parts.' } }), step: 'check', labels, onContinue() {}, onBack() {}, onSkip() {}, onCancel() {}, onClose() {} },
       pending: { label: 'Set up', steps: three(), step: 'install', state: { status: 'pending', progress: 42.5, hint: 'Engine' }, labels, onContinue() {}, onBack() {}, onCancel() {} },
@@ -433,7 +437,7 @@ test('the wizard entries exist and import nothing but the core', () => {
   assert.deepEqual(pkg.exports['./wizard'], { types: './wizard.d.ts', default: './wizard.js' })
   assert.equal(pkg.exports['./wizard.css'], './wizard.css')
   const read = file => readFileSync(new URL('./ui/lib/' + file, import.meta.url), 'utf8')
-  assert.deepEqual([...read('wizard.js').matchAll(/from\s+["']([^"']+)["']/g)].map(match => match[1]), ['./core.js'])
+  assert.deepEqual([...read('wizard.js').matchAll(/from\s+["']([^"']+)["']/g)].map(match => match[1]), ['./core.js', './spinner.js'], 'the core, and the one waiting mark')
   assert.match(read('react-shell.js'), /export const Wizard = (\/\* @__PURE__ \*\/ )?react\(wizard, React\)/)
   const css = read('wizard.css'), rule = selector => css.slice(css.indexOf('\n' + selector + ' {')).split('}')[0]
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgb\(/i, 'colours come from tokens')

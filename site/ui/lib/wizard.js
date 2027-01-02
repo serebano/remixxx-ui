@@ -3,6 +3,7 @@
 // The DOM factory is below, the React component is in react-shell.js. Styles are in wizard.css.
 // The buttons are the library's buttons (r-button), so they need ui.css like every other part.
 import { dom } from './core.js'
+import { spin } from './spinner.js'
 
 const NONE = {}, IDLE = { status: 'idle' }
 // A changed hint is spoken at most this often, in ms. The visible hint changes at once.
@@ -213,7 +214,8 @@ function view(p, h, self) {
         h('div', {
           key: 'bar', className: 'ui-wizard-bar', role: 'progressbar', hidden: !pending, 'aria-labelledby': id + '-heading',
           'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': known ? Math.round(value) : undefined, 'data-unknown': pending && !known ? '' : undefined,
-        }, h('span', { style: { '--ui-wizard-value': value + '%' } })),
+        // Without a measure no bar is drawn: the one waiting mark of the library stands in its place.
+        }, h('span', { key: 'fill', style: { '--ui-wizard-value': value + '%' } }), pending && !known ? spin(h) : null),
         h('p', { key: 'task', className: 'ui-wizard-task', hidden: !pending }, pending && state.hint || null),
         h('p', { key: 'live', className: 'ui-wizard-spoken', role: 'status' }, e.spoken() || null)),
       // Cancel comes and goes with the work, so it stands before the others: none of them moves under the pointer.

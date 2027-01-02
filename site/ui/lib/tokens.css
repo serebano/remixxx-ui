@@ -270,5 +270,3 @@
     --ui-toolbar: 52px;
   }
 }
-/* The band that crosses the marks of rows on their way (page.css): from before the mark to past its end. */
-@keyframes ui-item-wait { to { transform: translateX(55.556%) } }
