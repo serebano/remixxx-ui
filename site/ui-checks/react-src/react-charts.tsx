@@ -1,6 +1,8 @@
 "use client";
 import * as React from "react";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { runs } from "./chart-samples.js";
+import { intervals, hours, type Intervals } from "./chart-intervals.js";
 import { react } from "./core.js";
 import { bars, cells, figure, ranges, steps, type BarListProps, type FunnelProps, type HeatmapProps, type HistogramProps } from "./chart-plots.js";
 
@@ -19,9 +21,10 @@ export type ChartSeries = {
 export type PlotProps = {
   label: string; labels: readonly string[]; series: readonly ChartSeries[];
   height?: number; domain?: Domain; rightDomain?: Domain; unit?: string; rightUnit?: string;
+  smooth?: boolean; partialIndex?: number;
   legend?: boolean; connectNulls?: boolean; className?: string; empty?: string;
 };
-export type ColumnsProps = PlotProps & {
+export type ColumnsProps = PlotProps & Intervals & {
   /** "all" names every group in full. Where the columns have no room for that, the groups become rows of bars. */
   names?: "all";
 };
@@ -84,33 +87,30 @@ function trace(points: Point[]) {
 }
 
 function areas(s: ChartSeries, scaleX: (i: number) => number, scaleY: (v: number) => number,
-  color: string, id: string, connect: boolean) {
-  const groups: Point[][] = [];
-  let current: Point[] = [];
-  for (let i = 0; i < s.values.length; ++i) {
-    const n = s.values[i];
-    if (!valid(n)) {
-      if (!connect) current = [];
-      continue;
-    }
-    if (!current.length) groups.push(current);
-    current.push([scaleX(i), scaleY(n)]);
-  }
+  color: string, id: string, connect: boolean, smooth = true, partialIndex?: number, overlay = false) {
+  const { groups, tail } = runs(s.values, partialIndex, connect);
+  const pointsAt = (indices: number[]): Point[] => indices.map(i => [scaleX(i), scaleY(s.values[i]!)]);
+  const straight = (points: Point[]) => "M" + points.map(p => p.map(round).join(" ")).join("L");
   const base = round(scaleY(0));
   return <g key={id} data-series={s.label}>
-    <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+    {!overlay && <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stopColor={color} stopOpacity={s.opacity ?? .35}/>
       <stop offset="100%" stopColor={color} stopOpacity={s.opacity ?? 0}/>
-    </linearGradient></defs>
-    {groups.map((points, i) => {
+    </linearGradient></defs>}
+    {groups.map((indices, i) => {
+      const points = pointsAt(indices);
       const start = points[0][0], end = points[points.length - 1][0];
-      if (points.length === 1) return <circle key={i} cx={start} cy={points[0][1]} r={2} fill={color}/>;
-      const line = trace(points);
+      if (points.length === 1) return indices[0] === partialIndex ? null : <circle key={i} cx={start} cy={points[0][1]} r={2} fill={color}/>;
+      const line = smooth ? trace(points) : straight(points);
       return <g key={i}>
-        <path d={line + "L" + round(end) + " " + base + "H" + round(start) + "Z"} fill={"url(#" + id + ")"}/>
-        <path d={line} stroke={color} strokeWidth={2} fill="none" vectorEffect="non-scaling-stroke"/>
+        {!overlay && <path d={line + "L" + round(end) + " " + base + "H" + round(start) + "Z"} fill={"url(#" + id + ")"}/>}
+        <path d={line} stroke={color} strokeWidth={overlay ? 1.5 : 2} strokeLinejoin="round" fill="none" vectorEffect="non-scaling-stroke"/>
       </g>;
     })}
+    {tail && <>
+      {tail.length === 2 && <path d={straight(pointsAt(tail))} stroke={color} strokeWidth={2} strokeDasharray="3 4" fill="none"/>}
+      <circle cx={scaleX(partialIndex!)} cy={scaleY(s.values[partialIndex!]!)} r={4} fill={color} stroke="var(--rx-bg)" strokeWidth={2}/>
+    </>}
   </g>;
 }
 
@@ -125,14 +125,15 @@ export function Area({ label, values, color = palette[0], height = 20, className
   </svg>;
 }
 
-function column(x: number, y: number, w: number, baseline: number) {
-  const r = Math.min(6, w / 2, Math.abs(baseline - y));
+function column(x: number, y: number, w: number, baseline: number, radius = 6) {
+  const r = Math.min(radius, w / 2, Math.abs(baseline - y));
   const inner = y + Math.sign(baseline - y) * r;
   return `M${x} ${baseline}V${inner}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${inner}V${baseline}Z`;
 }
 
 // Only the cursor rerenders while a pointer moves. Chart geometry stays mounted.
-function Cursor({ label, labels, series, unit, rightUnit, columns, left, right, bottom, view }: PlotProps & {
+function Cursor({ label, labels, series, unit, rightUnit, columns, left, right, bottom, view, info, target }: ColumnsProps & {
+  info: ReturnType<typeof intervals>;
   columns: boolean; left: number; right: number; bottom: number; view: number;
 }) {
   const [active, setActive] = useState<number | null>(null);
@@ -146,6 +147,10 @@ function Cursor({ label, labels, series, unit, rightUnit, columns, left, right, 
     const value = s.values[index];
     return s.label + " " + (valid(value) ? value + ((s.side === "right" ? rightUnit : unit) ?? "") : "—");
   });
+  const total = info.totals?.[index];
+  if (info.totals) readout.push("Total " + (valid(total) ? total + (unit ?? "") : "—"));
+  if (target) readout.push(target.label + " " + target.value + (unit ?? ""));
+  readout.push(...info.notes(index));
   const choose = (next: number, cursor: HTMLElement, keys = false) => {
     const scroll = cursor.closest<HTMLElement>(".rd-plot-scroll");
     const x = left + (columns || !last ? (next + .5) / labels.length : next / last) * cursor.clientWidth;
@@ -182,7 +187,7 @@ function Cursor({ label, labels, series, unit, rightUnit, columns, left, right, 
         {left: ratio * 100 + "%", width: 1}}/>
       <span className="rd-chart-tip" data-after={after || undefined} aria-hidden style={{maxWidth: Math.max(120, view - left - right)}}>
         <strong>{labels[index]}</strong>
-        {readout.map((text, i) => <span key={i}><i style={{backgroundColor:paint(series[i],i)}}/>{text}</span>)}
+        {readout.map((text, i) => <span key={i}>{series[i] && <i style={{backgroundColor:paint(series[i],i)}}/>}{text}</span>)}
       </span>
     </>}
   </div>;
@@ -227,71 +232,105 @@ function Plot({ columns, names, ...props }: ColumnsProps & { columns: boolean })
     observer.observe(root.current);
     return () => observer.disconnect();
   }, []);
+  const count = labels.length, { stacked, bands = [], target, overlayLine, partialIndex, smooth } = props;
+  const lines = overlayLine ? [...series, { ...overlayLine, color: overlayLine.color ?? "var(--ui-tertiary)" }] : series;
+  if (series.some(s => s.values.length !== count)) throw new RangeError("Provide one sample or null per label");
+  const info = intervals(props, series, count);
+  const hourly = columns && hours(labels);
+  const annotated = !!(stacked || bands.length || target || overlayLine || partialIndex != null || smooth === false);
+  const time = annotated || hourly || (columns && series.length === 1 && count >= 12 && !names);
   const dual = series.some(s => s.side === "right");
-  const a = bounds(series.filter(s => s.side !== "right"), props.domain, columns);
+  const scaleLines: ChartSeries[] = lines.filter(s => s.side !== "right");
+  if (target) scaleLines.push({ label: target.label, values: [target.value] });
+  info.layers.forEach(layer => scaleLines.push({label:"", values:layer.end}));
+  const a = bounds(scaleLines, props.domain, columns);
   const b = bounds(series.filter(s => s.side === "right"), props.rightDomain, columns);
-  const gaps = columns ? Math.min(4, Math.max(1, Math.round(a[1] - a[0]))) : 4;
+  const gaps = time ? 2 : columns ? Math.min(4, Math.max(1, Math.round(a[1] - a[0]))) : 4;
   const tick = ([lo, hi]: Domain, i: number) => round(lo + i * (hi - lo) / gaps);
   const edge = (domain: Domain, text: string) => 9 + Math.max(...Array.from({length: gaps + 1}, (_, i) => textWidth(tick(domain, i) + text)));
-  const left = Math.max(42, edge(a, unit)), right = dual ? Math.max(48, edge(b, rightUnit)) : 6;
-  const w = Math.max(width, 140, columns ? labels.length * Math.max(42, series.length * 10) + left + right : 0);
+  const left = Math.max(42, edge(a, unit)), right = dual ? Math.max(48, edge(b, rightUnit)) : 8;
+  const w = Math.max(width, 140, columns && (!time || names) ? labels.length * Math.max(42, series.length * 10) + left + right : 0);
   const h = Math.max(70, dimensions(height, 224) - foot);
-  const count = labels.length;
   const step = (w - left - right) / Math.max(1, columns ? count : count - 1);
   const x = (i: number) => left + (i + (columns || count === 1 ? .5 : 0)) * step;
   // Every name is in view and fits under its columns in two lines, or the names stand in rows.
-  const all = columns && names === "all", rows = all && (w > width || !labels.every(text => wordWidth(text) + 6 <= step && textWidth(text) * 1.15 <= step * 2));
+  const all = columns && names === "all", rows = all && !annotated && (w > width || !labels.every(text => wordWidth(text) + 6 <= step && textWidth(text) * 1.15 <= step * 2));
   const bottom = all ? 6 : 24;
   const y = (value: number, [lo, hi]: Domain) => h - bottom - clamp((value - lo) / (hi - lo), 0, 1) * (h - bottom - 6);
   const stride = Math.max(1, Math.ceil(94 / step));
-  const span = Math.min(step * .8, 44 * series.length) / Math.max(1, series.length);
-  const available = count && series.some(s => s.values.some(valid));
-  if (series.some(s => s.values.length !== count)) throw new RangeError("Provide one sample or null per label");
+  const slots = stacked ? 1 : Math.max(1, series.length);
+  const span = (time ? step - Math.min(stacked ? 3 : 2, step * .24) : Math.min(step * .8, 44 * slots)) / slots;
+  const available = count && lines.some(s => s.values.some(valid));
+  const running = partialIndex === undefined ? undefined : x(partialIndex);
+  const end = w-right;
   return <div ref={root} className={"rd-plot " + className} data-component={columns ? "GroupedColumns" : "AreaChart"}>
     {!available ? <div className="rd-plot-empty" style={{height:h}} role="status">{empty}</div> :
       rows ? <Rows {...props} unit={unit} rightUnit={rightUnit} limits={s => s.side === "right" ? b : a}/> :
-      <div className="rd-plot-scroll">
+      <div className="rd-plot-scroll" data-fit={time && w <= width || undefined}>
         <div className="rd-plot-frame" style={{minWidth:w, height:all ? undefined : h}}>
           <svg role="img" aria-label={label} width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none">
             {Array.from({length:gaps+1}, (_,i) => {
               const top = y(a[0] + i * (a[1] - a[0]) / gaps, a);
               return <g key={i}>
-                <line x1={left} x2={w-right} y1={top} y2={top} stroke="var(--color-border-table, var(--rx-border))"/>
+                <line x1={left} x2={w-right} y1={top} y2={top} stroke="var(--color-border-table, var(--rx-border))" strokeDasharray={time && i ? "2 3" : undefined}/>
                 <text x={left-5} y={top+4} textAnchor="end">{tick(a,i)}{unit}</text>
                 {dual && <text x={w-right+5} y={top+4}>{tick(b,i)}{rightUnit}</text>}
               </g>;
             })}
-            {!all && labels.map((text,i) => {
-              const last = i === count - 1;
-              if (!last && (i % stride || (count-1-i)*step < 90)) return null;
+            {!all && (hourly ? [...labels,"24:00"] : labels).map((text,i) => {
+              const last = i === (hourly ? count : count - 1);
+              if (hourly && i % (end-left < 220 ? 12 : 6)) return null;
+              if (!hourly && i && !last && (time ? i !== Math.floor((count-1)/2) || end-left < 150 : i % stride || (count-1-i)*step < 90)) return null;
               const anchor = count === 1 ? "middle" : last ? "end" : i === 0 ? "start" : "middle";
-              const pos = columns && count > 1 && (last || !i) ? x(i) + (last ? 1 : -1)*step*.4 : x(i);
-              return <text key={i} x={pos} y={h-6} textAnchor={anchor}>{text.length > 13 ? text.slice(0,12)+"…" : text}</text>;
+              const pos = count === 1 ? x(i) : last ? end : !i ? left : hourly ? left+i*step : x(i);
+              const room = (end-left) * (count === 1 ? 1 : .35);
+              const fit = (last || !i) && textWidth(text) > room;
+              return <text key={i} x={pos} y={h-6} textAnchor={anchor} textLength={fit ? room : undefined}
+                lengthAdjust={fit ? "spacingAndGlyphs" : undefined}>{i && !last && text.length > 13 ? text.slice(0,12)+"…" : text}</text>;
             })}
+            {bands.map(({from,to,label},i) => <g key={i}>
+              <rect x={left+from*step} y={6} width={(to-from)*step} height={h-bottom-6} rx={3} fill="var(--ui-stroke)"/>
+              {(to-from)*step >= textWidth(label)+10 && <text x={left+(from+to)*step/2} y={(h-bottom)/2+7} textAnchor="middle">{label}</text>}
+            </g>)}
+            {running !== undefined && <line x1={running} x2={running} y1={2} y2={h-bottom} stroke="var(--ui-tertiary)" strokeDasharray="2 3"/>}
             {series.map((s,j) => {
               const scale = (v: number) => y(v, s.side === "right" ? b : a);
-              if (!columns) return areas(s,x,scale,paint(s,j),id+"-"+j,s.connectNulls ?? connectNulls);
+              if (!columns) return areas(s,x,scale,paint(s,j),id+"-"+j,s.connectNulls ?? connectNulls,smooth,partialIndex);
               return <g key={j} data-series={s.label} fill={paint(s,j)}>
                 {s.values.map((v,i) => {
                   if (!valid(v)) return null;
                   // A value beside much larger ones keeps a column that can be seen.
-                  const zero = scale(0), at = v && Math.abs(zero - scale(v)) < 3 ? zero - 3 * Math.sign(v) : scale(v), from = x(i)+(j-series.length/2)*span;
+                  const layer = info.layers[j], zero = scale(layer?.base[i] ?? 0), top = scale(layer?.end[i] ?? v);
+                  const at = !layer && v && Math.abs(zero-top) < 3 ? zero - 3 * Math.sign(v) : top;
+                  const from = x(i) + ((stacked ? 0 : j) - slots/2)*span;
+                  const bar = time && slots === 1 ? span : span*.9;
+                  const gap = Math.abs(zero-top) > 3 ? 1.5 : 0;
                   return <React.Fragment key={i}>
-                    <path data-value={v} d={column(from,at,span*.9,zero)}/>
-                    {s.print && v > 0 && <text x={from+span*.45} y={Math.max(10, at-4)} textAnchor="middle">{v}</text>}
+                    {stacked ? <rect data-value={v} x={from} y={Math.min(top,zero)+gap} width={bar} height={Math.abs(zero-top)-gap}
+                      rx={1} opacity={partialIndex === i ? .5 : undefined}/> :
+                      <path data-value={v} d={column(from,at,bar,zero,time ? 2 : 6)} opacity={partialIndex === i ? .5 : undefined}/>}
+                    {s.print && v > 0 && <text x={from+bar/2} y={Math.max(10, at-4)} textAnchor="middle">{v}</text>}
                   </React.Fragment>;
                 })}
               </g>;
             })}
+            {overlayLine && areas(overlayLine,x,v => y(v,a),overlayLine.color ?? "var(--ui-tertiary)",id+"-line",false,false,undefined,true)}
+            {target && <g>
+              <line x1={left} x2={end} y1={y(target.value,a)} y2={y(target.value,a)} stroke="var(--ui-secondary)" strokeDasharray="4 3"/>
+              <text className="rd-note" x={left+4} y={y(target.value,a)+(y(target.value,a)<16 ? 12 : -4)}>{target.label}</text>
+            </g>}
+            {columns && running !== undefined && <text className="rd-note" x={running+(running > end-36 ? -5 : 5)}
+              y={12} textAnchor={running > end-36 ? "end" : "start"}>Now</text>}
           </svg>
           {all && <div className="rd-plot-names" aria-hidden style={{marginLeft:left, marginRight:right, gridTemplateColumns:`repeat(${count},minmax(0,1fr))`}}>
             {labels.map((text,i) => <span key={i}>{text}</span>)}
           </div>}
-          <Cursor {...props} columns={columns} left={left} right={right} bottom={bottom} view={width}/>
+          <Cursor {...props} series={lines} info={info} columns={columns} left={left} right={right} bottom={bottom} view={width}/>
         </div>
       </div>}
-    {legend && !(rows && available) && <div className="rd-plot-legend">{series.map((s,i) =>
-      <span key={i}><i style={{backgroundColor:paint(s,i)}}/>{s.label}</span>)}</div>}
+    {legend && !(rows && available) && <div className="rd-plot-legend">{lines.map((s,i) =>
+      <span key={i}><i className={i === series.length ? "rd-overlay" : undefined} style={{backgroundColor:paint(s,i)}}/>{s.label}</span>)}
+      {info.keys.map(key => <span key={key}><i style={{backgroundColor:"var(--ui-stroke)"}}/>{key}</span>)}</div>}
   </div>;
 }
 

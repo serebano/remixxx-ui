@@ -208,9 +208,12 @@
 .rx2 .rd-area { display: block; min-width: 0 }
 .rx2 .rd-plot { width: 100%; min-width: 0; font: var(--ui-detail); font-variant-numeric: tabular-nums }
 .rx2 .rd-plot-scroll { overflow-x: auto; direction: ltr }
+.rx2 .rd-plot-scroll[data-fit] { overflow: visible }
 .rx2 .rd-plot-frame { position: relative }
 .rx2 .rd-plot-frame svg { display: block }
 .rx2 .rd-plot text { fill: var(--color-text-tertiary, var(--rx-muted)); font-size: 11px }
+.rx2 .rd-plot .rd-note { fill: var(--ui-secondary); stroke: var(--rx-bg); stroke-width: 3; paint-order: stroke }
+.rx2 .rd-plot .rd-plot-legend i.rd-overlay { width: 15px; height: 2px }
 .rx2 .rd-plot-empty { display: grid; place-items: center; color: var(--rx-muted) }
 .rx2 .rd-plot-legend { display: flex; justify-content: center; align-items: center; gap: 4px 12px; min-height: 24px; flex-wrap: wrap }
 .rx2 :is(.rd-plot-legend,.rd-chart-tip) > span { display: flex; align-items: center; gap: 5px }

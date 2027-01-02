@@ -1,6 +1,7 @@
 "use client";
 import { createElement, type ReactElement, type SVGProps } from "react";
 import * as ui from "./index.js";
+import { distribution } from "./chart-samples.js";
 
 type TrendProps = { label: string; values: readonly (number | null)[]; smooth?: false; partialIndex?: number; color?: string; className?: string };
 export function Trend({ label, values, color, className, bars = false, height = 32, partialIndex, smooth }:
@@ -19,9 +20,9 @@ export function TrendBars(props: TrendProps) {
 export function Distribution({ label, segments, tone, height = 16 }: {
   label: string; segments: Parameters<typeof ui.stackedMeter>[1]; height?: number; tone?: "neutral";
 }) {
-  const visible = segments.filter(s => Number.isFinite(s.value) && s.value > 0), peak = Math.max(...visible.map(s => s.value));
+  const {name, bars} = distribution(label, segments, tone);
   return <div className="rd-control-host"><div className="rd-stacked-meter" data-component="StackedMeter" role="img"
-    aria-label={[label, ...visible.map(s => s.description)].join(", ")} style={{ height: height + "px" }}>
-    {visible.map((s, i) => <span key={i} title={s.description} style={{ flex: s.value / peak + " 1 0%", backgroundColor: tone === "neutral" ? "var(--ui-tertiary)" : s.color }} />)}
+    aria-label={name} style={{ height: height + "px" }}>
+    {bars.map(({title,...style}, i) => <span key={i} title={title} style={style} />)}
   </div></div>;
 }
