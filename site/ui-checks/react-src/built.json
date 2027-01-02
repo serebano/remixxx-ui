@@ -8,7 +8,7 @@
     "react-overlays.d.ts": "5d59677276c6dce59ed50188c2e02322b534550386b1ead98575f18174fc754d",
     "react-navigation.js": "f09acca6d6fbcb82b675e9524d9391d6b82f988927d255cd1da70ef22056d7ed",
     "react-navigation.d.ts": "5bf3733d1eb44e5f9769681dabee61ae62c0717446221b0f564e80af21d1b96a",
-    "react.js": "097c0994cb061fc1f55f99a6d638e92250ffcb841440c30398cc569ac595247b",
+    "react.js": "5c33370f31e2be99f7bde68430e677d4ed238e0f181317fbeb464985ea9ddd41",
     "react.d.ts": "27c18475f18b10b9f88869148921568069d33c146fec2892f67161b71e29638e",
     "react-controls.js": "0e89d228d7cef27de938e3930f45e3f705acd76999e3235919cb4e8aa54862d3",
     "react-controls.d.ts": "2e3f72517090ed4d8ccd8e5765e7660db0c0954f39dfb6797bbee54dac45ffcf"
@@ -22,7 +22,7 @@
     "react-feedback.tsx": "a6f7799f6ce1e14c1c45f99fa152f975082be322cf49ba8e9292c5b1e5e417d7",
     "react-navigation.tsx": "761c5f7241a6475acb528b8804fd639d6092974046c186e2267081fa59643ea4",
     "react-overlays.tsx": "f216d04f86938d85f59cbd21a7950bc39aeb9b15d361586d20fb8f0fef96fe72",
-    "react.tsx": "00e680bb1746d2ee8948aa63cee434cd279d3cfe48a6ea445a910fc2bc30e421",
+    "react.tsx": "976cb34110cdc9d314ad5a60fac89713966bfbcdcbdccbc9d15babad56304c5e",
     "search-box.d.ts": "39568ab9fcb8843f11add6ab5b91c173fba7a99def9cc7555fab4f98b99c0e49",
     "segment-view.d.ts": "4abef013a6756330055c0fbc93b446a7724a0384e3c54cf2d330e0ad7e972962",
     "select-list.d.ts": "760a17b2a9282f3ff859c976b052ad39ae1db6d9c3047a74e5d1e7de617c9b46",

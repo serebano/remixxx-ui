@@ -1169,7 +1169,7 @@ test('the thread entries exist and import only the library', () => {
   const imports = file => [...readFileSync(new URL('./ui/lib/' + file, import.meta.url), 'utf8').matchAll(/from\s+["']([^"']+)["']/g)].map(match => match[1])
   assert.deepEqual(imports('markdown.js'), [], 'the Markdown module stands alone')
   assert.deepEqual(imports('diff-lines.js'), ['./colour-lines.js'])
-  assert.deepEqual(imports('thread.js').sort(), ['./colour-lines.js', './core.js', './icons.js', './markdown.js', './source.js'])
+  assert.deepEqual(imports('thread.js').sort(), ['./colour-lines.js', './core.js', './icons.js', './markdown.js', './source.js', './spinner.js'])
   assert.deepEqual(imports('thread-more.js').sort(), ['./core.js', './diff-lines.js', './markdown.js', './source.js'])
   // What only some conversations need is not in the first load.
   assert.deepEqual([...readFileSync(new URL('./ui/lib/thread.js', import.meta.url), 'utf8').matchAll(/import\('([^']+)'\)/g)].map(match => match[1]).sort(), ['./thread-more.js', './virtual-list.js'])

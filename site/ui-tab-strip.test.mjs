@@ -849,7 +849,7 @@ test('React: the same definition renders on the server and matches the DOM form'
     const strip = tabStrip({ ...options, renderPanel: id => 'Content of ' + id }), kebab = text => text.replace(/style="[^"]*"/g, style => style.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase()))
     const plain = text => kebab(text).replace(/(id|aria-controls|aria-labelledby)="[^"]*-([tp]-\w+)"/g, '$1="$2"')
     assert.equal(plain(server), plain(strip.outerHTML), 'the React form and the DOM form give the same markup')
-    assert.match(plain(server), /<button type="button" class="ui-tab" role="tab" id="t-a" data-part="tab" aria-selected="false" tabindex="-1" data-state="pending"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" overflow="visible" stroke-width="var\(--ui-icon-stroke, 1.5\)" style="stroke-linecap:round;stroke-linejoin:round"><path d="[^"]+"><\/path><\/svg><span class="ui-tab-label">Chat<\/span><span class="ui-tab-said">working<\/span><\/button>/)
+    assert.match(plain(server), /<button type="button" class="ui-tab" role="tab" id="t-a" data-part="tab" aria-selected="false" tabindex="-1" data-state="pending"><span class="ui-spin ui-mark" aria-hidden="true">(<svg width="16" height="16" viewBox="-64 -64 128 128" aria-hidden="true">.*?<\/svg>){5}<\/span><span class="ui-tab-label">Chat<\/span><span class="ui-tab-said">working<\/span><\/button>/)
     strip.dispose()
   } finally {
     rmSync(temp, { recursive: true, force: true })
@@ -862,7 +862,7 @@ test('the entries exist and import nothing but the core, the shared glyph, the m
   assert.deepEqual(pkg.exports['./tab-strip'], { types: './tab-strip.d.ts', default: './tab-strip.js' })
   assert.equal(pkg.exports['./tab-strip.css'], './tab-strip.css')
   const imports = file => [...readFileSync(new URL('./ui/lib/' + file, import.meta.url), 'utf8').matchAll(/from\s+["']([^"']+)["']/g)].map(match => match[1])
-  assert.deepEqual(imports('tab-strip.js'), ['./core.js', './glyph.js', './menu.js', './tab-panel.js'])
+  assert.deepEqual(imports('tab-strip.js'), ['./core.js', './glyph.js', './menu.js', './tab-panel.js', './spinner.js'])
   assert.deepEqual(imports('glyph.js'), ['./icons.js'])
   assert.ok(imports('react-shell.js').includes('./tab-strip.js'))
   const css = readFileSync(new URL('./ui/lib/tab-strip.css', import.meta.url), 'utf8')

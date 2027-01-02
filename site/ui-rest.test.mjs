@@ -11,16 +11,9 @@ const files = end => readdirSync(lib).filter(name => name.endsWith(end) && !name
 // Every endless animation: the file, its keyframes, the state it needs, and why it may run without an end.
 // "state" is a part of the selector that must be there: the animation exists only while that state does.
 const ENDLESS = [
-  ['blocks.css', 'rk-rotate', '.rk-spin', 'A spinner: it exists only while a block waits for its content. A rotation, composed without painting.'],
-  ['dialog.css', 'ui-dialog-spin', '', 'A spinner in a dialog button: drawn only while its action runs.'],
-  ['menu.css', 'ui-menu-spin', '', 'A spinner in a menu row: drawn only while the row loads.'],
   ['page.css', 'ui-item-wait', '.ui-item-wait', 'The placeholder of a row that loads: the class is there only until its content arrives.'],
   ['progress.css', 'ui-progress-travel', '[data-unknown]', 'Progress of unknown length: only while the work runs and has no measure.'],
   ['route-flow.css', 'ui-routes-run', '[data-run]', 'Dashes that say work arrives: only with `active`, in view, for a few seconds after each arrival (rest.js).'],
-  ['spinner.css', 'ui-spin', '.ui-spin', 'The spinner of the library: a host shows it only while something waits. A rotation, composed without painting.'],
-  ['spotlight.css', 'r-spot-turn', '[data-busy]', 'The spinner of the search field: only while a search runs.'],
-  ['tab-strip.css', 'ui-tab-spin', '[data-state=pending]', 'The spinner of a tab: only while the tab says pending.'],
-  ['thread.css', 'rk-rotate', '.ui-thread-spin', 'The spinner of a thread: only while an answer or older messages load.'],
   ['ui.css', 'r-progress-turn', '[data-state=busy]', 'The arc of a progress button: only while its action runs.'],
   ['wizard.css', 'ui-wizard-run', '[data-unknown]', 'Progress of unknown length in a wizard step: only while the step runs.'],
 ]

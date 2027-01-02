@@ -1,4 +1,5 @@
 import * as ui from './lib/index.js'
+import { spinner } from './lib/spinner.js'
 import { buttonGroup, changeTotals, contextMenu, pathGroup, popover, tooltip } from './lib/components.js'
 
 function node(tag, style, ...items) {
@@ -52,7 +53,8 @@ function buttonStates() {
     const busy = mode === 'Busy'
     save.disabled = mode !== 'Ready'
     save.setAttribute('aria-busy', String(busy))
-    save.replaceChildren(ui.icon(busy ? 'loader' : 'check'), busy ? 'Saving…' : 'Save')
+    save.firstChild?.dispose?.()
+    save.replaceChildren(busy ? spinner({ label: 'Saving', size: 16 }) : ui.icon('check'), busy ? 'Saving…' : 'Save')
     out.textContent = 'Save button · ' + mode.toLowerCase()
   }
   save.disabled = true

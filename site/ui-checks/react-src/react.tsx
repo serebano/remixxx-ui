@@ -8,6 +8,7 @@ import { type ButtonOptions, type IconName, type StatusTone } from "./index.js";
 import { react } from "./core.js";
 import type { PaginationOptions } from "./surfaces.js";
 import { definition as paginationDefinition } from "./pagination.js";
+import { definition as markDefinition, type MarkOptions } from "./mark.js";
 import { definition as timelineDefinition, type TimelineOptions } from "./timeline.js";
 export type { TimelineRow } from "./timeline.js";
 import { searchBox } from "./search-box.js";
@@ -62,9 +63,11 @@ export function PasswordField({ className = "", ...props }:
   return <input {...props} type="password" className={"r-field " + className} data-component="Field" data-variant="form" />;
 }
 
+const Mark: (props: MarkOptions) => import("react").JSX.Element = /* @__PURE__ */ react(markDefinition, { createElement, useId, useLayoutEffect, useState, useSyncExternalStore });
+
 export function Spinner({ label }: { label: string }) {
   // A span where the plain form has a div: it may stand in a paragraph, and in server markup a div would end that.
-  return <span className="rd-inline-host"><span className="rk-row" role="status"><Glyph name="loader" size={17} className="rk-spin" />{label}</span></span>;
+  return <span className="rd-inline-host"><span className="rk-row" role="status"><Mark size={17} state="working" className="ui-spin rk-spin" />{label}</span></span>;
 }
 
 export { Spinner as Loading };

@@ -3,6 +3,7 @@
 // toaster that takes over finds everything as it was. Styles are in toast.css.
 import './held-key.js'
 import { icon } from './icons.js'
+import { mark } from './mark.js'
 import { labelsFor } from './labels.js'
 
 const GLYPH = { info: 'info', success: 'circleCheck', warning: 'alert', error: 'stopSign' }
@@ -71,7 +72,9 @@ function fill(item, old) {
   }
   const root = item.el, focused = root.contains(document.activeElement) ? document.activeElement.className : ''
   root.dataset.tone = o.tone
-  root.firstChild.replaceChildren(icon(o.glyph || GLYPH[o.tone], 16))
+  // Work that runs shows the waiting mark of the library, which is the mark at work.
+  root.firstChild.firstChild?.dispose?.()
+  root.firstChild.replaceChildren(o.glyph === 'loader' ? mark({ size: 16, state: 'working', className: 'ui-spin' }) : icon(o.glyph || GLYPH[o.tone], 16))
   slot(item.titleEl, o.title, old?.title)
   slot(item.textEl, o.text, old?.text)
   while (root.childNodes.length > 2) root.lastChild.remove()

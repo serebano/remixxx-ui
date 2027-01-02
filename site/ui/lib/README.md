@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.142.1 · build 223 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.143.0 · build 224 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.142.1.tgz
+npm install ./remixxx-ui-2.143.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -361,11 +361,11 @@ symbol.update({ state: 'done', label: 'Saved' })
 // Call symbol.dispose() before removing it.
 ```
 
-`rest` is the default. `intro` opens and closes once. A mark mounted in `done` starts open and joins once. Each layer turns for 700 ms with starts 80 ms apart. Only `working` repeats. It holds the open star for 350 ms, or five seconds below 32 px to reduce background work. Leaving `working` skips the hold, finishes the current turn, closes the mark and lands the dot. Updating the label or size preserves the motion. Hidden pages pause and reduced motion uses a fade.
+`rest` is the default and runs nothing: it is the filled outline of the Dock icon with the dot. `working` lets the dot go, makes the arms thin and fans the three x out into twelve rays, as in the spinner of macOS. Then nothing turns. Each x is lit in its turn and fades, so a light walks clockwise around the rays. From 32 px on this is one endless fade on the compositor. Below 32 px one clock for all marks moves the light in steps of 180 ms and no animation runs between two steps, which keeps a mark beside a long answer cheap. Leaving `working` gathers the rays clockwise from where they are, also in the middle of an opening, thickens them into the one x and lands the dot. `intro` opens, lets the light go around once and closes. A mark mounted in `done` starts open and joins once. Updating the label or size preserves the motion. Hidden pages and marks out of sight pause. Reduced motion changes the pose with a fade of the whole mark.
 
 The default size is 32 CSS pixels. Every size has the same shape. The dot uses `--ui-mark-red`. Set `className` to `ui-mark-template` for one colour inherited from the surrounding text.
 
-At rest the mark runs no animation and no timer. Measured in headless Chrome at 18 px, the working state used 0.87 % to 1.42 % of one core, renderer and GPU together; a steady ceiling was not established.
+At rest the mark runs no animation and no timer. `spinner`, and every part of the library that waits, draws this mark at work in the colour of the words around it, so there is one waiting mark. A `spinner` with `state: 'done'` gathers into the x and stays. Without script the waiting mark is the still x.
 
 ## Moving a tab
 
@@ -565,7 +565,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.142.1 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.143.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

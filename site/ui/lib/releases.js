@@ -1,5 +1,24 @@
 export const releases = [
   {
+    "version": "2.143.0",
+    "build": 224,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Spinner",
+        "summary": "The spinner is Mark at work: twelve thin rays with a light that walks around them, in the colour of the words around it. Same options, and a new state: done gathers the rays into the x for a spinner that stays. Every part that waits draws this one mark: busy buttons, menus, tabs, confirm, search, thread, toast, lists and trees. Small marks share one clock, and a mark out of sight or in a hidden page does no work."
+      },
+      {
+        "kind": "updated",
+        "page": "icons",
+        "component": "Mark",
+        "summary": "While it works, the three x stand as twelve thin rays and a light walks around them, as in the spinner of macOS, in steps below 32 px. When the work ends the rays gather, grow thick into the one x, and the dot lands. The gallery shows the brand icon and the spinner at ten sizes."
+      }
+    ]
+  },
+  {
     "version": "2.142.1",
     "build": 223,
     "date": "2027-01-02",

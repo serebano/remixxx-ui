@@ -4,7 +4,7 @@
 import { dom } from './core.js'
 import { glyph } from './glyph.js'
 import { searchField } from './menu-search.js'
-import { actionData, typedOf } from './spinner.js'
+import { actionData, spin, typedOf } from './spinner.js'
 import { dragged } from './held-key.js'
 
 /** ms a typed word is kept, the pointer may travel to a submenu, and a closing menu waits for its fade. */
@@ -589,7 +589,7 @@ export function make(self) {
 
 /** The sign of a state: what stands in place of the icon, or the dot at the end for something unread. tab-strip.js draws the same. */
 export const SIGN = { pending: 'loader', error: 'stopSign', asks: 'alert' }
-const sign = (h, state) => h('span', { className: 'ui-menu-sign', 'data-sign': state }, state === 'pending' ? h('span', { className: 'ui-menu-spin' }) : SIGN[state] ? glyph(h, SIGN[state], 16) : null)
+const sign = (h, state) => h('span', { className: 'ui-menu-sign', 'data-sign': state }, state === 'pending' ? spin(h, 16) : SIGN[state] ? glyph(h, SIGN[state], 16) : null)
 const endMark = (h, name, glyphName, size) => h('span', { className: 'ui-menu-mark', 'data-mark': name }, glyph(h, glyphName, size))
 
 function surface(h, self, m, entries, d, rows, label, busy, key, ground) {

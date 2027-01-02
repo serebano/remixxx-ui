@@ -1,3 +1,4 @@
+@import "./spinner.css";
 /* Dialog, drawer and confirmation. The <dialog> is a box over the viewport that carries the dim, the panel
    inside is what shows, so a press on the dialog itself is a press outside. On closing the dialog is closed
    at once and stays drawn through [data-closing] while its opacity fades. */
@@ -540,25 +541,11 @@ button:where(.ui-dialog[data-surface=form] > .ui-dialog-panel :is(.r-panel, .r-p
 .ui-confirm-why:empty { display: none }
 .ui-confirm-status { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%) }
 .ui-confirm-action[data-busy] { opacity: 1; position: relative; color: transparent }
-.ui-confirm-action[data-busy]::after {
-  content: "";
-  position: absolute;
-  inset: 50% auto auto 50%;
-  inline-size: 14px;
-  block-size: 14px;
-  margin: -7px;
-  border: 1.5px solid var(--ui-ink);
-  border-inline-end-color: transparent;
-  border-radius: 50%;
-  box-sizing: border-box;
-  animation: ui-dialog-spin .7s linear infinite;
-}
-.ui-confirm-action[data-busy][data-tone=primary]::after { border-color: #fff; border-inline-end-color: transparent }
-.ui-confirm-action[data-busy][data-tone=danger]::after { border-color: var(--rx-danger); border-inline-end-color: transparent }
-@keyframes ui-dialog-spin { to { transform: rotate(1turn) } }
+.ui-confirm-action[data-busy] > .ui-spin { position: absolute; inset: 0; margin: auto; inline-size: 14px; block-size: 14px; color: var(--ui-ink) }
+.ui-confirm-action[data-busy][data-tone=primary] > .ui-spin { color: #fff }
+.ui-confirm-action[data-busy][data-tone=danger] > .ui-spin { color: var(--rx-danger) }
 @media (prefers-reduced-motion: reduce) {
   .ui-dialog, .ui-dialog[open] { --ui-dialog-move: none }
-  .ui-confirm-action[data-busy]::after { animation-duration: 2s }
 }
 @media (prefers-contrast: more) { .ui-dialog .ri-choices:not([data-grouped]) .ri-radio { border-color: var(--ui-ink) } }
 @media (prefers-contrast: more) { .ui-dialog[data-side] > .ui-dialog-panel { box-shadow: 0 0 0 1px var(--ui-ink) } }

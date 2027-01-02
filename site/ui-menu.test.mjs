@@ -115,7 +115,7 @@ test('states: signs that are spoken', { skip }, async () => {
   ]
   await setup({ items }).open()
   assert.deepEqual(['Write', 'Build', 'Trip', 'Garden'].map(name => [item(name).textContent, $('.ui-menu-sign', item(name)).dataset.sign, $$('svg', item(name)).length]),
-    [['Write, working', 'pending', 0], ['Build, failed', 'error', 1], ['Trip, needs an answer', 'asks', 1], ['Garden, something new', 'unread', 1]])
+    [['Write, working', 'pending', 5], ['Build, failed', 'error', 1], ['Trip, needs an answer', 'asks', 1], ['Garden, something new', 'unread', 1]])
 })
 
 test('typed actions: attributes, and what onSelect gets after the ID', { skip }, async () => {

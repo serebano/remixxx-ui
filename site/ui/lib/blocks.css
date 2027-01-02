@@ -76,11 +76,7 @@
   border-radius: 4px;
 }
 .rk-link:hover { text-decoration: underline; }
-.rk-spin { color: var(--rx-muted); flex: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .rk-spin { animation: rk-rotate .9s linear infinite; }
-}
-@keyframes rk-rotate { to { transform: rotate(1turn); } }
+.rk-spin.ui-spin { color: var(--rx-muted); flex: none; }
 
 .rk-scroll { overflow: auto; border: 1px solid var(--rx-border); border-radius: 12px; }
 .rk-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
