@@ -44,6 +44,8 @@ test('no sentence of another product in the library or the explorer, and the mea
 test('nothing that is served or packed makes a statement about origin before the owner has seen it', () => {
   assert.deepEqual(files.filter(entry => /provenance/i.test(entry.name)).map(entry => entry.name), [])
   const claim = /provenance|original (?:\w+ )?(?:icons?|glyphs?|paths|web components|drawings?)|(?:drawing|icon|path)s? (?:is|are) our own|from scratch|no source code|own measurements|not affiliated|endorsed by/i, found = []
-  for (const entry of files) readFileSync((entry.parentPath ?? entry.path) + '/' + entry.name, 'utf8').split('\n').forEach((line, i) => { const hit = line.match(claim); if (hit) found.push(`${entry.name}:${i + 1} ${hit[0]}`) })
+  // publishConfig.provenance is the name of an npm setting, not a statement: only that key with that value is set aside.
+  const read = entry => readFileSync((entry.parentPath ?? entry.path) + '/' + entry.name, 'utf8')
+  for (const entry of files) (entry.name === 'package.json' ? read(entry).replace('"provenance": true', '') : read(entry)).split('\n').forEach((line, i) => { const hit = line.match(claim); if (hit) found.push(`${entry.name}:${i + 1} ${hit[0]}`) })
   assert.deepEqual(found, [])
 })

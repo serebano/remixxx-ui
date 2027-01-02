@@ -644,6 +644,10 @@ flow.update({ routes: next, active: true, pulse: status.calls })
 flow.update({ active: false })
 ```
 
+## Versions and changelog
+
+Versions follow [semantic versioning](https://semver.org/): a major version brings a breaking change, a minor version adds parts or options, and a patch version fixes something. Every version has its notes in `releases.js` and on the [changelog page](https://ui.remi.xxx/#changelog). `build` is a running number that grows with every release.
+
 ## Release notes
 
 The [changelog](https://ui.remi.xxx/#changelog) links each component to its preview. Sidebar badges reflect only the latest release. **New** marks an addition and **Updated** marks a change to an existing component. A section with both shows **New**.
