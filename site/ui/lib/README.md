@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.144.0 · build 225 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.145.0 · build 226 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.144.0.tgz
+npm install ./remixxx-ui-2.145.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -361,13 +361,13 @@ symbol.update({ state: 'done', label: 'Saved' })
 // Call symbol.dispose() before removing it.
 ```
 
-`rest` is the default and runs nothing: it is the filled outline of the Dock icon with the dot. `working` lets the dot go, makes the arms thin and fans the three x out into twelve rays, as in the spinner of macOS. Then nothing turns. Each x is lit in its turn and fades, so a light walks clockwise around the rays. From 32 px on this is one endless fade on the compositor. Below 32 px one clock for all marks moves the light in steps of 180 ms and no animation runs between two steps, which keeps a mark beside a long answer cheap. Leaving `working` gathers the rays clockwise from where they are, also in the middle of an opening, thickens them into the one x and lands the dot. `intro` opens, lets the light go around once and closes. A mark mounted in `done` starts open and joins once. Updating the label or size preserves the motion. Hidden pages and marks out of sight pause. Reduced motion changes the pose with a fade of the whole mark.
+`rest` is the default and runs nothing: it is the filled outline of the Dock icon with the dot. The arms are as thick as the dot is wide (`shape`: stroke 22, dot radius 11 in a box of 128). `working` lets the dot go, makes the arms thin and fans the three x out into twelve rays within 200 ms, as in the spinner of macOS; a waiting mark, which comes from nothing, is thin lines at work at once. Then nothing turns. Each x is lit in its turn and fades, so a light walks clockwise around the rays, once in 620 ms. From 32 px on this is one endless fade on the compositor. Below 32 px one clock for all marks moves the light in three steps a turn and no animation runs between two steps, which keeps a mark beside a long answer cheap. Leaving `working` gathers the rays clockwise from where they are, also in the middle of an opening, thickens them in the same movement into the one x and lands the dot, in 400 ms in all. `intro` opens, lets the light go around once and closes. A mark mounted in `done` starts open and joins once. Updating the label or size preserves the motion. Hidden pages and marks out of sight pause. Reduced motion changes the pose with a fade of the whole mark.
 
 The default size is 32 CSS pixels. Every size has the same shape. The dot uses `--ui-mark-red`. Set `className` to `ui-mark-template` for one colour inherited from the surrounding text.
 
 At rest the mark runs no animation and no timer. `spinner`, and every part of the library that waits, draws this mark at work in the colour of the words around it, so there is one waiting mark. A `spinner` with `state: 'done'` gathers into the x and stays. Without script the waiting mark is the still x.
 
-A waiting mark that was seen never leaves before the icon is formed: when a part swaps it for a result, the result, its words, focus and presses count at once and only the slot of the mark finishes, in about 680 ms and 120 ms of standing. Work shorter than `timing.delay` (300 ms) shows no mark. A failure, a cancel and a stop show no icon: mark the slot with `data-mark-end="none"` or a failed `data-state`. `finished(el)` and `settle(el, 'done')` give a promise for the moment the icon stands; `finish(el, completed)` is for a host that removes a mark by hand.
+A waiting mark that was seen never leaves before the icon is formed: when a part swaps it for a result, the closing plays (400 ms), the icon stands for `timing.hold` (120 ms), and then what the view put in its place appears with a fade of `timing.fade` (120 ms). Until then that content waits behind the mark, prepared and hidden; something to press, to focus or to read aloud stays in the page unseen, so focus and announcements are kept, and words beside the mark change at once. Work shorter than `timing.delay` (300 ms) shows no mark. A failure, a cancel and a stop show no icon: mark the slot with `data-mark-end="none"` or a failed `data-state`. `finished(el)` and `settle(el, 'done')` give a promise for the moment the icon stands; `finish(el, completed)` is for a host that removes a mark by hand.
 
 The earlier calligraphic x is kept as a creative alternative, never the app icon or the spinner unless you choose it: `mark({ art: 'calligraphic', tone: 'ink' | 'ivory' | 'rose' | 'mono' | 'current', shape: 'rounded' | 'square' | 'circle' | 'maskable' | 'none' })` draws it from one path and it does not move. `calligraphic({ tone, shape, small })` gives the text of the SVG file. [See every tone and shape](https://ui.remi.xxx/mark-alternative.html).
 
@@ -569,7 +569,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.144.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.145.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
-import { mark, definition } from './ui/lib/mark.js'
+import { mark, definition, shape as measures, timing } from './ui/lib/mark.js'
 import { react } from './ui/lib/core.js'
 
 const require = createRequire(new URL('./ui-checks/package.json', import.meta.url))
@@ -38,6 +38,8 @@ function setup(t, reduced = false) {
     for (const animation of animations) {
       assert.equal(animation.playState, 'running')
       animation.playState = 'finished'
+      // One that holds nothing after its end is over by itself.
+      if (animation.fill !== 'both') active.delete(animation)
       animation.onfinish?.()
     }
   }
@@ -64,19 +66,21 @@ test('Mark rests without motion, keeps one shape at every size and only speaks a
   assert.equal(el.querySelectorAll('svg > path[stroke]').length, 3, 'one x of lines in each of the three layers')
   const outline = el.children[3].firstChild
   assert.equal(outline.getAttribute('fill'), 'currentColor')
-  assert.match(outline.getAttribute('d'), /A8 8 0 0 1 .*A21 21 0 0 0 /, 'the filled outline of the Dock icon: arms 16 wide, cut by the ring')
+  assert.match(outline.getAttribute('d'), /A11 11 0 0 1 .*A17\.5 17\.5 0 0 0 /, 'the filled outline of the Dock icon: arms 22 wide, cut by the ring')
+  assert.deepEqual([measures.stroke, measures.dot * 2, measures.hole, measures.extent, measures.thin], [22, 22, 17.5, 53, 7], 'the arms are as thick as the dot is wide')
+  assert.ok(measures.hole - measures.dot >= 6, 'the ring around the dot stays open')
   const cut = el.querySelector('clipPath')
-  assert.match(cut.firstChild.getAttribute('d'), /a21 21 /, 'the ring of the Dock icon')
+  assert.match(cut.firstChild.getAttribute('d'), /a17\.5 17\.5 /, 'the ring of the Dock icon')
   assert.equal(ray.style.clipPath, `url("#${cut.id}")`)
   assert.equal(layer.getAttribute('width'), '32')
   const shape = ray.getAttribute('d')
-  assert.equal(ray.getAttribute('stroke-width'), '16')
+  assert.equal(ray.getAttribute('stroke-width'), '22')
   el.update({ label: '  Saving  ', size: 16 })
   await Promise.resolve()
   assert.equal(el.firstChild, layer)
   assert.equal(layer.getAttribute('width'), '16')
   assert.equal(ray.getAttribute('d'), shape, 'one shape at every size')
-  assert.equal(el.querySelector('circle').getAttribute('r'), '13.5')
+  assert.equal(el.querySelector('circle').getAttribute('r'), '11')
   assert.equal(el.getAttribute('role'), 'img')
   assert.equal(el.getAttribute('aria-label'), 'Saving')
   assert.equal(active.size, 0)
@@ -90,8 +94,8 @@ test('A stop during opening goes on from where the rays are, then joins and land
   const opening = [...active]
   assert.equal(opening.length, 7)
   assert.deepEqual(of('transform').filter(a => a.target !== el.lastChild).map(a => [a.duration, a.delay, a.frames.transform[1]]),
-    [[600, 110, 'rotate(30deg)'], [600, 110, 'rotate(60deg)'], [600, 110, 'rotate(90deg)']])
-  assert.deepEqual(of('strokeWidth').map(a => a.frames.strokeWidth), Array(3).fill(['16px', '7px']))
+    [[200, undefined, 'rotate(30deg)'], [200, undefined, 'rotate(60deg)'], [200, undefined, 'rotate(90deg)']], 'from the icon it opens in 200 ms')
+  assert.deepEqual(of('strokeWidth').map(a => a.frames.strokeWidth), Array(3).fill(['22px', '7px']))
   hide(true)
   assert.ok(opening.every(a => a.playState === 'paused'))
   // The screen shows every layer 12 degrees on its way, with rays 11 wide and the dot half gone.
@@ -104,9 +108,14 @@ test('A stop during opening goes on from where the rays are, then joins and land
   hide(false)
   assert.deepEqual(of('transform').filter(a => a.target !== el.lastChild).map(a => a.frames.transform),
     Array(3).fill(['rotate(12deg)', 'rotate(90deg)']))
-  assert.deepEqual(of('strokeWidth').map(a => a.frames.strokeWidth), Array(3).fill(['11px', '16px']))
-  assert.deepEqual(of('opacity').map(a => a.frames.opacity.at(-1)), [0, 0, 1, 1], 'two x leave, one stays, the dot lands')
-  assert.equal(of('opacity').at(-1).frames.opacity[0], .5, 'the dot goes on from what was seen')
+  assert.deepEqual(of('transform').map(a => [a.duration, a.delay]), Array(3).fill([270, undefined]), 'the lines run together in 270 ms')
+  assert.deepEqual(of('strokeWidth').map(a => [a.frames.strokeWidth[0], a.frames.strokeWidth.at(-1), a.delay, a.delay + a.duration, a.frames.strokeDasharray.at(-1)]),
+    Array(3).fill(['11px', '22px', 120, 350, '36px 100px']), 'they grow thick from 120 to 350 ms, and end at the same outer edge')
+  assert.deepEqual(of('opacity').map(a => [a.frames.opacity.at(-1), a.duration]), Array(3).fill([1, 90]), 'full brightness in 90 ms')
+  const landing = [...active].find(a => Array.isArray(a.frames)), scales = landing.frames.map(frame => +frame.transform.slice(6, -1))
+  assert.deepEqual([landing.target, landing.duration, landing.frames[0].opacity, scales.at(-1)], [el.lastChild, 400, .5, 1], 'the dot goes on from what was seen and lands')
+  assert.ok(landing.frames.find(frame => frame.opacity === 1).offset >= 215 / 400 && Math.max(...scales) > 1 && Math.max(...scales) < 1.2, 'it appears from 215 ms with a small overshoot')
+  assert.equal(Math.max(...[...active].map(a => (a.delay || 0) + a.duration)), 400, 'the closing takes 400 ms in all')
   assert.equal(el.lastChild.style.opacity, '0')
   finish()
   assert.equal(active.size, 0)
@@ -126,22 +135,24 @@ test('Working alone repeats: in steps on a timer below 32 px, as one endless lig
   finish()
   assert.equal(active.size, 0, 'no animation runs between two steps')
   assert.deepEqual(lights(), ['1', '1', '1'])
-  t.mock.timers.tick(180)
-  assert.deepEqual(lights(), ['1', '0.58', '0.58'])
-  t.mock.timers.tick(180)
-  t.mock.timers.tick(180)
-  assert.deepEqual(lights(), ['0.3', '0.58', '1'])
-  t.mock.timers.tick(180)
-  assert.deepEqual(lights(), ['1', '0.3', '0.58'], 'the light walks on, clockwise')
+  t.mock.timers.tick(206)
+  assert.deepEqual(lights(), ['1', '1', '1'])
+  t.mock.timers.tick(1)
+  assert.deepEqual(lights(), ['1', '0.69', '0.69'], 'three steps a turn of 620 ms')
+  t.mock.timers.tick(207)
+  t.mock.timers.tick(207)
+  assert.deepEqual(lights(), ['0.38', '0.69', '1'])
+  t.mock.timers.tick(207)
+  assert.deepEqual(lights(), ['1', '0.38', '0.69'], 'the light walks on, clockwise')
   hide(true)
   t.mock.timers.tick(10000)
-  assert.deepEqual(lights(), ['1', '0.3', '0.58'], 'a hidden page stands still')
+  assert.deepEqual(lights(), ['1', '0.38', '0.69'], 'a hidden page stands still')
   hide(false)
-  t.mock.timers.tick(180)
-  assert.deepEqual(lights(), ['0.58', '1', '0.3'])
+  t.mock.timers.tick(207)
+  assert.deepEqual(lights(), ['0.69', '1', '0.38'])
   el.update({ state: 'rest' })
   await Promise.resolve()
-  assert.equal(active.size, 11)
+  assert.equal(active.size, 10)
   t.mock.timers.tick(10000)
   finish()
   assert.equal(active.size, 0)
@@ -156,8 +167,8 @@ test('Working alone repeats: in steps on a timer below 32 px, as one endless lig
 
   const large = mark({ size: 64, state: 'working' })
   finish()
-  assert.deepEqual([...active].map(a => [a.target, a.iterations, a.delay, Object.keys(a.frames[0])[0]]),
-    [[large.children[0], Infinity, 350, 'opacity'], [large.children[1], Infinity, 700, 'opacity'], [large.children[2], Infinity, 0, 'opacity']])
+  assert.deepEqual([...active].map(a => [a.target, a.iterations, Math.round(a.delay), a.duration, Object.keys(a.frames[0])[0]]),
+    [[large.children[0], Infinity, 207, 620, 'opacity'], [large.children[1], Infinity, 413, 620, 'opacity'], [large.children[2], Infinity, 0, 620, 'opacity']], 'the wave takes 620 ms')
   t.mock.timers.tick(10000)
   assert.deepEqual([...large.children].map(layer => layer.style.willChange), ['', '', '', '', ''])
   large.dispose()
@@ -175,10 +186,10 @@ test('Intro and done play once without a timer, including when mounted hidden', 
     if (state === 'intro') {
       assert.equal(active.size, 7)
       finish()
-      assert.deepEqual([...active].map(a => +(a.delay / 1050 + a.iterations).toFixed(6)), [1, 1, 1], 'the light goes around once')
+      assert.deepEqual([...active].map(a => +(a.delay / 620 + a.iterations).toFixed(6)), [1, 1, 1], 'the light goes around once')
       finish()
     }
-    assert.equal(active.size, 11)
+    assert.equal(active.size, 10)
     assert.deepEqual([...active].filter(a => a.frames.transform && a.target !== el.lastChild).map(a => a.frames.transform[0]),
       ['rotate(30deg)', 'rotate(60deg)', 'rotate(90deg)'])
     finish()
@@ -221,7 +232,7 @@ test('React keeps the current turn through rerenders and cancels it on unmount',
   finish()
   assert.deepEqual([...active].map(a => a.iterations), [Infinity, Infinity, Infinity])
   await render('done')
-  assert.equal(active.size, 11)
+  assert.equal(active.size, 10)
   finish()
   assert.equal(active.size, 0)
   await render('working')
@@ -280,30 +291,28 @@ test('Every spinner is the mark at work: a hundred share one delay and one clock
     assert.deepEqual([left(), [...pending.values()].map(([, ms]) => ms), all.every(el => el.firstChild.hasAttribute('data-wait'))], [[0, 1, 0], [300], true])
     run(300)
     assert.ok(all.every(el => !el.firstChild.hasAttribute('data-wait')))
-    finish()
-    assert.deepEqual(left(), [0, 1, count], count + ' marks: no animation and one timer')
-    run(180)
-    run(180)
+    assert.deepEqual(left(), [0, 1, count], count + ' marks are thin lines at work at once: no opening, no animation and one timer')
+    run(207)
+    run(207)
     assert.equal(new Set(all.map(lights)).size, 1, 'all show the same step')
     assert.equal(pending.size, 1)
     // Out of sight: it leaves the clock and stops hearing the page. The others go on.
     const before = lights(all[0])
     see(all[0].firstChild, false)
-    run(180)
+    run(207)
     assert.deepEqual([lights(all[0]), left()], [before, [0, count > 1 ? 1 : 0, count - 1]])
     see(all[0].firstChild, true)
     assert.deepEqual(left(), [0, 1, count])
     // Removed by force with the page around it, with no one to end it: the next step finds it gone.
     main.replaceChildren()
-    run(180)
+    run(207)
     assert.deepEqual(left(), [0, 0, 0], count + ' marks gone: nothing runs and nothing is held')
     // One that comes back into the page and into view works again.
     main.append(all[0])
     see(all[0].firstChild, true)
-    finish()
     assert.deepEqual(left(), [0, 1, 1])
     all[0].remove()
-    run(180)
+    run(207)
     assert.deepEqual(left(), [0, 0, 0])
   }
 
@@ -320,8 +329,7 @@ test('Every spinner is the mark at work: a hundred share one delay and one clock
   const { settle, finished } = await import('./ui/lib/mark.js')
   const stay = main.appendChild(spinner({ label: 'Publishing', size: 16 }))
   run(300)
-  finish()
-  run(180)
+  run(207)
   stay.update({ state: 'done' })
   await turn()
   assert.ok(active.size > 0 && pending.size === 0, 'it closes with animations, off the clock')
@@ -336,7 +344,7 @@ test('Every spinner is the mark at work: a hundred share one delay and one clock
   assert.equal(await Promise.race([finished(stay), settle(stay, 'done'), turn().then(() => 'late')]), undefined, 'at rest the promise is kept at once')
   stay.update({ state: 'working' })
   await turn()
-  assert.ok(active.size > 0)
+  assert.deepEqual(left(), [0, 1, 1], 'it works again at once')
   // Disposed and removed while it works, after it was seen: it forms the icon where it stood, without its words.
   stay.dispose()
   stay.remove()
@@ -356,7 +364,7 @@ test('Every spinner is the mark at work: a hundred share one delay and one clock
   assert.doesNotMatch(sent, /visibility|opacity|transform:|data-wait/)
 })
 
-test('A mark that was seen never leaves before the icon is formed, and the result never waits for it', async t => {
+test('A mark that was seen never leaves before the icon is formed, and what takes its place waits for the icon', async t => {
   const { active, finish, hide, of, pending, run, turn, see, main, left, part } = await bench(t)
   const slot = el => el.querySelector('.slot'), marks = el => el.querySelectorAll('.ui-spin').length
   const shown = async options => {
@@ -367,28 +375,28 @@ test('A mark that was seen never leaves before the icon is formed, and the resul
   }
   // The end of work in the middle of the light.
   let el = await shown()
-  finish()
-  run(180)
+  run(207)
   el.update({ busy: false })
   await turn()
   let ghost = slot(el).querySelector('.ui-spin'), result = slot(el).querySelector('.result')
   assert.deepEqual([ghost.className, ghost.hasAttribute('data-leaving'), ghost.previousSibling === result, result.hasAttribute('data-behind-mark'), slot(el).textContent, pending.size],
     ['ui-spin ui-mark', true, true, true, 'Save', 0], 'the result and its words are in the page at once; only the glyph waits behind the mark')
-  assert.ok([...active].every(animation => animation.playbackRate === 1.25))
-  const whole = Math.max(...[...active].map(animation => (animation.delay || 0) + animation.duration)) / 1.25
-  assert.ok(whole <= 700, 'the closing takes ' + whole + ' ms')
+  assert.equal(Math.max(...[...active].map(animation => (animation.delay || 0) + animation.duration)), 400, 'the closing takes 400 ms')
   finish()
   await turn()
-  assert.deepEqual([marks(el), [...active].map(animation => animation.duration)], [1, [120]], 'the icon stands for a moment')
+  assert.deepEqual([marks(el), result.hasAttribute('data-behind-mark'), [...active].map(animation => animation.duration)], [1, true, [timing.hold]], 'the icon stands for a moment, and the result still waits')
   finish()
   await turn()
-  assert.deepEqual([marks(el), result.hasAttribute('data-behind-mark'), result.isConnected, left()], [0, false, true, [0, 0, 0]])
+  assert.deepEqual([marks(el), result.hasAttribute('data-behind-mark'), result.isConnected, [...active].map(animation => [animation.target, animation.duration, animation.frames.opacity])],
+    [0, false, true, [[result, 120, [0, 1]]]], 'then the result takes the place with a short fade')
+  finish()
+  assert.deepEqual(left(), [0, 0, 0])
 
-  // An end during the opening goes straight on to the closing.
+  // An end in the moment it appears goes straight on to the closing.
   el.update({ busy: true })
   await turn()
   run(300)
-  assert.ok(of('transform').some(animation => animation.frames.transform[0] === 'rotate(0deg)'))
+  assert.equal(active.size, 0, 'it appears as thin lines at work, with no opening')
   el.update({ busy: false })
   await turn()
   assert.deepEqual([marks(el), of('transform').filter(animation => animation.frames.transform[1] === 'rotate(90deg)').length], [1, 3])
@@ -405,7 +413,6 @@ test('A mark that was seen never leaves before the icon is formed, and the resul
   el.update({ busy: true })
   await turn()
   run(300)
-  finish()
   el.update({ busy: false, failed: true })
   await turn()
   assert.deepEqual([marks(el), !!slot(el).querySelector('.result'), left()], [0, true, [0, 0, 0]])
@@ -414,7 +421,6 @@ test('A mark that was seen never leaves before the icon is formed, and the resul
 
   // Removed by force while the icon forms.
   el = await shown()
-  finish()
   el.update({ busy: false })
   await turn()
   ghost = slot(el).querySelector('.ui-spin')
@@ -426,7 +432,6 @@ test('A mark that was seen never leaves before the icon is formed, and the resul
 
   // A hidden page: nothing can be seen, so the mark leaves at once.
   el = await shown()
-  finish()
   hide(true)
   el.update({ busy: false })
   await turn()
@@ -436,7 +441,6 @@ test('A mark that was seen never leaves before the icon is formed, and the resul
   el.update({ busy: true })
   await turn()
   run(300)
-  finish()
   el.update({ busy: false })
   await turn()
   assert.equal(marks(el), 1)
@@ -449,7 +453,6 @@ test('A mark that was seen never leaves before the icon is formed, and the resul
 
   // A hundred at once.
   el = await shown({ count: 100 })
-  finish()
   assert.deepEqual([marks(el), left()], [100, [0, 1, 100]])
   el.update({ count: 100, busy: false })
   await turn()
@@ -459,16 +462,46 @@ test('A mark that was seen never leaves before the icon is formed, and the resul
   assert.equal(pending.size, 0, 'the moment of standing needs no timer')
   finish()
   await turn()
-  assert.deepEqual([marks(el), el.querySelectorAll('[data-behind-mark]').length, el.querySelectorAll('.result').length, left()], [0, 0, 100, [0, 0, 0]])
+  assert.deepEqual([marks(el), el.querySelectorAll('[data-behind-mark]').length, el.querySelectorAll('.result').length, left()], [0, 0, 100, [100, 0, 0]])
+  finish()
+  assert.deepEqual(left(), [0, 0, 0])
   // The whole part leaves with its marks: nothing stays.
   el.update({ count: 100, busy: true })
   await turn()
   run(300)
-  finish()
   el.dispose()
   el.remove()
   await turn()
   assert.deepEqual([main.childNodes.length, left()], [0, [0, 0, 0]])
+
+  // Something to press waits too, unseen but in the page: it keeps the focus and can be read aloud.
+  const { dom } = await import('./ui/lib/core.js'), { spin } = await import('./ui/lib/spinner.js')
+  const page = dom({ view: (p, h) => h('section', null, p.busy ? spin(h, 24) : h('div', { className: 'content' }, h('button', { type: 'button' }, 'Open'))), defaults: { busy: true } })
+  el = main.appendChild(page())
+  await turn()
+  run(300)
+  el.update({ busy: false })
+  await turn()
+  const content = el.querySelector('.content'), press = content.firstChild
+  press.focus()
+  run(0) // the page's own turn after a focus, not a timer of the library
+  assert.deepEqual([content.getAttribute('data-behind-mark'), marks(el), document.activeElement === press], ['held', 1, true])
+  finish()
+  await turn()
+  assert.equal(content.getAttribute('data-behind-mark'), 'held', 'it waits while the icon stands')
+  finish()
+  await turn()
+  assert.deepEqual([content.hasAttribute('data-behind-mark'), marks(el), document.activeElement === press], [false, 0, true])
+  finish()
+  assert.deepEqual(left(), [0, 0, 0])
+  // A failure shows such content at once.
+  el.update({ busy: true })
+  await turn()
+  run(300)
+  el.dataset.state = 'error'
+  el.update({ busy: false })
+  await turn()
+  assert.deepEqual([el.querySelector('.content').hasAttribute('data-behind-mark'), marks(el), left()], [false, 0, [0, 0, 0]])
 })
 
 test('With reduced motion the mark that leaves only fades into the icon', async t => {
@@ -476,8 +509,6 @@ test('With reduced motion the mark that leaves only fades into the icon', async 
   const el = main.appendChild(part())
   await turn()
   run(300)
-  finish()
-  finish()
   el.update({ busy: false })
   await turn()
   assert.deepEqual([el.querySelectorAll('.ui-spin').length, [...active].map(animation => Object.keys(animation.frames).join())], [1, ['opacity']])
@@ -486,6 +517,7 @@ test('With reduced motion the mark that leaves only fades into the icon', async 
   await turn()
   finish()
   await turn()
+  finish()
   assert.deepEqual([el.querySelectorAll('.ui-spin').length, left()], [0, [0, 0, 0]])
 })
 
@@ -501,7 +533,6 @@ test('In React the spinner ends the same way: a button keeps its mark until the 
   await turn()
   assert.deepEqual([host.querySelectorAll('.ui-spin[data-wait]').length, left()], [2, [0, 1, 0]], 'StrictMode mounts twice; one mark each, one delay')
   run(300)
-  finish()
   assert.deepEqual(left(), [0, 1, 2])
   await render(false)
   await turn()
@@ -512,12 +543,12 @@ test('In React the spinner ends the same way: a button keeps its mark until the 
   await turn()
   finish()
   await turn()
+  finish()
   assert.deepEqual([host.querySelectorAll('.ui-spin').length, host.querySelectorAll('[data-behind-mark]').length, left()], [0, 0, [0, 0, 0]])
   // The tree is taken away while the icon forms: React does not trip over the mark that it did not put there.
   await render(true)
   await turn()
   run(300)
-  finish()
   await render(false, true)
   await turn()
   assert.equal(host.querySelectorAll('.ui-spin').length, 1)

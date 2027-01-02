@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.145.0",
+    "build": 226,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Spinner",
+        "summary": "Faster, and it always ends as the icon before the content takes its place. The light goes round in 620 ms and the closing takes 400 ms: the lines run together and grow thick in the same movement, and the dot lands. A spinner appears as thin lines at work at once. Once it was seen, what takes its place waits for the closing and for the icon to stand (120 ms), then fades in (120 ms); content with something to press or to read aloud waits unseen and keeps focus and announcements. Work shorter than 300 ms shows no spinner and waits for nothing. A failure, a cancel and a hidden window show the result at once."
+      },
+      {
+        "kind": "updated",
+        "page": "icons",
+        "component": "Mark",
+        "summary": "A thicker x: the arms are as thick as the dot is wide (stroke 22, dot radius 11, ring 17.5 in a box of 128), with the same outer extent. Opening from the icon takes 200 ms. New: shape holds these measures and timing.fade the fade of what follows a mark."
+      },
+      {
+        "kind": "updated",
+        "page": "icons",
+        "component": "Brand icon",
+        "summary": "The favicon, the Apple touch icon, mark.svg, mark.png, the social picture and the files that make-icons.sh writes show the thicker mark."
+      }
+    ]
+  },
+  {
     "version": "2.144.0",
     "build": 225,
     "date": "2027-01-02",
