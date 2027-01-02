@@ -32,3 +32,16 @@ make_icon Mark "$work/grid.png"
 sed 's/viewBox="0 0 1024 1024"/viewBox="100 100 824 824"/' "$source_dir/Mark.svg" > "$work/full.svg"
 sips -s format png "$work/full.svg" --out "$work/full.png" >/dev/null
 make_icon MarkFullBleed "$work/full.png"
+
+# Web files of the same mark, for sites and download pages.
+# favicon.svg and the PNGs are the tile to its edges; a browser or a phone adds no inset of its own.
+sed 's/ width="1024" height="1024" viewBox="0 0 1024 1024"/ viewBox="100 100 824 824"/' "$source_dir/Mark.svg" > "$out/favicon.svg"
+# Apple touch and maskable icons are square to the edges: the system cuts its own corners.
+sed -e 's/viewBox="0 0 1024 1024"/viewBox="100 100 824 824"/' -e 's/ rx="184"//' -e '/stroke-opacity/d' "$source_dir/Mark.svg" > "$work/square.svg"
+sips -s format png "$work/square.svg" --out "$work/square.png" >/dev/null
+sips -z 192 192 "$work/full.png" --out "$out/icon-192.png" >/dev/null
+sips -z 512 512 "$work/full.png" --out "$out/icon-512.png" >/dev/null
+sips -z 180 180 "$work/square.png" --out "$out/apple-touch-icon.png" >/dev/null
+sips -z 512 512 "$work/square.png" --out "$out/icon-maskable-512.png" >/dev/null
+sips -z 48 48 "$work/full.png" --out "$work/48.png" >/dev/null
+sips -s format ico "$work/48.png" --out "$out/favicon.ico" >/dev/null

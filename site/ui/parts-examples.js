@@ -2723,7 +2723,7 @@ export default function Metrics() {
       const box = document.createElement('div')
       box.style.maxInlineSize = '405px'
       box.append(insightCard({
-        label: 'Routing insight', kicker: 'Routing insight · 24h', headline: 'Settings · 4 calls', caption: '0 remote responses · 0 unpriced', art: './aperture.svg',
+        label: 'Routing insight', kicker: 'Routing insight · 24h', headline: 'Settings · 4 calls', caption: '0 remote responses · 0 unpriced', art: './mark.svg',
         action: { label: 'Compare routes →', name: 'Compare routes', onPress: () => { said.textContent = 'The host opens the comparison.' } },
       }))
       root.append(box, said)
@@ -4356,7 +4356,7 @@ export default function TaskMark({ busy = false }: { busy?: boolean }) {
     uses: { '@remixxx/ui': ['button'], '@remixxx/ui/brand-mark': ['brandMark'] },
     css: ['brand-mark.css'],
     run(root) {
-      const src = './aperture.svg'
+      const src = './mark.svg'
       const mark = brandMark({ src, label: 'Aperture' })
       const controls = document.createElement('div')
       controls.style.cssText = 'display: flex; gap: 8px; align-items: center; flex-wrap: wrap'

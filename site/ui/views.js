@@ -525,7 +525,7 @@ export function gallery(ctx, page) {
     case 'runs': {
       const result = note('Nothing has been applied.')
       const selection = note('0 selected')
-      const loadMark = () => Object.assign(new Image(128, 128), { src: './aperture.svg' })
+      const loadMark = () => Object.assign(new Image(128, 128), { src: './mark.svg' })
       selection.setAttribute('role', 'status')
       const access = note('Nothing was pressed.')
       access.setAttribute('role', 'status')
@@ -563,7 +563,7 @@ export function gallery(ctx, page) {
             '- content: ' + 'Install the tools, then run the setup command. '.repeat(22).trim().slice(0, 1000)].join('\n'), [
             { label: 'Decline', value: 'declined' }, { label: 'Approve', value: 'approved', tone: 'primary' }
           ], action => { result.textContent = 'Write ' + action + '. No file was changed.' })),
-        group('Preview', row(ui.reviewThumb('Brand thumbnail', loadMark), 'Remixxx · aperture.svg'),
+        group('Preview', row(ui.reviewThumb('Brand thumbnail', loadMark), 'Remixxx · mark.svg'),
           ui.reviewPicture('Remixxx brand mark', loadMark),
           ui.reviewChecks('Preview checks', [
             { name: 'File format', state: 'passed', detail: 'SVG' },

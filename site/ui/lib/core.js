@@ -61,14 +61,17 @@ function create(v, doc, svg) {
   const el = v.el = svg ? doc.createElementNS(SVG, v.t) : doc.createElement(v.t), kids = v.k = flat(v.k), nodes = v.n = []
   for (const key in v.p) setProp(el, key, v.p[key])
   for (const kid of kids) nodes.push(el.appendChild(typeof kid === 'string' ? doc.createTextNode(kid) : kid.t ? create(kid, doc, svg && v.t !== 'foreignObject') : kid))
-  v.p.ref?.(el)
+  // A ref may hand back what undoes it, as in React: that is called when the element is dropped, in place of ref(null).
+  const undo = v.p.ref?.(el)
+  if (typeof undo === 'function') v.u = undo
   return el
 }
 // Content that leaves is disposed, as the contracts promise for what a container holds.
 function drop(kid) {
   if (typeof kid === 'string') return
   if (!kid.t) return void kid.dispose?.()
-  kid.p.ref?.(null)
+  if (kid.u) kid.u()
+  else kid.p.ref?.(null)
   for (const inner of kid.k) drop(inner)
 }
 const keyOf = kid => typeof kid === 'string' ? undefined : kid.t ? kid.p.key : kid
@@ -83,6 +86,7 @@ function patch(a, b) {
   // A view that hands back the description it gave before says that nothing under it changed.
   if (a === b) return
   const el = b.el = a.el, old = a.p, next = b.p
+  if (a.u) b.u = a.u
   if (old !== next) {
     for (const key in next) if (old[key] !== next[key] || key === 'value' || key === 'checked') setProp(el, key, next[key], old[key])
     for (const key in old) if (!(key in next)) setProp(el, key, key === 'style' ? NONE : undefined, old[key])

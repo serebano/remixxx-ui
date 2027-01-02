@@ -320,7 +320,7 @@ export function make(self, load = domList) {
       n > 0 && L.copyOutput && h('div', { key: 'p', className: 'ui-shell-tools' }, copy(h, st, st.id, 'output', L.copyOutput)),
       n > 0 && h('div', { key: 'o', className: 'ui-shell-output', 'data-big': List && (st.big || n > MANY) ? '' : undefined, 'data-long': n > 6 ? '' : undefined },
         lined(h, st, n, LINE, true, p.command, i => st.lines[i]) || h('pre', null, plain(st, lines, true).join('\n'))),
-      h('div', { key: 'f', className: 'ui-shell-foot' },
+      h('div', { key: 'f', className: 'ui-shell-foot', 'data-mark-end': status === 'error' ? 'none' : undefined },
         status === 'done' ? glyph(h, 'check', 12) : status === 'pending' && h('span', { className: 'ui-thread-spin' }, spin(h, 12)),
         status === 'error' && p.state.message ? p.state.message : L[SAID[status]]))
   }

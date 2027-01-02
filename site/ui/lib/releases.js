@@ -1,5 +1,36 @@
 export const releases = [
   {
+    "version": "2.144.0",
+    "build": 225,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Spinner",
+        "summary": "A spinner that was seen never leaves before the icon is formed. When a part swaps it for a result, the result counts at once and the mark finishes in its place: the rays gather into the x, the icon stands for a moment, then the glyph of the result shows. Work shorter than 300 ms shows no spinner. A failure, a cancel and a stop show no icon. Buttons, action bar, status block, step list, toast, tree, thread, search, confirm and the React Spinner do this by themselves."
+      },
+      {
+        "kind": "updated",
+        "page": "icons",
+        "component": "Mark",
+        "summary": "New: finished(el) and settle(el, 'done') give a promise for the moment the icon stands, finish(el, completed) ends a mark that a host removes by hand, and timing holds the shared delay and the moment of standing. A ref in a view may hand back what undoes it."
+      },
+      {
+        "kind": "new",
+        "page": "icons",
+        "component": "Calligraphic mark",
+        "summary": "The calligraphic x stays in the kit as a creative alternative: mark({ art: 'calligraphic', tone, shape }) draws every tone (ink, ivory, rose, mono, text colour) and shape (rounded, square, circle, maskable, alone) from one path, calligraphic() gives the SVG file, and the masters are in assets/mark/calligraphic. It is never the app icon or the spinner unless you choose it. New gallery page: Icons · alternative."
+      },
+      {
+        "kind": "updated",
+        "page": "icons",
+        "component": "Brand icon",
+        "summary": "The gallery and its pages show the new mark as the brand icon: favicon.svg, favicon.ico, apple-touch-icon.png, mark.png and mark.svg. make-icons.sh also makes the web files of the mark: favicon.svg, favicon.ico, 192 and 512 px, a square Apple touch icon and a maskable icon."
+      }
+    ]
+  },
+  {
     "version": "2.143.0",
     "build": 224,
     "date": "2027-01-02",

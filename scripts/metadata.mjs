@@ -45,12 +45,12 @@ export function metadata(root, { commit, repository }) {
     let html = readFileSync(join(root, file), 'utf8')
     assert.equal(html.match(/<title>/g)?.length, 1)
     assert.equal(html.match(/<noscript>/g)?.length, 1)
-    assert(html.includes('href="./aperture-small.svg"'))
+    assert(html.includes('href="./favicon.svg"'))
     assert(!html.includes('rel="canonical"'))
     const tags = [
       '<title>' + title + '</title>',
       '<link rel="icon" type="image/png" sizes="192x192" href="./mark.png">',
-      '<link rel="apple-touch-icon" href="./mark.png">',
+      '<link rel="apple-touch-icon" href="./apple-touch-icon.png">',
       '<meta name="description" content="' + description + '">',
       '<link rel="canonical" href="' + url + '">',
       ...Object.entries({

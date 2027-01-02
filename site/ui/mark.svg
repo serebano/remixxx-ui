@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="-64 -64 128 128">
+  <title>Remixxx</title>
+  <style>svg{color:#111014}@media(prefers-color-scheme:dark){svg{color:#fff9f3}}</style>
+  <g fill="currentColor">
+    <path transform="rotate(45)" d="M19.416-8H45A8 8 0 0 1 45 8H19.416A21 21 0 0 0 19.416-8Z"/>
+    <path transform="rotate(135)" d="M19.416-8H45A8 8 0 0 1 45 8H19.416A21 21 0 0 0 19.416-8Z"/>
+    <path transform="rotate(225)" d="M19.416-8H45A8 8 0 0 1 45 8H19.416A21 21 0 0 0 19.416-8Z"/>
+    <path transform="rotate(315)" d="M19.416-8H45A8 8 0 0 1 45 8H19.416A21 21 0 0 0 19.416-8Z"/>
+  </g>
+  <circle r="13.5" fill="#ff2056"/>
+</svg>

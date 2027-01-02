@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.143.0 · build 224 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.144.0 · build 225 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.143.0.tgz
+npm install ./remixxx-ui-2.144.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -367,6 +367,10 @@ The default size is 32 CSS pixels. Every size has the same shape. The dot uses `
 
 At rest the mark runs no animation and no timer. `spinner`, and every part of the library that waits, draws this mark at work in the colour of the words around it, so there is one waiting mark. A `spinner` with `state: 'done'` gathers into the x and stays. Without script the waiting mark is the still x.
 
+A waiting mark that was seen never leaves before the icon is formed: when a part swaps it for a result, the result, its words, focus and presses count at once and only the slot of the mark finishes, in about 680 ms and 120 ms of standing. Work shorter than `timing.delay` (300 ms) shows no mark. A failure, a cancel and a stop show no icon: mark the slot with `data-mark-end="none"` or a failed `data-state`. `finished(el)` and `settle(el, 'done')` give a promise for the moment the icon stands; `finish(el, completed)` is for a host that removes a mark by hand.
+
+The earlier calligraphic x is kept as a creative alternative, never the app icon or the spinner unless you choose it: `mark({ art: 'calligraphic', tone: 'ink' | 'ivory' | 'rose' | 'mono' | 'current', shape: 'rounded' | 'square' | 'circle' | 'maskable' | 'none' })` draws it from one path and it does not move. `calligraphic({ tone, shape, small })` gives the text of the SVG file. [See every tone and shape](https://ui.remi.xxx/mark-alternative.html).
+
 ## Moving a tab
 
 Use `tabStrip` from `@remixxx/ui/tab-strip` or `TabStrip` from `@remixxx/ui/react-shell` with `@remixxx/ui/tab-strip.css`. Keep the selected ID, tab order, draft and read state in the host. A press on a draggable tab waits for release. A click on an inactive tab calls `onSelect(id)` once. A drag leaves selection unchanged. Escape, pointer cancellation and release outside all targets leave the tabs untouched.
@@ -565,7 +569,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.143.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.144.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
