@@ -24,26 +24,42 @@ const stages = (label,start,sequence)=>{
   return {kind:'stages',label,headline:Math.floor(duration/60)+' h '+duration%60+' min',note:'Time asleep',
     labels:['Awake','REM','Core','Deep'],start,sequence}
 }
+const dates = Array.from({length:30},(_,i) => i === 29 ? 'Today' : i < 28 ? (i+4)+' Dec' : '1 Jan')
+const hours = Array.from({length:24},(_,i) => String(i).padStart(2,'0')+':00')
+const jobs = [
+  ['Text',[24,22,14,17,14,15,14,15,20,25,18,19,8,3,2]],
+  ['Pictures',[9,10,8,7,7,6,6,10,9,7,6,8,4,1]],
+  ['Clips',[1,2,2,2,2,3,2,2,2,1,2,2,1,0]],
+  ['Checks',[6,5,3,3,4,2,4,4,7,5,4,5,1,0]]
+].map(([label,values],i) => ({label,values:hours.map((_,h)=>values[h] ?? null),color:['var(--rx-link)','var(--rc-green)','var(--rc-purple)','var(--rc-amber)'][i]}))
 const samples = {
   rings:[
     series('rings','Activity rings','3 goals','Daily activity',['Move','Exercise','Stand'],[425,24,9],{goals:[500,30,12]}),
     series('gauge','Radial','37 tasks','Completed this week',['of 50'],[37],{goals:[50]}),
-    series('gauge','Sleep score','Last night','Sleep quality',['of 100'],[88],{goals:[100]})
+    series('gauge','Sleep score','Last night','Sleep quality',['of 100'],[88],{goals:[100]}),
+    series('gauge','Offline Mac','Memory','No sample',['Mac mini'],[null],{goals:[100]})
   ],
   trend:[
     series('line','Line','47 min','Focus time on Sunday',days,[26,31,23,36,39,32,47],{unit:' min'}),
     series('area','Area','231','Weekly visits',days,[14,27,20,46,39,53,32]),
-    series('area','Running earnings','$2,860','Year to date',months,[340,710,1060,1810,2220,2860],{unit:'$'})
+    series('area','Running earnings','$2,860','Year to date',months,[340,710,1060,1810,2220,2860],{unit:'$'}),
+    series('area','Visitors','212','Last 30 days',dates,[31,40,22,34,20,19,36,25,null,38,29,34,37,35,38,31,35,33,21,23,28,37,39,30,27,32,27,31,34,18],{smooth:false,partialIndex:29})
   ],
   columns:[
     series('columns','Combined bars + line','384','Tasks opened',days,[42,57,49,53,66,55,62],{comparison:[33,48,51,42,56,68,59],legend:['Opened','Done']}),
     series('columns','Orders','186','Orders placed',days,[14,25,19,33,35,39,21]),
     series('columns','Revenue','$8,600','Six-month revenue',months,[930,1510,1260,1430,1920,1550],{unit:'$'}),
-    series('columns','Steps','60,520','Steps this week',days,[8240,9410,6840,10750,7850,9530,7900])
+    series('columns','Steps','60,520','Steps this week',days,[8240,9410,6840,10750,7850,9530,7900]),
+    {kind:'columns',label:'Jobs by hour',headline:'Today',note:'Jobs done by kind',labels:hours,series:jobs,stacked:true,partialIndex:14,
+      overlayLine:{label:'Yesterday',color:'var(--ui-tertiary)',values:[32,35,45,39,30,34,28,37,39,46,37,30,45,42,27,25,35,40,38,18,32,44,19,37]},
+      bands:[{from:12.5,to:14.5,label:'Paused'}]},
+    series('columns','Posts','Published','Last 30 days',dates,[19,18,23,21,20,19,22,26,24,18,23,20,19,26,25,22,24,18,22,10,...Array(10).fill(0)],
+      {bands:[{from:20,to:30,label:'Paused'}],target:{label:'Plan',value:30}})
   ],
   ranked:[
     series('ranked','Ranked bars','375','Requests by team',['Product','Research','Design','Support','Operations'],[118,92,75,52,38]),
-    series('ranked','Peak weekdays','Thursday','Most active day',days,[43,72,54,89,63,25,18])
+    series('ranked','Peak weekdays','Thursday','Most active day',days,[43,72,54,89,63,25,18]),
+    series('ranked','Countries','Visitors','Share of visits',['Norway','Sweden','Germany','Other countries'],[38,25,12,25],{tone:'neutral',unit:'%'})
   ],
   calendar:[
     {kind:'calendar',label:'Contribution calendar',headline:format(sum(contributions.flat())),note:'Contributions over 16 weeks',rows:days,columns:calendarWeeks,matrix:contributions},

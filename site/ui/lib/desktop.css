@@ -25,6 +25,7 @@
 .rx2 .rd-value { font: 500 20px/24px var(--ui-font); font-variant-numeric: tabular-nums }
 .rx2 .rd-trend { width: 120px; max-width: 100%; height: 32px; color: var(--rx-link) }
 .rx2 .rd-trend polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.rx2 .rd-trend .rd-incomplete { stroke-dasharray: 3 4; vector-effect: non-scaling-stroke }
 .rx2 .rd-meter, .rx2 .rd-progress { width: 100%; display: block; height: 5px; appearance: none; border: none; background: var(--ui-stroke); border-radius: 5px; overflow: hidden }
 .rx2 .rd-meter::-webkit-meter-bar, .rx2 .rd-progress::-webkit-progress-bar { background: transparent; border: 0; height: 5px }
 .rx2 .rd-meter::-webkit-meter-optimum-value, .rx2 .rd-progress::-webkit-progress-value { border-radius: 5px; background: var(--rx-action) }

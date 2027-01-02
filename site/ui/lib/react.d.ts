@@ -178,17 +178,7 @@ export declare function EmptyState({ title, hint, glyph, className, size, action
     /** `page` fills a window body and stands in its middle. `large` is the first page of a feature. */
     size?: 'large' | 'page';
 }): import("react").JSX.Element;
-type TrendProps = {
-    label: string;
-    values: readonly number[];
-    color?: string;
-    className?: string;
-};
-export declare function Trend({ label, values, color, className, bars, height }: TrendProps & {
-    bars?: boolean;
-    height?: number;
-}): import("react").JSX.Element;
-export declare function TrendBars(props: TrendProps): import("react").JSX.Element;
+export { Distribution, Trend, TrendBars } from "./react-inline.js";
 export declare function Surface({ title, hint, actions, children, className, bodyClassName, flush, ...props }: Omit<ComponentPropsWithRef<"section">, "title"> & {
     title?: ReactNode;
     hint?: ReactNode;
@@ -362,11 +352,6 @@ export declare function Progress(props: {
     percent: number;
     hint?: string;
     inline?: boolean;
-}): import("react").JSX.Element;
-export declare function Distribution({ label, segments, height }: {
-    label: string;
-    segments: Parameters<typeof ui.stackedMeter>[1];
-    height?: number;
 }): import("react").JSX.Element;
 export declare function Meter({ label, value, color }: {
     label: string;

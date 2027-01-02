@@ -828,7 +828,7 @@ Pass local data to the constructors. The components keep no global account or ma
 
 - Tables sort a copy of the rows. The optional callback receives the column index and order. Use Left, Right, Home and End to select tabs.
 - Give each review item a unique value. The change handler receives checked values in display order. The host is responsible for eligibility, authorization and persistence.
-- Supply numeric bounds and a positive step. Use null for indeterminate progress. The sparkline accepts a nonempty array of finite numbers.
+- Supply numeric bounds and a positive step. Use null for indeterminate progress. The sparkline accepts a nonempty array of finite numbers or null gaps.
 - A masked field only obscures text visually. Keep credentials out of logs, configuration and chat. The confirmation form checks a nonempty phrase, ignoring case and surrounding whitespace, and resets the input before the callback. The host must bind approval to the intended operation, scope and arguments, and invalidate it when these change.
 
 This web package supports shared UI patterns. SwiftUI applications still need host adapters, native accessibility and integration tests.
@@ -964,6 +964,36 @@ Place the sort action inside a header with `aria-sort`. The host owns the compar
 Each series in `AreaChart` and `GroupedColumns` has a label, one value per category, optional color, and optional `side: "right"`. Use `null` for missing values. Areas leave gaps unless `connectNulls` is enabled. Use `domain`, `unit`, `rightDomain` and `rightUnit` for independent scales. Arrow keys inspect adjacent samples. Home and End select the first and last samples. Escape dismisses the readout.
 
 `ResourceAreas` takes `series` with label, mem and cpu. `WorkloadBars` takes `perMac` with name, jobs, images, gpuMin and errors: the minutes have the right scale with their unit, and errors above 0 are written over their column. `GroupedColumns names="all"` names every group in full; without room for that the groups become rows of bars, and the chart grows with them. `print` on a series writes its values over the columns. These presets share the general chart implementations. Charts use inline SVG and render on the server without a measurement pass.
+
+### Overview charts
+
+Use the same interval options on React `GroupedColumns` and DOM `chart` with `kind: 'columns'`. For example, the following two views share their data.
+
+```jsx
+import { chart } from '@remixxx/ui/components'
+import { GroupedColumns } from '@remixxx/ui/react'
+
+const jobs = {
+  label: 'Jobs', labels: ['Mon', 'Tue', 'Wed', 'Thu'],
+  series: [{ label: 'Text', values: [3, 4, 0, 2] }, { label: 'Pictures', values: [2, 3, 0, 1] }],
+  stacked: true, partialIndex: 3,
+  overlayLine: { label: 'Last week', values: [4, 5, 6, 5], color: 'var(--ui-tertiary)' },
+  bands: [{ from: 2, to: 3, label: 'Paused' }],
+  target: { value: 8, label: 'Plan' }
+}
+const figure = chart({ kind: 'columns', headline: 'This week', note: 'By kind', ...jobs })
+const plot = <GroupedColumns {...jobs} />
+```
+
+- `stacked` sums the measured values on the left scale. An entirely missing slot has no total. The DOM form also accepts `values` and `comparison` for a two-part stack.
+- `overlayLine` follows the slot centers and skips nulls. It affects the automatic scale and takes no column space. `target` draws a labeled horizontal line on that scale. Include both and the totals when setting an explicit React domain.
+- `bands` use zero-based boundaries from the start of `from` up to, excluding, `to`. Fractional boundaries work for part of an hour. Each label appears once in the legend and inside bands with enough room.
+- `partialIndex` marks the current zero-based slot. Columns are lighter with a Now line. A day labeled 00:00 through 23:00 has six-hour ticks ending at 24:00 where space allows. Daily plots show the first, middle and last dates.
+- `AreaChart` keeps its smooth default. Use `smooth={false}` for straight segments. React `Trend`, DOM `chart` of kind area or line, and `sparkline(label, values, 'line', options)` already draw straight segments and accept `smooth: false`. Set `partialIndex` to dash the incoming segment and mark its endpoint and time. Null leaves a gap by default.
+- Use `value={null}` on `Ring` or a null entry in `values` on a DOM gauge or rings chart for an unknown reading. Give the ring a label or supply equivalent text beside it.
+- Use `tone="neutral"` on `BarList` or `Distribution`. In the DOM pass `tone: 'neutral'` to a ranked chart or `{ tone: 'neutral' }` as the third argument of `stackedMeter`.
+
+Focus a plot and use the arrow keys, Home or End to inspect the same values as the pointer. Escape dismisses the tooltip. The reading includes the total, overlay, target and active bands. Inline trends and rings remain static images.
 
 ## React navigation and feedback
 
