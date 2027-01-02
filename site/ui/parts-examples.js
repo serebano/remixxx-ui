@@ -4475,7 +4475,6 @@ export default function Draft() {
       })
       list.style.display = 'grid'
       const detail = document.createElement('p')
-      detail.style.padding = '16px'
       const view = listDetail({ label: 'Sites', list, detail, onClose: () => choose(-1), onStep: step => choose(Math.min(sites.length - 1, Math.max(0, chosen + step))) })
       function choose(i) {
         const from = chosen
@@ -4506,7 +4505,7 @@ export default function Sites() {
       onStep={step => setChosen(Math.min(sites.length - 1, Math.max(0, chosen + step)))}
       list={<div style={{ display: 'grid' }}>{sites.map((name, i) =>
         <Button key={name} tone="ghost" aria-pressed={i === chosen} onClick={() => setChosen(i)}>{name}</Button>)}</div>}
-      detail={<p style={{ padding: 16 }}>{sites[chosen]}: 12 pages, published today.</p>} />
+      detail={<p style={{ margin: 0 }}>{sites[chosen]}: 12 pages, published today.</p>} />
   </div>
 }`,
   },

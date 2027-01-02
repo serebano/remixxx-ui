@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.140.0 · build 220 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.141.0 · build 221 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.140.0.tgz
+npm install ./remixxx-ui-2.141.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -542,7 +542,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.140.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.141.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -1003,7 +1003,7 @@ React users can bind `definition` with `react(definition, React)` from the core 
 | --- | --- | --- |
 | Sections of one page | `pageTabs` / `PageTabs` | Free pills (default), or `look: 'line'`: plain words on the line of the header, the chosen one with a line of 2 in the accent. Pills never stand on a line: the bar of `page` draws the line itself, for `look: 'line'` alone. |
 | 2 to 5 ways to see the same view | `segmented(…, { track: true })`, `Segments track`, `segmentBar({ track: true })` or `fill` | A filled track. Its radius is `--ui-choice-radius` + `--ui-track-inset`, computed; set those two, never `border-radius`. |
-| Filters of a list | `filterPills` / `FilterPills` | Free pills with a line each, the chosen one filled. No track and no line under them. |
+| Filters of a list | `filterPills` / `FilterPills` | The grey track of every choice, the chosen one on the chosen surface. They may wrap; no line under them. |
 | Open documents | `tabStrip` | Tabs that own a document each. |
 
 Run the check in the host: `check-combinations src` in its test script, and in development `warnCombinations()` from `@remixxx/ui/check-combinations`. A rule that must stay gets `/* ui-allow: hand-line, why */` on the line above.

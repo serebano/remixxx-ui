@@ -110,7 +110,7 @@ export function segmented<const Value>(
     track?: boolean
   }
 ): HTMLDivElement
-/** Filters of a list: free pills, each with a line, the chosen one filled. No track around them and no line under them. */
+/** Filters of a list, in the grey track of every choice with the chosen one on the chosen surface. They may wrap onto more rows. */
 export function filterPills<const Value>(name: string, items: readonly Segment<Value>[], value: Value, onChange?: ChangeHandler<Value>): HTMLDivElement
 
 /** Returns a span containing the native select and its chevron. */

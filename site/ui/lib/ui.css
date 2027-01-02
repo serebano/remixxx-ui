@@ -180,11 +180,11 @@
 .rx2 .r-segments[data-track] > .r-button { flex: none }
 .rx2 .r-segments[data-track] > [aria-pressed=true], .rx2 .r-segments[data-track] > [aria-selected=true],
 .rx2 .r-segments[data-track] > [aria-checked=true] { background: var(--ui-segment-on, var(--rx-bg)) }
-/* Filter pills: free pills with a line each, no track and no line under them. The chosen one is filled with the ink. */
-.rx2 .r-segments.ui-filter-pills { gap: 8px; flex-wrap: wrap; padding: 0; border-radius: 0; background: none; box-shadow: none }
-.rx2 .r-segments.ui-filter-pills > .r-button { flex: none; min-height: var(--ui-control); padding: 0 10px; border-radius: calc(var(--ui-control) / 2); background: none; box-shadow: inset 0 0 0 1px var(--ui-stroke); color: var(--ui-ink) }
-.rx2 .r-segments.ui-filter-pills > .r-button:hover { background: var(--ui-segment) }
-.rx2 .r-segments.ui-filter-pills > [aria-pressed=true] { background: var(--ui-ink); color: var(--rx-bg); box-shadow: none }
+/* Filter pills: the filters of a list in the grey track of every choice, the chosen one on the chosen surface. They may wrap. */
+.rx2 .r-segments.ui-filter-pills { --ui-choice-radius: 10px; --ui-track-inset: 3px; gap: 2px; flex-wrap: wrap; padding: var(--ui-track-inset); border-radius: calc(var(--ui-choice-radius) + var(--ui-track-inset)); background: var(--ui-segment); box-shadow: none }
+.rx2 .r-segments.ui-filter-pills > .r-button { flex: none; min-height: var(--ui-control); padding: 0 10px; border-radius: var(--ui-choice-radius); background: none; box-shadow: none; color: var(--ui-secondary) }
+.rx2 .r-segments.ui-filter-pills > .r-button:hover { color: var(--ui-ink) }
+.rx2 .r-segments.ui-filter-pills > [aria-pressed=true] { background: var(--ui-segment-on, var(--rx-bg)); color: var(--ui-ink) }
 .rx2 .r-segments[data-tone=accent] > [aria-pressed=true], .rx2 .r-segments[data-tone=accent] > [aria-selected=true] { color: #fff; background: var(--rx-action) }
 .rx2 .r-segments[data-tone=accent] > :is([aria-pressed=true], [aria-selected=true]) svg { color: inherit }
 .rx2 .r-switch {

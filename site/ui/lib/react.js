@@ -200,7 +200,7 @@ export function Segments({ label, value, options, onChange, tone, track }) {
     const [shown, show] = useChoice(value, items);
     return _jsx("span", { className: "rd-control-host", children: _jsx(Bar, { label: label, items: items, value: shown, tone: tone, track: track, onPress: next => { show(next); onChange(next); } }) });
 }
-/** Filters of a list: free pills, each with a line, the chosen one filled. No track around them and no line under them. */
+/** Filters of a list, in the grey track of every choice with the chosen one on the chosen surface. They may wrap onto more rows. */
 export function FilterPills({ label, value, options, onChange }) {
     const items = useMemo(() => choices(options), [options]);
     const [shown, show] = useChoice(value, items);

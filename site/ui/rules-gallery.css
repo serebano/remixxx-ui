@@ -27,5 +27,5 @@ body.rx2 main { max-width: 1120px; margin: 0 auto; padding: 24px }
 .wrong-shell { --ui-choice-radius: initial }
 .wrong-shell.r-segments { padding: 3px; border-radius: 6px; background: var(--ui-segment) }
 .wrong-shell.r-segments > .r-button { border-radius: 14px }
-.wrong-filled.r-segments.ui-filter-pills { padding: 4px; border-radius: 18px; background: var(--ui-segment) }
+.wrong-ink.r-segments.ui-filter-pills > [aria-pressed=true] { background: var(--ui-ink); color: var(--rx-bg) }
 .wrong-tab.rd-page-tabs[data-look=line] > .r-segments > [aria-pressed=true] { border-radius: 14px; background: var(--ui-segment) }
