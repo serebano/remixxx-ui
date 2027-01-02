@@ -362,6 +362,12 @@ test('Every spinner is the mark at work: a hundred share one delay and one clock
   const sent = renderToString(React.createElement(react(spinnerDefinition, React), { label: 'Working' }))
   assert.match(sent, /^<span class="ui-spinner" role="status"><span class="ui-spin ui-mark" aria-hidden="true">(<svg width="16" height="16" viewBox="-64 -64 128 128" aria-hidden="true">.*?<\/svg>){5}<\/span>/)
   assert.doesNotMatch(sent, /visibility|opacity|transform:|data-wait/)
+
+  // The sign of a page or an area: 32 px in the middle of its space. A given size wins, and a sign in a line stays small.
+  const Sign = react(spinnerDefinition, React), edge = props => renderToString(React.createElement(Sign, { label: 'Loading', ...props })).match(/^<span class="ui-spinner" role="status"( data-area="")?>.*?<svg width="(\d+)"/).slice(1, 3)
+  assert.deepEqual([edge({ area: true }), edge({ area: true, size: 48 }), edge({}), edge({ size: 14 })], [[' data-area=""', '32'], [' data-area=""', '48'], [undefined, '16'], [undefined, '14']])
+  const { readFileSync } = await import('node:fs')
+  assert.match(readFileSync(new URL('./ui/lib/spinner.css', import.meta.url), 'utf8'), /\.ui-spinner\[data-area\] \{ display: flex; justify-content: center; flex-direction: column;[^}]*inline-size: 100%; block-size: 100%/)
 })
 
 test('A mark that was seen never leaves before the icon is formed, and what takes its place waits for the icon', async t => {

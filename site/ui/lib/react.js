@@ -64,7 +64,10 @@ export function Spinner({ label }) {
     // A span where the plain form has a div: it may stand in a paragraph, and in server markup a div would end that.
     return _jsx("span", { className: "rd-inline-host", children: _jsxs("span", { className: "rk-row", role: "status", children: [_jsx(Mark, { size: 17, state: "working", className: "ui-spin rk-spin" }), label] }) });
 }
-export { Spinner as Loading };
+/** The one loading sign of a page or an area: the mark, 32 px, in the middle of the space it is given. The label is spoken. */
+export function Loading({ label }) {
+    return _jsx("span", { className: "rd-inline-host", children: _jsxs("span", { className: "rk-loading", role: "status", children: [_jsx(Mark, { size: 32, state: "working", className: "ui-spin rk-spin" }), _jsx("span", { className: "rd-said", children: label })] }) });
+}
 export function Toggle({ label, checked, onChange, controlOnly, disabled }) {
     const input = useRef(null);
     // Beside its text the switch shows a press at once, before the host answers, and follows the host after that.

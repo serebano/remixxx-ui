@@ -70,7 +70,10 @@ export function Spinner({ label }: { label: string }) {
   return <span className="rd-inline-host"><span className="rk-row" role="status"><Mark size={17} state="working" className="ui-spin rk-spin" />{label}</span></span>;
 }
 
-export { Spinner as Loading };
+/** The one loading sign of a page or an area: the mark, 32 px, in the middle of the space it is given. The label is spoken. */
+export function Loading({ label }: { label: string }) {
+  return <span className="rd-inline-host"><span className="rk-loading" role="status"><Mark size={32} state="working" className="ui-spin rk-spin" /><span className="rd-said">{label}</span></span></span>;
+}
 
 export function Toggle({ label, checked, onChange, controlOnly, disabled }: {
   label: string; checked: boolean; onChange(value: boolean): void;

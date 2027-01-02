@@ -8,16 +8,20 @@ export const cls = (name, p) => p.className ? name + ' ' + p.className : name
 /** The mark of the library at work: the one waiting mark of every part. Without script it is the still x. */
 export const spin = (h, size = 16) => h('span', { key: ' spin', className: 'ui-spin ui-mark', 'aria-hidden': 'true', ref: waiting }, ...drawing(h, size, 'ui-ring'))
 
+/** The edge of the waiting mark of a page or an area. */
+export const AREA = 32
+
 function view(p, h, self) {
-  return h('span', { ref: rootRef(p, self), id: p.id, className: cls('ui-spinner', p), role: 'status' },
-    spin(h, p.size),
+  // The sign of a page or an area stands alone in its middle, 32 px unless a size is given. Beside words it is 16.
+  return h('span', { ref: rootRef(p, self), id: p.id, className: cls('ui-spinner', p), role: 'status', 'data-area': p.area ? '' : undefined },
+    spin(h, p.size || (p.area ? AREA : 16)),
     h('span', { className: p.showLabel ? 'ui-spinner-label' : 'ui-spinner-label ui-spoken' }, p.label))
 }
 
 // A spinner that stays when the work ends gathers its rays into the one x.
 const make = self => ({ commit() { settle(self.el?.firstElementChild, self.props.state === 'done' ? 'done' : 'working') } })
 
-export const definition = { view, make, defaults: { size: 16, showLabel: false, state: 'working' } }
+export const definition = { view, make, defaults: { showLabel: false, state: 'working', area: false } }
 export const spinner = /* @__PURE__ */ dom(definition)
 
 /** What a button or a Stop says about its typed action: the attributes for a host or a test that looks at the element. */

@@ -2497,7 +2497,7 @@ export default function Footer({ ready = false, onConnect }: { ready?: boolean, 
       const row = document.createElement('div')
       row.style.cssText = 'display: flex; gap: 24px; align-items: center; flex-wrap: wrap'
       // Every spinner has a name. The first one is only spoken, the second also shows it.
-      row.append(spinner({ label: 'Checking' }), spinner({ label: 'Looking for devices', showLabel: true }), spinner({ label: 'Loading the page', size: 28 }))
+      row.append(spinner({ label: 'Checking' }), spinner({ label: 'Looking for devices', showLabel: true }), spinner({ label: 'Loading the page', area: true }))
       root.append(row)
     },
     react: `import '@remixxx/ui/ui.css'

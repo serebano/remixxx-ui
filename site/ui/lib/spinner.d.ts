@@ -5,8 +5,10 @@ export interface SpinnerOptions extends RootOptions {
   label: string
   /** Shows the label beside the mark. @default false */
   showLabel?: boolean
-  /** Edge of the mark in CSS pixels. @default 16 */
+  /** Edge of the mark in CSS pixels. @default 16, and 32 with `area` */
   size?: number
+  /** The one loading sign of a page or an area: the mark stands in the middle of the space it is given. @default false */
+  area?: boolean
   /** `done` gathers the rays into the one x with its dot, for a spinner that stays when the work ends. @default 'working' */
   state?: 'working' | 'done'
 }

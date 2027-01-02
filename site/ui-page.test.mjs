@@ -193,6 +193,7 @@ test('a feed is rows over the whole width under the name of its column, each one
 test('rows that are loading are one waiting mark and no stand-in rows, pictures can be square, and files begin without a rule', { skip }, () => {
   const wait = options => ui.itemList({ label: 'Files', items: [], loading: 2, ...options }).querySelector('.ui-item-wait')
   assert.deepEqual([wait({}).style.getPropertyValue('--ui-item-wait-rows'), wait({ loading: true }).style.getPropertyValue('--ui-item-wait-rows'), wait({ items: [{ id: 'a', title: 'Notes' }] }).style.getPropertyValue('--ui-item-wait-rows')], ['2', '8', '1'])
+  assert.equal(wait({}).querySelector('svg').getAttribute('width'), '32', 'the sign of an area is 32 px')
   assert.deepEqual([wait({}).children.length, wait({}).firstChild.className, wait({}).querySelectorAll('i, .ui-item-row').length], [1, 'ui-spin ui-mark', 0])
   assert.deepEqual([ui.itemList({ label: 'Images', items: [], pictures: 'square' }).getAttribute('data-pictures'), ui.itemList({ label: 'Files', items: [] }).hasAttribute('data-pictures')], ['square', false])
   assert.match(css, /\.ui-items:where\(:not\(\[data-kind\]\), \[data-kind=files\]\) \{ --ui-item-first-rule: none \}\n\.ui-page-section:has\(> \.ui-cards\) \+ \.ui-items \{ --ui-item-first-rule: block \}/)

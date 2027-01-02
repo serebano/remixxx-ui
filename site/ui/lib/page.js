@@ -97,7 +97,7 @@ function listView(p, h, self) {
       p.items.map(item => item.row || row(h, p, item, 0)),
       // Rows on their way have no stand-in rows: the one waiting mark stands in the middle of the place they will take.
       // Rows that are already there stay, and the mark waits under them.
-      p.loading ? h('li', { key: ' wait', className: 'ui-item ui-item-wait', 'aria-hidden': 'true', style: { '--ui-item-wait-rows': p.items.length ? 1 : p.loading === true ? 8 : p.loading } }, spin(h, 20)) : null),
+      p.loading ? h('li', { key: ' wait', className: 'ui-item ui-item-wait', 'aria-hidden': 'true', style: { '--ui-item-wait-rows': p.items.length ? 1 : p.loading === true ? 8 : p.loading } }, spin(h, 32)) : null),
     p.loading && p.loadingLabel ? h('span', { key: 'busy', className: 'ui-spoken', role: 'status' }, p.loadingLabel) : null)
 }
 

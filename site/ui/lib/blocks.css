@@ -77,6 +77,8 @@
 }
 .rk-link:hover { text-decoration: underline; }
 .rk-spin.ui-spin { color: var(--rx-muted); flex: none; }
+.rk-loading { display: grid; place-items: center; box-sizing: border-box; inline-size: 100%; block-size: 100%; min-block-size: 96px; position: relative; }
+.rk-loading > .rd-said { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .rk-scroll { overflow: auto; border: 1px solid var(--rx-border); border-radius: 12px; }
 .rk-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }

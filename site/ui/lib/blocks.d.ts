@@ -32,6 +32,9 @@ export function tagGroup(labels: readonly string[], onChange?: (selected: string
 export function divider(label?: string): HTMLDivElement
 export function linkButton(label: string, href: string): HTMLAnchorElement
 export function providerButton(label: string, onChoose?: (label: string) => void): HTMLButtonElement
+/** The one loading sign of a page or an area: the mark, 32 px, in the middle of the space it is given. The label is spoken. */
+export function loading(label: string): HTMLDivElement
+/** The waiting mark beside its words, for a short wait inside a line. */
 export function spinner(label: string): HTMLDivElement
 
 export type GridValue = string | number
