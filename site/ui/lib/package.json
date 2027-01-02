@@ -1,7 +1,7 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.141.0",
-  "build": 221,
+  "version": "2.142.0",
+  "build": 222,
   "type": "module",
   "license": "MIT",
   "files": ["*.js", "*.d.ts", "*.css", "README.md", "LICENSE.md"],
@@ -150,6 +150,8 @@
     "./welcome-mark": { "types": "./welcome-mark.d.ts", "default": "./welcome-mark.js" },
     "./brand-mark": { "types": "./brand-mark.d.ts", "default": "./brand-mark.js" },
     "./brand-mark.css": "./brand-mark.css",
+    "./mark": { "types": "./mark.d.ts", "default": "./mark.js" },
+    "./mark.css": "./mark.css",
     "./file-drop": { "types": "./file-drop.d.ts", "default": "./file-drop.js" },
     "./file-drop.css": "./file-drop.css",
     "./check-combinations": { "types": "./check-combinations.d.ts", "default": "./check-combinations.js" },

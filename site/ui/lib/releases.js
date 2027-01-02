@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.142.0",
+    "build": 222,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "new",
+        "page": "icons",
+        "component": "Mark",
+        "summary": "Three layers open into twelve rays while work runs. The mark closes and the red dot lands when work ends. Intro and Done play once. Reduced motion uses a fade. A heavier cut keeps the mark clear at 16 px."
+      }
+    ]
+  },
+  {
     "version": "2.141.0",
     "build": 221,
     "date": "2027-01-02",

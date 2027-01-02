@@ -1,0 +1,16 @@
+:where(.ui-mark) {
+  display: inline-grid;
+  flex: none;
+  vertical-align: middle;
+  color: var(--rx-text);
+  fill: var(--ui-mark-red);
+}
+:where(.ui-mark > svg) {
+  display: block;
+  grid-area: 1 / 1;
+  transform-origin: center;
+}
+:where(.ui-mark-template) { color: inherit; fill: currentColor }
+@media (forced-colors: active) {
+  :where(.ui-mark) { color: CanvasText; fill: currentColor }
+}

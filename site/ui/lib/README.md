@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.141.0 · build 221 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.142.0 · build 222 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.141.0.tgz
+npm install ./remixxx-ui-2.142.0.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -137,6 +137,7 @@ Entries with code:
 | `@remixxx/ui/slider` | `slider`: one number on a track, as a native range input, with its value in words after it. `look: 'steps'` is the wide track with a dot per step, for a few levels. |
 | `@remixxx/ui/range-slider` | `rangeSlider`: a lowest and a highest number on one track. Each thumb has its name, its keys and its value in a form. |
 | `@remixxx/ui/avatar` | `avatar`: a picture, an `icon`, or initials on a disc whose colour comes from a key, in any size. The `avatar(initials, size, fill)` of `@remixxx/ui` stays. |
+| `@remixxx/ui/mark` | `mark` draws the Remixxx symbol at rest, on arrival, during work or on completion. |
 | `@remixxx/ui/brand-mark` | `brandMark` fits a logo inside a 42 px square. Pass `src` and a `fallback` icon. Use `label` when the mark stands alone. |
 | `@remixxx/ui/file-drop` | `fileDrop`: a place that takes files by a drop, a paste or its button and hands them to the host. It never shows what it received and says in words why a file is refused. The `fileDrop` of `@remixxx/ui/components` lists the chosen files. |
 | `@remixxx/ui/step-list` | `stepList`: steps with a mark, a color and a spoken word for their state. |
@@ -148,7 +149,7 @@ Entries with code:
 | `@remixxx/ui/settings` | `settingsPage`, `settingsHeader`, `settingsSection`, `settingsRow`, `settingsText`, `settingsTable`, `settingsSplit`, `settingsIntro`, `settingsUsage`, `settingsGroup` and `settingsOutput`: a page of settings with slots for buttons, tabs, a bar that stays in view, icons and warnings, a framed table, rows beside a picture, a text with its button beside a picture, a bar that shows what takes how much or how much of a limit is left, rows that open under a heading and the answer of a command. `settingsRow` takes `controlBelow` for a second control under the first, each with a spoken name, `result` for what a check gave, `state` for a dot before the description with a word for screen readers, and `wide` for a long description. `settingsSection` takes `rows: 'apart'` for rows without rules and `small` for a heading that belongs to the part above, `settingsUsage` takes `details` for a list of amounts that opens. `settingsText` with `tone: 'loading'` stands in a section while its rows are fetched. |
 | `@remixxx/ui/directory` | `directoryPage`, `directoryHead`, `directorySection`, `directoryList` and `directoryPrompts`: a page of things to browse and open, such as plugins or templates, and the page of one entry. |
 | `@remixxx/ui/labels` | `setLabels`, `labels`, `setLocale` and `locale`: the built-in words of the library and its language tag. |
-| `@remixxx/ui/react-shell` | The React forms `VirtualList`, `ColumnList`, `VirtualColumnList`, `Wizard`, `PaneGroup`, `TabStrip`, `Menu`, `Thread`, `Tree`, `Diff`, `CodeView`, `CodeEditor`, `Terminal`, `MarkdownView`, `ResourceCard`, `NavEmpty`, `NavMore`, `ProgressButton`, `DuoIcon`, `ProfileHead`, `Avatar`, `BrandMark`, `SymbolPicker`, `PreviewFrame`, `Pin`, `AnchorCard`, `SegmentBar`, `ShadePicker` and `PromptChips`. |
+| `@remixxx/ui/react-shell` | The React forms `VirtualList`, `ColumnList`, `VirtualColumnList`, `Wizard`, `PaneGroup`, `TabStrip`, `Menu`, `Thread`, `Tree`, `Diff`, `CodeView`, `CodeEditor`, `Terminal`, `MarkdownView`, `ResourceCard`, `NavEmpty`, `NavMore`, `ProgressButton`, `DuoIcon`, `ProfileHead`, `Avatar`, `Mark`, `BrandMark`, `SymbolPicker`, `PreviewFrame`, `Pin`, `AnchorCard`, `SegmentBar`, `ShadePicker` and `PromptChips`. |
 | `@remixxx/ui/react-dialogs` | The React forms `Dialog`, `ConfirmDialog`, `FormField`, `Viewer`, `SortList`, `CardGrid`, `DateRange`, `TimePicker`, `Slider`, `RangeSlider`, `FileDrop`, `Toaster` and `Tooltip`, and the same `toast`. |
 | `@remixxx/ui/react-status` | The React forms `MetricTiles`, `InsightCard`, `RouteFlow`, `NoticeStrip`, `WelcomeLayout`, `CheckList`, `ChoiceCards`, `WelcomeActions`, `ActionCard`, `ShareSlider`, `ResourceCards`, `AnnotationBar`, `AnnotationButton`, `AnnotationEditor`, `AnnotationGrip`, `AnnotationInspector`, `PickList`, `CapacityCards`, `LinkLines`, `MachinePanel`, `SizeSteps`, `StatusBlock`, `Progress`, `LogBlock`, `StepList`, `ActionBar`, `Spinner`, `FactList`, `CodeCheck`, `CommandLine`, `StatusStrip`, `SearchButton` and `MachineFooter`. |
 | `@remixxx/ui/react-settings` | The React forms `SettingsPage`, `SettingsHeader`, `SettingsSection`, `SettingsRow`, `SettingsText`, `SettingsTable`, `SettingsSplit`, `SettingsIntro`, `SettingsUsage`, `SettingsGroup` and `SettingsOutput`, and `Page`, `PageSection` and `ItemList`. |
@@ -169,7 +170,7 @@ Styles:
 | `@remixxx/ui/remixxx.css` | The Remixxx review stylesheet, for review pages only. |
 | `@remixxx/ui/dialog.css` | Dialog, drawer and confirmation. |
 | `@remixxx/ui/timeline.css` | Timeline styles for both DOM and React, loaded after `ui.css`. |
-| `@remixxx/ui/form-field.css`, `viewer.css`, `sort-list.css`, `card-grid.css`, `page.css`, `tooltip.css`, `menu.css`, `wizard.css`, `pane-group.css`, `tab-strip.css`, `virtual-list.css`, `thread.css`, `diff-lines.css`, `tree.css`, `diff.css`, `code-view.css`, `code-editor.css`, `terminal.css`, `markdown.css`, `markdown-view.css`, `resource-card.css`, `status-block.css`, `duo-icon.css`, `slider.css`, `range-slider.css`, `avatar.css`, `brand-mark.css`, `file-drop.css`, `progress.css`, `log-block.css`, `log-list.css`, `code-check.css`, `annotation.css`, `pick-list.css`, `resource-cards.css`, `share-slider.css`, `action-card.css`, `welcome.css`, `notice-strip.css`, `route-flow.css`, `insight-card.css`, `metric-tiles.css`, `command-line.css`, `status-strip.css`, `search-button.css`, `machine-footer.css`, `preview.css`, `segment-bar.css`, `shade-picker.css`, `symbol-picker.css`, `prompt-chips.css`, `date-range.css`, `time-picker.css`, `list-foot.css`, `step-list.css`, `action-bar.css`, `spinner.css`, `fact-list.css`, `column-list.css`, `review.css`, `search-picker.css`, `settings.css`, `directory.css` | One file for each of these entries. |
+| `@remixxx/ui/form-field.css`, `viewer.css`, `sort-list.css`, `card-grid.css`, `page.css`, `tooltip.css`, `menu.css`, `wizard.css`, `pane-group.css`, `tab-strip.css`, `virtual-list.css`, `thread.css`, `diff-lines.css`, `tree.css`, `diff.css`, `code-view.css`, `code-editor.css`, `terminal.css`, `markdown.css`, `markdown-view.css`, `resource-card.css`, `status-block.css`, `duo-icon.css`, `slider.css`, `range-slider.css`, `avatar.css`, `mark.css`, `brand-mark.css`, `file-drop.css`, `progress.css`, `log-block.css`, `log-list.css`, `code-check.css`, `annotation.css`, `pick-list.css`, `resource-cards.css`, `share-slider.css`, `action-card.css`, `welcome.css`, `notice-strip.css`, `route-flow.css`, `insight-card.css`, `metric-tiles.css`, `command-line.css`, `status-strip.css`, `search-button.css`, `machine-footer.css`, `preview.css`, `segment-bar.css`, `shade-picker.css`, `symbol-picker.css`, `prompt-chips.css`, `date-range.css`, `time-picker.css`, `list-foot.css`, `step-list.css`, `action-bar.css`, `spinner.css`, `fact-list.css`, `column-list.css`, `review.css`, `search-picker.css`, `settings.css`, `directory.css` | One file for each of these entries. |
 | `@remixxx/ui/toast.css` | The toasts. `ui.css` already imports it. |
 | `@remixxx/ui/releases.js` | The release notes as data: `releases`, newest first. |
 | `@remixxx/ui/package.json` | The version and build of the installed package. |
@@ -343,6 +344,28 @@ Use one unit for the domain and every row. Pass finite numbers with `min < max`,
 `label` names the figure. `scale` defaults to the formatted endpoints. `formatTime` receives the start coordinate and `formatDuration` receives only positive lengths. Both default to string conversion. Supply localized, nonempty strings, including `empty` and the optional `legend`. The default names are Phase, Highlight and Event. The legend shows only categories in use. Intervals default to `phase` and can use `tone: 'accent'`. Events use their own marker.
 
 Rows stay in the order supplied. Replace the rows array on changes. In the DOM call `figure.update({ rows, domain })` and `figure.dispose()` on removal. React exports `TimelineProps` and `TimelineRow`. The [Monitoring example](https://ui.remi.xxx/#monitoring) uses synthetic data and lets you switch between adaptive, 540 px and 340 px widths.
+
+## Mark
+
+[Try the states and sizes](https://ui.remi.xxx/mark.html). Load `ui.css` and `mark.css` once. Use `mark({ size, state, label })` or `<Mark size={24} state="working" label="Saving" />` from `@remixxx/ui/react-shell`. Omit the label beside visible text. The mark takes no focus and has no keyboard actions.
+
+```js
+import '@remixxx/ui/ui.css'
+import '@remixxx/ui/mark.css'
+import { mark } from '@remixxx/ui/mark'
+
+const symbol = mark({ size: 24, state: 'working', label: 'Saving' })
+document.querySelector('.rx2').append(symbol)
+// When the host finishes saving
+symbol.update({ state: 'done', label: 'Saved' })
+// Call symbol.dispose() before removing it.
+```
+
+`rest` is the default. `intro` opens and closes once. A mark mounted in `done` starts open and joins once. Each layer turns for 700 ms with starts 80 ms apart. Only `working` repeats. It holds the open star for 350 ms, or five seconds below 32 px to reduce background work. Leaving `working` skips the hold, finishes the current turn, closes the mark and lands the dot. Updating the label or size preserves the motion. Hidden pages pause and reduced motion uses a fade.
+
+The default size is 32 CSS pixels. Smaller sizes use thicker arms. The dot uses `--ui-mark-red`. Set `className` to `ui-mark-template` for one colour inherited from the surrounding text.
+
+At rest the mark runs no animation and no timer. Measured in headless Chrome at 18 px, the working state used 0.87 % to 1.42 % of one core, renderer and GPU together; a steady ceiling was not established.
 
 ## Moving a tab
 
@@ -542,7 +565,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.141.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.142.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
