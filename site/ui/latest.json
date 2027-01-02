@@ -1,40 +1,40 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.152.0",
-  "build": 234,
+  "version": "2.153.0",
+  "build": 235,
   "date": "2027-01-02",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.152.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.153.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
       "page": "wizard",
       "component": "WelcomeLayout",
-      "summary": "White words on the rose of Continue and of the current step now stand at 4.8 to 1 on a deeper fill (--ui-welcome-fill). New back: { label, onPress } puts the way to the step before above the heading."
+      "summary": "back takes disabled: the way back keeps its place and its name while a step works, is said as unavailable and calls nothing."
     },
     {
       "kind": "updated",
-      "page": "navigation",
-      "component": "TabStrip",
-      "summary": "A label that does not fit ends in three dots in place of a fade, and the close button has the height of its tab with the same disc of 20."
+      "page": "chat",
+      "component": "Thread",
+      "summary": "onCopy may answer with a promise: the button says Copied only after it gives true, and not at all on false or a failure."
+    },
+    {
+      "kind": "new",
+      "page": "controls",
+      "component": "FilterChoices",
+      "summary": "A filter with several choices at once, as the areas of a log: a button drawn as a select and a menu that stays open while items are checked, with All as its first item."
     },
     {
       "kind": "updated",
-      "page": "workspace-kit",
-      "component": "RoutingCanvas",
-      "summary": "In a row the destination and the small switch have the height of the row, 30, and the grip has the full colour of quiet words."
+      "page": "monitoring",
+      "component": "LogList",
+      "summary": "Two more levels: notice with the circled i, and fault with the stop sign and its text in the colour of danger. Both are said in words."
     },
     {
       "kind": "updated",
       "page": "forms",
       "component": "Settings",
-      "summary": "An empty number field is at least 64 wide, and a switch that is on but disabled no longer carries the colour of action."
-    },
-    {
-      "kind": "updated",
-      "page": "chat",
-      "component": "FilesChanged",
-      "summary": "The counts of added and removed lines reach 4.5 to 1: a deeper green in light, a lighter red in dark."
+      "summary": "New RXSettingInset for free content of a card; a FactList in it keeps label and value side by side and is no longer bent by the rule for the values of rows."
     }
   ]
 }

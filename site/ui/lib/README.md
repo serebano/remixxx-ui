@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.152.0 · build 234 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.153.0 · build 235 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -21,7 +21,7 @@ yarn add @remixxx/ui
 bun add @remixxx/ui
 ```
 
-For offline use, the archive of this version is [remixxx-ui-2.152.0.tgz](https://ui.remi.xxx/remixxx-ui-2.152.0.tgz).
+For offline use, the archive of this version is [remixxx-ui-2.153.0.tgz](https://ui.remi.xxx/remixxx-ui-2.153.0.tgz).
 <!-- install:end -->
 
 The same file can be downloaded from [the explorer](https://ui.remi.xxx/#changelog) and installed from disk.
@@ -110,7 +110,7 @@ Entries with code:
 | `@remixxx/ui/status-block` | `statusBlock`: what happened, what is still fine and what comes next, with actions, progress and a log. With `strip` it is one line above or below a pane, with its buttons at the end. |
 | `@remixxx/ui/progress` | `progress`: a bar with amounts, time left and Stop. |
 | `@remixxx/ui/log-block` | `logBlock`: one closed line that opens to a log. Long logs build only the rows in view. |
-| `@remixxx/ui/log-list` | `logList`: a page of log lines with time, level and part, live or paused, with a count of new lines. `errors` puts the errors in front: a block above the lines that stays in view, each error with its part, its count and one button. |
+| `@remixxx/ui/log-list` | `logList`: a page of log lines with time, level (`fault`, `error`, `warn`, `notice`, `info`) and part, live or paused, with a count of new lines. `errors` puts the errors in front: a block above the lines that stays in view, each error with its part, its count and one button. |
 | `@remixxx/ui/preview` | `previewFrame`, `pin` and `anchorCard`: a running page scaled to the room it has, with its scale said and its exact place reported for a native view; round numbered pins in three looks; a small card that stays beside a point and inside its container. |
 | `@remixxx/ui/command-line` | `commandLine`: one short line in the code font with a Copy button that says 'Copied', for a command or a value a person takes elsewhere. `onCopy` copies through the host. |
 | `@remixxx/ui/status-strip` | `statusStrip`: one line at the lower edge of a window with the state of its parts: a dot in the colour of the state, the name, an optional bar and a few words. Each part is a button that opens the page behind it. Too narrow for all of them, whole parts give way in a set order, first their words and then the parts: no word is cut. `keep` of a part says how long it stays. |
@@ -120,7 +120,7 @@ Entries with code:
 | `@remixxx/ui/insight-card` | `insightCard`: one finding of a page on a dark picture card: a cyan line, the headline, a line of detail and a single white button. Navy in the light and the dark theme. |
 | `@remixxx/ui/route-flow` | `routeFlow`: where the work of one source goes: a source box, a curve to each route as wide as its share, and a row per route with its amount and what comes out. Each row is a button. The dashes stand still; they run only with `active`, for a few seconds after each `pulse`. |
 | `@remixxx/ui/notice-strip` | `noticeStrip`: one line under the bar of a window for what needs a look: small buttons with a sign in the colour of their tone. With no parts it is hidden and takes no room. |
-| `@remixxx/ui/welcome` | `welcomeLayout`: `welcomeLayout`, `checkList`, `choiceCards` and `welcomeActions`: the first screen of an app in two zones, a list of checks with commands to copy, cards to choose one of as radio buttons, and the main action of a step with its error and a second action. `back: { label, onPress }` puts the way to the step before above the heading. The rose accent is of this screen alone; white words stand on its deeper fill (`--ui-welcome-fill`, 4.8 to 1). |
+| `@remixxx/ui/welcome` | `welcomeLayout`: `welcomeLayout`, `checkList`, `choiceCards` and `welcomeActions`: the first screen of an app in two zones, a list of checks with commands to copy, cards to choose one of as radio buttons, and the main action of a step with its error and a second action. `back: { label, onPress, disabled }` puts the way to the step before above the heading; disabled, it keeps its place. The rose accent is of this screen alone; white words stand on its deeper fill (`--ui-welcome-fill`, 4.8 to 1). |
 | `@remixxx/ui/action-card` | `actionCard`: a small card tied to the button that opened it: a title, a message, then rows to press with their signs, or the steps of what runs with a bar, the time and Stop. A press outside and Escape close it, and the focus goes back to the button. |
 | `@remixxx/ui/share-slider` | `shareSlider`: how much of this Mac other Macs may use: the level in large digits with the name of its zone, a track of three zones with a tick at the recommended level and a button that takes it, and a line that says what happens to the value. `onChange` while it moves, `onCommit` at the release. |
 | `@remixxx/ui/resource-cards` | `resourceCards`: what a Mac has and what it leaves to others: a card for each resource with a bar of the part in use, the part for other Macs and the limit as a mark, a legend, and the jobs that fit, each with a mark that is also said in words. |
@@ -588,7 +588,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.152.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.153.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -932,9 +932,11 @@ An action inside a sentence takes the tone `text`; the tone `inline`, with its d
 
 An option can have a `glyph`, an icon before its label: `{ value, label, glyph }` in `pageTabs` and `segmented`, `{ id, label, glyph }` in the React `PageTabs` and `Segments`. The icon counts in the width of the bar. A bar that does not fit turns into a select as a whole, and that shows the labels without icons.
 
-React consumers can import `PageTabs`, `FilterSelect`, `FilterSearch`, `LocalTable`, `EmptyState` and the settings controls from `@remixxx/ui/react`. `Search` and `FilterSearch` look as `searchField()`: `glyph={false}` leaves the icon out, and `Field` with `onSubmit` is a plain search input. A search field is 32 px high, 28 on a compact page and 44 on touch, and buttons have a height of their own: put a row of fields, selects and buttons in `r-controls`, there all of them have one height. The compatibility entry `@remixxx/ui/react-controls` re-exports the same components. Use a client boundary for interactive controls. Empty states provide their title and hint in server HTML. The host retains its data APIs, action permissions and streaming lifecycle.
+React consumers can import `PageTabs`, `FilterSelect`, `FilterChoices`, `FilterSearch`, `LocalTable`, `EmptyState` and the settings controls from `@remixxx/ui/react`. `Search` and `FilterSearch` look as `searchField()`: `glyph={false}` leaves the icon out, and `Field` with `onSubmit` is a plain search input. A search field is 32 px high, 28 on a compact page and 44 on touch, and buttons have a height of their own: put a row of fields, selects and buttons in `r-controls`, there all of them have one height. The compatibility entry `@remixxx/ui/react-controls` re-exports the same components. Use a client boundary for interactive controls. Empty states provide their title and hint in server HTML. The host retains its data APIs, action permissions and streaming lifecycle.
 
-`RXSettingsCard` holds rows (`RXSettingRow` in a list), and two more things as direct children. An element with `data-inset` holds free content on the line of the title: a `SettingsUsage`, `SettingsText`, a `Progress`, a `StatusBlock`. They stand 8 apart in the sizes of a row; the legend of the usage bar has each amount under its name, and the status block says its headline in 13. A `SettingsGroup` is a row that opens: a rule above it, its mark before the name and inside the card, and its rows are rows of the card. A box that holds rows takes no `data-inset`.
+`FilterChoices` is a filter with several choices at once, as the areas of a log: `values`, `options`, `all` for the words while nothing is chosen, and `onChange(values)`. Its menu stays open while items are checked; `summary: count => count + ' areas'` names several choices, else the button says the first and how many more.
+
+`RXSettingsCard` holds rows (`RXSettingRow` in a list), and two more things as direct children. `RXSettingInset` is the element with `data-inset` as a component; a `FactList` in it keeps label and value side by side at any width, in the type of the rows. An element with `data-inset` holds free content on the line of the title: a `SettingsUsage`, `SettingsText`, a `Progress`, a `StatusBlock`. They stand 8 apart in the sizes of a row; the legend of the usage bar has each amount under its name, and the status block says its headline in 13. A `SettingsGroup` is a row that opens: a rule above it, its mark before the name and inside the card, and its rows are rows of the card. A box that holds rows takes no `data-inset`.
 
 `RXSettingSelect` is a native `select` with the look and the list of `select()`. Give it `option` and `optgroup` children and the props of a select: `value` and `onChange` with `event.target.value`, `name`, `disabled`, `ref`. A `value` without an option is shown as it is, not as the first option. It fills its place, as a field does; with a width class or `style.width` it takes that width.
 

@@ -95,6 +95,7 @@
 /* The way back stands above the heading, at the start of the column, and keeps its place when there is none. */
 .ui-welcome-back { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; justify-self: start; min-block-size: 28px; margin-inline-start: -8px; padding: 4px 8px 4px 4px; border-radius: 8px; color: var(--rx-muted); font: 400 13px/20px var(--ui-font); white-space: nowrap; cursor: default }
 .ui-welcome-back:hover { color: var(--rx-text) }
+.ui-welcome-back[aria-disabled=true], .ui-welcome-back[aria-disabled=true]:hover { color: var(--rx-muted); opacity: .45 }
 .ui-welcome-back:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px }
 .ui-welcome-back > svg { flex: none }
 .ui-welcome-back:dir(rtl) > svg { scale: -1 1 }

@@ -7,8 +7,11 @@ export interface LogLine {
   id: string
   /** As it is shown: '14:25:09', or the number of the line in a log without times. */
   time: string
-  /** 'error' has the stop sign, 'warn' the triangle. 'info' and nothing have no sign. */
-  level?: 'error' | 'warn' | 'info'
+  /**
+   * 'fault' and 'error' have the stop sign, and a fault has its text in the colour of danger too; 'warn' has the
+   * triangle, 'notice' the circled i. 'info' and nothing have no sign. Every level with a sign is said in words.
+   */
+  level?: 'fault' | 'error' | 'warn' | 'notice' | 'info'
   /** Which part wrote it. Left out of the row where the list is narrower than 420 px. */
   part?: string
   /** One line, cut with an ellipsis where it is longer than the row; with `wrap` it is shown whole, line breaks included. */

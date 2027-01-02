@@ -9,7 +9,8 @@ import { cls } from './spinner.js'
 import { virtualList } from './virtual-list.js'
 
 const ROW = 24
-const SIGN = { error: 'stopSign', warn: 'alert' }
+const SIGN = { fault: 'stopSign', error: 'stopSign', warn: 'alert', notice: 'info' }
+const SAID = { fault: 'logFault', error: 'logError', warn: 'logWarning', notice: 'logNotice' }
 
 /** `List` is the virtual list: the DOM factory, or the React component. */
 export function make(self, List) {
@@ -116,7 +117,7 @@ export function make(self, List) {
       const line = lines()[i], words = labelsFor(now().labels)
       return {
         selected: now().onSelect ? line.id === now().selected : undefined,
-        name: [line.time, line.part, line.level === 'error' ? words.logError : line.level === 'warn' ? words.logWarning : '', line.text, line.note].filter(Boolean).join(' '),
+        name: [line.time, line.part, SAID[line.level] ? words[SAID[line.level]] : '', line.text, line.note].filter(Boolean).join(' '),
       }
     },
     move(i) { chosen = lines()[i]?.id; at = i; keyed = true; self.render() },

@@ -63,6 +63,8 @@ export interface Labels {
   logError: string
   /** @default 'Warning' */
   logWarning: string
+  logNotice: string
+  logFault: string
   /** The title of the errors in front of a log list. @default count => '2 errors' */
   logErrors(count: number): string
   /** How often an error of that block came. @default count => '14 times' */

@@ -23,6 +23,8 @@ const english = {
   newLines: count => count.toLocaleString(locale()) + (count === 1 ? ' new line' : ' new lines'),
   logError: 'Error',
   logWarning: 'Warning',
+  logNotice: 'Notice',
+  logFault: 'Fault',
   logErrors: count => count.toLocaleString(locale()) + (count === 1 ? ' error' : ' errors'),
   logTimes: count => count.toLocaleString(locale()) + ' times',
   logLines: count => 'Log · ' + count.toLocaleString(locale()) + (count === 1 ? ' line' : ' lines'),

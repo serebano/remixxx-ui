@@ -58,6 +58,13 @@ test('the welcome parts: two zones with steps, a list of checks, cards as radio 
     assert.deepEqual([back.tagName, back.className, back.type, back.textContent, back.nextSibling.className, back.querySelector('svg') != null], ['BUTTON', 'ui-welcome-back', 'button', 'Back', 'ui-welcome-heading', true])
     back.click()
     assert.deepEqual(said.pop(), ['back', 'setup.back'])
+    // While a step works the way back is off: it keeps its place and its name, and calls nothing.
+    const busy = welcomeLayout({ brand: { name: 'Sample' }, title: 'Welcome', heading: 'Pair this Mac', back: { label: 'Back', disabled: true, onPress: () => said.push(['off']) } })
+    const off = busy.querySelector('.ui-welcome-column').firstChild, before = said.length
+    assert.deepEqual([off.className, off.getAttribute('aria-disabled'), off.textContent, off.tabIndex, off.nextSibling.className], ['ui-welcome-back', 'true', 'Back', 0, 'ui-welcome-heading'])
+    off.click()
+    assert.equal(said.length, before)
+    assert.match(readFileSync(new URL('./ui/lib/welcome.css', import.meta.url), 'utf8'), /\.ui-welcome-back\[aria-disabled=true\], \.ui-welcome-back\[aria-disabled=true\]:hover \{ color: var\(--rx-muted\); opacity: \.45 \}/)
     // The cards are one group of radio buttons: one Tab stop, and the arrow keys choose.
     const [local, remote] = cards.querySelectorAll('button.ui-choice')
     assert.deepEqual([cards.getAttribute('role'), cards.getAttribute('aria-label'), [local, remote].map(el => [el.getAttribute('role'), el.getAttribute('aria-checked'), el.tabIndex, el.querySelector('.ui-choice-title').textContent])],

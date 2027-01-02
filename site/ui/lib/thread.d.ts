@@ -205,7 +205,11 @@ export interface ThreadOptions<Content> extends RootOptions {
    */
   pendingMark?: 'auto' | 'none'
   /** Copy was pressed on a code or command block. Omit to let the thread write to the clipboard itself. */
-  onCopy?: (text: string) => void
+  /**
+   * Copies the text of a block. Without it the part writes to the clipboard itself. The button says 'Copied' at once
+   * when this returns nothing; when it returns a promise, only after that gives true, and not at all on false or a failure.
+   */
+  onCopy?: (text: string) => void | boolean | Promise<boolean | void>
   /** A button at the end of the title in the card of the rail, for example to keep a message at hand. Tab reaches it from the mark. */
   railAction?: RailAction
   /** Given: pictures are buttons. The host shows the picture, for example with viewer(). */
