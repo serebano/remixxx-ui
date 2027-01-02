@@ -32,6 +32,8 @@ pnpm add @remixxx/ui
 yarn add @remixxx/ui
 bun add @remixxx/ui
 ```
+
+For offline use, the archive of this version is [remixxx-ui-2.147.0.tgz](https://ui.remi.xxx/remixxx-ui-2.147.0.tgz).
 <!-- install:end -->
 
 For plain HTML without a build tool, serve the [example](examples/index.html) from this checkout. An import map resolves the package name to the local files.
@@ -44,7 +46,7 @@ Open [the example](http://127.0.0.1:8080/examples/) or [the local explorer](http
 
 ### Use the package in an existing project
 
-To build the package yourself, run `npm pack ./site/ui/lib` at the root of a checkout and install the file it prints. For offline use, [the explorer](https://ui.remi.xxx/) has the archive of every version under Download kit.
+To build the package yourself, run `npm pack ./site/ui/lib` at the root of a checkout and install the file it prints.
 
 With a bundler, import the CSS once and mount a control inside an `rx2` container. This JavaScript expects a `<main>` element on the page.
 

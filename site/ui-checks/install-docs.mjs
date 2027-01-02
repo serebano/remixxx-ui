@@ -1,16 +1,17 @@
 // Writes the install commands into the documents from the one place that knows them (ui/install.mjs):
 // node site/ui-checks/install-docs.mjs --fix. Without --fix it only says which document differs.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { installs } from '../ui/install.mjs'
+import { archive, installs } from '../ui/install.mjs'
 
 const root = new URL('../../', import.meta.url)
 export const documents = ['README.md', 'site/ui/lib/README.md']
+const version = JSON.parse(readFileSync(new URL('site/ui/lib/package.json', root), 'utf8')).version
 const begin = '<!-- install:begin -->', end = '<!-- install:end -->'
 /** The block of commands as it stands in a document. */
 export function block() {
   const [[, npm], ...others] = installs()
   return [begin, '```sh', npm, '```', '', 'With pnpm, yarn or bun:', '', '```sh', ...others.map(([, command]) => command), '```',
-    end].join('\n')
+    '', `For offline use, the archive of this version is [remixxx-ui-${version}.tgz](${archive(version)}).`, end].join('\n')
 }
 export function stale(fix) {
   const changed = []

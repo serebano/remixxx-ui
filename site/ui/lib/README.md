@@ -20,6 +20,8 @@ pnpm add @remixxx/ui
 yarn add @remixxx/ui
 bun add @remixxx/ui
 ```
+
+For offline use, the archive of this version is [remixxx-ui-2.147.0.tgz](https://ui.remi.xxx/remixxx-ui-2.147.0.tgz).
 <!-- install:end -->
 
 The same file can be downloaded from [the explorer](https://ui.remi.xxx/#changelog) and installed from disk.
