@@ -1,4 +1,4 @@
-/* Remixxx UI 2.142.0 • build 222. Load the reviewed base before component roles. */
+/* Remixxx UI 2.142.1 • build 223. Load the reviewed base before component roles. */
 @import "./base.css" layer(remixxx-base);
 
 .rx2 {

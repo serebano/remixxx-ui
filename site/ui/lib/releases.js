@@ -1,5 +1,18 @@
 export const releases = [
   {
+    "version": "2.142.1",
+    "build": 223,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "icons",
+        "component": "Mark",
+        "summary": "Mark has the shape of the Dock icon at every size: thicker arms, cut by a ring around a larger red dot. Its outer size stays the same."
+      }
+    ]
+  },
+  {
     "version": "2.142.0",
     "build": 222,
     "date": "2027-01-02",

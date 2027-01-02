@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.142.0 · build 222 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.142.1 · build 223 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -9,7 +9,7 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
 
 ```sh
-npm install ./remixxx-ui-2.142.0.tgz
+npm install ./remixxx-ui-2.142.1.tgz
 ```
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
@@ -363,7 +363,7 @@ symbol.update({ state: 'done', label: 'Saved' })
 
 `rest` is the default. `intro` opens and closes once. A mark mounted in `done` starts open and joins once. Each layer turns for 700 ms with starts 80 ms apart. Only `working` repeats. It holds the open star for 350 ms, or five seconds below 32 px to reduce background work. Leaving `working` skips the hold, finishes the current turn, closes the mark and lands the dot. Updating the label or size preserves the motion. Hidden pages pause and reduced motion uses a fade.
 
-The default size is 32 CSS pixels. Smaller sizes use thicker arms. The dot uses `--ui-mark-red`. Set `className` to `ui-mark-template` for one colour inherited from the surrounding text.
+The default size is 32 CSS pixels. Every size has the same shape. The dot uses `--ui-mark-red`. Set `className` to `ui-mark-template` for one colour inherited from the surrounding text.
 
 At rest the mark runs no animation and no timer. Measured in headless Chrome at 18 px, the working state used 0.87 % to 1.42 % of one core, renderer and GPU together; a steady ceiling was not established.
 
@@ -565,7 +565,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.142.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.142.1 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

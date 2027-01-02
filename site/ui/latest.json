@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.142.0",
-  "build": 222,
+  "version": "2.142.1",
+  "build": 223,
   "date": "2027-01-02",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.142.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.142.1.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
-      "kind": "new",
+      "kind": "updated",
       "page": "icons",
       "component": "Mark",
-      "summary": "Three layers open into twelve rays while work runs. The mark closes and the red dot lands when work ends. Intro and Done play once. Reduced motion uses a fade. A heavier cut keeps the mark clear at 16 px."
+      "summary": "Mark has the shape of the Dock icon at every size: thicker arms, cut by a ring around a larger red dot. Its outer size stays the same."
     }
   ]
 }
