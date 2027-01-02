@@ -1,16 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.149.0",
-  "build": 230,
+  "version": "2.149.1",
+  "build": 231,
   "date": "2027-01-02",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.149.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.149.1.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "feedback",
-      "component": "Spinner",
-      "summary": "The loading sign of a page or an area is 32 px and stands in the middle of its space: Loading in React, loading(label) in the plain form, or spinner({ label, area: true }). Rows on their way in an item list wait under the same 32 px mark. Beside words the mark stays small."
+      "page": "changelog",
+      "component": "Release",
+      "summary": "No change to the parts. The release check now gives the registry thirty minutes to serve a new version before it compares the package with the one on the site."
     }
   ]
 }
