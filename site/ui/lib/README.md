@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.145.0 · build 226 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.146.0 · build 227 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -10,15 +10,15 @@ Install the package in your project.
 
 <!-- install:begin -->
 ```sh
-npm install https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+npm install https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
 ```
 
 With pnpm, yarn or bun:
 
 ```sh
-pnpm add https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
-yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
-bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+pnpm add https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
 ```
 
 The package is not on the npm registry yet, so the command names its address on this site.
@@ -586,7 +586,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.145.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.146.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -972,7 +972,8 @@ Import from `@remixxx/ui/react`. Put the controls inside an `rx2` container with
 - Keep `isOpen` and `onOpenChange` on `Dropdown`. Add `DropdownTrigger`, a labelled `DropdownPopover` and `DropdownItem` children. Optional `DropdownGroup` and `DropdownDivider` organize the menu. Give each choice in a single-selection group a boolean `selected` prop.
 - Set `isOpen`, `onOpenChange` and an accessible label on `Drawer`. Use `placement="start"` or `"end"`. Put the title in `DrawerHeader` and scrollable content in `DrawerBody`. Keep nested dialogs within that content.
 - Mount one `Toaster` per document. Use `toast.info`, `toast.success`, `toast.error` and `toast.dismiss`. Reuse an ID to update the current notice. For a persistent message, set `duration` to `Infinity` and keep dismissal available.
-- Use `SkeletonText` for a labelled loading region. Pair a `StatusDot` with visible text or an accessible label. `Kbd` displays a shortcut. `useScrollFade` and `ScrollFade` mark the edge of a scrolled panel.
+- One loading sign: `Spinner` (the mark of the library) is the only sign of waiting without a measure, one per area, in its middle. Show nothing for work under 300 ms, and keep the old content on a refresh. A progress bar is for work with a real number; without a value `progress` and the wizard draw the mark in its place. `Skeleton` and `SkeletonText` remain for other products and are not for Remixxx surfaces.
+- `SkeletonText` is a labelled loading region. Pair a `StatusDot` with visible text or an accessible label. `Kbd` displays a shortcut. `useScrollFade` and `ScrollFade` mark the edge of a scrolled panel.
 - `CommandPalette` takes the host's result list and invokes the selected item's action. The host owns the search and permissions. `Choices` supports radio groups and tabs. For tabs supply a panel ID and label the panel with the active tab ID. `DateRangeControls` accepts the host’s calendar, date fields and locale.
 - `AreaChart` supports `connectNulls` on each series. Omit the series option to inherit the plot setting. A missing measurement remains unavailable in the tooltip.
 

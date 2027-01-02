@@ -5,9 +5,11 @@ export declare function StatusDot({ color, className, ...props }: Omit<Component
     color?: "green" | "yellow" | "indigo" | "red" | "neutral";
 }): React.JSX.Element;
 export declare function Kbd({ className, ...props }: ComponentPropsWithoutRef<"kbd">): React.JSX.Element;
+/** Not for Remixxx surfaces: there the one sign of unknown waiting is the mark of the library (spinner), in the middle of the area that loads. No part of this library draws a skeleton by itself. */
 export declare function Skeleton({ shape, className, ...props }: ComponentPropsWithoutRef<"span"> & {
     shape?: "rect" | "text" | "circle";
 }): React.JSX.Element;
+/** Not for Remixxx surfaces: there the one sign of unknown waiting is the mark of the library (spinner), in the middle of the area that loads. No part of this library draws a skeleton by itself. */
 export declare function SkeletonText({ lines, label, picture, layout, className }: {
     lines?: number;
     label?: string;

@@ -15,12 +15,14 @@ export function StatusDot({ color = "green", className = "", ...props }: Omit<Co
 export function Kbd({ className = "", ...props }: ComponentPropsWithoutRef<"kbd">) {
   return <kbd {...props} className={"rr-key " + className} data-component="Kbd" />;
 }
+/** Not for Remixxx surfaces: there the one sign of unknown waiting is the mark of the library (spinner), in the middle of the area that loads. No part of this library draws a skeleton by itself. */
 export function Skeleton({ shape = "rect", className = "", ...props }: ComponentPropsWithoutRef<"span"> & {
   shape?: "rect" | "text" | "circle";
 }) {
   return <span {...props} aria-hidden="true" data-component="Skeleton" data-shape={shape}
     className={"rr-skeleton " + className} />;
 }
+/** Not for Remixxx surfaces: there the one sign of unknown waiting is the mark of the library (spinner), in the middle of the area that loads. No part of this library draws a skeleton by itself. */
 export function SkeletonText({ lines = 3, label = "Loading", picture = false, layout, className = "" }: {
   lines?: number; label?: string;
   /** Each row is a disc of 32 and two bars, as people or notifications that load. @default false */

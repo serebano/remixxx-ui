@@ -22,15 +22,15 @@ Install the package in an existing project.
 
 <!-- install:begin -->
 ```sh
-npm install https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+npm install https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
 ```
 
 With pnpm, yarn or bun:
 
 ```sh
-pnpm add https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
-yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
-bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+pnpm add https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
+bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.146.0.tgz
 ```
 
 The package is not on the npm registry yet, so the command names its address on this site.

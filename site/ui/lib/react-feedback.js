@@ -10,9 +10,11 @@ export function StatusDot({ color = "green", className = "", ...props }) {
 export function Kbd({ className = "", ...props }) {
     return _jsx("kbd", { ...props, className: "rr-key " + className, "data-component": "Kbd" });
 }
+/** Not for Remixxx surfaces: there the one sign of unknown waiting is the mark of the library (spinner), in the middle of the area that loads. No part of this library draws a skeleton by itself. */
 export function Skeleton({ shape = "rect", className = "", ...props }) {
     return _jsx("span", { ...props, "aria-hidden": "true", "data-component": "Skeleton", "data-shape": shape, className: "rr-skeleton " + className });
 }
+/** Not for Remixxx surfaces: there the one sign of unknown waiting is the mark of the library (spinner), in the middle of the area that loads. No part of this library draws a skeleton by itself. */
 export function SkeletonText({ lines = 3, label = "Loading", picture = false, layout, className = "" }) {
     const count = Math.max(1, Math.min(50, Math.floor(lines)));
     if (layout !== undefined && !["cards", "tiles", "grid"].includes(layout))

@@ -1,28 +1,40 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.145.0",
-  "build": 226,
+  "version": "2.146.0",
+  "build": 227,
   "date": "2027-01-02",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.145.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.146.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
       "page": "feedback",
-      "component": "Spinner",
-      "summary": "Faster, and it always ends as the icon before the content takes its place. The light goes round in 620 ms and the closing takes 400 ms: the lines run together and grow thick in the same movement, and the dot lands. A spinner appears as thin lines at work at once. Once it was seen, what takes its place waits for the closing and for the icon to stand (120 ms), then fades in (120 ms); content with something to press or to read aloud waits unseen and keeps focus and announcements. Work shorter than 300 ms shows no spinner and waits for nothing. A failure, a cancel and a hidden window show the result at once."
+      "component": "Progress",
+      "summary": "One loading sign: without a value no bar is drawn, the mark of the library waits in its place. The endless travelling bar is gone."
     },
     {
       "kind": "updated",
-      "page": "icons",
-      "component": "Mark",
-      "summary": "A thicker x: the arms are as thick as the dot is wide (stroke 22, dot radius 11, ring 17.5 in a box of 128), with the same outer extent. Opening from the icon takes 200 ms. New: shape holds these measures and timing.fade the fade of what follows a mark."
+      "page": "wizard",
+      "component": "Wizard",
+      "summary": "A step that works without a measure shows the waiting mark in place of the bar; the step keeps its height."
     },
     {
       "kind": "updated",
-      "page": "icons",
-      "component": "Brand icon",
-      "summary": "The favicon, the Apple touch icon, mark.svg, mark.png, the social picture and the files that make-icons.sh writes show the thicker mark."
+      "page": "updated",
+      "component": "ItemList",
+      "summary": "Rows on their way are one waiting mark in the middle of their place. Stand-in rows and the band of light are gone; rows already shown stay."
+    },
+    {
+      "kind": "updated",
+      "page": "runs",
+      "component": "Skeleton",
+      "summary": "Marked as not for Remixxx surfaces. No part of the library draws it by itself."
+    },
+    {
+      "kind": "updated",
+      "page": "guide",
+      "component": "Package",
+      "summary": "Install by command with tabs for npm, pnpm, yarn and bun. Every shown example imports by package name; an import map serves pages without a build tool. Package fields for the npm registry."
     }
   ]
 }

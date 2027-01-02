@@ -3,6 +3,7 @@ import { dashboardDemos } from './dashboard-examples.js'
 import { cases, sections } from './examples.mjs'
 import { releases } from './lib/releases.js'
 import * as ui from './lib/index.js'
+import { spinner } from './lib/spinner.js'
 import { installBox, importMap } from './install.mjs'
 import { commandLine } from './lib/command-line.js'
 import { config, pages, parts, examples, prompts, snippet, releaseKind } from './catalog.mjs'
@@ -451,6 +452,8 @@ export function gallery(ctx, page) {
       add(group('Badges', row(badge('Queued'), badge('Ready', 'success'), badge('Waiting', 'warning'), badge('Failed', 'error')), row(badge('Off', 'neutral', { dot: true }), badge('Ready', 'success', { dot: true }), badge('Slow', 'warning', { dot: true }), badge('Failed', 'error', { dot: true })), row(badge('Admin', 'accent'), badge('K7Q2M9', 'code'), badge('Online', 'success', { dot: true, plain: true }))),
         group('Panels', panel({ pad: 'tight', tone: 'warning' }, 'One request waits for an answer'), panel({ pad: 'even', tone: 'side' }, 'A panel with the fill of the sidebar')),
         group('Notices', ui.notice('Preview only'), ui.notice('Your project is up to date', 'success'), ui.notice('This example could not be saved', 'error')),
+        group('Loading', spinner({ label: 'Loading', showLabel: false, size: 20 }),
+          note('One loading sign per area, in its middle: the spinner. Show nothing for work shorter than 300 ms. A refresh keeps the old content in place. Bars are only for work with a real number; without one, progress draws this mark.')),
         group('Temporary confirmation', button('Show notification', { onPress: () => notify('Preview updated') })))
       break
     case 'chat':
@@ -574,7 +577,7 @@ export function gallery(ctx, page) {
           ])),
         group('Session events', dashboardDemos.logViewport()),
         group('Log', ui.logBox('Filter log', ['09:12  Opened Palette Studio', '09:13  Index started', '09:13  Index reached 34 files', '09:14  Review requested'])),
-        group('Loading', ui.skeleton('Loading activity', 3)),
+        group('Loading', ui.skeleton('Loading activity', 3), note('skeleton is not for Remixxx surfaces. There the one loading sign is the spinner, in the middle of the area that loads.')),
         group('Empty inbox', ui.emptyState('All caught up', 'New requests will appear here.', 'inbox')))
       break
     }
