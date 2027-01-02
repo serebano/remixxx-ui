@@ -74,8 +74,8 @@ function layoutView(p, h, self) {
         onClick: press(corner, sent => sent ? corner.onPress?.(sent) : corner.onPress?.()),
       }, corner.tone ? h('span', { key: 'd', className: 'ui-welcome-corner-dot', 'aria-hidden': 'true' }) : null, corner.label, glyph(h, 'chevronRight', 12)) : null),
       h('div', { key: 'p', className: 'ui-welcome-column' },
-        back ? h('button', { key: 'b', type: 'button', className: 'ui-welcome-back', tabIndex: 0, ...(typedOf(back) ? actionData(typedOf(back).action, typedOf(back).args) : null),
-          onClick: press(back, sent => sent ? back.onPress?.(sent) : back.onPress?.()) }, glyph(h, 'chevronLeft', 14), back.label) : null,
+        back ? h('button', { key: 'b', type: 'button', className: 'ui-welcome-back', tabIndex: 0, 'aria-disabled': back.disabled ? 'true' : undefined, ...(typedOf(back) ? actionData(typedOf(back).action, typedOf(back).args) : null),
+          onClick: back.disabled ? undefined : press(back, sent => sent ? back.onPress?.(sent) : back.onPress?.()) }, glyph(h, 'chevronLeft', 14), back.label) : null,
         p.heading ? h('h2', { key: 'h', className: 'ui-welcome-heading' }, p.heading) : null,
         list(p.detail).length ? h('p', { key: 'd', className: 'ui-welcome-detail' }, p.detail) : null,
         p.content)))

@@ -470,6 +470,16 @@ test('several actions of a card, a page header and a surface stand in one group,
   assert.doesNotMatch(css, /\.rd-head-actions[^}]*gap:\s*inherit/, 'WebKit 17 gives nothing to inherit under a summary')
   assert.match(css, /^\.rx2 \.rd-head-actions:has\(> :only-child\) \{ display:contents \}$/m, 'one element keeps its own width and its flex on the line of the heading')
   assert.match(css, /^\.rx2 \.rd-head-actions:empty \{ display:none \}$/m, 'an empty fragment leaves no gap')
+  // Free content of a card stands in its margins, and a fact list in it is not bent by the rule for the values of rows.
+  assert.match(html('RXSettingInset', { children: 'x' }), /^<div data-inset="" data-component="SettingInset">x<\/div>$/)
+  assert.match(css, /> \[data-inset\] \.ui-facts > \.ui-facts-list \{ grid-template-columns: max-content minmax\(0, 1fr\) auto; gap: 6px 16px/)
+  assert.match(css, /> \[data-inset\] \.ui-facts > \.ui-facts-list > \.ui-fact > \.ui-fact-value \{ grid-column: 2; max-width: none; margin: 0; color: var\(--rx-text\); font: inherit; text-align: start \}/)
+  // A filter with several choices: a button drawn as a select that says the choice, by name for a screen reader.
+  const areas = { label: 'Areas', all: 'All areas', options: [{ id: 'hub', label: 'Hub' }, { id: 'model', label: 'Model' }, 'sites'], onChange() {} }
+  assert.match(html('FilterChoices', { ...areas, values: [] }), /<span class="r-select" data-component="FilterChoices"><button type="button" class="r-field" aria-label="Areas: All areas">All areas<\/button><svg/)
+  assert.match(html('FilterChoices', { ...areas, values: ['model'] }), /data-chosen="1"><button type="button" class="r-field" aria-label="Areas: Model">Model<\/button>/)
+  assert.match(html('FilterChoices', { ...areas, values: ['hub', 'sites'] }), /data-chosen="2"><button type="button" class="r-field" aria-label="Areas: Hub, Sites">Hub \+1<\/button>/)
+  assert.match(html('FilterChoices', { ...areas, values: ['hub', 'sites'], summary: count => count + ' areas' }), />2 areas<\/button>/)
   // With `disclosure` the group also keeps a press from folding the card.
   assert.match(html('RXSettingsCard', { title: 'Rules', children: 'x', actions: two, disclosure: { folded: false, countLabel: '2' } }), /<span class="rd-head-actions"><button>Import<\/button><button>Add<\/button><\/span><\/summary>/)
 })

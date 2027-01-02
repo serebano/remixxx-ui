@@ -46,6 +46,24 @@ type Tab = Choice & {
     glyph?: IconName;
     only?: boolean;
 };
+/**
+ * A filter with several choices at once, as the areas of a log. The button says the choice; the menu stays open while
+ * its items are checked and unchecked, and its first item takes every choice away.
+ */
+export declare function FilterChoices({ label, values, options, all, onChange, align, summary }: {
+    label: string;
+    values: readonly string[];
+    options: readonly (string | {
+        id: string;
+        label: string;
+    })[];
+    /** On the button while nothing is chosen, and the first item of the menu: 'All areas'. */
+    all: string;
+    onChange(values: string[]): void;
+    align?: "start" | "end";
+    /** The words for several choices: count => count + ' areas'. Without it: the first one and how many more, 'Hub +2'. */
+    summary?: (count: number) => string;
+}): import("react").JSX.Element;
 export declare function FilterSelect({ label, value, options, all, onChange, align, fit }: Options & {
     all?: string;
     align?: "start" | "end";
@@ -201,6 +219,8 @@ export declare function LocalTable<T>({ rows, columns, defaultSort, pageSize, to
     pageSize?: number;
     minWidth?: string;
 }): import("react").JSX.Element;
+/** Free content of a settings card, inside its margins: a fact list, lines of text, a small form. */
+export declare function RXSettingInset({ children, ...props }: ComponentPropsWithRef<"div">): import("react").JSX.Element;
 export declare function RXSettingsCard({ title, tooltip, actions, note, children, disclosure, level }: {
     title: string;
     tooltip?: string;

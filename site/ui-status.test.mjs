@@ -482,6 +482,20 @@ test('log list: a line has its time, level, part and text, and only the lines in
   assert.deepEqual(picked, ['l495'])
 })
 
+test('log list: the five levels have their sign and their word, and a fault stands out', { skip }, async () => {
+  const levels = ['info', 'notice', 'warn', 'error', 'fault']
+  const view = put(lib['log-list'].logList({ label: 'Lines', lines: levels.map((level, i) => ({ id: 'l' + i, time: '14:0' + i, level, text: 'line ' + i })) }))
+  await frame()
+  const rows = [...view.querySelectorAll('.ui-log-row')]
+  assert.deepEqual(rows.map(row => [row.dataset.level, !!row.querySelector('.ui-log-sign svg'), row.closest('[aria-label]').getAttribute('aria-label')]),
+    [['info', false, '14:00 line 0'], ['notice', true, '14:01 Notice line 1'], ['warn', true, '14:02 Warning line 2'], ['error', true, '14:03 Error line 3'], ['fault', true, '14:04 Fault line 4']])
+  const sheet = readFileSync(new URL('./ui/lib/log-list.css', import.meta.url), 'utf8')
+  assert.match(sheet, /\.ui-log-row:is\(\[data-level=error\], \[data-level=fault\]\) \.ui-log-sign \{ color: var\(--rx-danger\) \}/)
+  assert.match(sheet, /\.ui-log-row\[data-level=fault\] \.ui-log-text \{ color: var\(--rx-danger\); font-weight: 510 \}/)
+  assert.match(sheet, /\.ui-log-row\[data-level=notice\] \.ui-log-sign \{ color: var\(--rx-link\) \}/)
+  view.remove()
+})
+
 test('log list: with wrap the rows are measured and a long line is shown whole; without, one row per line', { skip }, async () => {
   const view = put(lib['log-list'].logList({ label: 'Lines', lines: logLines(0, 50) }))
   await frame()

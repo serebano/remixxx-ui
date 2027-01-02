@@ -661,11 +661,18 @@ export function make(self, load = domList) {
     else {
       const at = act.getAttribute('data-at'), out = at === 'output', hold = at == null || out ? st : st.holds.get(at), text = st.kind === 'command' && !out ? st.src.command : at != null ? hold.lines.join('\n') : st.kind === 'diff' ? st.rows.map(row => (SIGN[row.kind] ?? '') + row.text).join('\n') : st.text
       const show = on => { hold[out ? 'copiedOut' : 'copied'] = on; st.md = null; touch(st); self.render() }
-      if (p.onCopy) p.onCopy(text)
-      else win.navigator.clipboard?.writeText(text).catch(() => {})
-      const timer = setTimeout(() => { timers.delete(timer); show(false) }, 1600)
-      timers.add(timer)
-      return show(true)
+      // 'Copied' is said once the text is on the clipboard. A host that answers with a promise decides it: only true counts.
+      const round = timers.round | 0, done = () => {
+        if ((timers.round | 0) !== round) return
+        const timer = setTimeout(() => { timers.delete(timer); show(false) }, 1600)
+        timers.add(timer)
+        show(true)
+      }
+      let sent
+      try { sent = p.onCopy ? p.onCopy(text) : win.navigator.clipboard ? win.navigator.clipboard.writeText(text).then(() => true) : false } catch { sent = false }
+      if (sent && typeof sent.then === 'function') return void sent.then(ok => { if (ok === true) done() }, () => {})
+      if (sent !== false) done()
+      return
     }
     touch(st)
     self.render()
@@ -778,6 +785,7 @@ export function make(self, load = domList) {
         clearTimeout(idle)
         for (const timer of timers) clearTimeout(timer)
         timers.clear()
+        timers.round = (timers.round | 0) + 1
         shown.clear()
         frame = nearFrame = aroundFrame = 0
         el = win = sizes = sight = eyes = fits = anchor = before = after = null

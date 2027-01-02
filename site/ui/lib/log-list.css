@@ -14,7 +14,9 @@
 .ui-log-list[data-wrap] .ui-log-row { align-items: start; block-size: auto; min-block-size: 24px }
 .ui-log-list[data-wrap] .ui-log-sign { block-size: 24px }
 .ui-log-list[data-wrap] .ui-log-text { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere }
-.ui-log-row[data-level=error] .ui-log-sign { color: var(--rx-danger) }
+.ui-log-row:is([data-level=error], [data-level=fault]) .ui-log-sign { color: var(--rx-danger) }
+.ui-log-row[data-level=fault] .ui-log-text { color: var(--rx-danger); font-weight: 510 }
+.ui-log-row[data-level=notice] .ui-log-sign { color: var(--rx-link) }
 .ui-log-row[data-level=warn] .ui-log-sign { color: var(--rx-warn) }
 .ui-virtual-row[aria-selected=true] .ui-log-time, .ui-virtual-row[aria-selected=true] .ui-log-part,
 .ui-virtual-row[aria-selected=true] .ui-log-note { color: var(--ui-ink) }

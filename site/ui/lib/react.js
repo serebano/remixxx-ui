@@ -7,6 +7,7 @@ import { glyphAttrs } from "./glyph.js";
 import { createElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { react } from "./core.js";
 import { definition as paginationDefinition } from "./pagination.js";
+import { definition as menuDefinition } from "./menu.js";
 import { definition as markDefinition } from "./mark.js";
 import { definition as timelineDefinition } from "./timeline.js";
 import { searchBox } from "./search-box.js";
@@ -108,6 +109,23 @@ function Picker({ label, items, value, onChange, align, fit, disabled, placehold
         list.current?.refresh();
     }, [label, items, value, disabled, placeholder]);
     return _jsxs("span", { className: "r-select", "data-component": "Select", "data-fit": fit ? "" : undefined, children: [_jsx("select", { ref: own, className: "r-field", "aria-label": label, "aria-description": disabledReasons(items), defaultValue: value, disabled: disabled, onChange: event => onChange(event.currentTarget), children: items.map((item, i) => _jsxs("option", { value: item.value, disabled: item.disabled || (placeholder && !i), children: [counted(item), item.disabled && item.reason && " — " + item.reason] }, i)) }), _jsx(Glyph, { name: "chevronDown", size: 14 })] });
+}
+const MenuPart = react(menuDefinition, { createElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore });
+/**
+ * A filter with several choices at once, as the areas of a log. The button says the choice; the menu stays open while
+ * its items are checked and unchecked, and its first item takes every choice away.
+ */
+export function FilterChoices({ label, values, options, all, onChange, align, summary }) {
+    const own = useRef(null), [open, setOpen] = useState(false);
+    const list = useMemo(() => options.map(o => typeof o === "string" ? { id: o, label: o.charAt(0).toUpperCase() + o.slice(1) } : o), [options]);
+    const chosen = list.filter(o => values.includes(o.id));
+    const words = !chosen.length ? all : chosen.length === 1 ? chosen[0].label : summary ? summary(chosen.length) : chosen[0].label + " +" + (chosen.length - 1);
+    const items = useMemo(() => [
+        { id: "\u0000all", label: all, checked: !chosen.length },
+        { kind: "separator" },
+        { kind: "group", select: "many", items: list.map(o => ({ id: o.id, label: o.label, checked: values.includes(o.id) })) },
+    ], [list, values, all]);
+    return _jsxs("span", { className: "rd-control-host", children: [_jsxs("span", { className: "r-select", "data-component": "FilterChoices", "data-chosen": chosen.length || undefined, children: [_jsx("button", { ref: own, type: "button", className: "r-field", "aria-label": label + ": " + (chosen.length > 1 ? chosen.map(o => o.label).join(", ") : words), onClick: () => setOpen(!open), children: words }), _jsx(Glyph, { name: "chevronDown", size: 14 })] }), _jsx(MenuPart, { label: label, items: items, anchor: open ? own.current : null, align: align, onSelect: id => onChange(id === "\u0000all" ? [] : list.filter(o => o.id === id ? !values.includes(id) : values.includes(o.id)).map(o => o.id)), onClose: () => setOpen(false) })] });
 }
 export function FilterSelect({ label, value, options, all, onChange, align, fit }) {
     const items = useMemo(() => {
@@ -397,6 +415,10 @@ export function LocalTable({ rows, columns, defaultSort, pageSize, toolbar, minW
     const visible = useMemo(() => sorted.slice((page - 1) * size, page * size), [page, size, sorted]);
     const headers = useMemo(() => columns.map(c => c.sortable && !c.sortValue ? { ...c, sortable: false } : c), [columns]);
     return _jsx(DataTable, { ...rest, columns: headers, rows: visible, sort: sort, onSortChange: next => { setSort(next); setPage(1); }, total: rows.length, page: page, totalPages: pages, onPageChange: setPage, toolbar: toolbar, minWidth: minWidth });
+}
+/** Free content of a settings card, inside its margins: a fact list, lines of text, a small form. */
+export function RXSettingInset({ children, ...props }) {
+    return _jsx("div", { ...props, "data-inset": "", "data-component": "SettingInset", children: children });
 }
 export function RXSettingsCard({ title, tooltip, actions, note, children, disclosure, level = 3 }) {
     const Heading = level === 2 ? "h2" : "h3";

@@ -8,6 +8,7 @@ import { type ButtonOptions, type IconName, type StatusTone } from "./index.js";
 import { react } from "./core.js";
 import type { PaginationOptions } from "./surfaces.js";
 import { definition as paginationDefinition } from "./pagination.js";
+import { definition as menuDefinition, type MenuOptions } from "./menu.js";
 import { definition as markDefinition, type MarkOptions } from "./mark.js";
 import { definition as timelineDefinition, type TimelineOptions } from "./timeline.js";
 export type { TimelineRow } from "./timeline.js";
@@ -130,6 +131,40 @@ function Picker({ label, items, value, onChange, align, fit, disabled, placehold
     <select ref={own} className="r-field" aria-label={label} aria-description={disabledReasons(items)} defaultValue={value} disabled={disabled} onChange={event => onChange(event.currentTarget)}>
       {items.map((item, i) => <option key={i} value={item.value} disabled={item.disabled || (placeholder && !i)}>{counted(item)}{item.disabled && item.reason && " — " + item.reason}</option>)}
     </select><Glyph name="chevronDown" size={14} />
+  </span>;
+}
+
+const MenuPart = react(menuDefinition, { createElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } as never) as unknown as (props: MenuOptions) => ReactNode;
+
+/**
+ * A filter with several choices at once, as the areas of a log. The button says the choice; the menu stays open while
+ * its items are checked and unchecked, and its first item takes every choice away.
+ */
+export function FilterChoices({ label, values, options, all, onChange, align, summary }: {
+  label: string; values: readonly string[]; options: readonly (string | { id: string; label: string })[];
+  /** On the button while nothing is chosen, and the first item of the menu: 'All areas'. */
+  all: string;
+  onChange(values: string[]): void; align?: "start" | "end";
+  /** The words for several choices: count => count + ' areas'. Without it: the first one and how many more, 'Hub +2'. */
+  summary?: (count: number) => string;
+}) {
+  const own = useRef<HTMLButtonElement>(null), [open, setOpen] = useState(false);
+  const list = useMemo(() => options.map(o => typeof o === "string" ? { id: o, label: o.charAt(0).toUpperCase() + o.slice(1) } : o), [options]);
+  const chosen = list.filter(o => values.includes(o.id));
+  const words = !chosen.length ? all : chosen.length === 1 ? chosen[0].label : summary ? summary(chosen.length) : chosen[0].label + " +" + (chosen.length - 1);
+  const items = useMemo(() => [
+    { id: "\u0000all", label: all, checked: !chosen.length },
+    { kind: "separator" as const },
+    { kind: "group" as const, select: "many" as const, items: list.map(o => ({ id: o.id, label: o.label, checked: values.includes(o.id) })) },
+  ], [list, values, all]);
+  return <span className="rd-control-host">
+    <span className="r-select" data-component="FilterChoices" data-chosen={chosen.length || undefined}>
+      <button ref={own} type="button" className="r-field" aria-label={label + ": " + (chosen.length > 1 ? chosen.map(o => o.label).join(", ") : words)} onClick={() => setOpen(!open)}>{words}</button>
+      <Glyph name="chevronDown" size={14} />
+    </span>
+    <MenuPart label={label} items={items} anchor={open ? own.current : null} align={align}
+      onSelect={id => onChange(id === "\u0000all" ? [] : list.filter(o => o.id === id ? !values.includes(id) : values.includes(o.id)).map(o => o.id))}
+      onClose={() => setOpen(false)} />
   </span>;
 }
 
@@ -576,6 +611,11 @@ export function LocalTable<T>({ rows, columns, defaultSort, pageSize, toolbar, m
   return <DataTable {...rest} columns={headers} rows={visible}
     sort={sort} onSortChange={next => { setSort(next); setPage(1); }} total={rows.length}
     page={page} totalPages={pages} onPageChange={setPage} toolbar={toolbar} minWidth={minWidth} />;
+}
+
+/** Free content of a settings card, inside its margins: a fact list, lines of text, a small form. */
+export function RXSettingInset({ children, ...props }: ComponentPropsWithRef<"div">) {
+  return <div {...props} data-inset="" data-component="SettingInset">{children}</div>;
 }
 
 export function RXSettingsCard({ title, tooltip, actions, note, children, disclosure, level = 3 }: {

@@ -1,5 +1,42 @@
 export const releases = [
   {
+    "version": "2.153.0",
+    "build": 235,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "wizard",
+        "component": "WelcomeLayout",
+        "summary": "back takes disabled: the way back keeps its place and its name while a step works, is said as unavailable and calls nothing."
+      },
+      {
+        "kind": "updated",
+        "page": "chat",
+        "component": "Thread",
+        "summary": "onCopy may answer with a promise: the button says Copied only after it gives true, and not at all on false or a failure."
+      },
+      {
+        "kind": "new",
+        "page": "controls",
+        "component": "FilterChoices",
+        "summary": "A filter with several choices at once, as the areas of a log: a button drawn as a select and a menu that stays open while items are checked, with All as its first item."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "LogList",
+        "summary": "Two more levels: notice with the circled i, and fault with the stop sign and its text in the colour of danger. Both are said in words."
+      },
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "Settings",
+        "summary": "New RXSettingInset for free content of a card; a FactList in it keeps label and value side by side and is no longer bent by the rule for the values of rows."
+      }
+    ]
+  },
+  {
     "version": "2.152.0",
     "build": 234,
     "date": "2027-01-02",

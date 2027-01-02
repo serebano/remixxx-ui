@@ -90,6 +90,15 @@
    8 under the one before, in the sizes of a row: the name of a thing in 13, what is said about it in 12. */
 .rx2 .r-panel.rd-settings[data-react-settings] > [data-inset]:not(.ui-share, .ui-resources) { display: grid; gap: 8px; padding-block-start: 4px }
 .rx2 .r-panel.rd-settings[data-react-settings] > [data-inset] > * { min-inline-size: 0; margin: 0 }
+/* A fact list in a card: label and value side by side at any width, in the type of the rows of the card. */
+.rx2 .r-panel.rd-settings[data-react-settings] > [data-inset] .ui-facts > .ui-facts-list { grid-template-columns: max-content minmax(0, 1fr) auto; gap: 6px 16px; align-items: baseline; font: 400 12.5px/18px var(--ui-font) }
+.rx2 .r-panel.rd-settings[data-react-settings] > [data-inset] .ui-facts > .ui-facts-list > .ui-fact > .ui-fact-label { grid-column: 1; color: var(--rx-muted) }
+.rx2 .r-panel.rd-settings[data-react-settings] > [data-inset] .ui-facts > .ui-facts-list > .ui-fact > .ui-fact-value { grid-column: 2; max-width: none; margin: 0; color: var(--rx-text); font: inherit; text-align: start }
+.rx2 .r-panel.rd-settings[data-react-settings] > [data-inset] .ui-facts > .ui-facts-list > .ui-fact > .ui-fact-value:last-child { grid-column: 2 / -1 }
+.rx2 .r-panel.rd-settings[data-react-settings] > [data-inset] .ui-facts[data-columns] > .ui-facts-list { grid-template-columns: var(--ui-fact-label) minmax(0, 1fr) auto }
+/* The button of a filter with several choices is drawn as a select. */
+.rx2 .r-select > button.r-field { max-inline-size: 100%; padding-inline-end: 30px; overflow: hidden; font: 430 var(--rx-label)/18px var(--ui-font); text-align: start; text-overflow: ellipsis; white-space: nowrap; cursor: default }
+.rx2 .r-select > button.r-field:dir(rtl) { padding-inline: 30px 9px }
 .rx2 .r-panel.rd-settings[data-react-settings] > [data-inset] .pf-text { padding: 0; color: var(--rx-muted); font: 400 12px/16px var(--ui-font) }
 /* The usage bar is 16 high. Every part of its legend has the amount under its name, on the line of the name. */
 .rx2 .r-panel.rd-settings[data-react-settings] .pf-usage-bar { block-size: 16px; border-radius: 5px }

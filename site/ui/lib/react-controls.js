@@ -1,6 +1,6 @@
 "use client";
 // A single implementation also supports older imports from the React entry.
-export { Badge, Button, DataTable, EmptyState, FilterSearch, FilterSelect, Icon, Loading, LocalTable, PageTabs, Pagination, PasswordField, Segments, Spinner, Surface, Toggle, Trend, TrendBars, RXSettingsCard, RXSettingRow, RXSettingValue, RXSettingAction, RXSettingStatus, RXSettingInput, RXSettingSelect, RXSettingText, RXSettingChip } from "./react.js";
+export { Badge, Button, DataTable, EmptyState, FilterChoices, FilterSearch, FilterSelect, Icon, Loading, LocalTable, PageTabs, Pagination, PasswordField, Segments, Spinner, Surface, Toggle, Trend, TrendBars, RXSettingsCard, RXSettingInset, RXSettingRow, RXSettingValue, RXSettingAction, RXSettingStatus, RXSettingInput, RXSettingSelect, RXSettingText, RXSettingChip } from "./react.js";
 export { Area, AreaChart, BarList, Funnel, GroupedColumns, Heatmap, Histogram, ResourceAreas, Ring, Table, WorkloadBars } from "./react.js";
 export { Kbd, Skeleton, SkeletonText, StatusDot, Toast, Toaster, toast } from "./react.js";
 export { Dropdown, DropdownTrigger, DropdownPopover, DropdownGroup, DropdownDivider, DropdownItem, Drawer, DrawerHeader, DrawerBody } from "./react.js";

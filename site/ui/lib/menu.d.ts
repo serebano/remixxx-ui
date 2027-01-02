@@ -1,4 +1,5 @@
 import type { TypedAction } from './action-bar.js'
+import type { Definition } from './core.js'
 import type { Action, ChangeHandler, Control, IconName, Point, RootOptions } from './shell-types.js'
 
 /**
@@ -268,3 +269,5 @@ export interface MenuOptions extends RootOptions {
  * `anchor` and `items` say by then. Opened again in that time, it continues from where it is.
  */
 export function menu(options: MenuOptions): Control<MenuOptions>
+/** The definition that the DOM form and the React form share. */
+export const definition: Definition<MenuOptions>

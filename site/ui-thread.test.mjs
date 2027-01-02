@@ -701,6 +701,30 @@ test('thread: a table is copied and shown large as Markdown, and a nested block 
   chat.dispose()
 })
 
+test('thread: a host that answers a copy with a promise decides when the button says Copied', async () => {
+  const env = page(), asked = []
+  let answer
+  const t = open(env, { labels: words, onCopy: text => { asked.push(text); return new Promise(done => { answer = done }) }, messages: [reply('m1', '```js\nlet a = 1\n```\n\n```js\nlet b = 2\n```')] }), { chat } = t
+  const copy = at => byClass(byClass(chat, 'ui-code')[at], 'ui-thread-copy')[0], said = at => copy(at).getAttribute('aria-label')
+  const rest = said(0)
+  press(copy(0))
+  await tick()
+  assert.deepEqual([asked, said(0)], [['let a = 1'], rest], 'nothing is claimed while the host has not answered')
+  answer(true)
+  await tick()
+  assert.equal(said(0), 'Copied')
+  assert.equal(said(1), rest)
+  press(copy(1))
+  answer(false)
+  await tick()
+  assert.equal(said(1), rest, 'a copy that did not happen is not called copied')
+  press(copy(1))
+  answer(Promise.reject(new Error('no clipboard')))
+  await tick()
+  assert.equal(said(1), rest, 'nor one that failed')
+  chat.dispose()
+})
+
 test('thread: the lines of a diff are coloured by the host, line by line, and copied as they are', async () => {
   const env = page(), asked = []
   // Knows only comments, and whether one is still open.
