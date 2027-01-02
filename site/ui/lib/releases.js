@@ -18,7 +18,7 @@ export const releases = [
       },
       {
         "kind": "updated",
-        "page": "updated",
+        "page": "collections",
         "component": "ItemList",
         "summary": "Rows on their way are one waiting mark in the middle of their place. Stand-in rows and the band of light are gone; rows already shown stay."
       },

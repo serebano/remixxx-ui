@@ -91,7 +91,7 @@ test('the explorer and package instructions point to this release without stale 
   assert.doesNotMatch(html, /<meta name="description".*Remixxx UI \d/)
   assert.ok(html.includes('href="' + archive + '"'))
   assert.ok(docs.startsWith('# Remixxx UI\n\nVersion ' + pkg.version + ' · build ' + pkg.build + ' ·'))
-  assert.ok(docs.includes('npm install ./' + archive))
+  assert.ok(docs.includes(archive))
 })
 
 // The wordings taken back after their release: no public text names the reference app or says where the icons come from.

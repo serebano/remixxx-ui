@@ -21,6 +21,8 @@ export const importMap = `<link rel="stylesheet" href="https://ui.remi.xxx/lib/u
   document.querySelector('main').append(button('Continue', { tone: 'primary' }))
 </script>`
 
+/** The command line part, loaded when a page needs it. */
+export const loadLine = () => import('./lib/command-line.js').then(module => module.commandLine)
 /**
  * The install command with a tab per package manager and Copy. `parts` are the library's `segmented` and
  * `commandLine`; `copy(text)` is the page's way to copy.
