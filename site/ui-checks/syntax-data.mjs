@@ -5,6 +5,7 @@ import { parse } from '@babel/parser'
 import Prism from 'prismjs'
 import { partCode, partExamples } from '../ui/parts-examples.js'
 import { examples, snippet } from '../ui/catalog.mjs'
+import { importMap } from '../ui/install.mjs'
 import { agentDemos, agentSnippet, languages } from '../ui/agent-examples.js'
 import { stamp, decode } from '../ui/syntax.mjs'
 
@@ -106,12 +107,12 @@ for (const { value: lang } of languages) for (const key of Object.keys(agentDemo
   add('agent', 'agent/' + lang + '/' + key, agentSnippet(key, lang))
 for (const name of ['Button','Composer']) add('inspect', 'demo/' + name, snippet(name))
 
+add('inspect','guide/index.html',importMap,'html')
 // Extract the guide literals and the sidebar fixture without importing the UI.
 const views = readFileSync(new URL('../ui/views.js', import.meta.url), 'utf8')
 const { tokens } = parse(views, {sourceType: 'module', tokens: true})
 for (const [i, t] of tokens.entries()) {
   if (t.type.label !== 'string') continue
-  if (t.value.startsWith('<link rel="stylesheet"') && t.value.includes('<main ')) add('inspect','guide/index.html',t.value,'html')
   if (t.value.startsWith("import '@remixxx/ui/ui.css'") && t.value.includes('monthCalendar')) add('inspect','guide/app.js',t.value)
   if (t.value === '  .sidebar-row {') {
     const end = tokens.findIndex((x, j) => j > i && x.type.label === ']')

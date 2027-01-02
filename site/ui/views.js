@@ -3,6 +3,7 @@ import { dashboardDemos } from './dashboard-examples.js'
 import { cases, sections } from './examples.mjs'
 import { releases } from './lib/releases.js'
 import * as ui from './lib/index.js'
+import { installBox, importMap } from './install.mjs'
 import { config, pages, parts, examples, prompts, snippet, releaseKind } from './catalog.mjs'
 import { approvals, levels, models } from './prompt-data.js'
 
@@ -655,9 +656,11 @@ export function gallery(ctx, page) {
         exampleCode('guide/app.js', "import '@remixxx/ui/ui.css'\nimport { monthCalendar } from '@remixxx/ui/components'\ndocument.querySelector('main').append(monthCalendar({ onChange: console.log }))", 'app.js', copy),
         button('Browse examples', { glyph: 'grid', onPress: () => send('page', 'examples') })))
       add(note('Remixxx UI ' + config.version + ' · Build ' + config.build + ' · ' + Object.keys(examples).length + ' core components · 53 additional controls and helpers · ' + ui.names.length + ' icons'),
-        download(), group('Use the library', note('Extract the package as lib beside your page. Serve it over HTTP and load the stylesheet once.'),
-        exampleCode('guide/index.html', '<link rel="stylesheet" href="./lib/ui.css">\n<main class="rx2" data-theme="light"></main>\n<script type="module" src="./app.js"></script>', 'index.html', copy),
-        exampleCode('demo/Composer', snippet('Composer'), 'app.js', copy)), group('Explore', note('Open a component, then choose Inspect to read its dimensions or Code to copy a working example. Use ⌘ K or Ctrl K to search.'),
+        group('Install', installBox(config.version, ui, copy), note('Or download the package and install the file.'), download()),
+        group('Use the library', note('Import the stylesheet once, put every view inside an element with the class rx2, and import what you use by name.'),
+        exampleCode('demo/Composer', snippet('Composer'), 'app.js', copy),
+        note('Without a build tool, the browser resolves the package name through an import map. This loads the newest version from this site.'),
+        exampleCode('guide/index.html', importMap, 'index.html', copy)), group('Explore', note('Open a component, then choose Inspect to read its dimensions or Code to copy a working example. Use ⌘ K or Ctrl K to search.'),
           button('View 2.4.3 measurements', { onPress: () => send('page', 'reference') })))
       break
   }

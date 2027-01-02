@@ -237,7 +237,7 @@ export const examples = {
 }
 
 export function snippet(name) {
-  return "import * as ui from './lib/index.js'\n\n" +
+  return "import '@remixxx/ui/ui.css'\nimport * as ui from '@remixxx/ui'\n\n" +
     (name === 'Splitter' ? "const pane = document.createElement('div')\npane.style.cssText = 'position:relative;width:160px;height:120px;background:var(--rx-panel)'\ndocument.querySelector('.rx2').append(pane)\n" : '') +
     "const view = " + examples[name] +
     (name === 'Splitter' ? "\npane.append(view)\nview.style.right = '-4px'" : "\ndocument.querySelector('.rx2').append(view)") +

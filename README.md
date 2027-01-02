@@ -18,27 +18,35 @@ Run the project's build and relevant tests. Check keyboard access and both theme
 
 ## Quick Start
 
-For plain HTML, serve the [example](examples/index.html) from this checkout. It imports a local ES module and stylesheet directly.
+Install the package in an existing project.
+
+<!-- install:begin -->
+```sh
+npm install https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+```
+
+With pnpm, yarn or bun:
+
+```sh
+pnpm add https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+```
+
+The package is not on the npm registry yet, so the command names its address on this site.
+<!-- install:end -->
+
+For plain HTML without a build tool, serve the [example](examples/index.html) from this checkout. An import map resolves the package name to the local files.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open [the example](http://127.0.0.1:8080/examples/) or [the local explorer](http://127.0.0.1:8080/site/ui/). Stop the server with Ctrl+C. To use the example elsewhere, copy the entire `site/ui/lib` directory and adjust the two relative paths.
+Open [the example](http://127.0.0.1:8080/examples/) or [the local explorer](http://127.0.0.1:8080/site/ui/). Stop the server with Ctrl+C. To use the example elsewhere, point the stylesheet link and the import map at `https://ui.remi.xxx/lib/`.
 
-### Use a package in an existing project
+### Use the package in an existing project
 
-With Node.js and npm, run this at the root of a checkout. It creates the archive locally.
-
-```sh
-npm pack ./site/ui/lib
-```
-
-Move the resulting `.tgz` into your project's root. For version 2.145.0, run the following command there. Use the filename printed by `npm pack` for other versions.
-
-```sh
-npm install ./remixxx-ui-2.145.0.tgz
-```
+To build the package yourself, run `npm pack ./site/ui/lib` at the root of a checkout and install the file it prints.
 
 With a bundler, import the CSS once and mount a control inside an `rx2` container. This JavaScript expects a `<main>` element on the page.
 

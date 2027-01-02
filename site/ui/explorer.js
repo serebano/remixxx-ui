@@ -268,7 +268,7 @@ function toolPane(page) {
       ? exampleCode('inspect/' + selected, snippet(selected), 'Example', copy)
       : node('p', 'subtle', 'Choose another component to see a code example.')
     body.append(choose, example,
-      node('p', 'subtle', 'Include lib/ui.css and add class="rx2" to the host element.'),
+      node('p', 'subtle', 'Import @remixxx/ui/ui.css once and add class="rx2" to the host element.'),
       button('Get started', { onPress: () => send('page', 'guide') }))
   }
   return pane

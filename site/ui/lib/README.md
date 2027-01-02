@@ -6,11 +6,25 @@ A browser library with native DOM elements, ES modules, TypeScript declarations 
 
 ## Install
 
-Run `npm pack ./site/ui/lib` in the repository root or download the matching archive from the explorer. Install the resulting file in your project.
+Install the package in your project.
+
+<!-- install:begin -->
+```sh
+npm install https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+```
+
+With pnpm, yarn or bun:
 
 ```sh
-npm install ./remixxx-ui-2.145.0.tgz
+pnpm add https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+yarn add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
+bun add @remixxx/ui@https://ui.remi.xxx/remixxx-ui-2.145.0.tgz
 ```
+
+The package is not on the npm registry yet, so the command names its address on this site.
+<!-- install:end -->
+
+The same file can be downloaded from [the explorer](https://ui.remi.xxx/#changelog) and installed from disk.
 
 Import the stylesheet once. Put every view inside an element with the class `rx2`. Then import what you use by name.
 
@@ -19,7 +33,7 @@ import '@remixxx/ui/ui.css'
 import { button } from '@remixxx/ui'
 ```
 
-Without a bundler, extract the package folder as `lib` beside your page and serve it over HTTP. Link `./lib/ui.css` and import from `./lib/index.js`, or from the file of another entry such as `./lib/dialog.js`.
+Without a build tool, let the browser resolve the package name through an import map. Add one line to the map for every other entry you import, such as `"@remixxx/ui/dialog": "https://ui.remi.xxx/lib/dialog.js"`. This address always serves the newest version; install the package when you need a fixed one.
 
 ## The smallest page
 
@@ -27,10 +41,13 @@ In DOM form, without a build step:
 
 ```html
 <!doctype html>
-<link rel="stylesheet" href="./lib/ui.css">
+<link rel="stylesheet" href="https://ui.remi.xxx/lib/ui.css">
+<script type="importmap">
+{ "imports": { "@remixxx/ui": "https://ui.remi.xxx/lib/index.js" } }
+</script>
 <main class="rx2"></main>
 <script type="module">
-  import { button } from './lib/index.js'
+  import { button } from '@remixxx/ui'
 
   document.querySelector('main').append(
     button('Continue', { tone: 'primary', onPress: () => console.log('Continue') }))

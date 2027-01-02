@@ -29,10 +29,18 @@ test('the overview uses the real archive, one title, and the approved two marks'
   dom.window.close()
 })
 
-test('the Quick Start installs the local artifact and links to actual API entries', () => {
-  assert(docs.includes('npm pack ./site/ui/lib'))
-  assert(docs.includes('npm install ./remixxx-ui-' + pkg.version + '.tgz'))
-  assert(!/npm (?:install|i) @remixxx\/ui/.test(docs))
+test('the Quick Start shows an install command that works today and links to actual API entries', async () => {
+  const { installs, registry, archive } = await import('../site/ui/install.mjs')
+  const { stale } = await import('../site/ui-checks/install-docs.mjs')
+  assert.deepEqual(stale(false), [], 'run node site/ui-checks/install-docs.mjs --fix')
+  const commands = installs(pkg.version)
+  assert.deepEqual(commands.map(([tool]) => tool), ['npm', 'pnpm', 'yarn', 'bun'])
+  for (const [, command] of commands) {
+    assert(docs.includes(command), command)
+    // Until the registry has the package, every command names the package of this version on the site.
+    assert.equal(command.includes(archive(pkg.version)), !registry, command)
+  }
+  assert.equal(/(?:npm (?:install|i)|pnpm add|yarn add|bun add) @remixxx\/ui(?:\s|$)/m.test(docs), registry, 'the bare name only once the registry has it')
   for (const [, suffix = ''] of docs.matchAll(/(?:import |from )'@remixxx\/ui([^']*)'/g)) {
     assert(Object.hasOwn(pkg.exports, '.' + suffix), suffix)
   }
@@ -43,6 +51,53 @@ test('the Quick Start installs the local artifact and links to actual API entrie
   }
   assert.equal(pkg.license, 'MIT')
   assert.equal(read('site/ui/lib/LICENSE.md'), read('LICENSE'))
+})
+
+test('every shown example imports by package name, through an entry the package really exports', async () => {
+  const { partCode, partExamples } = await import('../site/ui/parts-examples.js')
+  const { examples, snippet } = await import('../site/ui/catalog.mjs')
+  const { agentDemos, agentSnippet, languages } = await import('../site/ui/agent-examples.js')
+  const { importMap } = await import('../site/ui/install.mjs')
+  const shown = new Map([['import map', importMap], ['examples/index.html', read('examples/index.html')]])
+  for (const [id, part] of Object.entries(partExamples)) {
+    shown.set('part ' + id, partCode(id))
+    if (part.react) shown.set('react ' + id, part.react)
+  }
+  for (const name of Object.keys(examples)) shown.set('snippet ' + name, snippet(name))
+  for (const { value } of languages) for (const key of Object.keys(agentDemos)) shown.set('agent ' + value + ' ' + key, agentSnippet(key, value))
+  for (const name of ['README.md', 'site/ui/lib/README.md', 'AGENTS.md', 'CONTRIBUTING.md']) {
+    let n = 0
+    for (const [, lang, body] of read(name).matchAll(/^```(\w*)\n([\s\S]*?)^```$/gm)) if (/^(js|jsx|ts|tsx|html|mjs)$/.test(lang)) shown.set(name + ' block ' + ++n, body)
+  }
+  // The samples of the first page and of the explorer's start page, as they stand in their sources.
+  for (const name of ['assets/overview.js', 'site/ui/views.js', 'site/ui/explorer.js']) {
+    let n = 0
+    for (const [text] of read(name).matchAll(/(["'`])import '@remixxx\/ui(?:\\.|(?!\1)[\s\S])*\1/g)) shown.set(name + ' sample ' + ++n, text.replaceAll('\\n', '\n'))
+  }
+  assert(shown.size > 300, 'the shown examples were found: ' + shown.size)
+  const exported = new Map(), seen = new Set()
+  for (const [where, code] of shown) {
+    assert.doesNotMatch(code, /lib\/ui\.css["']?\s*(?:and|,)|Include lib\//, where)
+    for (const [, names, from] of code.matchAll(/(?:^|[\n;>])\s*import\s+(?:([^'"\n]*?)\s+from\s+)?['"]([^'"\n]+)['"]/g)) {
+      assert.doesNotMatch(from, /^[./]/, where + ' imports a file by its path: ' + from)
+      if (!from.startsWith('@remixxx/ui')) continue
+      const entry = pkg.exports['.' + from.slice('@remixxx/ui'.length)]
+      assert(entry, where + ': the package does not export ' + from)
+      const file = typeof entry === 'string' ? entry : entry.default
+      assert(file && statSync(new URL('site/ui/lib/' + file, root)).isFile(), where + ': ' + from)
+      if (typeof entry !== 'string') assert(statSync(new URL('site/ui/lib/' + entry.types, root)).isFile(), where + ': types of ' + from)
+      seen.add(from)
+      const named = names?.match(/\{([^}]*)\}/)?.[1]
+      if (!named || names.trim().startsWith('type ') || file.includes('react')) continue
+      if (!exported.has(file)) exported.set(file, await import('../site/ui/lib/' + file).then(Object.keys, () => null))
+      const has = exported.get(file)
+      if (has) for (const part of named.split(',')) {
+        const name = part.trim().split(/\s+as\s+/)[0].replace(/^type\s+/, '')
+        if (name && !part.trim().startsWith('type ')) assert(has.includes(name), where + ': ' + from + ' has no ' + name)
+      }
+    }
+  }
+  assert(seen.has('@remixxx/ui') && seen.has('@remixxx/ui/ui.css') && seen.has('@remixxx/ui/react'), [...seen].join(' '))
 })
 
 test('the agent prompt is a single complete, offline-aware instruction', () => {
@@ -67,8 +122,10 @@ test('local browser files work with the DOM and preserve keyboard selection', as
     t.after(() => original ? Object.defineProperty(globalThis, name, original) : delete globalThis[name])
   }
   assert.equal(new URL(document.querySelector('link').getAttribute('href'), page).href, new URL('site/ui/lib/ui.css', root).href)
-  const modulePath = document.querySelector('script[type=module]').textContent.match(/import \{ button \} from '([^']+)'/)[1]
-  const path = new URL(modulePath, page)
+  // The page imports by package name; its import map says where the name leads.
+  const specifier = document.querySelector('script[type=module]').textContent.match(/import \{ button \} from '([^']+)'/)[1]
+  assert.equal(specifier, '@remixxx/ui')
+  const path = new URL(JSON.parse(document.querySelector('script[type=importmap]').textContent).imports[specifier], page)
   assert.equal(path.href, new URL('site/ui/lib/index.js', root).href)
   const { button } = await import(path)
   const host = document.querySelector('main.rx2')

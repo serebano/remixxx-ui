@@ -26,7 +26,7 @@ main.wrap:focus,h2[tabindex]:focus{outline:none}
 .skip{position:fixed;top:10px;left:10px;background:var(--rx-bg);z-index:10;transform:translateY(-200%);padding:10px}
 .skip:focus{transform:none}
 .top{border-bottom:1px solid var(--rx-border)}
-.topline,.brand,.main-nav,#tools,#actions,.version,.demo-top,#dock,.editor-top,#install,#try,.section-top,footer,.person,.frame-bar{display:flex;align-items:center}
+.topline,.brand,.main-nav,#tools,#actions,.version,.demo-top,#dock,.editor-top,#try,.section-top,footer,.person,.frame-bar{display:flex;align-items:center}
 .topline{height:72px;gap:56px}
 .brand{gap:9px;font-size:20px!important;letter-spacing:-.8px;font-weight:700!important;white-space:nowrap}
 .brand strong{font-weight:680}
@@ -99,7 +99,11 @@ li:before{content:counter(n);position:absolute;inset:0 auto auto 0;width:24px;he
 li strong{font-size:15px;font-weight:590;letter-spacing:-.25px}
 li p{font-size:14px;color:var(--rx-muted);margin-top:5px}
 #archive,.section-top a{color:var(--rx-link);display:inline-flex;align-items:center;gap:3px}
-#install{margin-top:9px;max-width:100%;gap:15px;justify-content:space-between;width:fit-content;background:var(--rx-field);border:1px solid var(--rx-border);padding:5px 6px 5px 12px;border-radius:9px;font-size:12px}
+#install{margin-top:9px;max-width:100%}
+.install{display:grid;gap:8px;justify-items:start;max-width:100%}
+.install-line{display:flex;align-items:center;gap:15px;justify-content:space-between;max-width:100%;background:var(--rx-field);border:1px solid var(--rx-border);padding:5px 6px 5px 12px;border-radius:9px;font-size:12px}
+.install-line code{overflow-wrap:anywhere;min-width:0}
+.quick .more{font-size:12px;color:var(--rx-muted)}
 code,pre{font-family:var(--ui-code);overflow-wrap:anywhere}
 .editor{align-self:start;border-radius:16px;border:1px solid var(--rx-border);background:var(--rx-field);overflow:hidden}
 .editor-top,#try{padding:13px 17px;justify-content:space-between;background:var(--rx-bg);border-bottom:1px solid var(--rx-border)}
@@ -203,7 +207,7 @@ body:has(#destination[open]){overflow:hidden}
  #prompt-box{padding:15px}
  footer{gap:16px}
  .section-top{align-items:baseline;flex-wrap:wrap;gap:10px}
- #install{font-size:12px;gap:8px}
+ .install-line{gap:8px}
 }
 @media(max-width:460px){
  .wrap{width:calc(100% - 38px)}
