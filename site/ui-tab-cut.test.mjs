@@ -27,7 +27,7 @@ async function page(width) {
 }
 const flush = () => new Promise(done => setTimeout(done, 20))
 
-test('a label fades only where its words do not fit, at rest and under the close button', { skip }, async () => {
+test('a label is marked only where its words do not fit, at rest and under the close button, and ends in three dots', { skip }, async () => {
   const { doc, tabStrip, ranges } = await page(560)
   const tabs = [{ id: 'a', label: 'New chat', closable: true }, { id: 'b', label: 'Harbour launch plan', closable: true }, { id: 'c', label: 'Ten letter', closable: true }]
   const el = tabStrip({ label: 'Open chats', tabs, selected: 'a', labels, onSelect() {}, onClose() {}, onAdd() {} })
@@ -44,9 +44,9 @@ test('a label fades only where its words do not fit, at rest and under the close
   el.update({ label: 'Open chats', tabs: [tabs[0], { ...tabs[1], label: 'Plan' }, tabs[2]], selected: 'a', labels, onSelect() {}, onClose() {}, onAdd() {} })
   await flush()
   assert.deepEqual(marks()[1], ['Plan', false, false])
-  assert.match(css, /\.ui-tab-label\[data-cut\] \{ mask-image: linear-gradient\(to left, transparent, #000 20px\) \}/)
-  assert.doesNotMatch(css, /^\.ui-tab-label \{[^}]*mask-image/m, 'no fade on a label that is not marked')
-  assert.ok(css.includes('.ui-tab-item[data-closable][data-selected] .ui-tab-label, .ui-tab-item[data-closable]:hover .ui-tab-label, .ui-tab-item[data-closable]:focus-within .ui-tab-label { mask-image: none }'))
+  assert.match(css, /\.ui-tab-label \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap/, 'words that do not fit end in three dots')
+  assert.doesNotMatch(css, /mask-image/, 'no label is cut by a fade, which says nothing about the missing words')
+  assert.match(css, /\.ui-tab-close \{[^}]*inset-block: 0;[^}]*inline-size: 24px;[^}]*padding: calc\(\(var\(--ui-control, 28px\) - 20px\) \/ 2\) 2px/, 'the close button has the height of its tab and a disc of 20')
   el.remove()
 })
 

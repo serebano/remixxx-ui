@@ -126,14 +126,10 @@
   flex: 1 1 auto;
   min-inline-size: 0;
   overflow: hidden;
+  /* Words that do not fit end in three dots; a title that fits is shown whole, to its last letter. */
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The fade at the end is for words that do not fit, which the engine marks: a title that fits is shown whole, to its last letter. */
-.ui-tab-label[data-cut] { mask-image: linear-gradient(to left, transparent, #000 20px) }
-.ui-tab-label[data-cut]:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 20px) }
-.ui-tab-item[data-closable][data-selected] .ui-tab-label, .ui-tab-item[data-closable]:hover .ui-tab-label, .ui-tab-item[data-closable]:focus-within .ui-tab-label { mask-image: none }
-.ui-tab-item[data-closable][data-selected] .ui-tab-label[data-cut-close], .ui-tab-item[data-closable]:hover .ui-tab-label[data-cut-close], .ui-tab-item[data-closable]:focus-within .ui-tab-label[data-cut-close] { mask-image: linear-gradient(to left, transparent, #000 16px) }
-.ui-tab-item[data-closable][data-selected] .ui-tab-label[data-cut-close]:dir(rtl), .ui-tab-item[data-closable]:hover .ui-tab-label[data-cut-close]:dir(rtl), .ui-tab-item[data-closable]:focus-within .ui-tab-label[data-cut-close]:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 16px) }
 .ui-tab-strip svg { flex: none }
 .ui-tab[data-state=error] > svg { color: var(--rx-danger) }
 .ui-tab[data-state=asks] > svg { color: var(--rx-warn) }
@@ -148,12 +144,11 @@
   display: grid;
   place-items: center;
   position: absolute;
-  /* It takes a press on 24, and its disc is drawn on 20, as measured. */
-  inset-block-start: calc(50% - 12px);
+  /* It takes a press on the whole height of the tab, 24 wide, and its disc is drawn on 20, as measured. */
+  inset-block: 0;
   inset-inline-end: 5px;
   inline-size: 24px;
-  block-size: 24px;
-  padding: 2px;
+  padding: calc((var(--ui-control, 28px) - 20px) / 2) 2px;
   border-radius: 50%;
   color: var(--ui-tab-rest);
   /* At rest it is not drawn and takes no press, but a screen reader still finds it. */

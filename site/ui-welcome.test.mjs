@@ -51,6 +51,13 @@ test('the welcome parts: two zones with steps, a list of checks, cards as radio 
     const corner = view.querySelector('.ui-welcome-corner-button')
     assert.deepEqual([corner.dataset.tone, corner.textContent], ['warn', 'System check · 4 of 7'])
     corner.click()
+    // The way back stands above the heading, is a button with a name, and says its typed action as every other.
+    assert.equal(view.querySelector('.ui-welcome-back'), null, 'no place is drawn without a way back')
+    const returning = welcomeLayout({ brand: { name: 'Sample' }, title: 'Welcome', heading: 'Pair this Mac', back: { label: 'Back', action: 'setup.back', onPress: typed => said.push(['back', typed.action]) } })
+    const back = returning.querySelector('.ui-welcome-column').firstChild
+    assert.deepEqual([back.tagName, back.className, back.type, back.textContent, back.nextSibling.className, back.querySelector('svg') != null], ['BUTTON', 'ui-welcome-back', 'button', 'Back', 'ui-welcome-heading', true])
+    back.click()
+    assert.deepEqual(said.pop(), ['back', 'setup.back'])
     // The cards are one group of radio buttons: one Tab stop, and the arrow keys choose.
     const [local, remote] = cards.querySelectorAll('button.ui-choice')
     assert.deepEqual([cards.getAttribute('role'), cards.getAttribute('aria-label'), [local, remote].map(el => [el.getAttribute('role'), el.getAttribute('aria-checked'), el.tabIndex, el.querySelector('.ui-choice-title').textContent])],
@@ -123,7 +130,12 @@ test('the React forms give the same markup, and the styles keep the rose for thi
   assert.match(css, /\.ui-welcome-title \{ margin: 50px 0 0; font: 700 48px\/1\.12 var\(--ui-font\); letter-spacing: -1\.8px \}/)
   assert.match(css, /\.ui-welcome-step-mark \{[^}]*inline-size: 28px; block-size: 28px/)
   assert.match(css, /\.ui-choice \{[^}]*min-block-size: 85px; padding: 12px 20px; border-radius: 14px/)
-  assert.match(css, /\.ui-welcome-primary \{[^}]*min-block-size: 48px;[^}]*border-radius: 11px; background: var\(--ui-welcome-rose, var\(--rx-action\)\); color: #fff; font: 590 15px\/20px/)
+  assert.match(css, /\.ui-welcome-primary \{[^}]*min-block-size: 48px;[^}]*border-radius: 11px; background: var\(--ui-welcome-fill, var\(--rx-action\)\); color: #fff; font: 590 15px\/20px/)
+  // White on the fill of Continue and of the current step: at least 4.5 to 1. The bright rose alone gives 3.53.
+  assert.match(css, /--ui-welcome-fill: color-mix\(in srgb, var\(--ui-welcome-rose\) 84%, #000\)/)
+  const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * r + .7152 * g + .0722 * b }
+  assert.ok(1.05 / (lum([255, 0x36, 0x61].map(v => v * .84)) + .05) >= 4.5)
+  assert.match(css, /\.ui-welcome-step\[data-state=current\] > \.ui-welcome-step-mark \{ background: var\(--ui-welcome-fill/)
   // At any width a long line of the title goes to a second row and is never cut; narrower than 720, under the window buttons of macOS,
   // the band starts below their row.
   assert.ok(css.includes('.ui-welcome-line { display: block; overflow-wrap: anywhere; text-wrap: balance }'))

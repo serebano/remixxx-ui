@@ -70,6 +70,10 @@
 .rx2 .hc-stage[data-routing] .gl span { display:inline-flex; align-items:center; gap:4px; font-weight:400 }
 .rx2 .hc-stage[data-routing] .gl .hc-icon { width:12px; height:12px }
 .rx2 .hc-stage[data-routing] .r { position:relative; display:flex; align-items:center; gap:4px; min-height:30px; margin:0 -6px; padding:0 6px; border-radius:var(--rx-corner) }
+/* What is pressed in one row has one height, that of the row. The small switch is drawn 16 high in the middle of it. */
+.rx2 .hc-stage[data-routing] .r > .to { height:30px }
+.rx2 .hc-stage[data-routing] .r > .sw.s { height:30px; padding:7px 0; box-sizing:border-box; background-clip:content-box }
+.rx2 .hc-stage[data-routing] .r > .sw.s::after { top:9px }
 .rx2 .hc-stage[data-routing] .r:hover { background:var(--rx-hover) }
 .rx2 .hc-stage[data-routing] .r[data-on] { outline:2px solid var(--rx-link); outline-offset:-1px }
 .rx2 .hc-stage[data-routing] .r[data-t=on] { background:var(--rx-tint) }
@@ -93,7 +97,7 @@
 .rx2 .hc-stage[data-routing] .port::after { content:""; position:absolute; inset:-7px }
 .rx2 .hc-stage[data-routing] .port:hover, .rx2 .hc-stage[data-routing] .port[data-lined] { background:var(--rx-muted) }
 .rx2 .hc-stage[data-routing] .r[data-t=on] .port { background:var(--rx-link); border-color:var(--rx-link) }
-.rx2 .hc-stage[data-routing] .grip { flex:none; display:grid; place-items:center; width:14px; height:24px; color:color-mix(in srgb,var(--rx-muted) 70%,transparent); cursor:grab; touch-action:none }
+.rx2 .hc-stage[data-routing] .grip { flex:none; display:grid; place-items:center; width:14px; height:24px; color:var(--rx-muted); cursor:grab; touch-action:none }
 .rx2 .hc-stage[data-routing] .grip .hc-icon { width:12px; height:12px }
 .rx2 .hc-stage[data-routing] .r[data-offc] .nm { color:var(--rx-muted) }
 .rx2 .hc-stage[data-routing] .r[data-off] .pick, .rx2 .hc-stage[data-routing] .r[data-off] .as { color:var(--rx-muted) }
