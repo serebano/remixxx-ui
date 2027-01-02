@@ -1,30 +1,34 @@
 import { dom } from './core.js'
 
-// At rest the mark is the Dock icon (assets/mark/Mark.svg): four thick arms with
-// round ends, cut by a ring around the dot. That outline is drawn filled, as there.
-const thick = 16, thin = 7, reach = 45, ring = 21, inner = Math.sqrt(ring * ring - thick * thick / 4)
+// At rest the mark is the Dock icon (assets/mark/Mark.svg): four thick arms with round ends, cut by a ring
+// around the dot. The arms are as thick as the dot is wide. That outline is drawn filled, as there.
+const thick = 22, thin = 7, extent = 53, ring = 17.5, dotR = thick / 2, half = thick / 2, tip = extent - half, inner = Math.sqrt(ring * ring - half * half)
 const point = (degrees, x, y = 0) => {
   const c = Math.cos(degrees * Math.PI / 180), s = Math.sin(degrees * Math.PI / 180)
   return `${+(x * c - y * s).toFixed(3)} ${+(x * s + y * c).toFixed(3)}`
 }
 const corners = [45, 135, 225, 315]
-const outline = corners.map(at => `M${point(at, inner, -8)}L${point(at, reach, -8)}A8 8 0 0 1 ${point(at, reach, 8)}L${point(at, inner, 8)}A${ring} ${ring} 0 0 0 ${point(at, inner, -8)}Z`).join('')
-// In motion each of three layers is one x of lines, which can grow thin. Open, they
-// stand 30 degrees apart as twelve thin rays, as in the spinner of macOS.
-const arms = corners.map(at => `M${point(at, 12)}L${point(at, reach)}`).join('')
+const outline = corners.map(at => `M${point(at, inner, -half)}L${point(at, tip, -half)}A${half} ${half} 0 0 1 ${point(at, tip, half)}L${point(at, inner, half)}A${ring} ${ring} 0 0 0 ${point(at, inner, -half)}Z`).join('')
+// In motion each of three layers is one x of lines, which can grow thin. Open, they stand 30 degrees apart as
+// twelve thin rays, as in the spinner of macOS. A line of any width ends at the same outer edge: its length
+// is a dash that follows its width.
+const start = 6, arms = corners.map(at => `M${point(at, start)}L${point(at, extent - thin / 2)}`).join('')
+const dash = width => +(extent - width / 2 - start).toFixed(2) + 'px 100px'
 // Everything but the ring. The circle runs against the square, so no fill rule is needed.
 const outside = `M-64-64h128v128h-128ZM${ring} 0a${ring} ${ring} 0 1 0-${2 * ring} 0a${ring} ${ring} 0 1 0 ${2 * ring} 0Z`
+/** The measures of the still mark in its box of 128: the arms are as thick as the dot is wide. */
+export const shape = { stroke: thick, dot: dotR, hole: ring, extent, thin }
 
 // The outer SVG boxes turn around their centres. Keep the viewBox and the
 // nodes stable through changes of size, theme and state.
 /** The five drawings of the mark: three x of lines for motion, the filled outline of rest and the dot. `cut` names the ring. */
 export function drawing(h, size, cut) {
   const box = { width: size, height: size, viewBox: '-64 -64 128 128', 'aria-hidden': 'true' }
-  const ray = { strokeLinecap: 'round', clipPath: `url("#${cut}")` }
+  const ray = { strokeLinecap: 'round', strokeDasharray: dash(thick), clipPath: `url("#${cut}")` }
   const layer = first => h('svg', { key: first ? 'a' : undefined, ...box },
     first && h('clipPath', { id: cut }, h('path', { d: outside })),
     h('path', { d: arms, stroke: 'currentColor', strokeWidth: thick, style: ray }))
-  return [layer(true), layer(), layer(), h('svg', box, h('path', { d: outline, fill: 'currentColor' })), h('svg', box, h('circle', { r: 13.5 }))]
+  return [layer(true), layer(), layer(), h('svg', box, h('path', { d: outline, fill: 'currentColor' })), h('svg', box, h('circle', { r: dotR }))]
 }
 
 // The calligraphic x: the earlier mark, kept as a creative alternative. It is never the app icon or the spinner
@@ -83,9 +87,9 @@ function view(p, h, self) {
 
 /**
  * The times of every waiting mark, in milliseconds. `delay`: work shorter than this shows no mark at all.
- * `hold`: how long the finished icon stands before a mark that leaves is taken away.
+ * `hold`: how long the finished icon stands before a mark that leaves is taken away. `fade`: how long what takes its place fades in.
  */
-export const timing = { delay: 300, hold: 120 }
+export const timing = { delay: 300, hold: 120, fade: 120 }
 // Marks made in the same turn wait on one timer. It is cleared when none of them is left.
 let batch
 function later(fn) {
@@ -138,22 +142,39 @@ function watch(win, el, seen) {
 // and is an x again. While the mark works nothing turns. Each x is lit in its
 // turn and fades until it is lit again, so the light walks around the rays.
 const angles = [30, 60, 90]
-// Opening, the arms grow thin first and then fan out. Closing, the rays gather
-// thin and grow thick as they meet, so no frame shows thick arms side by side.
-const slim = 240, lead = 110, spread = 600, join = 460, swell = 360, closed = 600, overlap = 110
-const turn = 1050, tick = 180, low = .3, fadeTime = 150, brisk = 1.25
-const fanOut = 'cubic-bezier(.3, 1.3, .4, 1)', gather = 'cubic-bezier(.55, 0, .25, 1)', onward = 'cubic-bezier(.3, .5, .25, 1)'
-const spring = 'cubic-bezier(.3, 1.7, .5, 1)'
+// The wave goes round in `turn`. The closing takes `closed` in all: the lines run together, grow thick in the
+// same movement as they become one x, and the dot lands with a small overshoot. Opening from the icon is short.
+const turn = 620, tick = Math.round(turn / 3), low = .25, fadeTime = 150
+const join = 270, bright = 90, swell = [120, 350], land = 215, closed = 400
+const slim = 160, spread = 200, dotOut = 120
+const inOut = 'cubic-bezier(.65, 0, .35, 1)', fanOut = 'cubic-bezier(.2, .7, .3, 1)'
 const lag = [1 / 3, 2 / 3, 0]
-const light = [
-  { opacity: 1, easing: 'cubic-bezier(.25, .6, .5, 1)' },
-  { opacity: low, offset: .8, easing: 'cubic-bezier(.4, 0, .6, 1)' },
-  { opacity: 1 },
-]
-// Below 32 px the light walks in steps, as in that spinner: lit, half, low.
-const levels = [1, .58, low]
+// A light falls evenly to `low` in four fifths of a turn and is lit again at once.
+const light = [{ opacity: 1 }, { opacity: low, offset: .8 }, { opacity: low }]
+// Below 32 px the light walks in three steps a turn: the same wave, read at its thirds.
+const levels = [1, +(1 - (1 - low) * 1.25 / 3).toFixed(2), +(1 - (1 - low) * 2.5 / 3).toFixed(2)]
 const rotate = degrees => `rotate(${+degrees.toFixed(2)}deg)`
 const px = width => +width.toFixed(2) + 'px'
+const span = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)))
+const ease = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2
+const over = x => x ? 1 + 2.9 * (x - 1) ** 3 + 1.9 * (x - 1) ** 2 : 0
+// The growth of a line from `from` to the full width, and the landing of the dot, as points of their curves.
+const SAMPLES = 12
+function swelling(from) {
+  const strokeWidth = [], strokeDasharray = []
+  for (let n = 0; n <= SAMPLES; n++) {
+    const t = swell[0] + (swell[1] - swell[0]) * n / SAMPLES, k = over(span(t, swell[0], swell[1])) * .55 + ease(span(t, swell[0], swell[1] - 20)) * .45
+    const width = from + (thick - from) * k
+    strokeWidth.push(px(width))
+    strokeDasharray.push(dash(width))
+  }
+  return { strokeWidth, strokeDasharray }
+}
+function landing(seen) {
+  const frames = [{ offset: 0, opacity: seen, transform: 'scale(.2)' }, { offset: .15, opacity: 0, transform: 'scale(.2)' }, { offset: land / closed - .001, opacity: 0, transform: 'scale(0)' }]
+  for (let n = 0; n <= SAMPLES; n++) frames.push({ offset: +((land + (closed - land) * n / SAMPLES) / closed).toFixed(4), opacity: 1, transform: `scale(${+over(n / SAMPLES).toFixed(4)})` })
+  return frames
+}
 
 function make(self) {
   let state, root, layers, still, dot, motion, css
@@ -186,8 +207,6 @@ function make(self) {
     const animation = el.animate(frames, { easing: 'linear', fill: 'both', ...timing })
     active.add(animation)
     if (idle()) animation.pause()
-    // The end of a waiting mark that then leaves is a little quicker than that of the mark alone.
-    if (self.brisk && phase === 'closing') animation.playbackRate = brisk
     return animation
   }
 
@@ -201,6 +220,7 @@ function make(self) {
       layer.style.opacity = open ? '1' : ''
       layer.style.willChange = ''
       layer.lastChild.style.strokeWidth = open ? px(thin) : ''
+      layer.lastChild.style.strokeDasharray = dash(open ? thin : thick)
     })
     dot.style.opacity = open ? '0' : ''
   }
@@ -235,27 +255,21 @@ function make(self) {
     }
   }
 
-  // The three x close like a fan on the one that is home, and the dot lands as they grow thick.
+  // The three x run together on the one that is home, grow thick as they meet, and the dot lands.
   function close() {
     const from = layers.map(now), moving = phase === 'opening'
     const seen = moving ? parseFloat(css?.(dot).opacity) || 0 : 0
     clear()
     phase = 'closing'
     if (motion?.matches) return swap(false, rest)
-    const arrive = closed + 180
     layers.forEach((layer, i) => {
       const { angle, opacity, width } = from[i]
-      play(layer, { transform: [rotate(angle), rotate(90)] }, { duration: join, easing: moving ? onward : gather })
-      play(layer.lastChild, { strokeWidth: [px(width), px(thick)] }, { duration: swell, delay: closed - swell, easing: 'cubic-bezier(.45, 0, .4, 1)' })
-      // Once they lie on each other, two of the three leave, so the edge is that of one x.
-      play(layer, i < 2
-        ? { opacity: [opacity, 1, 1, 0], offset: [0, 200 / arrive, closed / arrive, 1] }
-        : { opacity: [opacity, 1] }, { duration: i < 2 ? arrive : 200 })
+      play(layer, { transform: [rotate(angle), rotate(90)] }, { duration: join, easing: inOut })
+      play(layer, { opacity: [opacity, 1] }, { duration: bright })
+      play(layer.lastChild, swelling(width), { duration: swell[1] - swell[0], delay: swell[0] })
     })
-    // A dot that was still leaving goes on leaving, then comes back with the others.
-    const wait = closed - overlap, whole = wait + 360
-    play(dot, { opacity: [seen, 0, 0, 1], offset: [0, 120 / whole, wait / whole, 1], easing: ['linear', 'linear', spring] }, { duration: whole })
-    play(dot, { transform: ['scale(.2)', 'scale(1)'] }, { duration: 360, delay: wait, easing: spring }).onfinish = rest
+    // A dot that was still leaving goes on leaving, then lands.
+    play(dot, landing(seen), { duration: closed }).onfinish = rest
   }
 
   // Light the x one after another. A light that plays once ends where the endless one goes on.
@@ -293,17 +307,23 @@ function make(self) {
   function open() {
     clear()
     phase = 'opening'
+    // A waiting mark comes from nothing: it is thin lines at work at once.
+    if (self.loose) {
+      pose(true)
+      return work()
+    }
     const then = () => {
       pose(true)
       state === 'working' || state === 'intro' ? work() : close()
     }
     if (motion?.matches) return swap(true, then)
     pose(true)
-    play(dot, { opacity: [1, 0], transform: ['scale(1)', 'scale(.2)'] }, { duration: 170, easing: 'cubic-bezier(.4, 0, .8, .4)' })
+    // From the icon: the dot leaves, the arms grow thin and fan out, all within `spread`.
+    play(dot, { opacity: [1, 0], transform: ['scale(1)', 'scale(.2)'] }, { duration: dotOut, easing: 'cubic-bezier(.4, 0, .8, .4)' })
     let last
     layers.forEach((layer, i) => {
-      play(layer.lastChild, { strokeWidth: [px(thick), px(thin)] }, { duration: slim, easing: 'cubic-bezier(.3, .6, .4, 1)' })
-      last = play(layer, { transform: [rotate(0), rotate(angles[i])] }, { duration: spread, delay: lead, easing: fanOut })
+      play(layer.lastChild, { strokeWidth: [px(thick), px(thin)], strokeDasharray: [dash(thick), dash(thin)] }, { duration: slim, easing: 'cubic-bezier(.3, .6, .4, 1)' })
+      last = play(layer, { transform: [rotate(0), rotate(angles[i])] }, { duration: spread, easing: fanOut })
     })
     last.onfinish = then
   }
@@ -403,7 +423,7 @@ const HELD = 'a, button, input, select, textarea, [tabindex], [role=status], [ro
 
 /**
  * The ref of a waiting mark drawn with `drawing`. Work shorter than `timing.delay` shows nothing. A mark that was
- * seen and whose work ends stays in its place until the icon is formed, while the result around it counts at once.
+ * seen and whose work ends stays in its place until the icon is formed; what the view put there waits behind it.
  */
 export function waiting(el) {
   if (!el) return
@@ -411,7 +431,7 @@ export function waiting(el) {
   if (had) { had.back(); return had }
   if (!el.animate) return
   const size = +el.firstChild.getAttribute('width') || 16, ring = 'ui-ring-' + (++rings).toString(36)
-  const self = { props: { size, state: 'working' }, loose: true, brisk: true }, engine = make(self)
+  const self = { props: { size, state: 'working' }, loose: true }, engine = make(self)
   el.querySelector('clipPath').id = ring
   for (const path of el.querySelectorAll('path[stroke]')) path.style.clipPath = `url("#${ring}")`
   let detach, left = false
@@ -479,17 +499,21 @@ function depart({ el, chain }, own) {
   root.setAttribute('aria-hidden', 'true')
   root.setAttribute('data-leaving', '')
   home.insertBefore(root, at.next?.parentNode === home ? at.next : null)
-  // What the view put in its place waits behind it, unless it is something to press, to read aloud or to focus.
+  // What the view put in its place waits behind it until the icon has stood. Something to press, to read aloud
+  // or to focus waits unseen only: it stays in the page, so focus and words are not lost.
   const before = root.previousElementSibling, after = root.nextElementSibling
-  const behind = [before, after].find(node => node && arrived.includes(node) && !node.matches(HELD) && !node.querySelector(HELD))
-  behind?.setAttribute('data-behind-mark', '')
+  const behind = [before, after].find(node => node && arrived.includes(node))
+  behind?.setAttribute('data-behind-mark', behind.matches(HELD) || behind.querySelector(HELD) ? 'held' : '')
   let gone = false
   const away = () => {
     if (gone) return
     gone = true
     if (leaving.get(home) === away) leaving.delete(home)
     root.remove()
-    behind?.removeAttribute('data-behind-mark')
+    if (behind?.hasAttribute('data-behind-mark')) {
+      behind.removeAttribute('data-behind-mark')
+      if (behind.isConnected && !behind.ownerDocument.hidden) behind.animate?.({ opacity: [0, 1] }, { duration: timing.fade })
+    }
     own.end()
   }
   leaving.get(home)?.()

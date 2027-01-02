@@ -41,8 +41,9 @@ export function drawing<Node>(h: (tag: string, props: Record<string, unknown> | 
 /**
  * The `ref` of an element that holds `drawing`: the waiting mark of a view. Work shorter than `timing.delay` shows
  * no mark. While it is in the page and in view it works on the one clock of all small marks. When the view drops a
- * mark that was seen, it stays in its place until the icon is formed and has stood for `timing.hold`, then leaves;
- * what the view put there waits behind it, while words, data, focus and presses count at once. It leaves at once
+ * mark that was seen, it stays in its place until the icon is formed (400 ms) and has stood for `timing.hold`, then
+ * leaves; what the view put there waits behind it and then fades in (`timing.fade`). Content with something to press,
+ * to focus or to read aloud waits unseen but stays in the page (`data-behind-mark="held"`). It leaves at once
  * when the part around it is removed, in a hidden page, out of sight, or when the slot says that nothing was
  * completed: `data-mark-end="none"`, `data-state` error, failed, cancelled or stopped, `data-tone` error or failed,
  * or `aria-invalid`, on the new content, the parent or its parent. Returns what the view calls when it drops the mark.
@@ -64,5 +65,8 @@ export function finish(el: Element | null | undefined, completed?: boolean): Pro
 /**
  * The times of every waiting mark, in milliseconds, to set once at the start of an app.
  * `delay` (300): work shorter than this shows no mark. `hold` (120): how long the formed icon stands before a mark leaves.
+ * `fade` (120): how long what takes its place fades in.
  */
-export const timing: { delay: number; hold: number }
+export const timing: { delay: number; hold: number; fade: number }
+/** The measures of the still mark in its box of 128. The arms are as thick as the dot is wide: `stroke` is twice `dot`. */
+export const shape: { stroke: number; dot: number; hole: number; extent: number; thin: number }

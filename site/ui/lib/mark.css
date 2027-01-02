@@ -21,5 +21,15 @@
 .ui-mark[data-wait] { visibility: hidden }
 /* What a view put in the place of a mark that is still forming the icon waits behind it. */
 [data-behind-mark] { display: none !important }
+/* Something to press, to read aloud or to focus stays in the page, unseen and out of the way. */
+[data-behind-mark="held"] {
+  display: revert !important;
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
 /* The calligraphic alternative is one picture: its own colours, or the colour of the text where it stands alone. */
 .ui-mark[data-art] > svg { visibility: visible }

@@ -1,34 +1,28 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.144.0",
-  "build": 225,
+  "version": "2.145.0",
+  "build": 226,
   "date": "2027-01-02",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.144.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.145.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
       "page": "feedback",
       "component": "Spinner",
-      "summary": "A spinner that was seen never leaves before the icon is formed. When a part swaps it for a result, the result counts at once and the mark finishes in its place: the rays gather into the x, the icon stands for a moment, then the glyph of the result shows. Work shorter than 300 ms shows no spinner. A failure, a cancel and a stop show no icon. Buttons, action bar, status block, step list, toast, tree, thread, search, confirm and the React Spinner do this by themselves."
+      "summary": "Faster, and it always ends as the icon before the content takes its place. The light goes round in 620 ms and the closing takes 400 ms: the lines run together and grow thick in the same movement, and the dot lands. A spinner appears as thin lines at work at once. Once it was seen, what takes its place waits for the closing and for the icon to stand (120 ms), then fades in (120 ms); content with something to press or to read aloud waits unseen and keeps focus and announcements. Work shorter than 300 ms shows no spinner and waits for nothing. A failure, a cancel and a hidden window show the result at once."
     },
     {
       "kind": "updated",
       "page": "icons",
       "component": "Mark",
-      "summary": "New: finished(el) and settle(el, 'done') give a promise for the moment the icon stands, finish(el, completed) ends a mark that a host removes by hand, and timing holds the shared delay and the moment of standing. A ref in a view may hand back what undoes it."
-    },
-    {
-      "kind": "new",
-      "page": "icons",
-      "component": "Calligraphic mark",
-      "summary": "The calligraphic x stays in the kit as a creative alternative: mark({ art: 'calligraphic', tone, shape }) draws every tone (ink, ivory, rose, mono, text colour) and shape (rounded, square, circle, maskable, alone) from one path, calligraphic() gives the SVG file, and the masters are in assets/mark/calligraphic. It is never the app icon or the spinner unless you choose it. New gallery page: Icons \u00b7 alternative."
+      "summary": "A thicker x: the arms are as thick as the dot is wide (stroke 22, dot radius 11, ring 17.5 in a box of 128), with the same outer extent. Opening from the icon takes 200 ms. New: shape holds these measures and timing.fade the fade of what follows a mark."
     },
     {
       "kind": "updated",
       "page": "icons",
       "component": "Brand icon",
-      "summary": "The gallery and its pages show the new mark as the brand icon: favicon.svg, favicon.ico, apple-touch-icon.png, mark.png and mark.svg. make-icons.sh also makes the web files of the mark: favicon.svg, favicon.ico, 192 and 512 px, a square Apple touch icon and a maskable icon."
+      "summary": "The favicon, the Apple touch icon, mark.svg, mark.png, the social picture and the files that make-icons.sh writes show the thicker mark."
     }
   ]
 }
