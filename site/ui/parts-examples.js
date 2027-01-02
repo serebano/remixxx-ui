@@ -80,6 +80,7 @@ import { slider } from './lib/slider.js'
 import { shadePicker } from './lib/shade-picker.js'
 import { rangeSlider } from './lib/range-slider.js'
 import { avatar } from './lib/avatar.js'
+import { mark } from './lib/mark.js'
 import { brandMark } from './lib/brand-mark.js'
 import { timeline } from './lib/timeline.js'
 import { fileDrop } from './lib/file-drop.js'
@@ -4324,6 +4325,33 @@ export default function Author({ picture }: { picture?: string }) {
 }`,
   },
 
+  mark: {
+    uses: { '@remixxx/ui': ['button'], '@remixxx/ui/mark': ['mark'] },
+    css: ['mark.css'],
+    run(root) {
+      const symbol = mark({ size: 64, label: 'Remixxx' })
+      const row = document.createElement('div')
+      row.style.cssText = 'display: flex; gap: 8px; align-items: center; flex-wrap: wrap'
+      row.append(symbol)
+      for (const title of ['Rest', 'Intro', 'Working', 'Done']) {
+        row.append(button(title, { onPress: () => symbol.update({ state: title.toLowerCase() }) }))
+      }
+      const gallery = document.createElement('a')
+      gallery.href = './mark.html'
+      gallery.textContent = 'Sizes and templates'
+      row.append(gallery)
+      root.append(row)
+    },
+    react: `import '@remixxx/ui/ui.css'
+import '@remixxx/ui/mark.css'
+import { Mark } from '@remixxx/ui/react-shell'
+
+export default function TaskMark({ busy = false }: { busy?: boolean }) {
+  return <div className="rx2">
+    <Mark size={24} state={busy ? 'working' : 'rest'} label="Remixxx" />
+  </div>
+}`,
+  },
   'brand-mark': {
     uses: { '@remixxx/ui': ['button'], '@remixxx/ui/brand-mark': ['brandMark'] },
     css: ['brand-mark.css'],

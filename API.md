@@ -1,6 +1,6 @@
 # Public API
 
-Version 2.141.0 · build 221 · 184 entry points
+Version 2.142.0 · build 222 · 186 entry points
 
 Use the import names in the first column. Follow the declaration links for props, callbacks and keyboard behavior. See the [component guide](site/ui/lib/README.md) for examples.
 
@@ -149,6 +149,8 @@ Use the import names in the first column. Follow the declaration links for props
 | `@remixxx/ui/welcome-mark` | [welcome-mark.js](site/ui/lib/welcome-mark.js) | [welcome-mark.d.ts](site/ui/lib/welcome-mark.d.ts) |
 | `@remixxx/ui/brand-mark` | [brand-mark.js](site/ui/lib/brand-mark.js) | [brand-mark.d.ts](site/ui/lib/brand-mark.d.ts) |
 | `@remixxx/ui/brand-mark.css` | [brand-mark.css](site/ui/lib/brand-mark.css) | — |
+| `@remixxx/ui/mark` | [mark.js](site/ui/lib/mark.js) | [mark.d.ts](site/ui/lib/mark.d.ts) |
+| `@remixxx/ui/mark.css` | [mark.css](site/ui/lib/mark.css) | — |
 | `@remixxx/ui/file-drop` | [file-drop.js](site/ui/lib/file-drop.js) | [file-drop.d.ts](site/ui/lib/file-drop.d.ts) |
 | `@remixxx/ui/file-drop.css` | [file-drop.css](site/ui/lib/file-drop.css) | — |
 | `@remixxx/ui/check-combinations` | [check-combinations.js](site/ui/lib/check-combinations.js) | [check-combinations.d.ts](site/ui/lib/check-combinations.d.ts) |

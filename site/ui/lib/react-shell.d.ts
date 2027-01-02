@@ -113,6 +113,10 @@ import type { BrandMarkOptions } from './brand-mark.js'
 export type BrandMarkProps = Props<BrandMarkOptions, HTMLSpanElement>
 /** A non-interactive square for a logo. Supply a label when the mark stands alone. */
 export declare function BrandMark(props: BrandMarkProps): JSX.Element
+import type { MarkOptions } from './mark.js'
+export type MarkProps = Props<MarkOptions, HTMLSpanElement>
+/** Three layers form one x. Supply a label when the mark stands alone. */
+export declare function Mark(props: MarkProps): JSX.Element
 export declare function ColumnList(props: ColumnListProps): JSX.Element
 export declare function VirtualColumnList(props: VirtualColumnListProps): JSX.Element
 export declare function LogList(props: LogListProps): JSX.Element

@@ -23,6 +23,8 @@ import { definition as avatar } from "./avatar.js";
 export const Avatar = /* @__PURE__ */ react(avatar, React);
 import { definition as brandMark } from "./brand-mark.js";
 export const BrandMark = /* @__PURE__ */ react(brandMark, React);
+import { definition as mark } from "./mark.js";
+export const Mark = /* @__PURE__ */ react(mark, React);
 export const ProfileHead = /* @__PURE__ */ react(profileHead, React);
 import { definition as menu } from "./menu.js";
 export const Menu = /* @__PURE__ */ react(menu, React);
