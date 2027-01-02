@@ -2,7 +2,7 @@ import type { Definition } from './core.js'
 import type { Control, RootOptions } from './shell-types.js'
 
 export interface MarkOptions extends RootOptions {
-  /** Square edge in CSS pixels. Sizes below 32 use the heavier cut. @default 32 */
+  /** Square edge in CSS pixels. Every size has the shape of the Dock icon. @default 32 */
   size?: number
   /** Only working repeats. Leaving it finishes the turn and lands the dot. @default 'rest' */
   state?: 'rest' | 'working' | 'done' | 'intro'

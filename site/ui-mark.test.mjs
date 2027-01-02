@@ -48,7 +48,7 @@ function setup(t, reduced = false) {
   return { active, finish, hide }
 }
 
-test('Mark rests without motion, updates its cut in place and only speaks a supplied label', async t => {
+test('Mark rests without motion, keeps one shape at every size and only speaks a supplied label', async t => {
   const { active } = setup(t)
   const el = mark()
   const layer = el.firstChild
@@ -57,13 +57,14 @@ test('Mark rests without motion, updates its cut in place and only speaks a supp
   assert.equal(el.dataset.state, 'rest')
   assert.equal(el.querySelectorAll('path').length, 3)
   assert.equal(layer.getAttribute('width'), '32')
-  assert.equal(layer.firstChild.getAttribute('stroke-width'), '9')
+  const shape = layer.firstChild.getAttribute('d')
+  assert.equal(layer.firstChild.getAttribute('fill'), 'currentColor')
   el.update({ label: '  Saving  ', size: 16 })
   await Promise.resolve()
   assert.equal(el.firstChild, layer)
   assert.equal(layer.getAttribute('width'), '16')
-  assert.equal(layer.firstChild.getAttribute('stroke-width'), '15')
-  assert.equal(el.querySelector('circle').getAttribute('r'), '11.5')
+  assert.equal(layer.firstChild.getAttribute('d'), shape, 'one shape at every size')
+  assert.equal(el.querySelector('circle').getAttribute('r'), '13.5')
   assert.equal(el.getAttribute('role'), 'img')
   assert.equal(el.getAttribute('aria-label'), 'Saving')
   assert.equal(active.size, 0)

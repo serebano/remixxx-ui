@@ -1,26 +1,25 @@
 import { dom } from './core.js'
 import { cls } from './spinner.js'
 
-function arms(from, to) {
-  const inner = from * Math.SQRT1_2, outer = to * Math.SQRT1_2
-  return [1, -1].flatMap(x => [1, -1].map(y =>
-    `M${x * inner} ${y * inner}L${x * outer} ${y * outer}`)).join('')
-}
-const regularCut = arms(20, 50), smallCut = arms(27, 48)
+// The shape of the Dock icon (assets/mark/Mark.svg): four arms with round ends,
+// cut by a ring around the dot. Each arm is drawn along x and turned to its corner.
+const width = 8, reach = 45, ring = 21, inner = Math.sqrt(ring * ring - width * width)
+const arms = [45, 135, 225, 315].map(degrees => {
+  const c = Math.cos(degrees * Math.PI / 180), s = Math.sin(degrees * Math.PI / 180)
+  const at = (x, y) => `${+(x * c - y * s).toFixed(3)} ${+(x * s + y * c).toFixed(3)}`
+  return `M${at(inner, -width)}L${at(reach, -width)}A${width} ${width} 0 0 1 ${at(reach, width)}L${at(inner, width)}A${ring} ${ring} 0 0 0 ${at(inner, -width)}Z`
+}).join('')
 
 // The outer SVG boxes rotate around their centres. Keep the viewBox and the
 // nodes stable through changes of size, theme and state.
 function view(p, h, self) {
   const label = p.label?.trim()
-  const small = p.size < 32
   const box = { width: p.size, height: p.size, viewBox: '-64 -64 128 128', 'aria-hidden': 'true' }
-  const layer = () => h('svg', box, h('path', {
-    d: small ? smallCut : regularCut, stroke: 'currentColor', strokeWidth: small ? 15 : 9, style: { strokeLinecap: 'round' },
-  }))
+  const layer = () => h('svg', box, h('path', { d: arms, fill: 'currentColor' }))
   return h('span', {
     ref: self.root, id: p.id, className: cls('ui-mark', p), 'data-component': 'Mark', 'data-state': p.state,
     role: label ? 'img' : undefined, 'aria-label': label || undefined, 'aria-hidden': label ? undefined : 'true',
-  }, layer(), layer(), layer(), h('svg', box, h('circle', { r: small ? 11.5 : 10 })))
+  }, layer(), layer(), layer(), h('svg', box, h('circle', { r: 13.5 })))
 }
 
 const step = 80, layerTime = 700
