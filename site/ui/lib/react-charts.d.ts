@@ -3,7 +3,7 @@ import { type BarListProps, type FunnelProps, type HeatmapProps, type HistogramP
 type Sample = number | null | undefined;
 type Domain = readonly [number, number];
 export type RingProps = {
-    value: number;
+    value: number | null;
     max: number;
     color: string;
     size?: number;

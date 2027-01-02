@@ -37,6 +37,12 @@ function ringPlot(root, d) {
     const ratio = d.goals[i] > 0 ? Math.min(1, v / d.goals[i]) : 0
     const circle = { cx:80, cy:80, r: 71 - 17*i, pathLength:100, fill:'none',
       'stroke-width':12, 'stroke-linecap':'round', transform:'rotate(' + (gauge ? 135 : -90) + ' 80 80)' }
+    if (v === null) {
+      svg(g, 'circle', {...circle, stroke:'var(--ui-stroke)', 'stroke-linecap':'butt', 'stroke-dasharray':'1 1.5'})
+      if (gauge) dial.append(box('dial-label', 'Unknown', d.labels[i]))
+      else legend.append(box('metric', d.labels[i], 'Unknown'))
+      return
+    }
     const arc = gauge ? 75 : 100
     svg(g, 'circle', {...circle, stroke:'var(--rx-panel)', 'stroke-dasharray':arc + ' 100'})
     if (ratio > 0) svg(g, 'circle', {...circle, stroke:color(i), 'stroke-dasharray':ratio * arc + ' 100'})
@@ -271,7 +277,7 @@ function dataTable(d) {
     headers = ['Label',...(d.legend || ['Value'])]
     if (d.goals) headers.push('Goal')
     rows = d.labels.map((label,i)=>{
-      const row = [label,format(d.values[i],d.unit)]
+      const row = [label,d.values[i] === null ? 'Unknown' : format(d.values[i],d.unit)]
       if (d.goals) row.push(format(d.goals[i],d.unit))
       if (d.comparison) row.push(format(d.comparison[i],d.unit))
       return row
@@ -338,7 +344,8 @@ function validateChart(d) {
   }
   check(d.selected === undefined || (Number.isInteger(d.selected) && d.selected >= 0 && d.selected < size), 'selected index')
   const limit = d.kind === 'radar' ? 100 : Infinity
-  samples(d.values,'values',size,limit)
+  const nullable = ['rings','gauge'].includes(d.kind)
+  samples(nullable && Array.isArray(d.values) ? d.values.map(v=>v === null ? 0 : v) : d.values,'values',size,limit)
   if (d.kind === 'radar') check(size >= 3, 'radar axis count')
   if (d.kind === 'rings' || d.kind === 'gauge') {
     check(d.kind === 'gauge' ? size === 1 : size <= 4, 'ring count')

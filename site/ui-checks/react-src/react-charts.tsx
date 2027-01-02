@@ -6,7 +6,7 @@ import { bars, cells, figure, ranges, steps, type BarListProps, type FunnelProps
 
 type Sample = number | null | undefined;
 type Domain = readonly [number, number];
-export type RingProps = { value: number; max: number; color: string; size?: number; label?: string; className?: string };
+export type RingProps = { value: number | null; max: number; color: string; size?: number; label?: string; className?: string };
 export type AreaProps = {
   label: string; values: readonly Sample[]; color?: string; domain?: Domain;
   className?: string; height?: number; connectNulls?: boolean;
@@ -37,16 +37,18 @@ export function Ring({ value, max, color, label, size = 72, className = "" }: Ri
   const f = valid(value) && valid(max) && max > 0 ? clamp(value / max, 0, 1) : 0;
   const d = dimensions(size, 72), mid = d / 2, stroke = Math.min(7, d / 6);
   const r = mid - stroke, length = 2 * Math.PI * r;
-  const percent = Math.round(f * 100) + "%";
+  const percent = value === null ? "Unknown" : Math.round(f * 100) + "%";
   return <svg className={"rd-ring " + className} width={d} height={d} viewBox={`0 0 ${d} ${d}`}
     role={label ? "img" : undefined} aria-label={label ? label + " " + percent : undefined} aria-hidden={!label || undefined}>
     <g transform={`rotate(-90 ${mid} ${mid})`} fill="none" strokeWidth={stroke}>
+      {value === null ? <circle cx={mid} cy={mid} r={r} stroke="var(--ui-stroke)" strokeDasharray="3 5"/> : <>
       <circle cx={mid} cy={mid} r={r} stroke="var(--rx-selection, var(--rx-selected))" />
       <circle cx={mid} cy={mid} r={r} stroke={color} strokeLinecap={f ? "round" : "butt"}
         strokeDasharray={`${length * f} ${length}`} />
+      </>}
     </g>
-    <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" fill="currentColor"
-      fontSize={Math.min(14, d / 6)} fontWeight={510}>{percent}</text>
+    {value !== null && <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" fill="currentColor"
+      fontSize={Math.min(14, d / 6)} fontWeight={510}>{percent}</text>}
   </svg>;
 }
 

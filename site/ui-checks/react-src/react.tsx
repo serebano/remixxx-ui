@@ -3,7 +3,7 @@ import * as ui from "./index.js";
 import { iconFill, iconPath } from "./icons.js";
 import "./icons-more.js";
 import { glyphAttrs } from "./glyph.js";
-import { createElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode, type Ref, type RefObject, type SVGProps } from "react";
+import { createElement, useCallback, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type ComponentPropsWithRef, type CSSProperties, type KeyboardEvent, type ReactElement, type ReactNode, type Ref, type RefObject } from "react";
 import { type ButtonOptions, type IconName, type StatusTone } from "./index.js";
 import { react } from "./core.js";
 import type { PaginationOptions } from "./surfaces.js";
@@ -528,19 +528,7 @@ export function EmptyState({ title, hint = "", glyph, className, size, actions }
   </div>;
 }
 
-type TrendProps = { label: string; values: readonly number[]; color?: string; className?: string };
-export function Trend({ label, values, color, className, bars = false, height = 32 }:
-  TrendProps & { bars?: boolean; height?: number }) {
-  const size = { width: "100%", height: height + "px" };
-  return <span style={{ color }} className={className}>
-    {values.length > 0 && <span className="rd-inline-host">{ui.sparkline<ReactElement>(label, values, bars ? "bars" : "line", (tag, props, ...children) =>
-      createElement<SVGProps<SVGSVGElement>>(tag, tag === "svg" ? { ...props, preserveAspectRatio: "none", style: size } : props, ...children))}</span>}
-  </span>;
-}
-
-export function TrendBars(props: TrendProps) {
-  return <Trend {...props} bars height={20} />;
-}
+export { Distribution, Trend, TrendBars } from "./react-inline.js";
 
 // The actions of a heading are one thing on its line, however many the host gives: apart they would be spread over it.
 const headActions = (actions: ReactNode, onClick?: (event: { preventDefault(): void }) => void) =>
@@ -839,16 +827,6 @@ export function Progress(props: {
     <div className="rd-line"><strong className="rd-title">{label}</strong>{percent == null ? null : <small>{Math.min(100, Math.max(0, percent)) + "%"}</small>}</div>
     {ui.progressBar(label, percent, createElement)}
     {hint && <small>{hint}</small>}
-  </div></div>;
-}
-
-export function Distribution({ label, segments, height = 16 }: {
-  label: string; segments: Parameters<typeof ui.stackedMeter>[1]; height?: number;
-}) {
-  const visible = segments.filter(s => Number.isFinite(s.value) && s.value > 0), peak = Math.max(...visible.map(s => s.value));
-  return <div className="rd-control-host"><div className="rd-stacked-meter" data-component="StackedMeter" role="img"
-    aria-label={[label, ...visible.map(s => s.description)].join(", ")} style={{ height: height + "px" }}>
-    {visible.map((s, i) => <span key={i} title={s.description} style={{ flex: s.value / peak + " 1 0%", backgroundColor: s.color }} />)}
   </div></div>;
 }
 

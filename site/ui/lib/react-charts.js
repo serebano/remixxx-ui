@@ -1,5 +1,5 @@
 "use client";
-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from "react";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { react } from "./core.js";
@@ -14,8 +14,8 @@ export function Ring({ value, max, color, label, size = 72, className = "" }) {
     const f = valid(value) && valid(max) && max > 0 ? clamp(value / max, 0, 1) : 0;
     const d = dimensions(size, 72), mid = d / 2, stroke = Math.min(7, d / 6);
     const r = mid - stroke, length = 2 * Math.PI * r;
-    const percent = Math.round(f * 100) + "%";
-    return _jsxs("svg", { className: "rd-ring " + className, width: d, height: d, viewBox: `0 0 ${d} ${d}`, role: label ? "img" : undefined, "aria-label": label ? label + " " + percent : undefined, "aria-hidden": !label || undefined, children: [_jsxs("g", { transform: `rotate(-90 ${mid} ${mid})`, fill: "none", strokeWidth: stroke, children: [_jsx("circle", { cx: mid, cy: mid, r: r, stroke: "var(--rx-selection, var(--rx-selected))" }), _jsx("circle", { cx: mid, cy: mid, r: r, stroke: color, strokeLinecap: f ? "round" : "butt", strokeDasharray: `${length * f} ${length}` })] }), _jsx("text", { x: "50%", y: "50%", dominantBaseline: "central", textAnchor: "middle", fill: "currentColor", fontSize: Math.min(14, d / 6), fontWeight: 510, children: percent })] });
+    const percent = value === null ? "Unknown" : Math.round(f * 100) + "%";
+    return _jsxs("svg", { className: "rd-ring " + className, width: d, height: d, viewBox: `0 0 ${d} ${d}`, role: label ? "img" : undefined, "aria-label": label ? label + " " + percent : undefined, "aria-hidden": !label || undefined, children: [_jsx("g", { transform: `rotate(-90 ${mid} ${mid})`, fill: "none", strokeWidth: stroke, children: value === null ? _jsx("circle", { cx: mid, cy: mid, r: r, stroke: "var(--ui-stroke)", strokeDasharray: "3 5" }) : _jsxs(_Fragment, { children: [_jsx("circle", { cx: mid, cy: mid, r: r, stroke: "var(--rx-selection, var(--rx-selected))" }), _jsx("circle", { cx: mid, cy: mid, r: r, stroke: color, strokeLinecap: f ? "round" : "butt", strokeDasharray: `${length * f} ${length}` })] }) }), value !== null && _jsx("text", { x: "50%", y: "50%", dominantBaseline: "central", textAnchor: "middle", fill: "currentColor", fontSize: Math.min(14, d / 6), fontWeight: 510, children: percent })] });
 }
 function bounds(lines, domain, columns = false) {
     if (domain && domain.every(valid) && domain[0] < domain[1])

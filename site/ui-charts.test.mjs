@@ -635,3 +635,32 @@ test('a number in the funnel is never broken: its column grows with it and the u
   assert.match(rule('.rc-steps > .rc-metric'), /min-width:130px/)
   assert.doesNotMatch(rule('.rc-amount'), /overflow-wrap|word-break/)
 })
+
+inPage('unknown rings, neutral bars and incomplete inline trends retain their readings', async () => {
+  const gauge = put(ui.chart({ ...header, kind:'gauge', labels:['Memory'], values:[null], goals:[100] }))
+  assert.equal(all(gauge, 'circle').length, 1)
+  assert.match($(gauge, 'table').textContent, /Unknown/)
+  const ring = await mount(ui.Ring, {label:'Memory', value:null, max:100, color:'red'})
+  assert.equal($(ring.host, 'circle').getAttribute('stroke-dasharray'), '3 5')
+  assert.equal($(ring.host, 'svg').getAttribute('aria-label'), 'Memory Unknown')
+  assert.doesNotMatch(ring.host.textContent, /0%/)
+  const list = {label:'Countries', labels:['Norway'], values:[38], tone:'neutral'}
+  for (const host of [put(ui.chart({...header,...list,kind:'ranked'})), (await mount(ui.BarList,list)).host]) {
+    assert.ok($(host, '.rc-neutral .rc-fill'))
+    assert.match(text($(host,'[role=slider]')), /Norway, 38/)
+  }
+  const {sparkline, stackedMeter} = await import('./ui/lib/index.js')
+  const segments = [{value:38, description:'Norway', color:'blue'}]
+  const distribution = await mount(ui.Distribution,{label:'Countries', segments, tone:'neutral'})
+  for (const bar of [stackedMeter('Countries',segments,{tone:'neutral'}).firstChild, $(distribution.host,'.rd-stacked-meter span')]) {
+    assert.equal(bar.style.backgroundColor,'var(--ui-tertiary)')
+  }
+  const values = [1,2,null,4,3], options = {smooth:false,partialIndex:4}
+  const trend = await mount(ui.Trend,{label:'Visitors',values,...options})
+  for (const graphic of [sparkline('Visitors',values,'line',options), $(trend.host,'svg')]) {
+    assert.equal(all(graphic,'polyline').length,2)
+    assert.ok($(graphic,'polyline.rd-incomplete'))
+    assert.ok($(graphic,'line.rd-incomplete'))
+    assert.match($(graphic,'desc').textContent,/Unknown, 4, 3 so far/)
+  }
+})

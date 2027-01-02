@@ -27,12 +27,13 @@ export interface MeterOptions {
   size?: 'small'
 }
 export function meterBar(label: string, value: number, max?: number, options?: MeterOptions): HTMLMeterElement
-export function stackedMeter(label: string, segments: readonly { value: number; color: string; description: string }[]): HTMLDivElement
-export function sparkline(label: string, values: readonly number[], style?: 'line' | 'bars'): SVGSVGElement
+export function stackedMeter(label: string, segments: readonly { value: number; color: string; description: string }[], options?: { tone?: 'neutral' }): HTMLDivElement
+type TrendOptions = { smooth?: false, partialIndex?: number }
+export function sparkline(label: string, values: readonly (number | null)[], style?: 'line' | 'bars', options?: TrendOptions): SVGSVGElement
 /** With the `createElement` of a host it draws the same tree there, on a server too. */
-export function sparkline<T>(label: string, values: readonly number[], style: 'line' | 'bars', create: (
-  tag: 'svg' | 'desc' | 'rect' | 'polyline', props: Record<string, string>, ...children: (T | string)[]
-) => T): T
+export function sparkline<T>(label: string, values: readonly (number | null)[], style: 'line' | 'bars', create: (
+  tag: 'svg' | 'desc' | 'rect' | 'polyline' | 'circle' | 'line', props: Record<string, string>, ...children: (T | string)[]
+) => T, options?: TrendOptions): T
 export function statTile(label: string, value: string, hint?: string, accessory?: Node): HTMLDivElement
 export function statTile<T>(
   label: T, value: T, hint: T | undefined, accessory: T | undefined,

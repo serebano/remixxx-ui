@@ -37,9 +37,9 @@ interface Reading {
 type Series = ChartHeader & { labels: string[], values: number[] }
 type Matrix = ChartHeader & { rows: string[], columns: string[], matrix: number[][] }
 export type ChartSpec =
-  | (Series & { kind: 'rings' | 'gauge', goals: number[] })
+  | (ChartHeader & { kind: 'rings' | 'gauge', labels: string[], values: (number | null)[], goals: number[] })
   | (Series & Reading & { kind: 'line' | 'area' })
-  | (Series & Pick<BarListProps, 'share' | 'cursorLabel'> & { kind: 'ranked' })
+  | (Series & Pick<BarListProps, 'share' | 'cursorLabel' | 'tone'> & { kind: 'ranked' })
   | (Series & Pick<FunnelProps, 'cursorLabel'> & { kind: 'funnel' })
   | (ChartHeader & Pick<HistogramProps, 'edges' | 'values' | 'rangeUnit' | 'formatEdge' | 'cursorLabel'> & { kind: 'histogram' })
   | (Series & Reading & { kind: 'columns', comparison?: number[], legend?: [string, string] })

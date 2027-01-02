@@ -97,6 +97,7 @@
 .rc-value { text-align:end }
 .rc-share { color:var(--rx-muted) }
 .rc-track { height:10px; border-radius:4px; background:var(--rx-panel); overflow:hidden }
+.rc-neutral .rc-fill { background:var(--ui-tertiary) }
 .rc-fill { display:block; border-radius:inherit; height:100%; background:var(--rc-blue) }
 .rc-matrix { grid-template-rows:auto; grid-auto-rows:clamp(15px,4cqi,24px); gap:3px }
 .rc-day { align-self:center; padding-inline-end:4px; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
