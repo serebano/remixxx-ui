@@ -25,6 +25,8 @@ export interface MeterOptions {
   tone?: 'warning' | 'full'
   /** 'small' is 3 px high, for a row. Default: 5 px. */
   size?: 'small'
+  /** Height of the bar in px, when neither size fits. */
+  height?: number
 }
 export function meterBar(label: string, value: number, max?: number, options?: MeterOptions): HTMLMeterElement
 export function stackedMeter(label: string, segments: readonly { value: number; color: string; description: string }[], options?: { tone?: 'neutral' }): HTMLDivElement

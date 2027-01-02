@@ -55,13 +55,14 @@ export function colorMark(color, name, { size } = {}, create = domElement) {
   })
 }
 
-export function meterBar(label, value, max = 100, { tone, size } = {}) {
+export function meterBar(label, value, max = 100, { tone, size, height } = {}) {
   if (![value, max].every(Number.isFinite) || max <= 0) throw new RangeError('Expected a finite value and positive maximum')
   const meter = named(element('meter', 'rd-meter'), label)
   meter.max = max
   meter.value = Math.min(max, Math.max(0, value))
   if (tone) meter.dataset.tone = tone
   if (size) meter.dataset.size = size
+  if (height > 0) meter.style.setProperty('--rd-meter-h', height + 'px')
   return part('MeterBar', meter)
 }
 

@@ -50,11 +50,11 @@ const samples = {
     series('columns','Orders','186','Orders placed',days,[14,25,19,33,35,39,21]),
     series('columns','Revenue','$8,600','Six-month revenue',months,[930,1510,1260,1430,1920,1550],{unit:'$'}),
     series('columns','Steps','60,520','Steps this week',days,[8240,9410,6840,10750,7850,9530,7900]),
-    {kind:'columns',label:'Jobs by hour',headline:'Today',note:'Jobs done by kind',labels:hours,series:jobs,stacked:true,partialIndex:14,
+    {kind:'columns',label:'Jobs by hour',headline:'Today',note:'Jobs done by kind',labels:hours,series:jobs,stacked:true,partialIndex:14,partialMarker:{at:14.53,label:'Now'},
       overlayLine:{label:'Yesterday',color:'var(--ui-tertiary)',values:[32,35,45,39,30,34,28,37,39,46,37,30,45,42,27,25,35,40,38,18,32,44,19,37]},
       bands:[{from:12.5,to:14.5,label:'Paused'}]},
     series('columns','Posts','Published','Last 30 days',dates,[19,18,23,21,20,19,22,26,24,18,23,20,19,26,25,22,24,18,22,10,...Array(10).fill(0)],
-      {bands:[{from:20,to:30,label:'Paused'}],target:{label:'Plan',value:30}})
+      {bands:[{from:20,to:30,label:'Paused',showLabel:false}],target:{label:'Plan',value:30}})
   ],
   ranked:[
     series('ranked','Ranked bars','375','Requests by team',['Product','Research','Design','Support','Operations'],[118,92,75,52,38]),

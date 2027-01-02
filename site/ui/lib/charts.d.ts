@@ -37,7 +37,7 @@ interface Reading {
 }
 type Series = ChartHeader & { labels: string[], values: number[] }
 type Samples = (number | null)[]
-type Plot = ChartHeader & Reading & { labels: string[], values: Samples, partialIndex?: number }
+type Plot = ChartHeader & Reading & Pick<Intervals, 'partialIndex' | 'partialMarker'> & { labels: string[], values: Samples }
 type Matrix = ChartHeader & { rows: string[], columns: string[], matrix: number[][] }
 export type ChartSpec =
   | (ChartHeader & { kind: 'rings' | 'gauge', labels: string[], values: (number | null)[], goals: number[] })

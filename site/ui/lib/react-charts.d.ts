@@ -10,6 +10,12 @@ export type RingProps = {
     size?: number;
     label?: string;
     className?: string;
+    /** Width of the line in px. Default: 6, and a sixth of a ring under 36 px. */
+    strokeWidth?: number;
+    /** From the edge of the box to the middle of the line, in px. Default: half the line and 1, which is 4. */
+    inset?: number;
+    /** Size of the percentage in px. Default: 13, and less in a ring under 56 px. */
+    labelSize?: number;
 };
 export type AreaProps = {
     label: string;
@@ -45,12 +51,31 @@ export type PlotProps = {
     connectNulls?: boolean;
     className?: string;
     empty?: string;
+    /**
+     * The words of the ticks on the value scales; the unit follows them. Default: on a plot of time slots the short
+     * form (950, 2.5k, 200k, 1.2M), elsewhere the number as it is.
+     */
+    formatTick?: (value: number) => string;
+    /** Moves the tick labels, in px: `x` those of the value scale sideways, `y` those under the plot downwards. */
+    tickOffset?: {
+        x?: number;
+        y?: number;
+    };
+    /** Colour of the line the marks stand on. Default: firmer than the grid on a plot of time slots, the grid's elsewhere. */
+    baselineColor?: string;
+    /** Ends of the lines of an area. Default: round. */
+    lineCap?: "round" | "butt";
+    /**
+     * Where the legend starts. true: under the left edge of the plot; a number: that many px from the start.
+     * false: centred. Default: true on a plot with intervals (bands, a target, an overlaid line, a stack or a partial slot).
+     */
+    legendInset?: boolean | number;
 };
 export type ColumnsProps = PlotProps & Intervals & {
     /** "all" names every group in full. Where the columns have no room for that, the groups become rows of bars. */
     names?: "all";
 };
-export declare function Ring({ value, max, color, label, size, className }: RingProps): React.JSX.Element;
+export declare function Ring({ value, max, color, label, size, className, strokeWidth, inset, labelSize }: RingProps): React.JSX.Element;
 export declare function Area({ label, values, color, height, className, domain, connectNulls }: AreaProps): React.JSX.Element;
 export declare function AreaChart(props: PlotProps): React.JSX.Element;
 export declare function GroupedColumns(props: ColumnsProps): React.JSX.Element;

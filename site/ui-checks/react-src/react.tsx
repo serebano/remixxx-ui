@@ -835,9 +835,13 @@ export function Progress(props: {
   </div></div>;
 }
 
-export function Meter({ label, value, color }: { label: string; value: number; color?: string }) {
+export function Meter({ label, value, color, height }: {
+  label: string; value: number; color?: string;
+  /** Height of the bar in px. Default: 5. */
+  height?: number;
+}) {
   return <span className="rd-inline-host"><meter className="rd-meter" data-component="MeterBar" aria-label={label} max={100} value={value}
-    style={{ "--rx-action": color } as CSSProperties} /></span>;
+    style={{ "--rx-action": color, "--rd-meter-h": height && height > 0 ? height + "px" : undefined } as CSSProperties} /></span>;
 }
 
 /** Pass PageTabs in tabs. With children the header owns the page margins.

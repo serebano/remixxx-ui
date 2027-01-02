@@ -12,13 +12,13 @@
     "./status-block.css"
   ],
   "sizes": {
-    ".": 49111,
-    "./components": 49617,
+    ".": 49137,
+    "./components": 49781,
     "./timeline": 3358,
     "./timeline.css": 1351,
-    "./react": 49640,
-    "./react-controls": 48635,
-    "./ui.css": 42526,
+    "./react": 50213,
+    "./react-controls": 49170,
+    "./ui.css": 42586,
     "./stat-layout.css": 301,
     "./tokens.css": 3116,
     "./remixxx.css": 2418,
