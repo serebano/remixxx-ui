@@ -32,6 +32,8 @@ export interface WelcomeLayoutOptions<Content> extends RootOptions {
   windowControls?: boolean
   /** At the foot of the panel: a build number, a small note. */
   footer?: Slot<Content>
+  /** The way to the step before, above the heading at the start of the column: 'Back'. */
+  back?: { label: string, action?: TypedAction['action'], args?: TypedAction['args'], onPress?: (typed?: TypedAction) => void }
   /** A small button at the upper far corner with a dot in the colour of its tone: 'System check · 4 of 7', 'Back to setup'. */
   corner?: { label: string, name?: string, tone?: 'ok' | 'warn' | 'error', action?: TypedAction['action'], args?: TypedAction['args'], onPress?: (typed?: TypedAction) => void }
   /** The heading of the step and one or two sentences under it. */

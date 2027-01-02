@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.151.0 · build 233 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.152.0 · build 234 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -21,7 +21,7 @@ yarn add @remixxx/ui
 bun add @remixxx/ui
 ```
 
-For offline use, the archive of this version is [remixxx-ui-2.151.0.tgz](https://ui.remi.xxx/remixxx-ui-2.151.0.tgz).
+For offline use, the archive of this version is [remixxx-ui-2.152.0.tgz](https://ui.remi.xxx/remixxx-ui-2.152.0.tgz).
 <!-- install:end -->
 
 The same file can be downloaded from [the explorer](https://ui.remi.xxx/#changelog) and installed from disk.
@@ -120,7 +120,7 @@ Entries with code:
 | `@remixxx/ui/insight-card` | `insightCard`: one finding of a page on a dark picture card: a cyan line, the headline, a line of detail and a single white button. Navy in the light and the dark theme. |
 | `@remixxx/ui/route-flow` | `routeFlow`: where the work of one source goes: a source box, a curve to each route as wide as its share, and a row per route with its amount and what comes out. Each row is a button. The dashes stand still; they run only with `active`, for a few seconds after each `pulse`. |
 | `@remixxx/ui/notice-strip` | `noticeStrip`: one line under the bar of a window for what needs a look: small buttons with a sign in the colour of their tone. With no parts it is hidden and takes no room. |
-| `@remixxx/ui/welcome` | `welcomeLayout`: `welcomeLayout`, `checkList`, `choiceCards` and `welcomeActions`: the first screen of an app in two zones, a list of checks with commands to copy, cards to choose one of as radio buttons, and the main action of a step with its error and a second action. The rose accent is of this screen alone. |
+| `@remixxx/ui/welcome` | `welcomeLayout`: `welcomeLayout`, `checkList`, `choiceCards` and `welcomeActions`: the first screen of an app in two zones, a list of checks with commands to copy, cards to choose one of as radio buttons, and the main action of a step with its error and a second action. `back: { label, onPress }` puts the way to the step before above the heading. The rose accent is of this screen alone; white words stand on its deeper fill (`--ui-welcome-fill`, 4.8 to 1). |
 | `@remixxx/ui/action-card` | `actionCard`: a small card tied to the button that opened it: a title, a message, then rows to press with their signs, or the steps of what runs with a bar, the time and Stop. A press outside and Escape close it, and the focus goes back to the button. |
 | `@remixxx/ui/share-slider` | `shareSlider`: how much of this Mac other Macs may use: the level in large digits with the name of its zone, a track of three zones with a tick at the recommended level and a button that takes it, and a line that says what happens to the value. `onChange` while it moves, `onCommit` at the release. |
 | `@remixxx/ui/resource-cards` | `resourceCards`: what a Mac has and what it leaves to others: a card for each resource with a bar of the part in use, the part for other Macs and the limit as a mark, a legend, and the jobs that fit, each with a mark that is also said in words. |
@@ -588,7 +588,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.151.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.152.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|

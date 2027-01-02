@@ -1,5 +1,42 @@
 export const releases = [
   {
+    "version": "2.152.0",
+    "build": 234,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "wizard",
+        "component": "WelcomeLayout",
+        "summary": "White words on the rose of Continue and of the current step now stand at 4.8 to 1 on a deeper fill (--ui-welcome-fill). New back: { label, onPress } puts the way to the step before above the heading."
+      },
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "TabStrip",
+        "summary": "A label that does not fit ends in three dots in place of a fade, and the close button has the height of its tab with the same disc of 20."
+      },
+      {
+        "kind": "updated",
+        "page": "workspace-kit",
+        "component": "RoutingCanvas",
+        "summary": "In a row the destination and the small switch have the height of the row, 30, and the grip has the full colour of quiet words."
+      },
+      {
+        "kind": "updated",
+        "page": "forms",
+        "component": "Settings",
+        "summary": "An empty number field is at least 64 wide, and a switch that is on but disabled no longer carries the colour of action."
+      },
+      {
+        "kind": "updated",
+        "page": "chat",
+        "component": "FilesChanged",
+        "summary": "The counts of added and removed lines reach 4.5 to 1: a deeper green in light, a lighter red in dark."
+      }
+    ]
+  },
+  {
     "version": "2.151.0",
     "build": 233,
     "date": "2027-01-02",

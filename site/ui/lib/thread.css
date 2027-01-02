@@ -312,8 +312,9 @@
 /* Digits of one width, so counts under each other line up; ss01 is the straight 6 and 9 of the system font. */
 .ui-diff-counts { display: inline-flex; flex: none; gap: 4px; align-items: center; font-size: 13px; font-feature-settings: "tnum", "ss01"; letter-spacing: -.025em }
 .ui-diff-head > .ui-diff-counts { margin-block-start: 1px }
-:is(.ui-diff-head, .ui-files) [data-kind=added] { color: var(--ui-add) }
-:is(.ui-diff-head, .ui-files) [data-kind=removed] { color: var(--ui-remove) }
+/* Small numbers are words: the green of light and the red of dark are deepened to 4.5 to 1 on their ground. */
+:is(.ui-diff-head, .ui-files) [data-kind=added] { color: light-dark(#007b31, var(--ui-add)) }
+:is(.ui-diff-head, .ui-files) [data-kind=removed] { color: light-dark(var(--ui-remove), #fc524e) }
 .ui-diff-change { flex: none; color: var(--ui-tertiary) }
 .ui-diff-body { max-block-size: 240px; overflow: auto }
 .ui-diff-body[data-big] { block-size: 240px }

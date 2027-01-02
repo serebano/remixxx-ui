@@ -2831,6 +2831,7 @@ export default function Notices() {
         brand: { name: 'Sample' }, title: 'Welcome to\nSample', dot: 'i', subtitle: 'Connect this Mac to a Hub, then choose which models to run.',
         steps: [{ id: 'hub', label: 'Choose a Hub' }, { id: 'pair', label: 'Pair this Mac' }, { id: 'models', label: 'Set up models' }], current: 'hub',
         corner: checked ? { label: 'Back to setup', tone: 'warn', onPress() { checked = false; draw() } } : { label: 'System check · 2 of 3', tone: 'warn', onPress() { checked = true; draw() } },
+        back: checked ? { label: 'Back', onPress() { checked = false; draw() } } : undefined,
         heading: checked ? 'System check' : 'Choose a Hub', detail: checked ? 'Install missing tools, then check again.' : 'Use the Hub on this Mac or connect to one on another computer.',
         content: step(),
       }))

@@ -197,6 +197,8 @@
 .rx2 .r-switch:checked { background: var(--ui-send) }
 .rx2 .r-switch:checked::after { transform: translateX(12px) }
 .rx2 .r-switch:disabled { opacity: .6 }
+/* One that is on and cannot be changed loses the colour of action: on, but plainly not to be pressed. */
+.rx2 .r-switch:disabled:checked { background: color-mix(in srgb, var(--rx-text) 42%, transparent) }
 .rx2 .r-check { width: 16px; height: 16px; margin: 0 }
 .rx2 .r-field {
   display: block; min-width: 0; width: 100%; border-radius: var(--ui-radius);

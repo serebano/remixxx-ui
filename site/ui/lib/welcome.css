@@ -3,7 +3,8 @@
 @import "./action-bar.css";
 /* Welcome: a brand panel and a narrow column. The panel is dark in both themes, as a picture; the column follows the theme.
    The rose of the panel is also the accent of this screen, for its main button, its chosen card and its error: nowhere else. */
-.ui-welcome { --ui-welcome-rose: #ff3661; --ui-welcome-mint: #57d69c; --ui-welcome-on: #fff; --ui-welcome-quiet: #bab8c4;
+/* White words stand on the deeper rose: 4.8 to 1. The bright rose is for light and lines. */
+.ui-welcome { --ui-welcome-rose: #ff3661; --ui-welcome-fill: color-mix(in srgb, var(--ui-welcome-rose) 84%, #000); --ui-welcome-mint: #57d69c; --ui-welcome-on: #fff; --ui-welcome-quiet: #bab8c4;
   display: flex; box-sizing: border-box; inline-size: 100%; block-size: 100%; min-block-size: 0; overflow: hidden; background: var(--rx-bg); color: var(--rx-text); font: 400 14px/20px var(--ui-font) }
 .ui-welcome-brand { position: relative; flex: none; box-sizing: border-box; inline-size: min(650px, 43%); overflow: hidden; color: var(--ui-welcome-on); color-scheme: dark;
   background: radial-gradient(120% 70% at 0% 100%, color-mix(in srgb, var(--ui-welcome-rose) 34%, transparent), transparent 70%), linear-gradient(to bottom, #1a141c, #111014);
@@ -35,7 +36,7 @@
 .ui-welcome-step + .ui-welcome-step::before { content: ""; position: absolute; inset-inline-start: 14px; inset-block-start: -19px; inline-size: 1px; block-size: 16px; background: #4a454e }
 .ui-welcome-step-mark { display: grid; place-items: center; flex: none; box-sizing: border-box; inline-size: 28px; block-size: 28px; border-radius: 50%; background: #242027; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); font: 700 13px/1 var(--ui-font); font-variant-numeric: tabular-nums }
 .ui-welcome-step[data-state=current] { color: var(--ui-welcome-on) }
-.ui-welcome-step[data-state=current] > .ui-welcome-step-mark { background: var(--ui-welcome-rose); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-welcome-rose) 15%, transparent) }
+.ui-welcome-step[data-state=current] > .ui-welcome-step-mark { background: var(--ui-welcome-fill, var(--ui-welcome-rose)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ui-welcome-rose) 15%, transparent) }
 .ui-welcome-step[data-state=done] > .ui-welcome-step-mark { color: var(--ui-welcome-mint) }
 /* The foot: its notes stand 14 apart, their start on the edge of the title, with no ground of their own. Where a panel has a foot the
    lines of the ribbon fade out towards it, inside the drawing (welcome.js). The ground and its glow stay as they are, so nothing
@@ -86,11 +87,17 @@
 .ui-choice[aria-checked=true] > .ui-choice-radio { box-shadow: inset 0 0 0 1.5px var(--ui-welcome-rose, var(--rx-action)), inset 0 0 0 4.5px var(--rx-bg), inset 0 0 0 9px var(--ui-welcome-rose, var(--rx-action)) }
 /* The main action over the whole width, what went wrong under it, and a quiet second action in words. */
 .ui-welcome-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
-.ui-welcome-primary { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; min-block-size: 48px; padding: 8px 16px; border-radius: 11px; background: var(--ui-welcome-rose, var(--rx-action)); color: #fff; font: 590 15px/20px var(--ui-font); text-align: center; cursor: default }
+.ui-welcome-primary { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; min-block-size: 48px; padding: 8px 16px; border-radius: 11px; background: var(--ui-welcome-fill, var(--rx-action)); color: #fff; font: 590 15px/20px var(--ui-font); text-align: center; cursor: default }
 .ui-welcome-primary:hover { filter: brightness(1.06) }
 .ui-welcome-primary[aria-disabled=true] { opacity: .45 }
 .ui-welcome-error { margin: 0; color: var(--ui-welcome-rose, var(--rx-danger)); font: 400 13px/18px var(--ui-font) }
 .ui-welcome-error[hidden] { display: none }
+/* The way back stands above the heading, at the start of the column, and keeps its place when there is none. */
+.ui-welcome-back { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; justify-self: start; min-block-size: 28px; margin-inline-start: -8px; padding: 4px 8px 4px 4px; border-radius: 8px; color: var(--rx-muted); font: 400 13px/20px var(--ui-font); white-space: nowrap; cursor: default }
+.ui-welcome-back:hover { color: var(--rx-text) }
+.ui-welcome-back:focus-visible { outline: 2px solid var(--ui-ring, var(--rx-link)); outline-offset: 2px }
+.ui-welcome-back > svg { flex: none }
+.ui-welcome-back:dir(rtl) > svg { scale: -1 1 }
 .ui-welcome-secondary { all: unset; box-sizing: border-box; justify-self: center; padding: 6px 10px; border-radius: 8px; color: var(--rx-muted); font: 400 14px/20px var(--ui-font); text-align: center; cursor: default }
 .ui-welcome-secondary:hover { color: var(--rx-text) }
 /* A low or narrow window: a smaller title. Narrower than 720, the panel becomes a band over the column, without its steps' lines and its ribbon. */
