@@ -12,12 +12,12 @@ const round = (n) => Math.round(n * 100) / 100;
 const palette = ["var(--rx-link)", "var(--rx-ok)", "var(--rx-warn)", "var(--rx-danger)"];
 const paint = (s, i) => s.color ?? palette[i % palette.length];
 const dimensions = (size, fallback) => valid(size) && size > 0 ? size : fallback;
-export function Ring({ value, max, color, label, size = 72, className = "" }) {
+export function Ring({ value, max, color, label, size = 72, className = "", strokeWidth, inset, labelSize }) {
     const f = valid(value) && valid(max) && max > 0 ? clamp(value / max, 0, 1) : 0;
-    const d = dimensions(size, 72), mid = d / 2, stroke = Math.min(7, d / 6);
-    const r = mid - stroke, length = 2 * Math.PI * r;
+    const d = dimensions(size, 72), mid = d / 2, stroke = dimensions(strokeWidth, Math.min(6, d / 6));
+    const r = Math.max(0, mid - (valid(inset) && inset >= 0 ? inset : stroke / 2 + 1)), length = 2 * Math.PI * r;
     const percent = value === null ? "Unknown" : Math.round(f * 100) + "%";
-    return _jsxs("svg", { className: "rd-ring " + className, width: d, height: d, viewBox: `0 0 ${d} ${d}`, role: label ? "img" : undefined, "aria-label": label ? label + " " + percent : undefined, "aria-hidden": !label || undefined, children: [_jsx("g", { transform: `rotate(-90 ${mid} ${mid})`, fill: "none", strokeWidth: stroke, children: value === null ? _jsx("circle", { cx: mid, cy: mid, r: r, stroke: "var(--ui-stroke)", strokeDasharray: "3 5" }) : _jsxs(_Fragment, { children: [_jsx("circle", { cx: mid, cy: mid, r: r, stroke: "var(--rx-selection, var(--rx-selected))" }), _jsx("circle", { cx: mid, cy: mid, r: r, stroke: color, strokeLinecap: f ? "round" : "butt", strokeDasharray: `${length * f} ${length}` })] }) }), value !== null && _jsx("text", { x: "50%", y: "50%", dominantBaseline: "central", textAnchor: "middle", fill: "currentColor", fontSize: Math.min(14, d / 6), fontWeight: 510, children: percent })] });
+    return _jsxs("svg", { className: "rd-ring " + className, width: d, height: d, viewBox: `0 0 ${d} ${d}`, role: label ? "img" : undefined, "aria-label": label ? label + " " + percent : undefined, "aria-hidden": !label || undefined, children: [_jsx("g", { transform: `rotate(-90 ${mid} ${mid})`, fill: "none", strokeWidth: stroke, children: value === null ? _jsx("circle", { cx: mid, cy: mid, r: r, stroke: "var(--ui-stroke)", strokeDasharray: "3 5" }) : _jsxs(_Fragment, { children: [_jsx("circle", { cx: mid, cy: mid, r: r, stroke: "var(--rx-selection, var(--rx-selected))" }), _jsx("circle", { cx: mid, cy: mid, r: r, stroke: color, strokeLinecap: f ? "round" : "butt", strokeDasharray: `${length * f} ${length}` })] }) }), value !== null && _jsx("text", { x: "50%", y: "50%", dominantBaseline: "central", textAnchor: "middle", fill: "currentColor", fontSize: dimensions(labelSize, round(Math.min(13, d / 4.3))), fontWeight: 510, children: percent })] });
 }
 function bounds(lines, domain, columns = false) {
     if (domain && domain.every(valid) && domain[0] < domain[1])
@@ -54,7 +54,7 @@ function trace(points) {
     }
     return d;
 }
-function areas(s, scaleX, scaleY, color, id, connect, smooth = true, partialIndex, overlay = false) {
+function areas(s, scaleX, scaleY, color, id, connect, smooth = true, partialIndex, overlay = false, cap) {
     const { groups, tail } = runs(s.values, partialIndex, connect);
     const pointsAt = (indices) => indices.map(i => [scaleX(i), scaleY(s.values[i])]);
     const straight = (points) => "M" + points.map(p => p.map(round).join(" ")).join("L");
@@ -65,8 +65,8 @@ function areas(s, scaleX, scaleY, color, id, connect, smooth = true, partialInde
                 if (points.length === 1)
                     return indices[0] === partialIndex ? null : _jsx("circle", { cx: start, cy: points[0][1], r: 2, fill: color }, i);
                 const line = smooth ? trace(points) : straight(points);
-                return _jsxs("g", { children: [!overlay && _jsx("path", { d: line + "L" + round(end) + " " + base + "H" + round(start) + "Z", fill: "url(#" + id + ")" }), _jsx("path", { d: line, stroke: color, strokeWidth: overlay ? 1.5 : 2, strokeLinejoin: "round", fill: "none", vectorEffect: "non-scaling-stroke" })] }, i);
-            }), tail && _jsxs(_Fragment, { children: [tail.length === 2 && _jsx("path", { d: straight(pointsAt(tail)), stroke: color, strokeWidth: 2, strokeDasharray: "3 4", fill: "none" }), _jsx("circle", { cx: scaleX(partialIndex), cy: scaleY(s.values[partialIndex]), r: 4, fill: color, stroke: "var(--rx-bg)", strokeWidth: 2 })] })] }, id);
+                return _jsxs("g", { children: [!overlay && _jsx("path", { d: line + "L" + round(end) + " " + base + "H" + round(start) + "Z", fill: "url(#" + id + ")" }), _jsx("path", { d: line, stroke: color, strokeWidth: overlay ? 1.5 : 2, strokeLinejoin: "round", strokeLinecap: cap, fill: "none", vectorEffect: "non-scaling-stroke" })] }, i);
+            }), tail && _jsxs(_Fragment, { children: [tail.length === 2 && _jsx("path", { d: straight(pointsAt(tail)), stroke: color, strokeWidth: 2, strokeDasharray: "3 4", strokeLinecap: cap, fill: "none" }), _jsx("circle", { cx: scaleX(partialIndex), cy: scaleY(s.values[partialIndex]), r: 4, fill: color, stroke: "var(--rx-bg)", strokeWidth: 2 })] })] }, id);
 }
 export function Area({ label, values, color = palette[0], height = 20, className = "", domain, connectNulls = false }) {
     const id = useId(), h = Math.max(4, dimensions(height, 20));
@@ -129,6 +129,11 @@ function Cursor({ label, labels, series, unit, rightUnit, columns, left, right, 
         }, children: active !== null && _jsxs(_Fragment, { children: [_jsx("i", { "aria-hidden": true, style: columns ? { left: index * 100 / labels.length + "%", width: 100 / labels.length + "%" } :
                         { left: ratio * 100 + "%", width: 1 } }), _jsxs("span", { className: "rd-chart-tip", "data-after": after || undefined, "aria-hidden": true, style: { maxWidth: Math.max(120, view - left - right) }, children: [_jsx("strong", { children: labels[index] }), readout.map((text, i) => _jsxs("span", { children: [series[i] && _jsx("i", { style: { backgroundColor: paint(series[i], i) } }), text] }, i))] })] }) });
 }
+// 950, 2.5k, 200k, 1.2M: a tick never takes more room than the plot can give.
+const compact = (n) => {
+    const size = Math.abs(n), short = (part, unit) => Math.round(part * 10) / 10 + unit;
+    return size >= 1e6 ? short(n / 1e6, "M") : size >= 1e3 ? short(n / 1e3, "k") : String(round(n));
+};
 // The room a text needs at 11 px. Too much is better than too little.
 const textWidth = (text) => text.length * 6.5;
 const wordWidth = (text) => Math.max(...text.split(/\s+|(?<=-)/).map(textWidth));
@@ -160,12 +165,14 @@ function Plot({ columns, names, ...props }) {
         return () => observer.disconnect();
     }, []);
     const count = labels.length, { stacked, bands = [], target, overlayLine, partialIndex, smooth } = props;
+    const { formatTick, tickOffset, baselineColor, lineCap = "round", legendInset } = props;
     const lines = overlayLine ? [...series, { ...overlayLine, color: overlayLine.color ?? "var(--ui-tertiary)" }] : series;
     if (series.some(s => s.values.length !== count))
         throw new RangeError("Provide one sample or null per label");
     const info = intervals(props, series, count);
     const hourly = columns && hours(labels);
-    const annotated = !!(stacked || bands.length || target || overlayLine || partialIndex != null || smooth === false);
+    const mark = info.marker;
+    const annotated = !!(stacked || bands.length || target || overlayLine || partialIndex != null || mark || smooth === false);
     const time = annotated || hourly || (columns && series.length === 1 && count >= 12 && !names);
     const dual = series.some(s => s.side === "right");
     const scaleLines = lines.filter(s => s.side !== "right");
@@ -175,8 +182,10 @@ function Plot({ columns, names, ...props }) {
     const a = bounds(scaleLines, props.domain, columns);
     const b = bounds(series.filter(s => s.side === "right"), props.rightDomain, columns);
     const gaps = time ? 2 : columns ? Math.min(4, Math.max(1, Math.round(a[1] - a[0]))) : 4;
-    const tick = ([lo, hi], i) => round(lo + i * (hi - lo) / gaps);
+    const words = formatTick ?? (time ? compact : String);
+    const tick = ([lo, hi], i) => words(round(lo + i * (hi - lo) / gaps));
     const edge = (domain, text) => 9 + Math.max(...Array.from({ length: gaps + 1 }, (_, i) => textWidth(tick(domain, i) + text)));
+    const dx = (valid(tickOffset?.x) ? tickOffset.x : 0) - (time ? 1 : 0), dy = (valid(tickOffset?.y) ? tickOffset.y : 0) - (time ? 3 : 0);
     const left = Math.max(42, edge(a, unit)), right = dual ? Math.max(48, edge(b, rightUnit)) : 8;
     const w = Math.max(width, 140, columns && (!time || names) ? labels.length * Math.max(42, series.length * 10) + left + right : 0);
     const h = Math.max(70, dimensions(height, 224) - foot);
@@ -190,13 +199,17 @@ function Plot({ columns, names, ...props }) {
     const slots = stacked ? 1 : Math.max(1, series.length);
     const span = (time ? step - Math.min(stacked ? 3 : 2, step * .24) : Math.min(step * .8, 44 * slots)) / slots;
     const available = count && lines.some(s => s.values.some(valid));
-    const running = partialIndex === undefined ? undefined : x(partialIndex);
+    // The line of the present moment: at its own place in slots, or in the middle of the slot still in progress.
+    const running = !mark ? undefined : mark.at === undefined ? x(partialIndex) : left + mark.at * step;
     const end = w - right;
+    const flip = running !== undefined && !!mark?.label && running > end - textWidth(mark.label) - 10;
+    const inset = legendInset ?? annotated;
+    const indent = inset === true ? left : inset === false ? undefined : Math.max(0, inset);
     return _jsxs("div", { ref: root, className: "rd-plot " + className, "data-component": columns ? "GroupedColumns" : "AreaChart", children: [!available ? _jsx("div", { className: "rd-plot-empty", style: { height: h }, role: "status", children: empty }) :
                 rows ? _jsx(Rows, { ...props, unit: unit, rightUnit: rightUnit, limits: s => s.side === "right" ? b : a }) :
                     _jsx("div", { className: "rd-plot-scroll", "data-fit": time && w <= width || undefined, children: _jsxs("div", { className: "rd-plot-frame", style: { minWidth: w, height: all ? undefined : h }, children: [_jsxs("svg", { role: "img", "aria-label": label, width: "100%", height: h, viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: "none", children: [Array.from({ length: gaps + 1 }, (_, i) => {
                                             const top = y(a[0] + i * (a[1] - a[0]) / gaps, a);
-                                            return _jsxs("g", { children: [_jsx("line", { x1: left, x2: w - right, y1: top, y2: top, stroke: "var(--color-border-table, var(--rx-border))", strokeDasharray: time && i ? "2 3" : undefined }), _jsxs("text", { x: left - 5, y: top + 4, textAnchor: "end", children: [tick(a, i), unit] }), dual && _jsxs("text", { x: w - right + 5, y: top + 4, children: [tick(b, i), rightUnit] })] }, i);
+                                            return _jsxs("g", { children: [_jsx("line", { x1: left, x2: w - right, y1: top, y2: top, stroke: i ? "var(--color-border-table, var(--rx-border))" : baselineColor ?? (time ? "color-mix(in srgb, var(--ui-ink) 22%, transparent)" : "var(--color-border-table, var(--rx-border))"), "data-base": i ? undefined : "", strokeDasharray: time && i ? "2 3" : undefined }), _jsxs("text", { x: left - 5 + dx, y: top + 4, textAnchor: "end", children: [tick(a, i), unit] }), dual && _jsxs("text", { x: w - right + 5 - dx, y: top + 4, children: [tick(b, i), rightUnit] })] }, i);
                                         }), !all && (hourly ? [...labels, "24:00"] : labels).map((text, i) => {
                                             const last = i === (hourly ? count : count - 1);
                                             if (hourly && i % (end - left < 220 ? 12 : 6))
@@ -207,11 +220,11 @@ function Plot({ columns, names, ...props }) {
                                             const pos = count === 1 ? x(i) : last ? end : !i ? left : hourly ? left + i * step : x(i);
                                             const room = (end - left) * (count === 1 ? 1 : .35);
                                             const fit = (last || !i) && textWidth(text) > room;
-                                            return _jsx("text", { x: pos, y: h - 6, textAnchor: anchor, textLength: fit ? room : undefined, lengthAdjust: fit ? "spacingAndGlyphs" : undefined, children: i && !last && text.length > 13 ? text.slice(0, 12) + "…" : text }, i);
-                                        }), bands.map(({ from, to, label }, i) => _jsxs("g", { children: [_jsx("rect", { x: left + from * step, y: 6, width: (to - from) * step, height: h - bottom - 6, rx: 3, fill: "var(--ui-stroke)" }), (to - from) * step >= textWidth(label) + 10 && _jsx("text", { x: left + (from + to) * step / 2, y: (h - bottom) / 2 + 7, textAnchor: "middle", children: label })] }, i)), running !== undefined && _jsx("line", { x1: running, x2: running, y1: 2, y2: h - bottom, stroke: "var(--ui-tertiary)", strokeDasharray: "2 3" }), series.map((s, j) => {
+                                            return _jsx("text", { x: pos, y: h - 6 + dy, textAnchor: anchor, textLength: fit ? room : undefined, lengthAdjust: fit ? "spacingAndGlyphs" : undefined, children: i && !last && text.length > 13 ? text.slice(0, 12) + "…" : text }, i);
+                                        }), bands.map(({ from, to, label, showLabel }, i) => _jsxs("g", { children: [_jsx("rect", { x: left + from * step, y: 6, width: (to - from) * step, height: h - bottom - 6, rx: 4, fill: "var(--ui-stroke)" }), showLabel !== false && (to - from) * step >= textWidth(label) + 10 && _jsx("text", { x: left + (from + to) * step / 2, y: (h - bottom) / 2 + 7, textAnchor: "middle", children: label })] }, i)), running !== undefined && _jsx("line", { x1: running, x2: running, y1: 2, y2: h - bottom, stroke: "var(--ui-tertiary)", strokeDasharray: "2 3" }), series.map((s, j) => {
                                             const scale = (v) => y(v, s.side === "right" ? b : a);
                                             if (!columns)
-                                                return areas(s, x, scale, paint(s, j), id + "-" + j, s.connectNulls ?? connectNulls, smooth, partialIndex);
+                                                return areas(s, x, scale, paint(s, j), id + "-" + j, s.connectNulls ?? connectNulls, smooth, partialIndex, false, lineCap);
                                             return _jsx("g", { "data-series": s.label, fill: paint(s, j), children: s.values.map((v, i) => {
                                                     if (!valid(v))
                                                         return null;
@@ -224,7 +237,7 @@ function Plot({ columns, names, ...props }) {
                                                     return _jsxs(React.Fragment, { children: [stacked ? _jsx("rect", { "data-value": v, x: from, y: Math.min(top, zero) + gap, width: bar, height: Math.abs(zero - top) - gap, rx: 1, opacity: partialIndex === i ? .5 : undefined }) :
                                                                 _jsx("path", { "data-value": v, d: column(from, at, bar, zero, time ? 2 : 6), opacity: partialIndex === i ? .5 : undefined }), s.print && v > 0 && _jsx("text", { x: from + bar / 2, y: Math.max(10, at - 4), textAnchor: "middle", children: v })] }, i);
                                                 }) }, j);
-                                        }), overlayLine && areas(overlayLine, x, v => y(v, a), overlayLine.color ?? "var(--ui-tertiary)", id + "-line", false, false, undefined, true), target && _jsxs("g", { children: [_jsx("line", { x1: left, x2: end, y1: y(target.value, a), y2: y(target.value, a), stroke: "var(--ui-secondary)", strokeDasharray: "4 3" }), _jsx("text", { className: "rd-note", x: left + 4, y: y(target.value, a) + (y(target.value, a) < 16 ? 12 : -4), children: target.label })] }), columns && running !== undefined && _jsx("text", { className: "rd-note", x: running + (running > end - 36 ? -5 : 5), y: 12, textAnchor: running > end - 36 ? "end" : "start", children: "Now" })] }), all && _jsx("div", { className: "rd-plot-names", "aria-hidden": true, style: { marginLeft: left, marginRight: right, gridTemplateColumns: `repeat(${count},minmax(0,1fr))` }, children: labels.map((text, i) => _jsx("span", { children: text }, i)) }), _jsx(Cursor, { ...props, series: lines, info: info, columns: columns, left: left, right: right, bottom: bottom, view: width })] }) }), legend && !(rows && available) && _jsxs("div", { className: "rd-plot-legend", children: [lines.map((s, i) => _jsxs("span", { children: [_jsx("i", { className: i === series.length ? "rd-overlay" : undefined, style: { backgroundColor: paint(s, i) } }), s.label] }, i)), info.keys.map(key => _jsxs("span", { children: [_jsx("i", { style: { backgroundColor: "var(--ui-stroke)" } }), key] }, key))] })] });
+                                        }), overlayLine && areas(overlayLine, x, v => y(v, a), overlayLine.color ?? "var(--ui-tertiary)", id + "-line", false, false, undefined, true), target && _jsxs("g", { children: [_jsx("line", { x1: left, x2: end, y1: y(target.value, a), y2: y(target.value, a), stroke: "var(--ui-secondary)", strokeDasharray: "4 3" }), _jsx("text", { className: "rd-note", x: left + 4, y: y(target.value, a) + (y(target.value, a) < 16 ? 12 : -4), children: target.label })] }), running !== undefined && mark?.label && _jsx("text", { className: "rd-note", x: running + (flip ? -5 : 5), y: 10, textAnchor: flip ? "end" : "start", children: mark.label })] }), all && _jsx("div", { className: "rd-plot-names", "aria-hidden": true, style: { marginLeft: left, marginRight: right, gridTemplateColumns: `repeat(${count},minmax(0,1fr))` }, children: labels.map((text, i) => _jsx("span", { children: text }, i)) }), _jsx(Cursor, { ...props, series: lines, info: info, columns: columns, left: left, right: right, bottom: bottom, view: width })] }) }), legend && !(rows && available) && _jsxs("div", { className: "rd-plot-legend", "data-inset": indent === undefined ? undefined : "", style: indent === undefined ? undefined : { paddingInlineStart: indent }, children: [lines.map((s, i) => _jsxs("span", { children: [_jsx("i", { className: i === series.length && overlayLine?.symbol !== "square" ? "rd-overlay" : undefined, style: { backgroundColor: paint(s, i) } }), s.label] }, i)), info.keys.map(key => _jsxs("span", { children: [_jsx("i", { className: "rd-span-key", style: { backgroundColor: "var(--ui-stroke)" } }), key] }, key))] })] });
 }
 export function AreaChart(props) { return _jsx(Plot, { ...props, columns: false }); }
 export function GroupedColumns(props) { return _jsx(Plot, { ...props, columns: true }); }

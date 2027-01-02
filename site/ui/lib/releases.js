@@ -1,5 +1,30 @@
 export const releases = [
   {
+    "version": "2.150.0",
+    "build": 232,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "GroupedColumns, AreaChart",
+        "summary": "Time plots sit on the reference: labels under the plot 3 px higher, value labels 1 px further from the plot, short ticks (2.5k, 200k), a firmer baseline, round line ends, 4 px band corners and a legend that starts under the left edge of the plot. New options: formatTick, tickOffset, baselineColor, lineCap, legendInset, bands[].showLabel and overlayLine.symbol."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "partialMarker",
+        "summary": "The line of the present moment is its own option in React and DOM charts: { at, label } places it at the exact moment and needs no partialIndex, false removes it and keeps the lighter column. No word is written unless a label is given."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Ring, Meter",
+        "summary": "Ring draws a 6 px line 4 px inside its box with a 13 px percentage, and takes strokeWidth, inset and labelSize. Meter and meterBar take a height in px."
+      }
+    ]
+  },
+  {
     "version": "2.149.1",
     "build": 231,
     "date": "2027-01-02",

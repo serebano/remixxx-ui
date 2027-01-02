@@ -541,8 +541,8 @@ export function Progress(props) {
         return _jsx("span", { className: "rd-inline-progress", children: ui.progressBar(label, percent, createElement) });
     return _jsx("div", { className: "rd-control-host", children: _jsxs("div", { className: "rd-stack", "data-component": "ProgressRow", children: [_jsxs("div", { className: "rd-line", children: [_jsx("strong", { className: "rd-title", children: label }), percent == null ? null : _jsx("small", { children: Math.min(100, Math.max(0, percent)) + "%" })] }), ui.progressBar(label, percent, createElement), hint && _jsx("small", { children: hint })] }) });
 }
-export function Meter({ label, value, color }) {
-    return _jsx("span", { className: "rd-inline-host", children: _jsx("meter", { className: "rd-meter", "data-component": "MeterBar", "aria-label": label, max: 100, value: value, style: { "--rx-action": color } }) });
+export function Meter({ label, value, color, height }) {
+    return _jsx("span", { className: "rd-inline-host", children: _jsx("meter", { className: "rd-meter", "data-component": "MeterBar", "aria-label": label, max: 100, value: value, style: { "--rx-action": color, "--rd-meter-h": height && height > 0 ? height + "px" : undefined } }) });
 }
 /** Pass PageTabs in tabs. With children the header owns the page margins.
  * In a sized canvas frame strip and toolbar float above the edge-to-edge child. */

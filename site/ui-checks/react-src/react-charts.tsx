@@ -8,7 +8,15 @@ import { bars, cells, figure, ranges, steps, type BarListProps, type FunnelProps
 
 type Sample = number | null | undefined;
 type Domain = readonly [number, number];
-export type RingProps = { value: number | null; max: number; color: string; size?: number; label?: string; className?: string };
+export type RingProps = {
+  value: number | null; max: number; color: string; size?: number; label?: string; className?: string;
+  /** Width of the line in px. Default: 6, and a sixth of a ring under 36 px. */
+  strokeWidth?: number;
+  /** From the edge of the box to the middle of the line, in px. Default: half the line and 1, which is 4. */
+  inset?: number;
+  /** Size of the percentage in px. Default: 13, and less in a ring under 56 px. */
+  labelSize?: number;
+};
 export type AreaProps = {
   label: string; values: readonly Sample[]; color?: string; domain?: Domain;
   className?: string; height?: number; connectNulls?: boolean;
@@ -23,6 +31,22 @@ export type PlotProps = {
   height?: number; domain?: Domain; rightDomain?: Domain; unit?: string; rightUnit?: string;
   smooth?: boolean; partialIndex?: number;
   legend?: boolean; connectNulls?: boolean; className?: string; empty?: string;
+  /**
+   * The words of the ticks on the value scales; the unit follows them. Default: on a plot of time slots the short
+   * form (950, 2.5k, 200k, 1.2M), elsewhere the number as it is.
+   */
+  formatTick?: (value: number) => string;
+  /** Moves the tick labels, in px: `x` those of the value scale sideways, `y` those under the plot downwards. */
+  tickOffset?: { x?: number; y?: number };
+  /** Colour of the line the marks stand on. Default: firmer than the grid on a plot of time slots, the grid's elsewhere. */
+  baselineColor?: string;
+  /** Ends of the lines of an area. Default: round. */
+  lineCap?: "round" | "butt";
+  /**
+   * Where the legend starts. true: under the left edge of the plot; a number: that many px from the start.
+   * false: centred. Default: true on a plot with intervals (bands, a target, an overlaid line, a stack or a partial slot).
+   */
+  legendInset?: boolean | number;
 };
 export type ColumnsProps = PlotProps & Intervals & {
   /** "all" names every group in full. Where the columns have no room for that, the groups become rows of bars. */
@@ -36,10 +60,10 @@ const palette = ["var(--rx-link)", "var(--rx-ok)", "var(--rx-warn)", "var(--rx-d
 const paint = (s: ChartSeries, i: number) => s.color ?? palette[i % palette.length];
 const dimensions = (size: number, fallback: number) => valid(size) && size > 0 ? size : fallback;
 
-export function Ring({ value, max, color, label, size = 72, className = "" }: RingProps) {
+export function Ring({ value, max, color, label, size = 72, className = "", strokeWidth, inset, labelSize }: RingProps) {
   const f = valid(value) && valid(max) && max > 0 ? clamp(value / max, 0, 1) : 0;
-  const d = dimensions(size, 72), mid = d / 2, stroke = Math.min(7, d / 6);
-  const r = mid - stroke, length = 2 * Math.PI * r;
+  const d = dimensions(size, 72), mid = d / 2, stroke = dimensions(strokeWidth!, Math.min(6, d / 6));
+  const r = Math.max(0, mid - (valid(inset) && inset >= 0 ? inset : stroke / 2 + 1)), length = 2 * Math.PI * r;
   const percent = value === null ? "Unknown" : Math.round(f * 100) + "%";
   return <svg className={"rd-ring " + className} width={d} height={d} viewBox={`0 0 ${d} ${d}`}
     role={label ? "img" : undefined} aria-label={label ? label + " " + percent : undefined} aria-hidden={!label || undefined}>
@@ -51,7 +75,7 @@ export function Ring({ value, max, color, label, size = 72, className = "" }: Ri
       </>}
     </g>
     {value !== null && <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" fill="currentColor"
-      fontSize={Math.min(14, d / 6)} fontWeight={510}>{percent}</text>}
+      fontSize={dimensions(labelSize!, round(Math.min(13, d / 4.3)))} fontWeight={510}>{percent}</text>}
   </svg>;
 }
 
@@ -87,7 +111,7 @@ function trace(points: Point[]) {
 }
 
 function areas(s: ChartSeries, scaleX: (i: number) => number, scaleY: (v: number) => number,
-  color: string, id: string, connect: boolean, smooth = true, partialIndex?: number, overlay = false) {
+  color: string, id: string, connect: boolean, smooth = true, partialIndex?: number, overlay = false, cap?: "round" | "butt") {
   const { groups, tail } = runs(s.values, partialIndex, connect);
   const pointsAt = (indices: number[]): Point[] => indices.map(i => [scaleX(i), scaleY(s.values[i]!)]);
   const straight = (points: Point[]) => "M" + points.map(p => p.map(round).join(" ")).join("L");
@@ -104,11 +128,11 @@ function areas(s: ChartSeries, scaleX: (i: number) => number, scaleY: (v: number
       const line = smooth ? trace(points) : straight(points);
       return <g key={i}>
         {!overlay && <path d={line + "L" + round(end) + " " + base + "H" + round(start) + "Z"} fill={"url(#" + id + ")"}/>}
-        <path d={line} stroke={color} strokeWidth={overlay ? 1.5 : 2} strokeLinejoin="round" fill="none" vectorEffect="non-scaling-stroke"/>
+        <path d={line} stroke={color} strokeWidth={overlay ? 1.5 : 2} strokeLinejoin="round" strokeLinecap={cap} fill="none" vectorEffect="non-scaling-stroke"/>
       </g>;
     })}
     {tail && <>
-      {tail.length === 2 && <path d={straight(pointsAt(tail))} stroke={color} strokeWidth={2} strokeDasharray="3 4" fill="none"/>}
+      {tail.length === 2 && <path d={straight(pointsAt(tail))} stroke={color} strokeWidth={2} strokeDasharray="3 4" strokeLinecap={cap} fill="none"/>}
       <circle cx={scaleX(partialIndex!)} cy={scaleY(s.values[partialIndex!]!)} r={4} fill={color} stroke="var(--rx-bg)" strokeWidth={2}/>
     </>}
   </g>;
@@ -193,6 +217,12 @@ function Cursor({ label, labels, series, unit, rightUnit, columns, left, right, 
   </div>;
 }
 
+// 950, 2.5k, 200k, 1.2M: a tick never takes more room than the plot can give.
+const compact = (n: number) => {
+  const size = Math.abs(n), short = (part: number, unit: string) => Math.round(part * 10) / 10 + unit;
+  return size >= 1e6 ? short(n / 1e6, "M") : size >= 1e3 ? short(n / 1e3, "k") : String(round(n));
+};
+
 // The room a text needs at 11 px. Too much is better than too little.
 const textWidth = (text: string) => text.length * 6.5;
 const wordWidth = (text: string) => Math.max(...text.split(/\s+|(?<=-)/).map(textWidth));
@@ -233,11 +263,13 @@ function Plot({ columns, names, ...props }: ColumnsProps & { columns: boolean })
     return () => observer.disconnect();
   }, []);
   const count = labels.length, { stacked, bands = [], target, overlayLine, partialIndex, smooth } = props;
+  const { formatTick, tickOffset, baselineColor, lineCap = "round", legendInset } = props;
   const lines = overlayLine ? [...series, { ...overlayLine, color: overlayLine.color ?? "var(--ui-tertiary)" }] : series;
   if (series.some(s => s.values.length !== count)) throw new RangeError("Provide one sample or null per label");
   const info = intervals(props, series, count);
   const hourly = columns && hours(labels);
-  const annotated = !!(stacked || bands.length || target || overlayLine || partialIndex != null || smooth === false);
+  const mark = info.marker;
+  const annotated = !!(stacked || bands.length || target || overlayLine || partialIndex != null || mark || smooth === false);
   const time = annotated || hourly || (columns && series.length === 1 && count >= 12 && !names);
   const dual = series.some(s => s.side === "right");
   const scaleLines: ChartSeries[] = lines.filter(s => s.side !== "right");
@@ -246,8 +278,10 @@ function Plot({ columns, names, ...props }: ColumnsProps & { columns: boolean })
   const a = bounds(scaleLines, props.domain, columns);
   const b = bounds(series.filter(s => s.side === "right"), props.rightDomain, columns);
   const gaps = time ? 2 : columns ? Math.min(4, Math.max(1, Math.round(a[1] - a[0]))) : 4;
-  const tick = ([lo, hi]: Domain, i: number) => round(lo + i * (hi - lo) / gaps);
+  const words = formatTick ?? (time ? compact : String);
+  const tick = ([lo, hi]: Domain, i: number) => words(round(lo + i * (hi - lo) / gaps));
   const edge = (domain: Domain, text: string) => 9 + Math.max(...Array.from({length: gaps + 1}, (_, i) => textWidth(tick(domain, i) + text)));
+  const dx = (valid(tickOffset?.x) ? tickOffset.x : 0) - (time ? 1 : 0), dy = (valid(tickOffset?.y) ? tickOffset.y : 0) - (time ? 3 : 0);
   const left = Math.max(42, edge(a, unit)), right = dual ? Math.max(48, edge(b, rightUnit)) : 8;
   const w = Math.max(width, 140, columns && (!time || names) ? labels.length * Math.max(42, series.length * 10) + left + right : 0);
   const h = Math.max(70, dimensions(height, 224) - foot);
@@ -261,8 +295,12 @@ function Plot({ columns, names, ...props }: ColumnsProps & { columns: boolean })
   const slots = stacked ? 1 : Math.max(1, series.length);
   const span = (time ? step - Math.min(stacked ? 3 : 2, step * .24) : Math.min(step * .8, 44 * slots)) / slots;
   const available = count && lines.some(s => s.values.some(valid));
-  const running = partialIndex === undefined ? undefined : x(partialIndex);
+  // The line of the present moment: at its own place in slots, or in the middle of the slot still in progress.
+  const running = !mark ? undefined : mark.at === undefined ? x(partialIndex!) : left + mark.at * step;
   const end = w-right;
+  const flip = running !== undefined && !!mark?.label && running > end - textWidth(mark.label) - 10;
+  const inset = legendInset ?? annotated;
+  const indent = inset === true ? left : inset === false ? undefined : Math.max(0, inset);
   return <div ref={root} className={"rd-plot " + className} data-component={columns ? "GroupedColumns" : "AreaChart"}>
     {!available ? <div className="rd-plot-empty" style={{height:h}} role="status">{empty}</div> :
       rows ? <Rows {...props} unit={unit} rightUnit={rightUnit} limits={s => s.side === "right" ? b : a}/> :
@@ -272,9 +310,10 @@ function Plot({ columns, names, ...props }: ColumnsProps & { columns: boolean })
             {Array.from({length:gaps+1}, (_,i) => {
               const top = y(a[0] + i * (a[1] - a[0]) / gaps, a);
               return <g key={i}>
-                <line x1={left} x2={w-right} y1={top} y2={top} stroke="var(--color-border-table, var(--rx-border))" strokeDasharray={time && i ? "2 3" : undefined}/>
-                <text x={left-5} y={top+4} textAnchor="end">{tick(a,i)}{unit}</text>
-                {dual && <text x={w-right+5} y={top+4}>{tick(b,i)}{rightUnit}</text>}
+                <line x1={left} x2={w-right} y1={top} y2={top} stroke={i ? "var(--color-border-table, var(--rx-border))" : baselineColor ?? (time ? "color-mix(in srgb, var(--ui-ink) 22%, transparent)" : "var(--color-border-table, var(--rx-border))")}
+                  data-base={i ? undefined : ""} strokeDasharray={time && i ? "2 3" : undefined}/>
+                <text x={left-5+dx} y={top+4} textAnchor="end">{tick(a,i)}{unit}</text>
+                {dual && <text x={w-right+5-dx} y={top+4}>{tick(b,i)}{rightUnit}</text>}
               </g>;
             })}
             {!all && (hourly ? [...labels,"24:00"] : labels).map((text,i) => {
@@ -285,17 +324,17 @@ function Plot({ columns, names, ...props }: ColumnsProps & { columns: boolean })
               const pos = count === 1 ? x(i) : last ? end : !i ? left : hourly ? left+i*step : x(i);
               const room = (end-left) * (count === 1 ? 1 : .35);
               const fit = (last || !i) && textWidth(text) > room;
-              return <text key={i} x={pos} y={h-6} textAnchor={anchor} textLength={fit ? room : undefined}
+              return <text key={i} x={pos} y={h-6+dy} textAnchor={anchor} textLength={fit ? room : undefined}
                 lengthAdjust={fit ? "spacingAndGlyphs" : undefined}>{i && !last && text.length > 13 ? text.slice(0,12)+"…" : text}</text>;
             })}
-            {bands.map(({from,to,label},i) => <g key={i}>
-              <rect x={left+from*step} y={6} width={(to-from)*step} height={h-bottom-6} rx={3} fill="var(--ui-stroke)"/>
-              {(to-from)*step >= textWidth(label)+10 && <text x={left+(from+to)*step/2} y={(h-bottom)/2+7} textAnchor="middle">{label}</text>}
+            {bands.map(({from,to,label,showLabel},i) => <g key={i}>
+              <rect x={left+from*step} y={6} width={(to-from)*step} height={h-bottom-6} rx={4} fill="var(--ui-stroke)"/>
+              {showLabel !== false && (to-from)*step >= textWidth(label)+10 && <text x={left+(from+to)*step/2} y={(h-bottom)/2+7} textAnchor="middle">{label}</text>}
             </g>)}
             {running !== undefined && <line x1={running} x2={running} y1={2} y2={h-bottom} stroke="var(--ui-tertiary)" strokeDasharray="2 3"/>}
             {series.map((s,j) => {
               const scale = (v: number) => y(v, s.side === "right" ? b : a);
-              if (!columns) return areas(s,x,scale,paint(s,j),id+"-"+j,s.connectNulls ?? connectNulls,smooth,partialIndex);
+              if (!columns) return areas(s,x,scale,paint(s,j),id+"-"+j,s.connectNulls ?? connectNulls,smooth,partialIndex,false,lineCap);
               return <g key={j} data-series={s.label} fill={paint(s,j)}>
                 {s.values.map((v,i) => {
                   if (!valid(v)) return null;
@@ -319,8 +358,8 @@ function Plot({ columns, names, ...props }: ColumnsProps & { columns: boolean })
               <line x1={left} x2={end} y1={y(target.value,a)} y2={y(target.value,a)} stroke="var(--ui-secondary)" strokeDasharray="4 3"/>
               <text className="rd-note" x={left+4} y={y(target.value,a)+(y(target.value,a)<16 ? 12 : -4)}>{target.label}</text>
             </g>}
-            {columns && running !== undefined && <text className="rd-note" x={running+(running > end-36 ? -5 : 5)}
-              y={12} textAnchor={running > end-36 ? "end" : "start"}>Now</text>}
+            {running !== undefined && mark?.label && <text className="rd-note" x={running+(flip ? -5 : 5)}
+              y={10} textAnchor={flip ? "end" : "start"}>{mark.label}</text>}
           </svg>
           {all && <div className="rd-plot-names" aria-hidden style={{marginLeft:left, marginRight:right, gridTemplateColumns:`repeat(${count},minmax(0,1fr))`}}>
             {labels.map((text,i) => <span key={i}>{text}</span>)}
@@ -328,9 +367,10 @@ function Plot({ columns, names, ...props }: ColumnsProps & { columns: boolean })
           <Cursor {...props} series={lines} info={info} columns={columns} left={left} right={right} bottom={bottom} view={width}/>
         </div>
       </div>}
-    {legend && !(rows && available) && <div className="rd-plot-legend">{lines.map((s,i) =>
-      <span key={i}><i className={i === series.length ? "rd-overlay" : undefined} style={{backgroundColor:paint(s,i)}}/>{s.label}</span>)}
-      {info.keys.map(key => <span key={key}><i style={{backgroundColor:"var(--ui-stroke)"}}/>{key}</span>)}</div>}
+    {legend && !(rows && available) && <div className="rd-plot-legend" data-inset={indent === undefined ? undefined : ""}
+      style={indent === undefined ? undefined : {paddingInlineStart:indent}}>{lines.map((s,i) =>
+      <span key={i}><i className={i === series.length && overlayLine?.symbol !== "square" ? "rd-overlay" : undefined} style={{backgroundColor:paint(s,i)}}/>{s.label}</span>)}
+      {info.keys.map(key => <span key={key}><i className="rd-span-key" style={{backgroundColor:"var(--ui-stroke)"}}/>{key}</span>)}</div>}
   </div>;
 }
 

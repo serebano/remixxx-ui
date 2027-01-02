@@ -6,7 +6,7 @@ import { runs } from './chart-samples.js'
 export function seriesData(d) {
   const n = d.labels.length, stacked = d.kind === 'stacked' || d.stacked
   const bars = d.kind === 'columns' || d.kind === 'stacked'
-  const annotated = !!(d.series || d.stacked || d.overlayLine || d.bands || d.target || d.partialIndex != null)
+  const annotated = !!(d.series || d.stacked || d.overlayLine || d.bands || d.target || d.partialIndex != null || d.partialMarker)
   const validate = (values,name,allowMissing = false) => {
     for (const v of list(values,name,n)) check(v === null || (allowMissing && v === undefined) || (Number.isFinite(v) && v >= 0), name === 'values' ? 'value' : name+' value')
   }
@@ -76,7 +76,7 @@ export function seriesPlot(root, d, reading) {
   const x = i => bars || n === 1 ? (i+.5)*step : i*320/(n-1)
   const y = value => 132 - 132 * (value/top)
   for (const band of d.bands ?? []) {
-    const shade = box('band', el('span','',band.label))
+    const shade = box('band', el('span','',band.showLabel === false ? '' : band.label))
     shade.setAttribute('aria-hidden','true')
     shade.style.setProperty('--rc-word', (band.label.length+1)*.65+'em')
     Object.assign(shade.style,{left:band.from/n*100+'%',width:(band.to-band.from)/n*100+'%'})
@@ -103,10 +103,12 @@ export function seriesPlot(root, d, reading) {
     target.style.top = y(d.target.value)/132*100+'%'
     frame.append(target)
   }
-  if (d.partialIndex != null) {
-    const now = box('now',bars ? 'Now' : '')
-    now.style.left = x(d.partialIndex)/320*100+'%'
-    if (x(d.partialIndex)>260) now.dataset.end = ''
+  if (data.marker) {
+    // In slots from the start, like the bands. Without a place of its own the line stands at the partial slot.
+    const {at,label} = data.marker, place = at === undefined ? x(d.partialIndex) : bars || n === 1 ? at*step : at*320/(n-1)
+    const now = box('now',label ?? '')
+    now.style.left = place/320*100+'%'
+    if (place>260) now.dataset.end = ''
     frame.append(now)
   }
   // Use the same coordinates as the marks, including even counts and inset bars. The first and the last word stand

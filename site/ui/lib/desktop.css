@@ -26,8 +26,8 @@
 .rx2 .rd-trend { width: 120px; max-width: 100%; height: 32px; color: var(--rx-link) }
 .rx2 .rd-trend polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
 .rx2 .rd-trend .rd-incomplete { stroke-dasharray: 3 4; vector-effect: non-scaling-stroke }
-.rx2 .rd-meter, .rx2 .rd-progress { width: 100%; display: block; height: 5px; appearance: none; border: none; background: var(--ui-stroke); border-radius: 5px; overflow: hidden }
-.rx2 .rd-meter::-webkit-meter-bar, .rx2 .rd-progress::-webkit-progress-bar { background: transparent; border: 0; height: 5px }
+.rx2 .rd-meter, .rx2 .rd-progress { width: 100%; display: block; height: var(--rd-meter-h, 5px); appearance: none; border: none; background: var(--ui-stroke); border-radius: 5px; overflow: hidden }
+.rx2 .rd-meter::-webkit-meter-bar, .rx2 .rd-progress::-webkit-progress-bar { background: transparent; border: 0; height: var(--rd-meter-h, 5px) }
 .rx2 .rd-meter::-webkit-meter-optimum-value, .rx2 .rd-progress::-webkit-progress-value { border-radius: 5px; background: var(--rx-action) }
 .rx2 .rd-meter::-moz-meter-bar { background: var(--rx-action) }
 .rx2 .rd-masked { display: flex; align-items: center; gap: 8px; min-height: var(--ui-field); min-width: 0; font: var(--ui-small) }

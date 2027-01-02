@@ -1,6 +1,6 @@
 # Remixxx UI
 
-Version 2.149.1 · build 231 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
+Version 2.150.0 · build 232 · [Workspace](https://ui.remi.xxx/) · [Component explorer](https://ui.remi.xxx/#playground) · [Changelog](https://ui.remi.xxx/#changelog)
 
 A browser library with native DOM elements, ES modules, TypeScript declarations and system fonts. The DOM entries have no runtime dependencies, telemetry, accounts or network clients. Only the React entries require React 19.
 
@@ -21,7 +21,7 @@ yarn add @remixxx/ui
 bun add @remixxx/ui
 ```
 
-For offline use, the archive of this version is [remixxx-ui-2.149.1.tgz](https://ui.remi.xxx/remixxx-ui-2.149.1.tgz).
+For offline use, the archive of this version is [remixxx-ui-2.150.0.tgz](https://ui.remi.xxx/remixxx-ui-2.150.0.tgz).
 <!-- install:end -->
 
 The same file can be downloaded from [the explorer](https://ui.remi.xxx/#changelog) and installed from disk.
@@ -588,7 +588,7 @@ All values are custom properties in `tokens.css`. Override them on the `rx2` ele
 
 ## What an app ships
 
-Sizes of 2.149.1 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
+Sizes of 2.150.0 after bundling with esbuild 0.28.2, minified and compressed with gzip level 9. React is external.
 
 | The app imports | Size |
 |---|---|
@@ -978,7 +978,7 @@ import { GroupedColumns } from '@remixxx/ui/react'
 const jobs = {
   label: 'Jobs', labels: ['Mon', 'Tue', 'Wed', 'Thu'],
   series: [{ label: 'Text', values: [3, 4, 0, 2] }, { label: 'Pictures', values: [2, 3, 0, 1] }],
-  stacked: true, partialIndex: 3,
+  stacked: true, partialIndex: 3, partialMarker: { at: 3.4, label: 'Now' },
   overlayLine: { label: 'Last week', values: [4, 5, 6, 5], color: 'var(--ui-tertiary)' },
   bands: [{ from: 2, to: 3, label: 'Paused' }],
   target: { value: 8, label: 'Plan' }
@@ -989,9 +989,11 @@ const plot = <GroupedColumns {...jobs} />
 
 - `stacked` sums the measured values on the left scale. An entirely missing slot has no total. The DOM form also accepts `values` and `comparison` for a two-part stack.
 - `overlayLine` follows the slot centers and skips nulls. It affects the automatic scale and takes no column space. `target` draws a labeled horizontal line on that scale. Include both and the totals when setting an explicit React domain.
-- `bands` use zero-based boundaries from the start of `from` up to, excluding, `to`. Fractional boundaries work for part of an hour. Each label appears once in the legend and inside bands with enough room.
-- `partialIndex` marks the current zero-based slot. Columns are lighter with a Now line. A day labeled 00:00 through 23:00 has six-hour ticks ending at 24:00 where space allows. Daily plots show the first, middle and last dates.
+- `bands` use zero-based boundaries from the start of `from` up to, excluding, `to`. Fractional boundaries work for part of an hour. Each label appears once in the legend and inside bands with enough room. `showLabel: false` keeps it out of a band. Bands have 4 px corners.
+- `partialIndex` marks the current zero-based slot: its column is lighter, and a dashed line stands in its middle. `partialMarker: { at, label }` places that line at the exact moment, in slots from the start (14.53 is 14:32 on a day of hours), and writes the word beside it; no word appears by itself. `partialMarker: false` removes the line and keeps the lighter column. The line needs no `partialIndex`. A day labeled 00:00 through 23:00 has six-hour ticks ending at 24:00 where space allows. Daily plots show the first, middle and last dates.
 - `AreaChart` keeps its smooth default. Use `smooth={false}` for straight segments. React `Trend`, DOM `chart` of kind area or line, and `sparkline(label, values, 'line', options)` already draw straight segments and accept `smooth: false`. Set `partialIndex` to dash the incoming segment and mark its endpoint and time. Null leaves a gap by default.
+- React plots of time slots write short ticks (950, 2.5k, 200k, 1.2M). `formatTick={value => ...}` gives other words, `tickOffset={{ x, y }}` moves the tick labels in px, `baselineColor` colours the line the marks stand on and `lineCap` sets the ends of area lines (round by default). With intervals the legend starts under the left edge of the plot: `legendInset={false}` centres it and a number sets the distance. `overlayLine.symbol: 'square'` gives the overlaid line a square key.
+- `Ring` draws a 6 px line 4 px inside its box, with a 13 px percentage at 72 px: `strokeWidth`, `inset` and `labelSize` change them. `Meter` takes `height` in px, and `meterBar` the same in its options.
 - Use `value={null}` on `Ring` or a null entry in `values` on a DOM gauge or rings chart for an unknown reading. Give the ring a label or supply equivalent text beside it.
 - Use `tone="neutral"` on `BarList` or `Distribution`. In the DOM pass `tone: 'neutral'` to a ranked chart or `{ tone: 'neutral' }` as the third argument of `stackedMeter`.
 

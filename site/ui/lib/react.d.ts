@@ -356,10 +356,12 @@ export declare function Progress(props: {
     hint?: string;
     inline?: boolean;
 }): import("react").JSX.Element;
-export declare function Meter({ label, value, color }: {
+export declare function Meter({ label, value, color, height }: {
     label: string;
     value: number;
     color?: string;
+    /** Height of the bar in px. Default: 5. */
+    height?: number;
 }): import("react").JSX.Element;
 /** Pass PageTabs in tabs. With children the header owns the page margins.
  * In a sized canvas frame strip and toolbar float above the edge-to-edge child. */
