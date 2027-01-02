@@ -1,28 +1,16 @@
 {
   "name": "@remixxx/ui",
-  "version": "2.150.0",
-  "build": 232,
+  "version": "2.151.0",
+  "build": 233,
   "date": "2027-01-02",
-  "package": "https://ui.remi.xxx/remixxx-ui-2.150.0.tgz",
+  "package": "https://ui.remi.xxx/remixxx-ui-2.151.0.tgz",
   "changelog": "https://ui.remi.xxx/#changelog",
   "changes": [
     {
       "kind": "updated",
-      "page": "monitoring",
-      "component": "GroupedColumns, AreaChart",
-      "summary": "Time plots sit on the reference: labels under the plot 3 px higher, value labels 1 px further from the plot, short ticks (2.5k, 200k), a firmer baseline, round line ends, 4 px band corners and a legend that starts under the left edge of the plot. New options: formatTick, tickOffset, baselineColor, lineCap, legendInset, bands[].showLabel and overlayLine.symbol."
-    },
-    {
-      "kind": "updated",
-      "page": "monitoring",
-      "component": "partialMarker",
-      "summary": "The line of the present moment is its own option in React and DOM charts: { at, label } places it at the exact moment and needs no partialIndex, false removes it and keeps the lighter column. No word is written unless a label is given."
-    },
-    {
-      "kind": "updated",
-      "page": "monitoring",
-      "component": "Ring, Meter",
-      "summary": "Ring draws a 6 px line 4 px inside its box with a 13 px percentage, and takes strokeWidth, inset and labelSize. Meter and meterBar take a height in px."
+      "page": "feedback",
+      "component": "Spinner",
+      "summary": "Content that arrives where a waiting mark stood is seen and takes clicks in the same frame. The mark forms the icon over it, out of the flow where it stood, takes no click and no focus, and moves nothing when it goes; with reduced motion it is gone at once. Only an empty sign in its very place, such as the tick of a button, still waits for the icon. A waiting mark that replaces a seen one in the same part and the same turn goes on at once: no second delay and no empty moment between two signs."
     }
   ]
 }

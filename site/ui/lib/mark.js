@@ -439,12 +439,34 @@ let rings = 0
 const markOf = el => el?.matches?.('.ui-mark') ? el : el?.querySelector?.('.ui-mark')
 // What says that the work did not complete: then the mark leaves without the icon.
 const FAILED = '[data-mark-end="none"], [data-state="error"], [data-state="failed"], [data-state="cancelled"], [data-state="stopped"], [data-tone="error"], [data-tone="failed"], [aria-invalid="true"]'
+// An empty sign such as a tick: it takes the very place of the mark, so it waits for the icon.
+const SIGN = 'svg, img, i, .ui-icon'
 const HELD = 'a, button, input, select, textarea, [tabindex], [role=status], [role=alert], [aria-live]'
 
 /**
  * The ref of a waiting mark drawn with `drawing`. Work shorter than `timing.delay` shows nothing. A mark that was
- * seen and whose work ends stays in its place until the icon is formed; what the view put there waits behind it.
+ * seen and whose work ends forms the icon where it stood, out of the flow, over what the view put there: that is
+ * seen and answers at once. Only an empty sign in its place waits behind it.
  */
+// The marks that views dropped and made in this turn. Once the views have finished their change, a new mark that
+// stands in the part of a seen one that left goes on for it: no second delay, and no closing of the first.
+let round
+function changes() {
+  if (!round) {
+    const now = round = { left: [], come: [] }
+    queueMicrotask(() => {
+      round = undefined
+      for (const mark of now.come) {
+        if (!mark.live()) continue
+        const near = around(mark.el.parentNode), old = now.left.find(drop => drop.seen && !drop.by && drop.gone() && [...drop.near].some(node => near.has(node)))
+        if (old) { old.by = mark; mark.now() }
+      }
+      for (const drop of now.left) if (drop.gone()) drop.by ? drop.end() : depart(drop.from, drop.leave)
+    })
+  }
+  return round
+}
+const around = el => { const all = new Set; for (let node = el, i = 0; node?.parentNode && node !== node.ownerDocument?.body && i < 4; node = node.parentNode, i++) all.add(node); return all }
 export function waiting(el) {
   if (!el) return
   const had = working.get(el)
@@ -475,8 +497,8 @@ export function waiting(el) {
   const leave = () => {
     if (left || !working.has(el)) return
     left = true
-    const from = place(el)
-    queueMicrotask(() => { if (left) depart(from, leave) })
+    const seen = leave.seen()
+    changes().left.push({ seen, from: place(el, seen), near: seen ? around(el.parentNode) : undefined, leave, end, gone: () => left })
   }
   leave.back = () => { left = false }
   leave.end = end
@@ -486,16 +508,34 @@ export function waiting(el) {
     if (!early && (detach || state === 'working')) show()
   }
   working.set(el, leave)
+  changes().come.push({ el, live: () => !left && !!early && working.get(el) === leave && el.isConnected, now() {
+    early()
+    early = undefined
+    el.removeAttribute('data-wait')
+    show()
+  } })
   // A new mark takes the place of one that is still leaving there.
   queueMicrotask(() => { for (let node = el, i = 0; node && i < 3; node = node.parentNode, i++) leaving.get(node.parentNode)?.() })
   return leave
 }
 
 // Where the mark stood, before the view takes it out: up to the third element around it.
-function place(el) {
+function place(el, seen) {
   const chain = []
-  for (let node = el, i = 0; node.parentNode && i < 3; node = node.parentNode, i++) chain.push({ node, parent: node.parentNode, next: node.nextSibling, kids: new Set(node.parentNode.childNodes) })
+  for (let node = el, i = 0; node.parentNode && i < 3; node = node.parentNode, i++) {
+    chain.push({ node, parent: node.parentNode, next: node.nextSibling, kids: new Set(node.parentNode.childNodes),
+      box: seen && node.getBoundingClientRect ? { rect: node.getBoundingClientRect(), width: node.offsetWidth, height: node.offsetHeight } : undefined })
+  }
   return { el, chain }
+}
+// Out of the flow and exactly where it stood: its own size, moved back by what the new content shifted it.
+function put(root, box) {
+  if (!box?.rect.width || !box.width) return
+  root.style.width = box.width + 'px'
+  root.style.height = box.height + 'px'
+  const now = root.getBoundingClientRect(), scale = box.rect.width / box.width
+  const x = (box.rect.left - now.left) / scale, y = (box.rect.top - now.top) / scale
+  if (x || y) root.style.translate = `${+x.toFixed(2)}px ${+y.toFixed(2)}px`
 }
 // Only a mark, or a mark in wrappers that hold nothing else. The spinner of the library counts with its name.
 function alone(el, root) {
@@ -517,13 +557,22 @@ function depart({ el, chain }, own) {
   for (const other of [...root.childNodes]) if (root !== el && !other.contains(el)) other.remove()
   for (const name of ['role', 'id', 'aria-label', 'aria-live']) root.removeAttribute(name)
   root.setAttribute('aria-hidden', 'true')
-  root.setAttribute('data-leaving', '')
   home.insertBefore(root, at.next?.parentNode === home ? at.next : null)
-  // What the view put in its place waits behind it until the icon has stood. Something to press, to read aloud
-  // or to focus waits unseen only: it stays in the page, so focus and words are not lost.
+  // An empty sign in its place waits behind it until the icon has stood. Everything else that arrived is seen and
+  // answers now: the mark forms the icon over it, out of the flow, and takes no click.
   const before = root.previousElementSibling, after = root.nextElementSibling
-  const behind = [before, after].find(node => node && arrived.includes(node))
-  behind?.setAttribute('data-behind-mark', behind.matches(HELD) || behind.querySelector(HELD) ? 'held' : '')
+  const next = [before, after].find(node => node && arrived.includes(node))
+  const glyph = next && !root.matches('[data-area]') && next.matches(SIGN) && !next.textContent.trim() && !next.matches(HELD) && !next.querySelector(HELD)
+  const behind = glyph ? next : undefined
+  const over = !behind && arrived.length > 0
+  // With reduced motion nothing plays over content: the mark is gone at once.
+  if (over && el.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    root.remove()
+    return own.end()
+  }
+  root.setAttribute('data-leaving', over ? 'over' : '')
+  behind?.setAttribute('data-behind-mark', '')
+  if (over) put(root, at.box)
   let gone = false
   const away = () => {
     if (gone) return

@@ -480,26 +480,58 @@ test('A mark that was seen never leaves before the icon is formed, and what take
   await turn()
   assert.deepEqual([main.childNodes.length, left()], [0, [0, 0, 0]])
 
-  // Something to press waits too, unseen but in the page: it keeps the focus and can be read aloud.
+  // Content that arrives is seen and answers in the same turn: the mark forms the icon over it, out of the flow, where it stood.
   const { dom } = await import('./ui/lib/core.js'), { spin } = await import('./ui/lib/spinner.js')
   const page = dom({ view: (p, h) => h('section', null, p.busy ? spin(h, 24) : h('div', { className: 'content' }, h('button', { type: 'button' }, 'Open'))), defaults: { busy: true } })
   el = main.appendChild(page())
   await turn()
   run(300)
+  // The page has no layout here: the mark stood at 40, 60 and the new content pushes it to 40, 200.
+  const sign = el.querySelector('.ui-spin')
+  let asked = 0
+  sign.getBoundingClientRect = () => ({ left: 40, top: asked++ ? 200 : 60, width: 24, height: 24 })
+  Object.defineProperties(sign, { offsetWidth: { value: 24 }, offsetHeight: { value: 24 } })
   el.update({ busy: false })
   await turn()
   const content = el.querySelector('.content'), press = content.firstChild
+  let clicks = 0
+  press.onclick = () => clicks++
   press.focus()
+  press.click()
   run(0) // the page's own turn after a focus, not a timer of the library
-  assert.deepEqual([content.getAttribute('data-behind-mark'), marks(el), document.activeElement === press], ['held', 1, true])
+  assert.deepEqual([content.hasAttribute('data-behind-mark'), el.querySelectorAll('[data-behind-mark]').length, clicks, marks(el), document.activeElement === press], [false, 0, 1, 1, true],
+    'what arrived is in the page, unhidden, and takes a click in the first turn')
+  ghost = el.querySelector('.ui-spin')
+  assert.deepEqual([ghost.getAttribute('data-leaving'), ghost.getAttribute('aria-hidden'), ghost.style.width, ghost.style.height, ghost.style.translate], ['over', 'true', '24px', '24px', '0px -140px'],
+    'the mark is out of the flow, of its own size, and back where it stood')
+  const sheet = (await import('node:fs')).readFileSync(new URL('./ui/lib/mark.css', import.meta.url), 'utf8')
+  assert.match(sheet, /\[data-leaving="over"\] \{ position: absolute !important;[^}]*pointer-events: none !important/)
   finish()
   await turn()
-  assert.equal(content.getAttribute('data-behind-mark'), 'held', 'it waits while the icon stands')
+  assert.deepEqual([marks(el), [...active].map(animation => animation.duration)], [1, [timing.hold]], 'the icon stands for a moment over the content')
   finish()
   await turn()
-  assert.deepEqual([content.hasAttribute('data-behind-mark'), marks(el), document.activeElement === press], [false, 0, true])
+  assert.deepEqual([marks(el), content.isConnected, document.activeElement === press, left()], [0, true, true, [0, 0, 0]], 'then nothing of the mark is left, and the content gets no fade')
+  // One sign replaced by another in the same part, in the same turn: it goes on, with no second delay and no closing.
+  const steps = dom({ view: (p, h) => h('section', null, p.step > 1 ? h('p', null, 'Ready') : h('div', { key: 'step' + p.step, className: 'step' + p.step }, spin(h, 24))), defaults: { step: 0 } })
+  const flow = main.appendChild(steps())
+  await turn()
+  run(300)
+  const idle = left()
+  flow.update({ step: 1 })
+  await turn()
+  assert.deepEqual([flow.querySelectorAll('.step1 .ui-spin:not([data-wait])').length], [1], 'the second sign is seen in the same turn')
+  assert.deepEqual([marks(flow), flow.querySelectorAll('[data-wait], [data-leaving]').length, left()], [1, 0, idle], 'one sign, at work, and nothing waits for a delay')
+  flow.update({ step: 2 })
+  await turn()
+  assert.deepEqual([flow.querySelector('.step1').getAttribute('data-leaving'), flow.querySelector('p').textContent], ['over', 'Ready'], 'the part around the sign leaves with it, over what arrived')
   finish()
-  assert.deepEqual(left(), [0, 0, 0])
+  await turn()
+  finish()
+  await turn()
+  flow.dispose()
+  flow.remove()
+  assert.deepEqual([marks(flow), left()], [0, [0, 0, 0]])
   // A failure shows such content at once.
   el.update({ busy: true })
   await turn()
@@ -525,6 +557,14 @@ test('With reduced motion the mark that leaves only fades into the icon', async 
   await turn()
   finish()
   assert.deepEqual([el.querySelectorAll('.ui-spin').length, left()], [0, [0, 0, 0]])
+  // Over content that arrived nothing plays: the mark is gone at once.
+  const { dom } = await import('./ui/lib/core.js'), { spin } = await import('./ui/lib/spinner.js')
+  const page = main.appendChild(dom({ view: (p, h) => h('section', null, p.busy ? spin(h, 24) : h('p', null, 'Ready')), defaults: { busy: true } })())
+  await turn()
+  run(300)
+  page.update({ busy: false })
+  await turn()
+  assert.deepEqual([page.querySelectorAll('.ui-spin').length, page.textContent, left()], [0, 'Ready', [0, 0, 0]])
 })
 
 test('In React the spinner ends the same way: a button keeps its mark until the icon stands, in StrictMode too', async t => {

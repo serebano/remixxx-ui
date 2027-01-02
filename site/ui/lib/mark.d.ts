@@ -47,10 +47,12 @@ export function drawing<Node>(h: (tag: string, props: Record<string, unknown> | 
 /**
  * The `ref` of an element that holds `drawing`: the waiting mark of a view. Work shorter than `timing.delay` shows
  * no mark. While it is in the page and in view it works on the one clock of all small marks. When the view drops a
- * mark that was seen, it stays in its place until the icon is formed (400 ms) and has stood for `timing.hold`, then
- * leaves; what the view put there waits behind it and then fades in (`timing.fade`). Content with something to press,
- * to focus or to read aloud waits unseen but stays in the page (`data-behind-mark="held"`). It leaves at once
- * when the part around it is removed, in a hidden page, out of sight, or when the slot says that nothing was
+ * mark that was seen, what the view put there is seen and answers in the same frame: the mark forms the icon over it
+ * (400 ms), stands for `timing.hold` and leaves. Meanwhile it is out of the flow where it stood, takes no click and
+ * no focus (`data-leaving="over"`), so nothing moves when it goes. Only an empty sign that takes its very place, such
+ * as the tick of a button, waits behind it (`data-behind-mark`) and then fades in (`timing.fade`). A mark that
+ * replaces a seen one in the same part and the same turn goes on at once, with no second delay. It leaves at once
+ * with reduced motion over content, when the part around it is removed, in a hidden page, out of sight, or when the slot says that nothing was
  * completed: `data-mark-end="none"`, `data-state` error, failed, cancelled or stopped, `data-tone` error or failed,
  * or `aria-invalid`, on the new content, the parent or its parent. Returns what the view calls when it drops the mark.
  */
