@@ -1,5 +1,42 @@
 export const releases = [
   {
+    "version": "2.146.0",
+    "build": 227,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "feedback",
+        "component": "Progress",
+        "summary": "One loading sign: without a value no bar is drawn, the mark of the library waits in its place. The endless travelling bar is gone."
+      },
+      {
+        "kind": "updated",
+        "page": "wizard",
+        "component": "Wizard",
+        "summary": "A step that works without a measure shows the waiting mark in place of the bar; the step keeps its height."
+      },
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "ItemList",
+        "summary": "Rows on their way are one waiting mark in the middle of their place. Stand-in rows and the band of light are gone; rows already shown stay."
+      },
+      {
+        "kind": "updated",
+        "page": "runs",
+        "component": "Skeleton",
+        "summary": "Marked as not for Remixxx surfaces. No part of the library draws it by itself."
+      },
+      {
+        "kind": "updated",
+        "page": "guide",
+        "component": "Package",
+        "summary": "Install by command with tabs for npm, pnpm, yarn and bun. Every shown example imports by package name; an import map serves pages without a build tool. Package fields for the npm registry."
+      }
+    ]
+  },
+  {
     "version": "2.145.0",
     "build": 226,
     "date": "2027-01-02",

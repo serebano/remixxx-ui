@@ -3,6 +3,7 @@ import { dashboardDemos } from './dashboard-examples.js'
 import { cases, sections } from './examples.mjs'
 import { releases } from './lib/releases.js'
 import * as ui from './lib/index.js'
+import { installBox, importMap, loadLine } from './install.mjs'
 import { config, pages, parts, examples, prompts, snippet, releaseKind } from './catalog.mjs'
 import { approvals, levels, models } from './prompt-data.js'
 
@@ -96,6 +97,12 @@ export function node(tag, cls, ...children) {
 export const div = (cls, ...children) => node('div', cls, ...children)
 const row = (...children) => div('line', ...children)
 const note = text => node('p', 'subtle', text)
+// The command line part is loaded when the page that shows it opens, as every part of the explorer.
+function installHere(copy) {
+  const host = div('install')
+  loadLine().then(commandLine => host.replaceWith(installBox(config.version, { segmented: ui.segmented, commandLine }, copy)))
+  return host
+}
 const heading = text => node('h2', '', text)
 const code = text => node('code', '', text)
 const { icon, button, iconButton, badge, navRow, field, select, toggle, setting, panel, disclosure } = ui
@@ -449,6 +456,8 @@ export function gallery(ctx, page) {
       add(group('Badges', row(badge('Queued'), badge('Ready', 'success'), badge('Waiting', 'warning'), badge('Failed', 'error')), row(badge('Off', 'neutral', { dot: true }), badge('Ready', 'success', { dot: true }), badge('Slow', 'warning', { dot: true }), badge('Failed', 'error', { dot: true })), row(badge('Admin', 'accent'), badge('K7Q2M9', 'code'), badge('Online', 'success', { dot: true, plain: true }))),
         group('Panels', panel({ pad: 'tight', tone: 'warning' }, 'One request waits for an answer'), panel({ pad: 'even', tone: 'side' }, 'A panel with the fill of the sidebar')),
         group('Notices', ui.notice('Preview only'), ui.notice('Your project is up to date', 'success'), ui.notice('This example could not be saved', 'error')),
+        group('Loading',
+          note('One loading sign per area, in its middle: the spinner. Show nothing for work shorter than 300 ms. A refresh keeps the old content in place. Bars are only for work with a real number; without one, progress draws this mark.')),
         group('Temporary confirmation', button('Show notification', { onPress: () => notify('Preview updated') })))
       break
     case 'chat':
@@ -572,7 +581,7 @@ export function gallery(ctx, page) {
           ])),
         group('Session events', dashboardDemos.logViewport()),
         group('Log', ui.logBox('Filter log', ['09:12  Opened Palette Studio', '09:13  Index started', '09:13  Index reached 34 files', '09:14  Review requested'])),
-        group('Loading', ui.skeleton('Loading activity', 3)),
+        group('Loading', ui.skeleton('Loading activity', 3), note('skeleton is not for Remixxx surfaces. There the one loading sign is the spinner, in the middle of the area that loads.')),
         group('Empty inbox', ui.emptyState('All caught up', 'New requests will appear here.', 'inbox')))
       break
     }
@@ -655,9 +664,11 @@ export function gallery(ctx, page) {
         exampleCode('guide/app.js', "import '@remixxx/ui/ui.css'\nimport { monthCalendar } from '@remixxx/ui/components'\ndocument.querySelector('main').append(monthCalendar({ onChange: console.log }))", 'app.js', copy),
         button('Browse examples', { glyph: 'grid', onPress: () => send('page', 'examples') })))
       add(note('Remixxx UI ' + config.version + ' · Build ' + config.build + ' · ' + Object.keys(examples).length + ' core components · 53 additional controls and helpers · ' + ui.names.length + ' icons'),
-        download(), group('Use the library', note('Extract the package as lib beside your page. Serve it over HTTP and load the stylesheet once.'),
-        exampleCode('guide/index.html', '<link rel="stylesheet" href="./lib/ui.css">\n<main class="rx2" data-theme="light"></main>\n<script type="module" src="./app.js"></script>', 'index.html', copy),
-        exampleCode('demo/Composer', snippet('Composer'), 'app.js', copy)), group('Explore', note('Open a component, then choose Inspect to read its dimensions or Code to copy a working example. Use ⌘ K or Ctrl K to search.'),
+        group('Install', installHere(copy), note('Or download the package and install the file.'), download()),
+        group('Use the library', note('Import the stylesheet once, put every view inside an element with the class rx2, and import what you use by name.'),
+        exampleCode('demo/Composer', snippet('Composer'), 'app.js', copy),
+        note('Without a build tool, the browser resolves the package name through an import map. This loads the newest version from this site.'),
+        exampleCode('guide/index.html', importMap, 'index.html', copy)), group('Explore', note('Open a component, then choose Inspect to read its dimensions or Code to copy a working example. Use ⌘ K or Ctrl K to search.'),
           button('View 2.4.3 measurements', { onPress: () => send('page', 'reference') })))
       break
   }

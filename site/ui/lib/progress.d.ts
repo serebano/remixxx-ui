@@ -7,7 +7,8 @@ export interface ProgressOptions extends RootOptions {
   label: string
   /**
    * Percent from 0 to 100. Omitted: worked out from `done` and `total` when both are given.
-   * null, or nothing to work it out from: the length is unknown and the bar shows that.
+   * null, or nothing to work it out from: the length is unknown. No bar is drawn then: the waiting mark of the
+   * library stands in its place, as everywhere something waits without a measure.
    */
   value?: number | null
   /**
@@ -47,7 +48,7 @@ export interface ProgressOptions extends RootOptions {
  * labels.working when that is unknown too: the line is never empty.
  *
  * The bar is a progressbar named by the label, with aria-valuetext set to the amounts. Values are never
- * announced as they change. It moves with transform only, and under reduced motion a bar of unknown
- * length stands still. Numbers are formatted in the language of labels.d.ts.
+ * announced as they change. It moves with transform only. Work of unknown length has no bar: the mark of
+ * the library waits in its place. Numbers are formatted in the language of labels.d.ts.
  */
 export function progress(options: ProgressOptions): Control<ProgressOptions>

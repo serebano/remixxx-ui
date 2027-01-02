@@ -8,9 +8,12 @@
   <link rel="stylesheet" href="../site/ui/lib/ui.css">
 </head>
 <body>
+  <script type="importmap">
+  { "imports": { "@remixxx/ui": "../site/ui/lib/index.js" } }
+  </script>
   <main class="rx2"></main>
   <script type="module">
-    import { button } from '../site/ui/lib/index.js'
+    import { button } from '@remixxx/ui'
 
     const status = document.createElement('output')
     document.querySelector('main').append(button('Continue', {

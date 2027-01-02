@@ -16,6 +16,8 @@ jobs:
       contents: read
     outputs:
       manifest: ${{ steps.verify.outputs.manifest }}
+      version: ${{ steps.verify.outputs.version }}
+      package: ${{ steps.verify.outputs.package }}
     concurrency:
       group: web-check-${{ github.event.pull_request.number || github.sha }}
       cancel-in-progress: true
@@ -42,6 +44,10 @@ jobs:
           npm run build
           node scripts/pages.mjs
           echo "manifest=$(sha256sum dist/manifest.json | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          version=$(jq -er .version site/ui/lib/package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          package=$(jq -er --arg name "remixxx-ui-$version.tgz" '.[$name]' dist/manifest.json)
+          echo "package=$package" >> "$GITHUB_OUTPUT"
       - name: Upload checked site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
@@ -114,3 +120,47 @@ jobs:
           }
           console.log('Verified', base, proof.commit, proof.manifestSHA256)
           JS
+
+  # Publishes the package that Pages serves to the npm registry. This file name is the one of the trusted publisher.
+  npm:
+    needs: [check, deploy]
+    if: github.repository == 'serebano/remixxx-ui' && github.repository_id == '1515719491' && github.event.repository.private == false && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.forced == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: web-npm-release
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    environment: npm
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      PACKAGE: ${{ needs.check.outputs.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+          package-manager-cache: false
+      - name: Take the package that Pages serves
+        run: |
+          curl --fail --silent --show-error --max-time 60 --retry 3 --output "$RUNNER_TEMP/remixxx-ui-$VERSION.tgz" \
+            "https://ui.remi.xxx/remixxx-ui-$VERSION.tgz?rev=$GITHUB_SHA"
+          echo "$PACKAGE  $RUNNER_TEMP/remixxx-ui-$VERSION.tgz" | sha256sum --check --strict
+      - name: Ask the registry
+        id: decide
+        run: |
+          decision=$(node scripts/npm-release.mjs decide "$VERSION")
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+      - name: Publish
+        id: publish
+        if: steps.decide.outputs.decision == 'publish'
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node scripts/npm-release.mjs publish "$RUNNER_TEMP/remixxx-ui-$VERSION.tgz"
+      - name: Compare the registry with Pages
+        if: steps.publish.outputs.published == 'true'
+        run: node scripts/npm-release.mjs verify "$VERSION" "$PACKAGE"

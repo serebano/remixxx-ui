@@ -139,7 +139,10 @@ export interface ItemListOptions<Content = DomContent> extends RootOptions {
   hasActions?: boolean
   /** 'square': the pictures of the rows are squares of 35, as in a list of images. @default sheets of 28 by 33 */
   pictures?: 'square'
-  /** Rows are on their way: quiet blocks stand for them, eight or the number given. */
+  /**
+   * Rows are on their way. No stand-in rows are drawn: the waiting mark of the library stands in the middle of the
+   * place the rows will take, eight rows high or the number given. Rows already in the list stay, with the mark under them.
+   */
   loading?: boolean | number
   /** What a screen reader hears while rows load. */
   loadingLabel?: string

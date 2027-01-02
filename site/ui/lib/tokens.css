@@ -1,4 +1,4 @@
-/* Remixxx UI 2.145.0 • build 226. Load the reviewed base before component roles. */
+/* Remixxx UI 2.146.0 • build 227. Load the reviewed base before component roles. */
 @import "./base.css" layer(remixxx-base);
 
 .rx2 {
@@ -270,5 +270,3 @@
     --ui-toolbar: 52px;
   }
 }
-/* The band that crosses the marks of rows on their way (page.css): from before the mark to past its end. */
-@keyframes ui-item-wait { to { transform: translateX(55.556%) } }

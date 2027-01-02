@@ -190,16 +190,14 @@ test('a feed is rows over the whole width under the name of its column, each one
   assert.match(css, /\.ui-items\[data-kind=feed\] \.ui-item-meta \{ display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;/)
 })
 
-test('rows that are loading keep the room of the buttons, pictures can be square, and files begin without a rule', { skip }, () => {
-  const waiting = options => ui.itemList({ label: 'Files', items: [], loading: 2, ...options }).querySelectorAll('.ui-item-wait > .ui-item-row > .ui-item-actions').length
-  assert.deepEqual([waiting({}), waiting({ hasActions: true }), waiting({ items: [{ id: 'a', title: 'Notes', quiet: [el('button', 'Pin')] }] })], [0, 2, 2])
+test('rows that are loading are one waiting mark and no stand-in rows, pictures can be square, and files begin without a rule', { skip }, () => {
+  const wait = options => ui.itemList({ label: 'Files', items: [], loading: 2, ...options }).querySelector('.ui-item-wait')
+  assert.deepEqual([wait({}).style.getPropertyValue('--ui-item-wait-rows'), wait({ loading: true }).style.getPropertyValue('--ui-item-wait-rows'), wait({ items: [{ id: 'a', title: 'Notes' }] }).style.getPropertyValue('--ui-item-wait-rows')], ['2', '8', '1'])
+  assert.deepEqual([wait({}).children.length, wait({}).firstChild.className, wait({}).querySelectorAll('i, .ui-item-row').length], [1, 'ui-spin ui-mark', 0])
   assert.deepEqual([ui.itemList({ label: 'Images', items: [], pictures: 'square' }).getAttribute('data-pictures'), ui.itemList({ label: 'Files', items: [] }).hasAttribute('data-pictures')], ['square', false])
   assert.match(css, /\.ui-items:where\(:not\(\[data-kind\]\), \[data-kind=files\]\) \{ --ui-item-first-rule: none \}\n\.ui-page-section:has\(> \.ui-cards\) \+ \.ui-items \{ --ui-item-first-rule: block \}/)
-  assert.match(css, /\.ui-item-wait \.ui-item-text \{ display: grid; gap: 8px; padding-block-end: 0 \}/)
-  // The marks are elements, so that a band can cross each one; it stands still where motion is not wanted.
-  assert.equal(ui.itemList({ label: 'Files', items: [], loading: 2 }).querySelectorAll('.ui-item-wait .ui-item-text > i, .ui-item-wait .ui-item-cell > i').length, 8)
-  assert.match(css, /prefers-reduced-motion: reduce\) \{ \.ui-item-wait \.ui-item-lead::after[^}]*\{ content: none \}/)
-  assert.match(readFileSync(new URL('./ui/lib/tokens.css', import.meta.url), 'utf8'), /@keyframes ui-item-wait \{ to \{ transform: translateX\(55\.556%\) \} \}/)
+  assert.match(css, /\.ui-item-wait \{ display: grid; place-items: center; min-block-size: calc\(var\(--ui-item-wait-rows, 1\) \* var\(--ui-item-row, 64px\)\)/)
+  assert.doesNotMatch(css + readFileSync(new URL('./ui/lib/tokens.css', import.meta.url), 'utf8'), /@keyframes ui-item-wait|animation: ui-item-wait/, 'no band of light')
 })
 
 test('an outline opens rows, shows their children and a button for more', { skip }, () => {
@@ -234,11 +232,11 @@ test('an outline opens rows, shows their children and a button for more', { skip
 test('rows on their way keep their place and are said once', { skip }, () => {
   const list = ui.itemList({ label: 'Files', items: [{ id: 'a', title: 'Plan' }], loading: 3, loadingLabel: 'Loading files' })
   const rows = list.querySelectorAll('li')
-  assert.equal(rows.length, 4)
-  assert.equal(list.querySelectorAll('li.ui-item-wait[aria-hidden=true]').length, 3)
+  assert.equal(rows.length, 2, 'the row that is there stays, with one mark under it')
+  assert.equal(list.querySelectorAll('li.ui-item-wait[aria-hidden=true] > .ui-spin').length, 1)
   assert.equal(list.querySelector('ul').getAttribute('aria-busy'), 'true')
   assert.equal(list.querySelector('[role=status]').textContent, 'Loading files')
-  assert.equal(ui.itemList({ label: 'Files', loading: true }).querySelectorAll('li').length, 8)
+  assert.equal(ui.itemList({ label: 'Files', loading: true }).querySelectorAll('li').length, 1, 'one mark, no stand-in rows')
   assert.equal(ui.itemList({ label: 'Files' }).querySelector('[role=status]'), null)
 })
 
