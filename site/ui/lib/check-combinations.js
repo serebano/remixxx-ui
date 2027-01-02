@@ -8,7 +8,9 @@ export const RULES = {
   'line-tab-filled': 'A tab on a line is plain text: no fill and no rounded corner. The line of 2 under it says it is chosen.',
   'track-radius': 'A track is concentric: its radius is the radius of a choice plus the inset between them. It is computed from --ui-choice-radius and --ui-track-inset.',
   'track-count': 'A track holds 2 to 5 choices of the same view. More are page tabs, a select or filter pills.',
-  'pills-in-track': 'Filter pills are free: no track around them and no fill behind them.',
+  'filter-fill': 'Filters look as every other choice: the grey track of the library and the chosen surface on the chosen one, never a fill of ink.',
+  'header-row': 'The first row of a page header is one line: every control is 32 high and on the same centre.',
+  'detail-margin': 'The detail beside a list keeps the margin of the page on all four sides.',
   'nested-chooser': 'A chooser never stands inside another chooser.',
   'said-twice': 'Say it once: the same words or the same percentage never stand twice in one line.',
   'hand-radius': 'The corners of a chooser come from the library. A host sets --ui-choice-radius or --ui-track-inset, never border-radius.',
@@ -17,6 +19,9 @@ export const RULES = {
 
 const px = value => parseFloat(value) || 0
 const clear = colour => !colour || colour === 'transparent' || /^rgba\((.*),\s*0\)$/.test(colour) || /\/\s*0\)$/.test(colour)
+const rgb = colour => (String(colour).match(/[\d.]+/g) || []).slice(0, 3).map(Number)
+// The same colour within 24 on every channel: a chosen filter filled with the colour of the text is filled with ink.
+const same = (a, b) => !clear(a) && rgb(a).length === 3 && rgb(b).length === 3 && rgb(a).every((value, i) => Math.abs(value - rgb(b)[i]) <= 24)
 const TRACK = '[data-track], [data-fill], [data-pill], [data-tone=accent]'
 const lined = style => (px(style.borderBottomWidth) > 0 && style.borderBottomStyle !== 'none' && !clear(style.borderBottomColor))
   || /(^|\s)0px -[\d.]+px 0px 0px inset|inset 0px -[\d.]+px/.test(style.boxShadow || '')
@@ -60,7 +65,11 @@ export function checkCombinations(root = document, { style } = {}) {
       if (lined(read(at))) { add('pills-on-line', at, kind); break }
     }
     const inset = px(own.paddingTop), filled = !clear(own.backgroundColor)
-    if (kind === 'filter-pills' && (filled || inset > 0)) add('pills-in-track', element, kind)
+    if (kind === 'filter-pills') {
+      const chosen = buttons.find(button => button.matches('[aria-pressed=true]'))
+      // The chosen surface is a soft grey or the page. The text of the track is ink, so a fill of that colour is ink.
+      if (!filled || inset <= 0 || (chosen && same(read(chosen).backgroundColor, own.color))) add('filter-fill', element, kind)
+    }
     if ((kind === 'track' || (filled && inset > 0)) && buttons.length) {
       if (kind === 'track' && !element.matches('[data-pill]') && (buttons.length < 2 || buttons.length > 5)) add('track-count', element, kind)
       // Two capsules are concentric at any inset: a radius of half the height or more is drawn as half the height.
@@ -69,6 +78,21 @@ export function checkCombinations(root = document, { style } = {}) {
       const capsules = choice >= first.getBoundingClientRect().height / 2 - .5 && outer >= high / 2 - .5
       if (!capsules && Math.abs(outer - (choice + inset + edge)) > .5) add('track-radius', element, kind)
     }
+  }
+  // The first row of a sized page header: one height and one centre.
+  for (const row of root.querySelectorAll('.ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top')) {
+    const boxes = [...row.querySelectorAll('.ui-page-title, .r-button, .rd-status, .r-badge, .r-select, select.r-field, .r-segments, .ui-segment-bar')]
+      .filter(element => !element.closest('.r-menu') && !element.parentElement.closest('.r-segments, .ui-segment-bar, .r-select') && !hidden(element))
+      .map(element => element.getBoundingClientRect())
+    // Only the first line counts: a hint wraps under it.
+    const top = Math.min(...boxes.map(box => box.top)), first = boxes.filter(box => box.top < top + 16)
+    const spread = values => Math.max(...values) - Math.min(...values)
+    if (first.length > 1 && (spread(first.map(box => box.height)) > .5 || spread(first.map(box => box.top + box.height / 2)) > .5)) add('header-row', row, 'header')
+  }
+  for (const body of root.querySelectorAll('.ui-list-detail-body')) {
+    if (hidden(body)) continue
+    const at = read(body), sides = [at.paddingTop, at.paddingRight, at.paddingBottom, at.paddingLeft].map(px)
+    if (sides[0] <= 0 || sides.some(side => Math.abs(side - sides[0]) > .5)) add('detail-margin', body, 'detail')
   }
   // The same words twice in one line, as 'Not installed · Not installed.', or one percentage written twice.
   const doc = root.ownerDocument || root

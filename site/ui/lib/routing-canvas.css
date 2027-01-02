@@ -256,3 +256,5 @@
 .rx2 .hc-stage[data-routing] .hc-tools > button:disabled { opacity: .5 }
 .rx2 .hc-stage[data-routing] .panel .line { flex-wrap: wrap }
 .rx2 .hc-stage[data-routing] .panel .btn { max-width: 100%; height: auto; min-height: 28px; white-space: normal }
+/* The buttons of the trial field are as high as the field. */
+.rx2 .hc-stage[data-routing] .field > button:is(.btn, .ib) { height: 100% }

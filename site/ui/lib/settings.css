@@ -393,3 +393,11 @@
 }
 @media (max-height: 740px) { .rx2 .pf-main:has(> .pf-top) { --pf-over: 49px } }
 @media (prefers-reduced-motion: reduce) { .rx2 .pf-go { transition: none } }
+/* A page of settings with a width: the same row of 32 and the same 6 to the content as a page. */
+.rx2 .pf-main[data-spacing=page][data-width] .pf-head-text > h1, .rx2 .pf-main[data-spacing=page][data-width] .pf-head-text > h2 { padding: 0; margin: 0; line-height: 32px }
+.rx2 .pf-main[data-spacing=page][data-width] .pf-head > .pf-tools .r-button:not(z):not(.r-menu *),
+.rx2 .pf-main[data-spacing=page][data-width] .pf-head > .pf-tools .r-select:not(z):not(.r-menu *),
+.rx2 .pf-main[data-spacing=page][data-width] .pf-head > .pf-tools select.r-field:not(.r-menu *),
+.rx2 .pf-main[data-spacing=page][data-width] .pf-head > .pf-tools .rd-status:not(z):not(.r-menu *),
+.rx2 .pf-main[data-spacing=page][data-width] .pf-head > .pf-tools .r-badge:not(z):not(.r-menu *) { box-sizing: border-box; min-block-size: 32px; block-size: 32px }
+.rx2 .pf-main[data-spacing=page][data-width] .pf-content > .pf-head + * { margin-block-start: 6px }

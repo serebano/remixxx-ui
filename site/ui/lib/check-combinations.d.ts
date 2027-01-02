@@ -1,5 +1,5 @@
 /** The ID of a rule of combination. */
-export type CombinationRule = 'pills-on-line' | 'line-tab-filled' | 'track-radius' | 'track-count' | 'pills-in-track' | 'nested-chooser' | 'said-twice' | 'hand-radius' | 'hand-line'
+export type CombinationRule = 'pills-on-line' | 'line-tab-filled' | 'track-radius' | 'track-count' | 'filter-fill' | 'header-row' | 'detail-margin' | 'nested-chooser' | 'said-twice' | 'hand-radius' | 'hand-line'
 /** Every rule by its ID, in one sentence. */
 export const RULES: Readonly<Record<CombinationRule, string>>
 export type ChooserKind = 'line-tabs' | 'pill-tabs' | 'filter-pills' | 'track' | 'segments' | 'tab-strip'
@@ -11,7 +11,7 @@ export interface CombinationFinding {
   message: string
   element: Element
   /** 'text' for a line that says a thing twice. */
-  kind: ChooserKind | 'text'
+  kind: ChooserKind | 'text' | 'header' | 'detail'
 }
 /**
  * Reads a drawn page and returns what breaks a rule. An empty list is a pass.

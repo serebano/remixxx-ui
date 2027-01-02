@@ -29,3 +29,5 @@
 .ui-facts[data-columns] > .ui-facts-list > .ui-fact > .ui-fact-label { grid-column: 1 }
 .ui-facts[data-columns] > .ui-facts-list > .ui-fact > .ui-fact-value { margin: 0 }
 .ui-facts[data-columns] > .ui-facts-list > .ui-fact > .ui-fact-value:last-child { grid-column: 2 / -1 }
+/* In a detail the action stays inside its row. */
+.ui-list-detail-body .ui-fact-action > .r-button { margin-block: 0 }

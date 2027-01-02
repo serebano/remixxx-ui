@@ -245,3 +245,23 @@
 .ui-page[data-inline] > .ui-page-head .ui-page-text { flex: 0 1 auto; max-inline-size: 50% }
 .ui-page[data-inline] > .ui-page-head .ui-page-tools { order: initial; flex: 0 1 auto }
 .ui-page[data-inline] > .ui-page-head .ui-page-actions { margin-inline-start: auto }
+/* Sized desktop headers have one line of controls and an optional full-width hint. */
+.ui-page[data-width]:not([data-size]) > .ui-page-head { padding-block-end: 6px }
+.ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top { flex-wrap: wrap; align-items: center; row-gap: 0 }
+.ui-page[data-width]:not([data-size]) > .ui-page-head .ui-page-text { display: contents }
+.ui-page[data-width]:not([data-size]) > .ui-page-head .ui-page-title { flex: 1 1 0; min-inline-size: 0; margin: 0; padding: 0; line-height: 32px }
+.ui-page[data-width][data-inline]:not([data-size]) > .ui-page-head .ui-page-title { flex: 0 1 auto; max-inline-size: 50% }
+.ui-page[data-width]:not([data-size]) > .ui-page-head .ui-page-hint { order: 4; flex: 0 0 100%; min-inline-size: 0 }
+.ui-page[data-width]:not([data-size]) > .ui-page-head .ui-page-tools { order: initial; flex: 0 1 auto }
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top .r-button:not(z):not(.r-menu *),
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top .rd-status:not(z):not(.r-menu *),
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top .r-badge:not(z):not(.r-menu *),
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top .r-select:not(z):not(.r-menu *),
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top select.r-field:not(.r-menu *),
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top .r-segments:not(z):not(.r-menu *),
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top .ui-segment-bar:not(z):not(.r-menu *),
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top .ui-segment-bar > button:not(.r-menu *) { box-sizing: border-box; min-block-size: 32px; block-size: 32px; margin-block: 0 }
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top .r-segments:is([data-track], .ui-filter-pills) { padding-block: 0 }
+.rx2 .ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-top .r-segments:is([data-track], .ui-filter-pills) > .r-button { border-block: var(--ui-track-inset) solid transparent; background-clip: padding-box }
+.ui-page[data-width]:not([data-size]) > .ui-page-head > .ui-page-bar { margin-block-end: 0 }
+.ui-page[data-width]:not([data-size]) > .ui-page-head .rd-inline-tabs { margin-inline-start: 4px }

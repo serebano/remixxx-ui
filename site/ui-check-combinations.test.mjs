@@ -36,10 +36,50 @@ test('the bar of a page draws its line for tabs of look "line" alone', () => {
   assert.match(tab[1], /border-radius: 0/)
 })
 
-test('filter pills are free: no track, no fill, a line each', () => {
+test('filter pills look as every choice: the grey track and the chosen surface, never ink', () => {
   const ui = sheet('ui.css')
-  assert.match(ui, /\.r-segments\.ui-filter-pills \{[^}]*padding: 0; border-radius: 0; background: none; box-shadow: none \}/)
-  assert.match(ui, /\.ui-filter-pills > \.r-button \{[^}]*border-radius: calc\(var\(--ui-control\) \/ 2\)/)
+  assert.match(ui, /\.r-segments\.ui-filter-pills \{ --ui-choice-radius: 10px; --ui-track-inset: 3px; gap: 2px; flex-wrap: wrap; padding: var\(--ui-track-inset\); border-radius: calc\(var\(--ui-choice-radius\) \+ var\(--ui-track-inset\)\); background: var\(--ui-segment\); box-shadow: none \}/)
+  assert.match(ui, /\.ui-filter-pills > \[aria-pressed=true\] \{ background: var\(--ui-segment-on, var\(--rx-bg\)\); color: var\(--ui-ink\) \}/)
+  const rules = [...ui.matchAll(/^[^\n{]*\.ui-filter-pills[^\n{]*\{[^}]*\}/gm)].map(match => match[0])
+  assert.equal(rules.length, 4, 'one set of rules')
+  for (const rule of rules) assert.doesNotMatch(rule, /background: var\(--ui-ink\)|--ui-blue/)
+})
+
+test('one row of 32 in a sized page header, 6 to the content, and a margin around a detail', () => {
+  const page = sheet('page.css'), sized = '\\.ui-page\\[data-width\\]:not\\(\\[data-size\\]\\) > \\.ui-page-head'
+  assert.match(page, new RegExp('^' + sized + ' \\{ padding-block-end: 6px \\}$', 'm'))
+  assert.match(page, new RegExp('^' + sized + ' > \\.ui-page-top \\{ flex-wrap: wrap; align-items: center; row-gap: 0 \\}$', 'm'))
+  assert.match(page, new RegExp('^' + sized + ' \\.ui-page-title \\{[^}]*margin: 0; padding: 0; line-height: 32px \\}$', 'm'))
+  // Every kind of control in the row is 32 high, and none is left out.
+  const high = page.match(new RegExp('((?:^\\.rx2 ' + sized + ' > \\.ui-page-top [^{]*\\n?)+)\\{ box-sizing: border-box; min-block-size: 32px; block-size: 32px; margin-block: 0 \\}', 'm'))
+  assert.ok(high, 'the rule of the row')
+  for (const part of ['.r-button', '.rd-status', '.r-badge', '.r-select', 'select.r-field', '.r-segments', '.ui-segment-bar', '.ui-segment-bar > button']) {
+    assert.ok(high[1].includes('.ui-page-top ' + part + ':not(.r-menu *)') || high[1].includes('.ui-page-top ' + part + ':not(z):not(.r-menu *)'), part)
+  }
+  assert.match(page, new RegExp('^' + sized + ' > \\.ui-page-bar \\{ margin-block-end: 0 \\}$', 'm'))
+  const settings = sheet('settings.css'), set = '\\.rx2 \\.pf-main\\[data-spacing=page\\]\\[data-width\\]'
+  assert.match(settings, new RegExp(set + ' \\.pf-head-text > h1[^{]*\\{ padding: 0; margin: 0; line-height: 32px \\}'))
+  assert.match(settings, new RegExp(set + ' \\.pf-content > \\.pf-head \\+ \\* \\{ margin-block-start: 6px \\}'))
+  assert.match(settings, /\.pf-tools \.r-button(:not\(z\))?:not\(\.r-menu \*\)[^{]*\{ box-sizing: border-box; min-block-size: 32px; block-size: 32px \}/)
+  assert.match(sheet('list-detail.css'), /^\.rx2 \.ui-list-detail-body \{ box-sizing: border-box; padding: var\(--ui-page-margin\) \}$/m)
+  assert.match(sheet('list-detail.css'), /^\.rx2 \.ui-list-detail-back\.r-button \{ min-block-size: 44px \}$/m)
+  // Nothing hangs out of its row.
+  assert.match(sheet('cluster-canvas.css'), /^\.rx2 \.hc-stage button\.hc-summary \{ margin-block-end: 0 \}$/m)
+  assert.match(sheet('fact-list.css'), /^\.ui-list-detail-body \.ui-fact-action > \.r-button \{ margin-block: 0 \}$/m)
+  assert.match(sheet('routing-canvas.css'), /\.hc-stage\[data-routing\] \.field > button:is\(\.btn, \.ib\) \{ height: 100% \}/)
+})
+
+test('checkCombinations measures the row of a header and the margin of a detail', () => {
+  const box = (top, height) => ({ top, height, width: 40 })
+  const part = (name, top, height) => ({ closest: () => null, parentElement: { closest: () => null }, getBoundingClientRect: () => box(top, height), name })
+  const header = parts => ({ querySelectorAll: () => parts, getBoundingClientRect: () => box(0, 32) })
+  const body = padding => ({ getBoundingClientRect: () => box(0, 300), style: { paddingTop: padding[0], paddingRight: padding[1], paddingBottom: padding[2], paddingLeft: padding[3] } })
+  const run = (headers, bodies) => checkCombinations({ ownerDocument: null, defaultView: null,
+    querySelectorAll: selector => selector.startsWith('.ui-page[data-width]') ? headers : selector === '.ui-list-detail-body' ? bodies : [] }, { style: item => item.style }).map(item => item.rule)
+  assert.deepEqual(run([header([part('title', 0, 32), part('tabs', 0, 32), part('action', 0, 32), part('hint', 40, 18)])], [body(['24px', '24px', '24px', '24px'])]), [])
+  assert.deepEqual(run([header([part('title', 0, 32.5), part('tabs', 2, 28)])], []), ['header-row'])
+  assert.deepEqual(run([header([part('title', 0, 32), part('track', 3, 32)])], []), ['header-row'], 'the same height on another centre')
+  assert.deepEqual(run([], [body(['0px', '0px', '0px', '0px']), body(['24px', '24px', '24px', '0px'])]), ['detail-margin', 'detail-margin'])
 })
 
 test('checkCss names a host rule that restyles a chooser by hand', () => {
@@ -91,7 +131,7 @@ function el(classes, attrs = {}, style = {}, height = 28, children = []) {
   return self
 }
 const all = root => [root, ...root.children.flatMap(all)]
-const check = root => checkCombinations({ ownerDocument: null, defaultView: null, querySelectorAll: () => all(root).filter(item => item.matches('.r-segments, .ui-tab-strip')) }, { style: item => item.style }).map(item => item.rule)
+const check = root => checkCombinations({ ownerDocument: null, defaultView: null, querySelectorAll: selector => selector.startsWith('.r-segments') ? all(root).filter(item => item.matches('.r-segments, .ui-tab-strip')) : [] }, { style: item => item.style }).map(item => item.rule)
 const button = (style, attrs) => el('r-button', attrs, style, 28)
 
 test('checkCombinations names pills on a line and a shell that is not concentric', () => {
@@ -112,5 +152,9 @@ test('checkCombinations names pills on a line and a shell that is not concentric
   assert.deepEqual(check(track('13px', '10px', '3px', 7)), ['track-count'])
   // A shell made by hand is measured too.
   assert.deepEqual(check(el('r-segments', {}, { borderTopLeftRadius: '4px', paddingTop: '3px', backgroundColor: 'rgb(40, 40, 40)' }, 34, [button({ borderTopLeftRadius: '14px' }), button({})])), ['track-radius'])
-  assert.deepEqual(check(el('r-segments ui-filter-pills', {}, { paddingTop: '4px', backgroundColor: 'rgb(40, 40, 40)', borderTopLeftRadius: '18px' }, 36, [button({ borderTopLeftRadius: '14px' })])), ['pills-in-track'])
+  const filters = (own, chosen) => el('r-segments ui-filter-pills', {}, own, 34, [button({ borderTopLeftRadius: '10px', backgroundColor: chosen }, { 'aria-pressed': 'true' }), button({ borderTopLeftRadius: '10px' })])
+  const grey = { paddingTop: '3px', backgroundColor: 'rgb(40, 40, 40)', borderTopLeftRadius: '13px', color: 'rgb(255, 255, 255)' }
+  assert.deepEqual(check(filters(grey, 'rgb(64, 64, 64)')), [])
+  assert.deepEqual(check(filters(grey, 'rgb(255, 255, 255)')), ['filter-fill'], 'ink on the chosen filter')
+  assert.deepEqual(check(filters({}, 'rgb(64, 64, 64)')), ['filter-fill'], 'no track')
 })

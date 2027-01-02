@@ -1,5 +1,48 @@
 export const releases = [
   {
+    "version": "2.141.0",
+    "build": 221,
+    "date": "2027-01-02",
+    "changes": [
+      {
+        "kind": "updated",
+        "page": "collections",
+        "component": "Page",
+        "summary": "A page with a width has one first row: title, tabs, period choice, badges and actions are all 32 high on the same centre, with 6 from the last row of the header to the content. Tools no longer drop to a second line at 800."
+      },
+      {
+        "kind": "updated",
+        "page": "buttons",
+        "component": "FilterPills",
+        "summary": "Filters now look as every other choice: the grey track and the chosen surface, in both themes, instead of a fill of ink. They still wrap."
+      },
+      {
+        "kind": "updated",
+        "page": "navigation",
+        "component": "ListDetail",
+        "summary": "The detail keeps the margin of the page on all four sides; the Back bar stands outside it and its button is 44 high."
+      },
+      {
+        "kind": "updated",
+        "page": "controls",
+        "component": "Settings",
+        "summary": "A page of settings with a width has the same first row of 32 and the same 6 to its content."
+      },
+      {
+        "kind": "updated",
+        "page": "buttons",
+        "component": "check-combinations",
+        "summary": "New rules header-row (one height and one centre in the first row of a header), detail-margin and filter-fill, which replaces pills-in-track."
+      },
+      {
+        "kind": "updated",
+        "page": "monitoring",
+        "component": "Canvas and facts",
+        "summary": "The summary of the cluster canvas and the action of a fact in a detail stay inside their rows, and the buttons of the routing trial field are as high as the field."
+      }
+    ]
+  },
+  {
     "version": "2.140.0",
     "build": 220,
     "date": "2027-01-02",

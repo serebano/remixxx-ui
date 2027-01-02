@@ -17,3 +17,6 @@
   .rx2 .ui-list-detail[data-open] .ui-list-detail-bar { display: flex }
 }
 @media (prefers-reduced-motion: reduce) { .rx2 .ui-list-detail-panes { transition: none } }
+/* The detail keeps the margin of the page on every side; the Back bar stands outside it. */
+.rx2 .ui-list-detail-body { box-sizing: border-box; padding: var(--ui-page-margin) }
+.rx2 .ui-list-detail-back.r-button { min-block-size: 44px }
